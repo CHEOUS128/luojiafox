@@ -1,9 +1,10 @@
 #pragma once
 #include "app/commander_marker_replay.h"
+#include "app/match_scene_route.h"
 #include "arena/replay_projection.h"
 #include "panel/replay_card_layout.h"
 
-// This view owns only the fictional local replay. No network input is accepted.
+// Both inputs share the card layout. Only a local session owns fictional positions.
 struct CupMapReplay {
     using Samples = RoboGo::app::CommanderMarkerReplay;
     using Time = Samples::Time;
@@ -11,7 +12,9 @@ struct CupMapReplay {
     int focused = -1;
     luojiamaster::replay_cards::Layout cards;
     std::array<float,3> zoom{1.f,1.f,1.f};
-    Samples samples;
+    std::optional<Samples> samples;
+    bool Local() const { return samples.has_value(); }
+    bool Full() const { return samples && samples->FullMatch(); }
 
     static std::array<int,2> PeerSeats(int seat) {
         switch (seat) {
@@ -21,16 +24,23 @@ struct CupMapReplay {
         default: return {};
         }
     }
-    void Reset(int new_seat, Time now) {
+    void Reset(int new_seat, Time now, const RoboGo::app::MatchSceneRoute* route, bool local_trial) {
         seat = new_seat;
         focused = -1;
         cards = {};
         zoom.fill(1.f);
-        samples.Start(now);
+        samples.reset();
+        if (local_trial) samples.emplace().Start(now, route);
     }
-    void TogglePosition(int id, Time now) { samples.TogglePosition(id,now); }
-    bool PositionPaused(int id) const { return samples.PositionPaused(id); }
-    const auto& Visible(Time now) { return samples.Visible(now); }
+    void TogglePosition(int id, Time now) { if (samples) samples->TogglePosition(id,now); }
+    bool PositionPaused(int id) const { return samples && samples->PositionPaused(id); }
+    std::span<const RoboGo::arena::ReplayMarker> Visible(Time now) {
+        if (!samples) return {};
+        return samples->Visible(now);
+    }
+    std::optional<RoboGo::app::FullMatchTimeline::LandmarkCue> Landmark(Time now) const {
+        return samples ? samples->Landmark(now) : std::nullopt;
+    }
 
     // Same landmarks as the commander's flat plan. The legacy small map
     // uses the field crop and a fixed orientation for both teams.

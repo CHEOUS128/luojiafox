@@ -210,18 +210,7 @@ add_embedded_resource("resources/map.png" "embedded_map_png")
 add_embedded_resource("resources/zcool.ttf" "embedded_zcool_font")
 add_embedded_resource("proto/messages.proto" "embedded_messages_proto")
 
-# add executable
-add_executable(luojiamaster WIN32
-    src/main.cpp
-    src/app/application.cpp
-    src/arena/arena_view.cpp
-    src/panel/commander_panel.cpp
-    src/app/ul_preview.cpp
-    src/app/video_stability_test.cpp
-    src/app/imgui_setup.cpp
-    src/custom_control_payload.cpp
-    src/main_window.cpp
-    src/keyboard_mouse_state_manager.cpp
+set(MATCH_PANEL_SOURCES
     src/panel/bottom_panel.cpp
     src/panel/buff_panel.cpp
     src/panel/crosshair.cpp
@@ -234,6 +223,20 @@ add_executable(luojiamaster WIN32
     src/panel/robot_status_panel.cpp
     src/panel/start_panel.cpp
     src/panel/teammate_panel.cpp
+)
+
+add_executable(luojiamaster WIN32
+    src/main.cpp
+    src/app/application.cpp
+    src/arena/arena_view.cpp
+    src/panel/commander_panel.cpp
+    src/app/ul_preview.cpp
+    src/app/video_stability_test.cpp
+    src/app/imgui_setup.cpp
+    src/custom_control_payload.cpp
+    src/main_window.cpp
+    src/keyboard_mouse_state_manager.cpp
+    ${MATCH_PANEL_SOURCES}
     src/logging/logging.cpp
     src/io/mqtt_client.cpp
     src/io/video_stream_receiver.cpp
@@ -305,6 +308,12 @@ if(BUILD_TESTING)
     target_include_directories(commander_card_layout_test PRIVATE src)
     target_link_libraries(commander_card_layout_test PRIVATE imgui)
     add_test(NAME commander_card_layout_test COMMAND commander_card_layout_test)
+    add_executable(match_scene_route_test tests/match_scene_route_test.cpp)
+    target_include_directories(match_scene_route_test PRIVATE src)
+    if(MSVC)
+        target_compile_options(match_scene_route_test PRIVATE /utf-8)
+    endif()
+    add_test(NAME match_scene_route_test COMMAND match_scene_route_test)
     add_executable(commander_nav_test tests/commander_nav_test.cpp)
     target_include_directories(commander_nav_test PRIVATE src)
     add_test(NAME commander_nav_test COMMAND commander_nav_test)
@@ -347,7 +356,12 @@ if(BUILD_TESTING)
     add_executable(match_session_test tests/match_session_test.cpp gen/messages.pb.cc)
     add_executable(teammate_seat_link_test tests/teammate_seat_link_test.cpp
         src/net/teammate_link.cpp src/video/teammate_video_receiver.cpp src/video/rgba_frame_converter.cpp)
-    foreach(test_target rgba_converter_test input_response_test match_session_test teammate_seat_link_test)
+    add_executable(match_hud_parity_test tests/match_hud_parity_test.cpp ${MATCH_PANEL_SOURCES}
+        src/main_window.cpp src/custom_control_payload.cpp src/keyboard_mouse_state_manager.cpp
+        src/io/mqtt_client.cpp src/logging/logging.cpp src/net/teammate_link.cpp
+        gen/messages.pb.cc "${GENERATED_RESOURCE_DIR}/embedded_messages_proto.cpp")
+    target_include_directories(match_hud_parity_test PRIVATE "${GENERATED_RESOURCE_DIR}")
+    foreach(test_target rgba_converter_test input_response_test match_session_test teammate_seat_link_test match_hud_parity_test)
         target_include_directories(${test_target} PRIVATE include gen src)
         target_precompile_headers(${test_target} PRIVATE include/pch.h)
         target_link_libraries(${test_target} PRIVATE spdlog::spdlog utf8_validity protobuf::libprotobuf-lite
@@ -362,6 +376,7 @@ if(BUILD_TESTING)
         add_test(NAME ${test_target} COMMAND ${test_target})
         set_tests_properties(${test_target} PROPERTIES TIMEOUT 30)
     endforeach()
+    set_tests_properties(match_hud_parity_test PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources")
 endif()
 
 if(BUILD_TESTING)

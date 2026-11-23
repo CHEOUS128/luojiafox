@@ -97,7 +97,7 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("指挥席");
         ImGui::SameLine();
-        ImGui::TextDisabled("本地测试 · %s", desk.team == 0 ? "红方" : "蓝方");
+        ImGui::TextDisabled("%s · %s", desk.replay.FullMatch() ? "场馆仿真" : "本地测试", desk.team == 0 ? "红方" : "蓝方");
         ImGui::SameLine();
         ImGui::BeginDisabled(benchmark_seconds >= 0.);
         bool use_floating = desk.floating_cards;
@@ -163,8 +163,11 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                     ? desk.cards.Hit(ImGui::GetIO().MousePos, desk.focused) : -1;
                 const bool block_mouse = interactive && (hit >= 0 || desk.cards.pressed >= 0);
                 RoboGo::arena::ReplayCanvas canvas{};
+                const auto landmark = desk.replay.Landmark(frame_time);
+                RoboGo::arena::MapCue cue{};
+                if (landmark) cue = {landmark->u,landmark->v,landmark->label};
                 actions.actual_mode = RoboGo::arena::Draw(size, desk.requested_mode, field_plan, benchmark_seconds,
-                    markers, desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse);
+                    markers, desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse, landmark ? &cue : nullptr);
                 if (actions.actual_mode != Mode::Unavailable) actions.map_marker_count = markers.size();
                 if (desk.floating_cards)
                     DrawFloatingCards(desk, feeds, canvas, actions, clicked, hit, interactive);

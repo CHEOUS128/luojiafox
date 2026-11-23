@@ -4,6 +4,12 @@
 
 namespace RoboGo::app {
 
+class MatchSceneRoute;
+struct MatchSceneSession {
+    std::shared_ptr<const MatchSceneRoute> route;
+    int start_second = 0;
+};
+
 enum class Competition { Uc2026, Ul2027, Uc2027 };
 enum class CommanderComparison { Arenas, Markers, Layouts };
 
@@ -71,6 +77,7 @@ struct TextureView {
 struct LaunchOptions {
     Competition competition = Competition::Ul2027;
     bool local_trial = false;
+    std::shared_ptr<const MatchSceneSession> match_scene;
     bool uc_classic = false;
     bool commander_benchmark = false;
     bool cup_layout_benchmark = false;

@@ -1,10 +1,10 @@
 #pragma once
 #include "app/application_types.h"
+#include "panel/hud_text.h"
 #include <algorithm>
 #include <string_view>
 
 namespace RoboGo::app::ul_drawing {
-inline constexpr ImU32 Ink = IM_COL32(33, 55, 62, 255);
 inline void Gap(float height) { ImGui::Dummy(ImVec2(0, height)); }
 inline void Kicker(const char *text) {
     ImGui::TextColored(ImVec4(.41f,.82f,.72f,1), "%s", text);
@@ -40,60 +40,56 @@ inline void Label(ImDrawList *dl, ImVec2 point, float fontsize, const char *text
     const auto size=font->CalcTextSizeA(fontsize,1e5f,0,text);
     dl->AddText(font,fontsize,ImVec2(point.x-size.x*.5f,point.y-size.y*.5f),color,text);
 }
-inline void Map(const TextureView &tex, float height, bool blue, bool points){
-    const auto a=ImGui::GetCursorScreenPos();
-    const float w=std::max(1.f,ImGui::GetContentRegionAvail().x); const ImVec2 b(a.x+w,a.y+height);
-    ImGui::Dummy(ImVec2(w,height));
-    auto *dl=ImGui::GetWindowDrawList();
-    const auto box=Fit(a,b,1.5f);
+// Official guide, fig. 3-1: the three control-area emblems in the complete
+// overhead image (including the walls). Coordinates are fractions of that image.
+struct LeagueLandmark { ImVec2 uv; const char *name; };
+inline constexpr std::array<LeagueLandmark, 3> league_landmarks{{
+    {{.302f, .406f}, "红方高地"}, {{.5f, .5f}, "中央控制区"}, {{.698f, .592f}, "蓝方高地"}
+}};
+inline float LeagueMapAspect(ImVec2 pixels) {
+    return pixels.x > 0.f && pixels.y > 0.f ? pixels.x / pixels.y : 1060.f / 723.f;
+}
+inline ImVec2 LeagueMapPoint(Rect box, ImVec2 uv, bool blue) {
+    if (blue) uv = {1.f - uv.x, 1.f - uv.y};
+    return {box.a.x + (box.b.x - box.a.x) * uv.x, box.a.y + (box.b.y - box.a.y) * uv.y};
+}
+enum class LeagueMapDetail { Terrain, Named };
+inline void Map(const TextureView &tex, float height, bool blue, LeagueMapDetail detail, bool sample_points = false) {
+    const ImVec2 top = ImGui::GetCursorScreenPos();
+    const ImVec2 area{std::max(1.f, ImGui::GetContentRegionAvail().x), std::max(1.f, height)};
+    ImGui::Dummy(area);
+    ImDrawList *draw = ImGui::GetWindowDrawList();
     if (!tex.IsReady()) {
-        Label(dl,ImVec2((a.x+b.x)*.5f,(a.y+b.y)*.5f),ImGui::GetFontSize(),"正在加载地图",IM_COL32_WHITE);
+        Label(draw, {top.x + area.x * .5f, top.y + area.y * .5f}, ImGui::GetFontSize(),
+              "场馆图未就绪", IM_COL32_WHITE);
         return;
     }
-    const float k=(box.b.x-box.a.x)/1200.f;
-    const auto pos=[&](float x,float y){return ImVec2(box.a.x+(blue?1200-x:x)*k,box.a.y+(blue?800-y:y)*k);};
-    // The background rotates; text is drawn again at its transformed anchor and stays upright.
-    dl->AddImage(tex.texture_ref,box.a,box.b,blue?ImVec2(1,1):ImVec2(0,0),blue?ImVec2(0,0):ImVec2(1,1));
-    dl->PushClipRect(box.a,box.b,true);
-    const float font = ImGui::GetFontSize();
-    // Scale with the active HUD font. Short names handle a narrow map without shrinking all labels.
-    const float f = std::clamp(42.f * k, font * .95f, font * 1.28f);
-    const float map_width = box.b.x - box.a.x;
-    const bool compact = map_width < 20.f * f;
-    const bool tiny = map_width < 13.f * f;
-    const auto label = [&](float x, float y, float size, const char *text, ImU32 color) {
-        const auto glyphs = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0.f, text);
-        if (glyphs.x > map_width || glyphs.y > box.b.y - box.a.y) return;
-        const auto anchor = pos(x, y);
-        const ImVec2 start(std::clamp(anchor.x - glyphs.x * .5f, box.a.x, box.b.x - glyphs.x),
-                           std::clamp(anchor.y - glyphs.y * .5f, box.a.y, box.b.y - glyphs.y));
-        dl->AddText(ImGui::GetFont(), size, start, color, text);
-    };
-    if (tiny) {
-        // At this size label the three control areas and leave the terrain visible.
-        const float area_font = std::min(f, 160.f * k);
-        label(350, 192, area_font, "红高地", IM_COL32(140,54,42,255));
-        label(600, 400, area_font, "中央", Ink);
-        label(850, 617, area_font, "蓝高地", IM_COL32(43,77,126,255));
-    } else {
-        label(125, 108, f, compact ? "红补给" : "红方补给区", IM_COL32(140,54,42,255));
-        label(1075, 700, f, compact ? "蓝补给" : "蓝方补给区", IM_COL32(43,77,126,255));
-        label(600, 400, f, compact ? "中央" : "中央控制区", Ink);
-        label(350, compact ? 210.f : 192.f, f, "高地", Ink);
-        label(850, compact ? 599.f : 617.f, f, "高地", Ink);
-        label(350, 320, f*.91f, "控制区", Ink);
-        label(850, 480, f*.91f, "控制区", Ink);
-        label(545, 48, f*.91f, compact ? "隧道" : "隧道位置", Ink);
-        label(655, 752, f*.91f, compact ? "隧道" : "隧道位置", Ink);
+    const auto field = Fit(top, {top.x + area.x, top.y + area.y}, LeagueMapAspect(tex.size));
+    const ImVec2 uv0 = blue ? ImVec2(1, 1) : ImVec2(0, 0);
+    const ImVec2 uv1 = blue ? ImVec2(0, 0) : ImVec2(1, 1);
+    draw->AddImage(tex.texture_ref, field.a, field.b, uv0, uv1);
+    if (detail == LeagueMapDetail::Terrain && !sample_points) return;
+    draw->PushClipRect(field.a, field.b, true);
+    const float width = field.b.x - field.a.x;
+    const float font = std::min(ImGui::GetFontSize(), width / 24.f);
+    if (detail == LeagueMapDetail::Named && font >= 11.f) {
+        for (const auto &site : league_landmarks) {
+            const ImVec2 pin = LeagueMapPoint(field, site.uv, blue);
+            const auto label = ImGui::GetFont()->CalcTextSizeA(font, FLT_MAX, 0.f, site.name);
+            // Put names below their emblems in screen space even for the blue seat.
+            const ImVec2 pos{pin.x - .5f * label.x, pin.y + .065f * (field.b.y - field.a.y)};
+            hud::Outline(draw, pos, hud::white, site.name, font);
+        }
     }
-    if(points){
-        const auto dot=[&](float x,float y,const char *label){
-            const auto p=pos(x,y);
-            dl->AddCircleFilled(p,std::max(8.f,f*.75f),IM_COL32(71,73,139,255));
-            Label(dl,p,f,label,IM_COL32_WHITE);
+    if (sample_points) { // Optional dots in the separate window diagnostics.
+        const auto dot = [&](ImVec2 uv, const char *name) {
+            const auto pos = LeagueMapPoint(field, uv, blue);
+            draw->AddCircleFilled(pos, std::max(8.f, font * .75f), IM_COL32(71, 73, 139, 255));
+            Label(draw, pos, font, name, IM_COL32_WHITE);
         };
-        dot(210,610,"1");dot(950,210,"2");
+        dot({.18f, .76f}, "1");
+        dot({.79f, .26f}, "2");
     }
-    dl->PopClipRect();
+    draw->PopClipRect();
 }
 } // namespace RoboGo::app::ul_drawing

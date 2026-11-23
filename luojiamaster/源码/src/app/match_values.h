@@ -18,6 +18,7 @@ inline void ApplyMatchClock(State &state, GameStatus received) {
             // displayed value belongs to the finished round until sent again.
             State next{};
             next.competition = state.competition;
+            next.match_scene = state.match_scene;
             next.round_generation = state.round_generation + 1;
             next.next_log_sequence = state.next_log_sequence;
             if (state.robot_static_status && state.robot_static_status->has_robot_id()) {

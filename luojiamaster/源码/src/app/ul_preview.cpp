@@ -3,6 +3,8 @@
 #include "app/ul_preview_ui.h"
 #include "app/latest_video_frame.h"
 #include "app/local_session_capture.h"
+#include "app/full_match_video.h"
+#include "platform/platform_util.h"
 #include "platform/platform_backend.h"
 #include "resource/resources.h"
 #include "video/custom_byte_block_video_decoder.h"
@@ -110,6 +112,9 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
     } cleanup{backend};
     std::optional<Competition> competition;
     std::optional<SessionChoice> choice;
+    bool pick_trial_source = false;
+    std::string scene_error;
+    int full_start = 0;
     while (!choice && backend.ProcessEvents()) {
         if (!backend.BeginFrame()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(8));
@@ -141,12 +146,41 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
                 if (Button(CompetitionName(event), event == Competition::Ul2027, width)) competition = event;
                 Gap(4);
             }
+        } else if (pick_trial_source) {
+            if (Button("实车实录", false, width)) choice = SessionChoice{*competition, true};
+            ImGui::TextDisabled("本车双路实录及队友录像 · 可选各岗位");
+            Gap(9);
+            const bool league = *competition == Competition::Ul2027;
+            const auto& chapters = league ? LeagueMatchTimeline::chapters : FullMatchTimeline::chapters;
+            if (Button("场馆回放", true, width)) {
+                try { choice = SessionChoice{*competition, true, FullMatchSession(*competition,full_start)}; }
+                catch (const std::exception& error) { scene_error = error.what(); }
+            }
+            ImGui::TextDisabled(league ? "双方重装、步兵的本车双路与队友视角" : "双方三个操作席和指挥席共用同一场比赛");
+            ImGui::SetNextItemWidth(width);
+            const auto selected = std::find_if(chapters.begin(),chapters.end(),
+                [full_start](const auto& chapter){ return chapter.first == full_start; });
+            if (ImGui::BeginCombo("##match-start", selected == chapters.end() ? chapters.front().second : selected->second)) {
+                for (const auto& [second, label] : chapters)
+                    if (ImGui::Selectable(label,second == full_start)) full_start = second;
+                ImGui::EndCombo();
+            }
+            if (!scene_error.empty()) ImGui::TextWrapped("%s",scene_error.c_str());
+            Gap(9);
+            if (Button("返回")) { pick_trial_source = false; scene_error.clear(); }
         } else {
             if (Button("正式登录", true, width)) choice = SessionChoice{*competition, false};
             ImGui::TextDisabled("连接官方选手端");
             Gap(9);
-            if (Button("本地测试", false, width)) choice = SessionChoice{*competition, true};
-            ImGui::TextDisabled("本车和队友均播放录像，可在比赛界面测试");
+            if (Button("本地测试", false, width)) {
+                if (*competition != Competition::Uc2026) {
+                    full_start = 0;
+                    scene_error.clear();
+                    pick_trial_source = true;
+                }
+                else choice = SessionChoice{*competition, true};
+            }
+            ImGui::TextDisabled(*competition != Competition::Uc2026 ? "选择实车实录或场馆回放" : "本车和队友均播放录像，可在比赛界面测试");
             Gap(13);
             if (Button("返回选择赛事")) competition.reset();
         }

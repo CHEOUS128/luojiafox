@@ -116,7 +116,7 @@ inline Cmd Draw(State &s,const TextureView &official,const TextureView &camera,c
         if(s.ul) {
             ImGui::SameLine(); if(ui::Button(s.blue?"蓝方视角 / 翻转":"红方视角 / 翻转")) s.blue=!s.blue;
             ImGui::TextUnformatted("2027 联盟赛 3V3 场地");
-            ui::Map(map,std::min(std::max(100.f,ImGui::GetContentRegionAvail().y-6.f),width/1.5f),s.blue,false);
+            ui::Map(map,std::min(std::max(100.f,ImGui::GetContentRegionAvail().y-6.f),width/ui::LeagueMapAspect(map.size)),s.blue,ui::LeagueMapDetail::Named);
         } else {
             ImGui::TextWrapped("显示基础客户端沿用的地图，用于查资源和显示比例；不是 2027 赛场新底图。");
             const auto a=ImGui::GetCursorScreenPos();

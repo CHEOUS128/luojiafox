@@ -1,6 +1,7 @@
 #include "main_window.h"
 #include "panel/cup_map_panel.h"
 #include "app/match_values.h"
+#include "app/ul_drawing.h"
 #include "app/cup_role_status.h"
 #include "keyboard_mouse_state_manager.h"
 #include "logging/logging.h"
@@ -218,7 +219,7 @@ MainWindowActions ShowMainWindow(const State &state,
                                  const ImTextureRef mini_map_texture_ref,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
-                                 bool map_open, CupMapReplay* local_cup_replay, const TeammateViewState* local_recordings) {
+                                 bool map_open, CupMapReplay* cup_map) {
     const ImGuiViewport *viewport = ImGui::GetMainViewport();
     ImGuiStyle &style = ImGui::GetStyle();
     float font_size = ImGui::GetFontSize();
@@ -233,17 +234,13 @@ MainWindowActions ShowMainWindow(const State &state,
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         DrawMatchNotice(*state.match_notice, *viewport);
     }
-    if (!local_trial || alliance) {
-        local_cup_replay = nullptr;
-        local_recordings = nullptr;
-    }
     // The cup map covers the viewport. Video decoding/presentation is advanced
     // in the application loop, so the hidden full-size picture need not be drawn.
     const auto id = mqtt_client.get_client_id();
     const bool blue = id.size() == 3 && id.front() == '1';
     if (expanded_map && !alliance)
         return ShowCupExpandedMap(mini_map_texture_ref,mini_map_texture_size,cup_2027,blue,
-                                  local_cup_replay,local_recordings);
+                                  cup_map,&teammate_view);
     if (!expanded_map && teammate_view.count > 0 && teammate_view.take_main_screen &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         unsigned drawn_mask = 0;
@@ -359,7 +356,7 @@ MainWindowActions ShowMainWindow(const State &state,
     const bool secondary_video_display_ready = using_custom_video_as_main
                                                        ? udp_video_display_ready
                                                        : custom_video_display_ready;
-    const char *secondary_video_title = alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
+    const char *secondary_video_title = state.match_scene ? (using_custom_video_as_main ? "仿真全幅" : "仿真窄视野") : alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
                                                 ? "UDP 视频流"
                                                 : "本车视频";
     std::string secondary_video_unavailable_message;
@@ -406,22 +403,28 @@ MainWindowActions ShowMainWindow(const State &state,
     const float mini_map_width = left_panel_width;
     float mini_map_height = mini_map_width / 28 * 15;
     if (alliance || cup_2027) {
-        const float aspect = cup_2027 && mini_map_texture_size.x > 0.f
-            ? mini_map_texture_size.y / mini_map_texture_size.x : 2.f / 3.f;
+        const float aspect = alliance ? 1.f / RoboGo::app::ul_drawing::LeagueMapAspect(mini_map_texture_size) :
+            (mini_map_texture_size.x > 0.f ? mini_map_texture_size.y / mini_map_texture_size.x : 2.f / 3.f);
         mini_map_height = std::min(viewport->Size.y * .33f, mini_map_width * aspect
                                    + ImGui::GetTextLineHeightWithSpacing() + 2.f * style.WindowPadding.y);
     }
+    const bool peers_above_map = cup_2027 && cup_map;
+    const float mini_cards_height = peers_above_map && !teammate_view.collapsed ?
+        std::min(viewport->Size.y*.13f, ImGui::GetTextLineHeightWithSpacing() + mini_map_width*.27f) : 0.f;
+    mini_map_height += mini_cards_height;
+    unsigned mini_drawn = 0;
     ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - mini_map_width, viewport->Size.y - mini_map_height), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(mini_map_width, mini_map_height));
     if (alliance) ShowAllianceVenueMap(mini_map_texture_ref, mini_map_texture_size, blue);
-    else if (cup_2027) ShowCupVenueMap(mini_map_texture_ref, mini_map_texture_size, blue, !id.empty(), local_cup_replay);
-    else ShowMiniMap(state, mqtt_client, mini_map_texture_ref, mini_map_texture_size, local_cup_replay);
+    else if (cup_2027) ShowCupVenueMap(mini_map_texture_ref, mini_map_texture_size, blue, !id.empty(), cup_map,
+        peers_above_map ? &teammate_view : nullptr, mini_cards_height, &mini_drawn);
+    else ShowMiniMap(state, mqtt_client, mini_map_texture_ref, mini_map_texture_size, cup_map && cup_map->Local() ? cup_map : nullptr);
 
     // 给地图和增益留出位置。宽屏上小窗高度封顶，左右两侧不会挤到主画面中间。
     const float sidebar_room = viewport->Size.y - left_panel_top - mini_map_height;
     const float sidebar_max = std::min(viewport->Size.y * (alliance ? .29f : .43f),
                                        std::max(0.f, sidebar_room - 3.f * ImGui::GetTextLineHeightWithSpacing()));
-    const float teammate_panel_height = ShowTeammateSidebar(teammate_view,
+    const float teammate_panel_height = peers_above_map ? 0.f : ShowTeammateSidebar(teammate_view,
             {viewport->Pos.x + viewport->Size.x - left_panel_width, viewport->Pos.y + left_panel_top},
             left_panel_width, sidebar_max);
 
@@ -452,7 +455,8 @@ MainWindowActions ShowMainWindow(const State &state,
                              .open_menu = open_menu,
                              .toggle_main_video = toggle_main_video,
                              .commander_team = menu_action == MenuAction::CommanderRed ? 0 :
-                                               menu_action == MenuAction::CommanderBlue ? 1 : -1};
+                                               menu_action == MenuAction::CommanderBlue ? 1 : -1,
+                             .map_drawn_mask = mini_drawn};
 }
 
 void UpdateState(State &state) {

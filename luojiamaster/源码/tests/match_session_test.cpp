@@ -1,6 +1,7 @@
 #include "app/match_values.h"
 #include "app/cup_role_status.h"
 #include "app/ul_live_view.h"
+#include "app/ul_drawing.h"
 #include "app/trial_match.h"
 
 #include <charconv>
@@ -18,7 +19,7 @@ int ReadPositive(std::string_view value) {
 }
 
 // Loopback QA feeds these exact bytes to the standard MQTT subscriber.
-int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view event) {
+int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view event, const char *start_arg = nullptr) {
     if (event != "ul2027" && event != "uc2027") return 2;
     const int id = ReadPositive(id_arg);
     const int duration = ReadPositive(duration_arg);
@@ -26,7 +27,15 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
                          (event == "uc2027" && (id == 4 || id == 104));
     if (!allowed || duration == 0 || duration > 3600) return 2;
     const Competition competition = event == "uc2027" ? Competition::Uc2027 : Competition::Ul2027;
+    int start = 0;
+    if (start_arg) {
+        const std::string_view value = start_arg;
+        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), start);
+        const int length = competition == Competition::Ul2027 ? LeagueMatchTimeline::round_length : FullMatchTimeline::round_length;
+        if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() || start < 0 || start >= length) return 2;
+    }
     CupTrialSeat cup_seat;
+    UlTrialLoadout league_loadout;
     for (int second = 0; second < duration; ++second) {
         const auto emit = [&](const std::string &topic, const std::string &bytes) {
             static constexpr char hex[] = "0123456789abcdef";
@@ -34,7 +43,13 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
             for (unsigned char byte : bytes) std::cout << hex[byte >> 4] << hex[byte & 15];
             std::cout << '\n';
         };
-        if (competition == Competition::Uc2027) cup_seat.Tick(id, second, emit);
+        if (start_arg) {
+            const auto elapsed = std::chrono::seconds(start + second);
+            const auto media = competition == Competition::Ul2027 ? LeagueMatchTimeline::MediaTime(elapsed)
+                                                                   : FullMatchTimeline::MediaTime(elapsed);
+            std::cout << second << " @media " << std::chrono::duration_cast<std::chrono::seconds>(media).count() << '\n';
+            EmitSceneTick(competition, id, start + second, league_loadout, cup_seat, emit);
+        } else if (competition == Competition::Uc2027) cup_seat.Tick(id, second, emit);
         else EmitTrialMatch(competition, id, second, emit);
     }
     return std::cout ? 0 : 1;
@@ -44,11 +59,33 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
 int main(int argc, char **argv) {
     if ((argc == 4 || argc == 5) && std::string_view(argv[1]) == "--emit-fixture")
         return EmitFixture(argv[2], argv[3], argc == 5 ? argv[4] : "ul2027");
+    if (argc == 6 && std::string_view(argv[1]) == "--emit-scene")
+        return EmitFixture(argv[2], argv[3], argv[4], argv[5]);
     if (argc != 1) return 2;
     int failures = 0;
     auto check = [&](bool result, const char *name) {
         if (!result) { ++failures; std::cerr << name << " failed\n"; }
     };
+    {
+        using namespace ul_drawing;
+        constexpr ImVec2 pixels{1060, 723};
+        for (const ImVec2 viewport : {ImVec2{254,174}, ImVec2{1280,720}, ImVec2{1920,1080}, ImVec2{3440,1440}}) {
+            const Rect field = Fit({0,0}, viewport, LeagueMapAspect(pixels));
+            const float w = field.b.x - field.a.x, h = field.b.y - field.a.y;
+            check(w > 0 && h > 0 && std::abs(w / h - 1060.f / 723.f) < .0001f &&
+                  field.a.x >= -.01f && field.a.y >= -.01f &&
+                  field.b.x <= viewport.x + .01f && field.b.y <= viewport.y + .01f, "3V3 whole map fits without stretching");
+            for (const auto& site : league_landmarks) {
+                const auto red = LeagueMapPoint(field, site.uv, false), blue = LeagueMapPoint(field, site.uv, true);
+                check(std::abs(red.x + blue.x - field.a.x - field.b.x) < .001f &&
+                      std::abs(red.y + blue.y - field.a.y - field.b.y) < .001f, "3V3 labels follow 180-degree rotation");
+            }
+            check(LeagueMapPoint(field, league_landmarks.front().uv, false).x < viewport.x * .5f &&
+                  LeagueMapPoint(field, league_landmarks.back().uv, true).x < viewport.x * .5f,
+                  "3V3 home high ground is left on either side");
+        }
+        check(LeagueMapAspect({0,0}) == LeagueMapAspect(pixels), "3V3 missing map reserves same aspect");
+    }
     {
         using namespace std::chrono;
         const auto prior = steady_clock::time_point{};
@@ -471,6 +508,139 @@ int main(int argc, char **argv) {
         check(revival.has_is_pending_respawn() && revival.is_pending_respawn() &&
               !ref.Receive("AssemblyCommand", operation.SerializeAsString()), "different seat has independent status");
     }
-    if (!failures) std::cout << "UL and legacy fixtures passed. UC 2027: six seats, scoreboard, chassis, tech levels, assembly, menu phases, referee sync and round reset passed\n";
+    {
+        for (bool scene : {false, true}) {
+            State session{};
+            session.competition = Competition::Uc2027;
+            session.match_scene = scene;
+            session.robot_static_status.emplace().set_robot_id(3);
+            for (unsigned round = 1; round <= 3; ++round) {
+                GameStatus clock;
+                clock.set_current_round(round);
+                ApplyMatchClock(session, std::move(clock));
+                check(session.match_scene == scene && session.round_generation == round - 1 &&
+                      session.robot_static_status->robot_id() == 3 && !session.robot_dynamic_status,
+                      "round reset keeps test source and identity while clearing previous health");
+                session.robot_dynamic_status.emplace().set_current_health(73);
+            }
+        }
+    }
+    {
+        using Full = FullMatchTimeline;
+        for (int seat : {1,3,4,101,103,104}) {
+            CupTrialSeat ref;
+            int site_events = 0;
+            for (int second=0; second<Full::round_length*3; ++second) {
+                const auto t = Full::At(std::chrono::seconds(second));
+                GameStatus clock;
+                GlobalUnitStatus units;
+                RobotDynamicStatus body;
+                GlobalLogisticsStatus logistics;
+                RobotRespawnStatus respawn;
+                ref.Tick(seat,second,[&](const std::string &topic,const std::string &bytes) {
+                    if (topic == "GameStatus") check(clock.ParseFromString(bytes),"full clock");
+                    if (topic == "GlobalUnitStatus") check(units.ParseFromString(bytes),"full board");
+                    if (topic == "RobotDynamicStatus") check(body.ParseFromString(bytes),"full health");
+                    if (topic == "GlobalLogisticsStatus") check(logistics.ParseFromString(bytes),"full logistics");
+                    if (topic == "RobotRespawnStatus") check(respawn.ParseFromString(bytes),"full revival");
+                    if (topic == "Event") {
+                        ++site_events;
+                        Event event;
+                        check(event.ParseFromString(bytes) && (event.event_id()==7 || event.event_id()==8)
+                              && Full::Landmark(std::chrono::seconds(second)),"field event synchronized to map");
+                    }
+                },true);
+                const int slot = seat%100 == 1 ? 0 : seat%100 == 3 ? 1 : 2;
+                check(clock.current_stage()==static_cast<unsigned>(t.stage) && clock.is_paused()==t.paused &&
+                      units.robot_health_size()==8 && units.robot_health(slot)==body.current_health(),
+                      "full clock, seat health and scoreboard agree");
+                const bool damaged = (seat==3 && t.playing_seconds>=55 && t.playing_seconds<340) ||
+                                     (seat==104 && t.playing_seconds>=230);
+                check(logistics.remaining_economy()==1000 && logistics.has_tech_level() &&
+                      logistics.tech_level()==unsigned(seat<100 && t.playing_seconds>=150) &&
+                      body.has_can_remote_heal() && body.can_remote_heal()==(damaged && t.stage==4 && !t.paused) &&
+                      respawn.has_is_pending_respawn() && !respawn.is_pending_respawn(),
+                      "late and full seats see known logistics, heal permission and revival state");
+                if (t.stage==5) {
+                    const bool red = t.round_index!=1;
+                    const bool own_wins = (seat<100) == red;
+                    check(clock.game_result()==(red?1u:2u) && clock.end_reason()==2 &&
+                          (units.total_cp_ally()>units.total_cp_enemy())==own_wins &&
+                          clock.red_score() == (t.round_index==2 ? 2u : 1u) &&
+                          clock.blue_score() == (t.round_index==0 ? 0u : 1u),
+                          "series results follow accumulated points");
+                }
+            }
+            check(site_events==18,"six territory changes per round");
+        }
+        std::cout << "PASS six seats across three 630s local rounds: event, clock, health, points and series score\n";
+    }
+    {
+        using League = LeagueMatchTimeline;
+        using namespace std::chrono_literals;
+        check(League::At(180s).countdown == 15 && League::At(195s).countdown == 5 &&
+              League::At(200s).countdown == 300 && League::At(320s).paused &&
+              League::MediaTime(324950ms) == 120s && League::MediaTime(325050ms) == 120050ms &&
+              League::At(505s).stage == 5 && League::MediaTime(509s) == 300s &&
+              League::At(510s).round_index == 1 && FullMatchTimeline::At(510s).stage == 4,
+              "league and cup media clocks use independent durations");
+        for (int seat : League::camera_seats) {
+            UlTrialLoadout league;
+            CupTrialSeat cup;
+            int deaths = 0;
+            for (int second = 0; second <= League::round_length * 2; ++second) {
+                const auto time = League::At(std::chrono::seconds(second));
+                GameStatus clock;
+                GlobalUnitStatus units;
+                RobotStaticStatus identity;
+                RobotDynamicStatus body;
+                EmitSceneTick(Competition::Ul2027, seat, second, league, cup,
+                    [&](const std::string &topic, const std::string &bytes) {
+                        if (topic == "GameStatus") check(clock.ParseFromString(bytes), "league timer");
+                        if (topic == "GlobalUnitStatus") check(units.ParseFromString(bytes), "league score");
+                        if (topic == "RobotStaticStatus") check(identity.ParseFromString(bytes), "league identity");
+                        if (topic == "RobotDynamicStatus") check(body.ParseFromString(bytes), "league health");
+                        if (topic == "Event") {
+                            ++deaths;
+                            Event event;
+                            check(event.ParseFromString(bytes) && event.event_id() == 1 &&
+                                  event.param() == "103,3" && time.playing_seconds == League::eliminated,
+                                  "league death cue matches the scene");
+                        }
+                    });
+                const int played = static_cast<int>(time.playing_seconds);
+                const int blue_hp = played < 58 ? 350 : played < 180 ? 150 : played < 185 ? 0 : 70;
+                const bool blue = seat >= 100;
+                const int red_points = 600 - std::clamp(played - 90, 0, 36);
+                const int blue_points = 600 - std::clamp(played - 30, 0, 30) - (played >= 180 ? 10 : 0);
+                const auto own = seat % 100 == 1 ? 0 : 1;
+                check(units.robot_health_size() == 8 && units.robot_health(own) == body.current_health() &&
+                      identity.robot_id() == unsigned(seat) && units.robot_health(blue ? 1 : 5) == unsigned(blue_hp) &&
+                      units.robot_health(2) == 0 && units.robot_health(6) == 0 &&
+                      units.robot_health(3) == 400 && units.robot_health(7) == 400, "league roles, death and revival");
+                check(clock.current_stage() == unsigned(time.stage) && clock.is_paused() == time.paused &&
+                      clock.stage_countdown_sec() == time.countdown && clock.total_rounds() == 2 &&
+                      !units.has_base_health() && !units.has_outpost_health() &&
+                      units.total_cp_ally() == unsigned(blue ? blue_points : red_points) &&
+                      units.total_cp_enemy() == unsigned(blue ? red_points : blue_points), "league own/opponent control points");
+                if (time.stage == 5) check(clock.game_result() == 1 && clock.end_reason() == 2 &&
+                                           red_points == 564 && blue_points == 560, "league time-limit final result");
+            }
+            check(deaths == 2, "one league elimination per full round");
+        }
+        UlTrialLoadout selection;
+        RobotPerformanceSelectionCommand choose;
+        choose.set_chassis(2);
+        selection.AdvanceFull(103, 197);
+        check(selection.Reply("RobotPerformanceSelectionCommand", choose.SerializeAsString()).has_value() &&
+              selection.chassis == 2, "league countdown allows selecting power chassis");
+        selection.AdvanceFull(103, 200);
+        choose.set_chassis(1);
+        selection.Reply("RobotPerformanceSelectionCommand", choose.SerializeAsString());
+        check(selection.chassis == 2 && League::Health(103, 300, 185) == 60, "league locks selected chassis and revives at 20 percent");
+        selection.AdvanceFull(103, 510);
+        check(selection.chassis == 1 && !selection.locked, "league next round resets selection");
+    }
+    if (!failures) std::cout << "UL full scene: four seats, two 510-second rounds, scoring, pause and revival passed. UL and legacy fixtures passed. UC 2027: six seats, scoreboard, chassis, tech levels, assembly, menu phases, referee sync and round reset passed\n";
     return failures ? 1 : 0;
 }

@@ -89,7 +89,12 @@ bool RunCupReplayCases() {
             recordings.count = 2;
             if (ReplaySlotFor(recordings, ids[0]) != 1 || ReplaySlotFor(recordings, color + role) != -1)
                 return false;
-            replay.Reset(color + role, start);
+            replay.Reset(color + role, start, nullptr, false);
+            if (replay.Local() || !replay.Visible(start + 12s).empty() || replay.Landmark(start + 12s))
+                return false;
+            replay.TogglePosition(ids[0], start + 5s);
+            if (replay.PositionPaused(ids[0])) return false;
+            replay.Reset(color + role, start, nullptr, true);
             if (!replay.Visible(start).empty()) return false;
             const auto now = start + 1s;
             if (replay.Visible(now).size() != 8) return false;
@@ -111,6 +116,33 @@ bool RunCupReplayCases() {
             if (resumed.size() != 8 || lookup(resumed,paused) == resumed.end()) return false;
         }
     }
+    const auto full = RoboGo::app::MatchSceneRoute::FullMatch();
+    const auto crossing = start + 212s;
+    replay.Reset(3, start, &full, true);
+    const auto find_red4 = [](const auto rows) {
+        return std::find_if(rows.begin(), rows.end(),
+                [](const auto& m) { return m.team == 0 && m.number == 4; });
+    };
+    auto rows = replay.Visible(crossing);
+    auto red4 = find_red4(rows);
+    if (red4 == rows.end()) return false;
+    const auto snapshot = *red4;
+    replay.TogglePosition(4, crossing);
+    rows = replay.Visible(crossing + 3s);
+    red4 = find_red4(rows);
+    if (red4 == rows.end() || red4->u != snapshot.u || red4->v != snapshot.v || red4->age_seconds != 3)
+        return false;
+    rows = replay.Visible(crossing + 10s);
+    if (rows.size() != 7 || find_red4(rows) != rows.end()) return false;
+    replay.TogglePosition(4, crossing + 11s);
+    rows = replay.Visible(crossing + 11s);
+    if (rows.size() != 8 || find_red4(rows) == rows.end() || find_red4(rows)->age_seconds != 0) return false;
+    replay.TogglePosition(4, crossing + 12s);
+    replay.Reset(104, start + 630s, &full, true);
+    if (replay.PositionPaused(4) || replay.Visible(start + 630s).size() != 8) return false;
+    replay.Reset(104, start, &full, false);
+    if (replay.Local() || replay.Full() || !replay.Visible(crossing).empty() || replay.Landmark(crossing))
+        return false;
     for (const auto point : {ImVec2{.1f,.7f}, ImVec2{.71f,.23f}}) {
         const auto red = CupMapReplay::FigureUV(point.x, point.y, true, false);
         const auto blue = CupMapReplay::FigureUV(point.x, point.y, true, true);

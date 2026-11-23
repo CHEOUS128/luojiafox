@@ -382,7 +382,7 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
 void ResetCamera() { camera={}; drag={}; pending_focus={}; }
 const char* Status() { return status.c_str(); }
 Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark_seconds,
-          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card) {
+          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue) {
     if (canvas) *canvas={};
     if (size.x<1 || size.y<1) return Mode::Unavailable;
     const auto pos=ImGui::GetCursorScreenPos();
@@ -414,6 +414,16 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
                 if (canvas && canvas->label_count<static_cast<int>(canvas->labels.size()))
                     canvas->labels[canvas->label_count++]={label.lo,label.hi,piece.lo,piece.hi};
             });
+        if (cue) {
+            const auto pt = project(cue->u, cue->v, 0.f);
+            const auto gold = IM_COL32(255,207,87,245);
+            const float radius = ImGui::GetFontSize() * .55f;
+            list->AddCircle(pt, radius, gold, 24, 2.f);
+            const ImVec2 at(pt.x + radius, pt.y - ImGui::GetFontSize());
+            const ImVec2 text_size = ImGui::CalcTextSize(cue->label);
+            list->AddRectFilled(at, ImVec2(at.x + text_size.x, at.y + text_size.y), IM_COL32(18,20,23,210), 2.f);
+            list->AddText(at, gold, cue->label);
+        }
         if (!canvas) return;
         constexpr std::array<int,3> seats{1,3,4};
         for (const auto& marker:markers) {
@@ -451,7 +461,7 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
         std::copy_n(markers.begin(),view.num_pieces,view.pieces.begin());
         list->AddCallback(Render,nullptr);
         list->AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState,nullptr);
-        if (shown==requested && !markers.empty()) {
+        if (shown==requested && (!markers.empty() || cue)) {
             draw_badges([&](float u,float v,float y) {
                 const auto p=nav.Project(size.x,size.y,false,{(u-.5f)*28.f,y,(v-.5f)*15.f});
                 return ImVec2(pos.x+p.x,pos.y+p.y);

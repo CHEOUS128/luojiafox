@@ -6,7 +6,7 @@
 
 第一次只想试画面的队员可以从下面第 2 节开始。已经装好、想按本节点验收的队员看[换一台电脑怎么试](2027开发路线.md#下一步先让新队员在另一台电脑独立用起来)。
 
-首页已有三个赛事。2027 超级对抗赛的指挥席目前可在一台 Windows 电脑本地测试；两份三维地图为可选文件。正式指挥手登录、四机指挥席及双屏列在[已实现与待实现的路线](2027开发路线.md)。
+首页已有三个赛事。2027 超级对抗赛的指挥席目前可在一台 Windows 电脑本地测试；两份三维地图为可选文件。正式指挥手登录、四机联调进度见[开发路线](2027开发路线.md)。重装与指挥手双屏计划先在 Windows 实接两台显示器验收，再到 Linux 比赛机复验。[双屏验收安排](2027开发路线.md#windows-dual-display)
 
 ## 1 先确定你需要部署到哪一步
 
@@ -56,6 +56,8 @@ git -C $rmRepo pull --ff-only
 | 新电脑要看什么 | 带哪些文件 | 打开后的效果 |
 | --- | --- | --- |
 | 操作手比赛界面、指挥席二维地图和三路录像 | 下载后从可写目录运行 `程序/luojiamaster.exe` | 录像、中文字体和二维底图都在 EXE 里。刚从 GitHub 解压就可以选「本地测试」 |
+| 六机位完整场馆赛程 | 复制 EXE，并保留同级 `测试素材/场馆仿真/2027超级对抗赛/完整赛程/` 整个目录，含清单和六份岗位录像 | 选「2027 超级对抗赛 → 本地测试」，先选起点，再点「场馆回放」。操作手可看本车和两个队友。指挥手看三位队友，想用三维地图时也带上 `arena/`。 |
+| 联盟赛四席场馆回放 | 复制 EXE，一并带上同级 `测试素材/场馆仿真/2027高校联盟赛/完整赛程/` 内的清单和四份录像 | 选「2027 高校联盟赛 → 本地测试」，选起点，点「场馆回放」。红蓝两方各可选重装或步兵，H 换本车镜头，L 看另一位队友。 |
 | 指挥席三维场馆 | 从队内已有场馆包的电脑复制 `程序/arena/` 到新电脑 EXE 旁，同目录保留模型来源说明 | `light.mesh` 对应精简三维，`detailed.mesh` 对应精细三维。缺少所选模型时显示二维，三路录像按选中的布局继续播放 |
 
 三维场馆文件由队内保管，GitHub 下载包只包含生成工具和来源说明。本机日志和队友专线设置在各自电脑生成。更新后可在 PowerShell 核对手里的 EXE，输出应和[客户端版本表](../README.md#当前版本和验证范围)一致。在仓库根目录运行：
@@ -63,6 +65,41 @@ git -C $rmRepo pull --ff-only
 ```powershell
 (Get-FileHash -LiteralPath '.\luojiamaster\程序\luojiamaster.exe' -Algorithm MD5).Hash
 ```
+
+
+
+<details><summary>维护时重新制作两个赛项的录像与底图</summary>
+
+在 Visual Studio 2022 的 x64 开发者 PowerShell 进入 `luojiamaster` 目录，准备好 Python、NumPy 及支持 H.264/H.265 的 FFmpeg。清单生成后，把「完整赛程」整个目录复制到程序的对应素材目录。每个岗位有 421 秒素材，包含 420 秒正赛和结算使用的定点镜头，广角 640×360，窄视角 192×108，均为 20 帧/秒。
+
+```powershell
+$sceneSrc = (Resolve-Path '.\工具\内部\场馆仿真').Path
+$ff = (Resolve-Path '..\compression-war\ffmpeg.exe').Path
+$tmpScene = New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'luojiamaster-scene')
+$include = (Resolve-Path '.\源码\src').Path
+Push-Location -LiteralPath $tmpScene.FullName
+try {
+    cl /nologo /EHsc /O2 /utf-8 /std:c++17 "$sceneSrc\render_scene.cpp" /Fe:render_scene.exe
+    if ($LASTEXITCODE -ne 0) { throw '场馆录像制作程序编译失败' }
+    cl /nologo /EHsc /O2 /utf-8 /std:c++20 "/I$include" "$sceneSrc\export_full_tracks.cpp" /Fe:export_full_tracks.exe
+    if ($LASTEXITCODE -ne 0) { throw '轨迹导出工具编译失败' }
+    .\export_full_tracks.exe | Set-Content -LiteralPath .\tracks.csv -Encoding ascii
+    if ($LASTEXITCODE -ne 0) { throw '导出轨迹失败' }
+} finally { Pop-Location }
+py -3 "$sceneSrc\prepare_full_match.py" --mesh '.\程序\arena\light.mesh' --ffmpeg $ff --renderer "$tmpScene\render_scene.exe" --tracks "$tmpScene\tracks.csv" --work "$tmpScene\六机位制作" --output "$tmpScene\完整赛程"
+```
+
+**联盟赛四个镜头。** 场地使用 `rmul2027-3v3/full-map.glb`，制作脚本会先核对模型校验值。下载转换包中的对应文件，放在临时制作目录，按照上面的命令生成渲染器后运行下行。生成的四份录像和清单一并放到 EXE 旁的 `测试素材/场馆仿真/2027高校联盟赛/完整赛程/`。[官方模型公告](https://bbs.robomaster.com/article/1970956) · [转换包](https://github.com/hxyulin/rm-map-tools/releases/tag/rm2027-assets-20261015)
+
+```powershell
+py -3 "$sceneSrc\prepare_league_match.py" --glb "$tmpScene\full-map.glb" --ffmpeg $ff --renderer "$tmpScene\render_scene.exe" --work "$tmpScene\联盟赛制作" --output "$tmpScene\联盟赛成品"
+```
+
+**联盟赛二维图。** 源图为 2027 联盟赛规则 V1.0.0 印刷页 22 图 3-1。使用 Poppler 的 `pdfimages -f 23 -l 23 -j 规则.pdf ul` 提取 `ul-002.jpg`，按像素框 `(86,31,1146,754)` 裁掉外部白边，得到 1060×723 的 `源码/resources/rmul-2027-3v3-base.png`。原始红方在左上。蓝方用同一张图转半圈，名字由客户端单独绘制，保持朝上。
+
+超级对抗赛维护者改了路线或模型时，在生成的任一岗位工作目录中运行 `export_full_tracks.exe --floor`，将其 ASCII 输出保存为源码 `src/app/full_match_floor.h` 并重编客户端。三维棋子因此和录制镜头共用同一处坡面高度。
+
+</details>
 
 <details><summary>维护时如何从原模型重新制作地图包</summary>
 
@@ -99,7 +136,7 @@ luojiamaster/
 ### 2.3 先做无车检查
 
 1. **看 3V3 比赛画面。** 选「2027 高校联盟赛 → 本地测试 → 红方步兵 3 号 → 开始测试」，按 F11。应该同时看见本车主副视频、控制度条、六根血条和联盟赛地图。按 H 换主视角，再按 M 打开大地图。按 Esc 应直接回到刚才的视角。再按 L 看队友、按 L 返回。换蓝方后，大地图应和右下角小图同向。
-2. **看 7V7 操作手。** 选「2027 超级对抗赛 → 本地测试 → 蓝方步兵 3 → 开始测试」，按 F11。看顶栏的比分和血量，本地登录后约第 41 秒红蓝基地应分别为 9800、9250，R/B 两座前哨站分别为 870、640。按 M，分别点蓝 1 和蓝 4 的随车录像，再按 Esc 回到本车。正式入口的 M 大图可看静态场馆。
+2. **看 7V7 操作手。** 选「2027 超级对抗赛 → 本地测试 → 蓝方步兵 3 → 开始测试」，按 F11。看顶栏的比分和血量，本地登录后约第 41 秒红蓝基地应分别为 9800、9250，R/B 两座前哨站分别为 870、640。按 M，分别点蓝 1 和蓝 4 的随车录像，再按 Esc 回到本车。正式入口的 M 大图可看场馆及队友视频。现场位置接入前，视频在下方等待对应车号。
 3. **看 7V7 指挥席。** 选「2027 超级对抗赛 → 本地测试 → 指挥手 → 开始测试」，按 F11。看顶栏的局数、倒计时和比分，再点击地图上的三路随车录像。点一路放大，点另一路切换，再点缩回。顶部选「左右分栏」可恢复原布局。地图上左键挪、右键转、滚轮放大。
 4. **检查缺模型时的显示。** 只有 EXE 的新电脑，左边应有二维底图、样例位置和模型提示；二维可平移、缩放。需要三维时补齐对应的模型后重开程序。现有参考车实测选择「2026 超级对抗赛 → 正式登录」。
 

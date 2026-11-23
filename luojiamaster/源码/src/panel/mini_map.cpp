@@ -3,68 +3,75 @@
 #include "hud_text.h"
 #include "app/ul_drawing.h"
 #include "keyboard_mouse_state_manager.h"
+#include "net/teammate_link.h"
 
 void ShowAllianceVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue) {
     if (ImGui::Begin("AllianceVenueMap", nullptr, ImGuiWindowFlags_NoDecoration |
                      ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_NoBackground)) {
         hud::Label(blue ? "联盟赛地图 · 蓝方  [M]" : "联盟赛地图 · 红方  [M]");
-        RoboGo::app::ul_drawing::Map({texture, size}, std::max(1.f, ImGui::GetContentRegionAvail().y), blue, false);
+        using namespace RoboGo::app::ul_drawing;
+        Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Terrain);
     }
     ImGui::End();
 }
 
 void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial) {
+    using namespace RoboGo::app::ul_drawing;
     const auto *viewport = ImGui::GetMainViewport();
     const float base = ImGui::GetFontSize();
-    const float requested = 2.f * std::floor(std::min(viewport->WorkSize.x / 85.f, viewport->WorkSize.y / 50.f) / 2.f);
+    const float requested = 2.f * std::floor(std::min(viewport->WorkSize.x / 96.f, viewport->WorkSize.y / 55.f) / 2.f);
     const float font = std::clamp(requested, base, std::max(36.f, base));
     ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * font / base);
-    const float pad = ImGui::GetFontSize() * .72f;
-    const char *title = blue ? "联盟赛地图 · 蓝方" : "联盟赛地图 · 红方";
-    const char *hint = "M / Esc 收起";
-    const float max_height = std::max(1.f, viewport->WorkSize.y * .86f);
-    const float max_width = std::max(1.f, viewport->WorkSize.x * .90f);
-    const float header_width = ImGui::CalcTextSize(title).x + ImGui::CalcTextSize(hint).x
-                             + (local_trial ? ImGui::CalcTextSize("本地测试").x + pad : 0.f) + pad * 3.f;
-    const float header = ImGui::GetTextLineHeightWithSpacing() * (header_width > max_width ? 2.f : 1.f);
-    // The same 1200 x 800 figure fills both map views. Fit the panel around the figure
-    // so an ultrawide screen leaves the video visible on either side.
-    const float map_width = std::max(1.f, std::min(max_width - 2.f * pad,
-                                                (max_height - 2.f * pad - header) * 1.5f));
-    const ImVec2 panel{map_width + 2.f * pad, map_width / 1.5f + 2.f * pad + header};
-    const ImVec2 center{viewport->WorkPos.x + viewport->WorkSize.x * .5f,
-                        viewport->WorkPos.y + viewport->WorkSize.y * .5f};
-    ImGui::SetNextWindowPos(center, ImGuiCond_Always, {.5f,.5f});
-    ImGui::SetNextWindowSize(panel, ImGuiCond_Always);
+    const float pad = ImGui::GetFontSize() * .7f;
+    ImGui::SetNextWindowPos(viewport->WorkPos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(viewport->WorkSize, ImGuiCond_Always);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {pad,pad});
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, pad * .45f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(.065f,.095f,.11f,.96f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(.049f,.074f,.088f,1.f));
     if (ImGui::Begin("AllianceExpandedMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings)) {
-        ImGui::TextUnformatted(title);
+        ImGui::Text("2027 高校联盟赛 · %s方", blue ? "蓝" : "红");
         if (local_trial) {
-            ImGui::SameLine(0.f,pad);
+            ImGui::SameLine(0.f, pad);
             ImGui::TextDisabled("本地测试");
         }
-        const float hint_width = ImGui::CalcTextSize(hint).x;
-        if (ImGui::GetItemRectMax().x + pad + hint_width <= ImGui::GetWindowPos().x + panel.x - pad)
-            ImGui::SameLine(panel.x - pad - hint_width);
+        const char *hint = "M / Esc 收起";
+        const float x = ImGui::GetWindowWidth() - pad - ImGui::CalcTextSize(hint).x;
+        if (ImGui::GetItemRectMax().x + pad <= ImGui::GetWindowPos().x + x) ImGui::SameLine(x);
         ImGui::TextDisabled("%s", hint);
-        RoboGo::app::ul_drawing::Map({texture,size}, std::max(1.f, ImGui::GetContentRegionAvail().y), blue, false);
+        ImGui::Separator();
+        Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Named);
     }
     ImGui::End();
     ImGui::PopStyleColor();
-    ImGui::PopStyleVar(2);
+    ImGui::PopStyleVar();
     ImGui::PopFont();
 }
 
-void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay) {
+void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay,
+                     const TeammateViewState* peers, float cards_height, unsigned* drawn) {
     if (ImGui::Begin("CupVenueMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground)) {
         const char *label = !team_known ? "超级对抗赛地图" : blue ? "场馆 · 蓝方  [M]" : "场馆 · 红方  [M]";
         hud::Label(label);
-        if (local_replay) { ImGui::SameLine(); ImGui::TextDisabled("位置：本地样例"); }
+        if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled(local_replay->Full() ? "场馆仿真" : "位置：本地样例"); }
+        if (peers && cards_height > 0.f && local_replay) {
+            const auto ids = CupMapReplay::PeerSeats(local_replay->seat);
+            const auto top = ImGui::GetCursorScreenPos();
+            const float gap = ImGui::GetStyle().ItemSpacing.x;
+            const float width = (ImGui::GetContentRegionAvail().x-gap)*.5f;
+            for (int i=0; i<2; ++i) {
+                const int slot = ReplaySlotFor(*peers,ids[i]);
+                TeammatePeerView waiting{};
+                waiting.label = RoboGo::net::TeamSeatName(RoboGo::app::Competition::Uc2027,ids[i]);
+                const auto& peer = slot >= 0 ? peers->peers[slot] : waiting;
+                const float x = top.x + i*(width+gap);
+                if (DrawTeammateTile(ImGui::GetWindowDrawList(),peer,
+                        {{x,top.y},{x+width,top.y+cards_height}},1.f,false) && drawn && slot >= 0)
+                    *drawn |= 1u << slot;
+            }
+            ImGui::Dummy({1.f,cards_height});
+        }
         const ImVec2 p = ImGui::GetCursorScreenPos();
         const ImVec2 area = ImGui::GetContentRegionAvail();
         if (texture.GetTexID() == ImTextureID_Invalid || size.x <= 0.f || size.y <= 0.f) {
@@ -74,7 +81,7 @@ void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool t
             const ImVec2 uv0 = blue ? ImVec2(1, 1) : ImVec2(0, 0);
             const ImVec2 uv1 = blue ? ImVec2(0, 0) : ImVec2(1, 1);
             ImGui::GetWindowDrawList()->AddImage(texture, box.a, box.b, uv0, uv1);
-            if (local_replay) DrawCupReplayMini(*local_replay,{box.a,box.b},true);
+            if (local_replay && local_replay->Local()) DrawCupReplayMini(*local_replay,{box.a,box.b},true);
         }
     }
     ImGui::End();
@@ -215,7 +222,8 @@ void ShowMiniMap(const State &state,
             ? std::array<uint32_t, 12>{101, 102, 103, 104, 106, 107, 1, 2, 3, 4, 6, 7}  // 红方视角：对方蓝方在前，己方红方在后
             : std::array<uint32_t, 12>{1, 2, 3, 4, 6, 7, 101, 102, 103, 104, 106, 107}; // 蓝方视角：对方红方在前，己方蓝方在后
 
-        for (int i = 0; i < radar_info.robots_info_size(); ++i) {
+        const int robot_count = std::min(radar_info.robots_info_size(), static_cast<int>(robot_ids.size()));
+        for (int i = 0; i < robot_count; ++i) {
             const auto &robot_info = radar_info.robots_info(i);
             uint32_t robot_id = robot_ids[i];
 

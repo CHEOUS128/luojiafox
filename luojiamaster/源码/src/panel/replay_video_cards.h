@@ -10,7 +10,7 @@ struct RecordingSlot {
     int source = -1;
 };
 
-// Used by the two local replay screens. 'source' is the decoder's slot;
+// Shared by the operator map and local commander. 'source' is the decoder slot;
 // the array order is the card's stable position within the selected seat.
 inline void DrawRecordingCards(Layout &layout, int focused, std::array<float,3> &zoom,
         const RecordingSlot *slots, int count, const RoboGo::arena::ReplayCanvas &canvas,

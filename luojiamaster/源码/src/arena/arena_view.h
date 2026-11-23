@@ -23,9 +23,10 @@ struct ReplayCanvas {
     int label_count{};
     bool map_dragging{};
 };
+struct MapCue { float u, v; const char* label; };
 Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark_seconds = -1,
           const std::vector<ReplayMarker>& markers = {}, ReplayCanvas* canvas = nullptr,
-          int replay_team = 0, bool pointer_on_card = false);
+          int replay_team = 0, bool pointer_on_card = false, const MapCue* cue = nullptr);
 void ResetCamera();
 const char* Status();
 }

@@ -2,6 +2,8 @@
 
 #include "app/application_types.h"
 #include "app/cup_role_status.h"
+#include "app/full_match_timeline.h"
+#include "app/league_match_timeline.h"
 
 namespace RoboGo::app {
 
@@ -17,13 +19,22 @@ struct UlTrialLoadout {
     int robot = 0, round = -1, chassis = 0;
     bool locked = true;
 
-    void Advance(int id, int second) {
-        if (id != robot || second / kTrialRoundSeconds != round) {
+    void SetPhase(int id, int next_round, bool after_selection, int preset) {
+        if (id != robot || next_round != round) {
             robot = id;
-            round = second / kTrialRoundSeconds;
-            chassis = DefaultUlChassis(id);
+            round = next_round;
+            chassis = preset;
         }
-        locked = second % kTrialRoundSeconds >= 3;
+        locked = after_selection;
+    }
+
+    void Advance(int id, int second) {
+        SetPhase(id, second / kTrialRoundSeconds, second % kTrialRoundSeconds >= 3, DefaultUlChassis(id));
+    }
+
+    void AdvanceFull(int id, int second) {
+        const auto time = LeagueMatchTimeline::At(std::chrono::seconds(second));
+        SetPhase(id, static_cast<int>(time.round_index), time.stage >= 4, 1);
     }
 
     std::optional<std::string> Reply(const std::string &topic, const std::string &payload) {
@@ -147,6 +158,19 @@ inline int UlTrialBlueControl(int tick) {
     return 600 - zone_loss - (tick >= 19 ? 10 : 0);
 }
 
+inline void EmitLeagueModules(bool rfid_connected, const TrialMessageSink &emit) {
+    RobotModuleStatus modules;
+    modules.set_power_manager(1);
+    modules.set_rfid(rfid_connected ? 1 : 0);
+    modules.set_light_strip(1);
+    modules.set_uwb(1);
+    modules.set_armor(1);
+    modules.set_video_transmission(1);
+    modules.set_capacitor(1);
+    modules.set_main_controller(1);
+    emit("RobotModuleStatus", modules.SerializeAsString());
+}
+
 // Passive fixtures for the UL desk. The 2027 protocol reserves dynamic field 4
 // and reuses module field 11. Neither legacy field is supplied here.
 inline void EmitUlHudSample(int id, int tick, int chassis, const TrialMessageSink &emit) {
@@ -161,16 +185,7 @@ inline void EmitUlHudSample(int id, int tick, int chassis, const TrialMessageSin
     body.set_remaining_ammo(100);
     emit("RobotDynamicStatus", body.SerializeAsString());
 
-    RobotModuleStatus modules;
-    modules.set_power_manager(1);
-    modules.set_rfid(tick >= 14 && tick < 18 ? 0 : 1);
-    modules.set_light_strip(1);
-    modules.set_uwb(1);
-    modules.set_armor(1);
-    modules.set_video_transmission(1);
-    modules.set_capacitor(1);
-    modules.set_main_controller(1);
-    emit("RobotModuleStatus", modules.SerializeAsString());
+    EmitLeagueModules(!(tick >= 14 && tick < 18), emit);
 
     if (tick == 19) {
         Event notice;
@@ -269,6 +284,169 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
     }
 }
 
+// A 3V3 group-stage fixture. Absolute playing time is also used by the four
+// camera recordings, so joining at a chapter gives the same public readings.
+inline void EmitLeagueMatchSeat(int seat, int second, int chassis, const TrialMessageSink &emit) {
+    using Story = LeagueMatchTimeline;
+    const auto time = Story::At(std::chrono::seconds(second));
+    const int played = static_cast<int>(time.playing_seconds);
+    const bool blue = seat >= 100;
+    const int round = static_cast<int>(time.round_index % 2) + 1;
+    const bool settled = time.stage == 5;
+    const int red_control = Story::Control(false, played);
+    const int blue_control = Story::Control(true, played);
+    const auto max_hp = [seat,chassis](int id) {
+        switch (id % 100) {
+            case 1: return 100;  // No module installation in this recording.
+            case 3: return id == seat && chassis == 2 ? 300 : 350;
+            case 7: return 400;
+            default: return 0;  // Unused fourth operator's slot in the protocol.
+        }
+    };
+    const auto hp = [&](int id) { return Story::Health(id, max_hp(id), played); };
+    const auto result = [](int red, int blue) { return red > blue ? 1 : red < blue ? 2 : 0; };
+    const int last_result = result(Story::Control(false, Story::playing_length), Story::Control(true, Story::playing_length));
+    const int current_result = result(red_control, blue_control);
+    GameStatus clock;
+    clock.set_current_round(round);
+    clock.set_total_rounds(2);
+    clock.set_current_stage(time.stage);
+    clock.set_stage_countdown_sec(time.countdown);
+    clock.set_is_paused(time.paused);
+    clock.set_red_score((round - 1) * (last_result == 1) + (settled && current_result == 1));
+    clock.set_blue_score((round - 1) * (last_result == 2) + (settled && current_result == 2));
+    clock.set_game_result(settled ? current_result : 255);
+    clock.set_end_reason(settled ? 2 : 255);
+    emit("GameStatus", clock.SerializeAsString());
+
+    RobotStaticStatus identity;
+    identity.set_robot_id(seat);
+    identity.set_connection_state(1);
+    identity.set_field_state(0);
+    identity.set_alive_state(hp(seat) ? 1 : 2);
+    identity.set_level(1);
+    identity.set_max_health(max_hp(seat));
+    if (seat % 100 == 3) identity.set_performance_system_chassis(chassis);
+    emit("RobotStaticStatus", identity.SerializeAsString());
+
+    GlobalUnitStatus units;
+    for (bool team : {blue, !blue}) {
+        for (int role : {1, 3, 4, 7}) units.add_robot_health(hp((team ? 100 : 0) + role));
+    }
+    units.set_total_cp_ally(blue ? blue_control : red_control);
+    units.set_total_cp_enemy(blue ? red_control : blue_control);
+    emit("GlobalUnitStatus", units.SerializeAsString());
+    RobotDynamicStatus body;
+    body.set_current_health(hp(seat));
+    emit("RobotDynamicStatus", body.SerializeAsString());
+    EmitLeagueModules(true, emit);
+    if (time.stage == 4 && !time.paused && played == Story::eliminated) {
+        Event notice;
+        notice.set_event_id(1);
+        notice.set_param("103,3");
+        emit("Event", notice.SerializeAsString());
+    }
+}
+
+// This authored, local scoreboard covers one best-of-three series. Each
+// sample is reconstructed from match time, including when joining mid-round.
+inline GameStatus CupFullMatchClock(int second) {
+    if (second < 0) return {};
+    const auto t = FullMatchTimeline::At(std::chrono::seconds(second));
+    const int round = static_cast<int>(t.round_index % 3) + 1;
+    const bool finished = t.stage == 5;
+    const bool red_wins = round != 2;
+    GameStatus clock;
+    clock.set_current_round(round);
+    clock.set_total_rounds(3);
+    clock.set_red_score((round > 1) + (finished && red_wins));
+    clock.set_blue_score((round > 2) + (finished && !red_wins));
+    clock.set_current_stage(t.stage);
+    clock.set_stage_countdown_sec(t.countdown);
+    clock.set_is_paused(t.paused);
+    clock.set_game_result(finished ? (red_wins ? 1 : 2) : 255);
+    clock.set_end_reason(finished ? 2 : 255);
+    return clock;
+}
+
+inline void EmitFullMatchPublic(int second, const TrialMessageSink &emit) {
+    if (second < 0) return;
+    emit("GameStatus", CupFullMatchClock(second).SerializeAsString());
+    const auto t = FullMatchTimeline::At(std::chrono::seconds(second));
+    if (t.stage != 4 || t.paused) return;
+    for (auto change : FullMatchTimeline::SiteChanges(t.round_index)) {
+        if (change.at != static_cast<int>(t.playing_seconds)) continue;
+        Event message;
+        message.set_event_id(change.event_id);
+        message.set_param(change.param);
+        emit("Event",message.SerializeAsString());
+    }
+}
+
+inline void EmitFullMatchSeat(int seat, int second, int chassis, const TrialMessageSink &emit) {
+    const auto t = FullMatchTimeline::At(std::chrono::seconds(second));
+    const int played = static_cast<int>(t.playing_seconds);
+    const bool blue = seat >= 100;
+    EmitFullMatchPublic(second,emit);
+    const auto health = [played](int id) {
+        if (id == 3 && played >= 55 && played < 340) return 73;
+        if (id == 104 && played >= 230) return 96;
+        return id % 100 == 1 ? 100 : id % 100 == 7 ? 300 : 200;
+    };
+    RobotStaticStatus identity;
+    identity.set_robot_id(seat);
+    identity.set_alive_state(1);
+    identity.set_level(1);
+    if (chassis && (seat % 100 == 3 || seat % 100 == 4)) identity.set_performance_system_chassis(chassis);
+    emit("RobotStaticStatus",identity.SerializeAsString());
+
+    GlobalUnitStatus units;
+    for (int side : {int(blue),int(!blue)}) {
+        for (int role : {1,3,4,7}) units.add_robot_health(health(side*100 + role));
+    }
+    units.set_base_health(10000);
+    units.set_enemy_base_health(10000);
+    units.set_outpost_health(1000);
+    units.set_enemy_outpost_health(1000);
+    // Each side holds its home base site until the scripted changes. Having
+    // both base sites earns 3 points per running second.
+    std::array<int,2> points{};
+    bool red_r = true, red_b = false;
+    int previous = 0;
+    const auto accrue = [&](int end) {
+        if (red_r == red_b) points[red_r ? 0 : 1] += (end-previous)*3;
+        previous = end;
+    };
+    for (auto change : FullMatchTimeline::SiteChanges(t.round_index)) {
+        if (change.at > played) break;
+        accrue(change.at);
+        const bool first = change.param[0] == '1';
+        if (change.event_id == 7) red_r = first;
+        else red_b = !first;
+    }
+    accrue(played);
+    units.set_total_cp_ally(points[blue]);
+    units.set_total_cp_enemy(points[!blue]);
+    emit("GlobalUnitStatus",units.SerializeAsString());
+    RobotDynamicStatus body;
+    body.set_current_health(health(seat));
+    const bool damaged = (seat == 3 && played >= 55 && played < 340) || (seat == 104 && played >= 230);
+    body.set_is_out_of_combat(damaged && t.stage == 4 && !t.paused);
+    body.set_can_remote_heal(body.is_out_of_combat());
+    emit("RobotDynamicStatus",body.SerializeAsString());
+    GlobalLogisticsStatus logistics;
+    // This fixture schedules one public red team upgrade and no purchase.
+    // A menu click continues to be recorded independently of these samples.
+    logistics.set_tech_level(!blue && played >= 150 ? 1 : 0);
+    logistics.set_remaining_economy(1000);
+    emit("GlobalLogisticsStatus",logistics.SerializeAsString());
+    RobotRespawnStatus revival;
+    revival.set_is_pending_respawn(false);
+    revival.set_can_free_respawn(false);
+    revival.set_can_pay_for_respawn(false);
+    emit("RobotRespawnStatus",revival.SerializeAsString());
+}
+
 class CupTrialSeat {
 public:
     bool Receive(const std::string &topic, const std::string &payload) {
@@ -281,24 +459,25 @@ public:
         return true;
     }
 
-    void Tick(int seat, int second, const TrialMessageSink &emit) {
+    void Tick(int seat, int second, const TrialMessageSink &emit, bool full_match = false) {
         if (second < 0 || seat <= 0) {
             *this = {};
             return;
         }
-        const int round = second / kCupTrialPeriod;
+        const int round = second / (full_match ? FullMatchTimeline::round_length : kCupTrialPeriod);
         if (seat_ != seat || round_ != round) {
             *this = {};
             seat_ = seat;
             round_ = round;
         }
-        const GameStatus clock = CupTrialClock(second);
+        const GameStatus clock = full_match ? CupFullMatchClock(second) : CupTrialClock(second);
         const auto stage = clock.current_stage();
         const bool infantry = seat == 3 || seat == 4 || seat == 103 || seat == 104;
         can_change_ = infantry && !clock.is_paused() && CupChassisStage(stage);
         if (pending_chassis_) chassis_ = *pending_chassis_;
         if (infantry && !chassis_ && stage >= 4) chassis_ = 1;
-        EmitTrialMatch(Competition::Uc2027, seat, CupTrialExcerptSecond(second), emit, chassis_, &clock);
+        if (full_match) EmitFullMatchSeat(seat,second,chassis_,emit);
+        else EmitTrialMatch(Competition::Uc2027, seat, CupTrialExcerptSecond(second), emit, chassis_, &clock);
         const bool heavy = seat == 1 || seat == 101;
         assembly_open_ = heavy && stage == 4 && !clock.is_paused();
         if (heavy && stage == 4) {
@@ -353,4 +532,16 @@ private:
     int started_with_remaining_ = 0;
     std::optional<uint32_t> pending_assembly_;
 };
+// Both the local arena and the loopback test publisher call this dispatch.
+inline void EmitSceneTick(Competition event, int seat, int second, UlTrialLoadout &league,
+                          CupTrialSeat &cup, const TrialMessageSink &emit) {
+    if (event == Competition::Ul2027) {
+        league.AdvanceFull(seat, second);
+        EmitLeagueMatchSeat(seat, second, league.chassis, emit);
+    } else if (seat == 0) {
+        EmitFullMatchPublic(second, emit);
+    } else {
+        cup.Tick(seat, second, emit, true);
+    }
+}
 } // namespace RoboGo::app

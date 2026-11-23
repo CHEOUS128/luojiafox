@@ -116,7 +116,7 @@ inline Action Draw(UiState &s, const TextureView &udp, const TextureView &cbb,
         ImGui::Checkbox("样例点",&s.sample_points);
         const float inner=std::max(1.f,ImGui::GetContentRegionAvail().x);
         const float rest=std::max(100.f,ImGui::GetContentRegionAvail().y);
-        Map(map,std::min(inner*2.f/3.f,rest*.59f),s.blue,s.sample_points);
+        Map(map,std::min(inner/LeagueMapAspect(map.size),rest*.59f),s.blue,LeagueMapDetail::Named,s.sample_points);
         if(s.sample_points) ImGui::TextDisabled("1、2 是离线样例点，不是车辆位置。");
         ImGui::Separator(); ImGui::Text("%s   /   历史录流",other);
         Video(s.industrial?udp:cbb,(s.industrial?udp_count:cbb_count)>0,

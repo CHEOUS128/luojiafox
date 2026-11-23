@@ -1,6 +1,7 @@
 #pragma once
 
 #include "arena/replay_marker.h"
+#include "app/match_scene_route.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -16,11 +17,18 @@ public:
     using Clock = std::chrono::steady_clock;
     using Time = Clock::time_point;
 
-    void Start(Time now) {
+    void Start(Time now, const MatchSceneRoute* route = nullptr) {
+        full_route_ = route;
         start_ = now;
         paused_at_.fill(std::nullopt);
         visible_.clear();
         visible_.reserve(routes_.size());
+    }
+
+    bool FullMatch() const { return full_route_ != nullptr; }
+    std::optional<FullMatchTimeline::LandmarkCue> Landmark(Time now) const {
+        if (!full_route_ || !start_) return {};
+        return FullMatchTimeline::Landmark(now-*start_);
     }
 
     bool Blue3Paused() const { return PositionPaused(103); }
@@ -46,6 +54,20 @@ public:
         for (std::size_t i = 0; i < routes_.size(); ++i) {
             const auto& route = routes_[i];
             const Time through = paused_at_[i] ? std::min(now, *paused_at_[i]) : now;
+            if (full_route_) {
+                const auto age = std::chrono::duration_cast<std::chrono::seconds>(now-through).count();
+                if (age >= 10) continue;
+                const auto& samples = full_route_->At(through-*start_);
+                const auto found = std::find_if(samples.begin(), samples.end(), [&](const auto& marker) {
+                    return marker.team == route.team && marker.number == route.number;
+                });
+                if (found != samples.end()) {
+                    auto marker = *found;
+                    marker.age_seconds = static_cast<int>(age);
+                    visible_.push_back(marker);
+                }
+                continue;
+            }
             // Each 250 ms sample has a session-relative timestamp. A late UI
             // frame selects the latest available sample instead of queuing missed ones.
             const auto tick = (through - *start_) / sample_interval_;
@@ -89,6 +111,7 @@ private:
         {1, 4, .87f, .38f, .82f, .32f, 44, -.0481f, -.0593f, -.0716f},
         {1, 7, .67f, .13f, .62f, .12f, 52,  .0539f,  .0520f,  .0499f},
     }};
+    const MatchSceneRoute* full_route_ = nullptr;
     std::optional<Time> start_;
     static std::size_t RouteIndex(int seat) {
         for (std::size_t i = 0; i < routes_.size(); ++i)

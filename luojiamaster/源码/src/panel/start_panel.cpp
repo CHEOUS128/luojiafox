@@ -1380,7 +1380,7 @@ MenuAction ShowMenuFooter(RoboGo::io::MqttClient &client, bool local_trial, bool
 
 void ResetStartPanelSession(RoboGo::app::Competition competition) {
     menu_inputs = {};
-    if (competition == RoboGo::app::Competition::Ul2027) menu_inputs.selection.selected_robot = 2;
+    if (competition != RoboGo::app::Competition::Uc2026) menu_inputs.selection.selected_robot = 2;
 }
 
 ImRect MatchMenuBounds() {

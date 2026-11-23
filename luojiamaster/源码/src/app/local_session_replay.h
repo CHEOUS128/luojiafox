@@ -15,7 +15,7 @@ public:
     using MatchTick = std::function<void(int)>;
     using Clock = std::chrono::steady_clock;
     LocalSessionReplay(PacketSink sink, std::function<void()> rewind)
-        : sample_(local_capture::ReadSample({embedded_ul_capture_data, embedded_ul_capture_data_len})),
+        : embedded_sample_(local_capture::ReadSample({embedded_ul_capture_data, embedded_ul_capture_data_len})),
           sink_(std::move(sink)), rewind_(std::move(rewind)) {}
 
     void Start(Clock::time_point start, MatchTick match_tick) {
@@ -35,12 +35,13 @@ private:
         int next_second = 0;
         bool rewind_before_packet = false;
         std::array<size_t, 2> next{};
-        const auto &lanes = sample_.lanes;
+        const auto &sample = embedded_sample_;
+        const auto &lanes = sample.lanes;
         while (!stop.stop_requested()) {
             const bool official_done = next[0] == lanes[0].size();
             const bool camera_done = next[1] == lanes[1].size();
             if (official_done && camera_done) {
-                epoch += sample_.period;
+                epoch += sample.period;
                 next = {};
                 rewind_before_packet = true;
             }
@@ -57,7 +58,6 @@ private:
             if (stop.stop_requested()) return;
             const auto now = Clock::now();
             if (now - due > std::chrono::milliseconds(200)) {
-                // After system sleep, start a fresh clip rather than release a stale burst.
                 next = {};
                 epoch = now;
                 if (match_tick) {
@@ -87,7 +87,7 @@ private:
         }
     }
 
-    local_capture::Capture sample_;
+    local_capture::Capture embedded_sample_;
     PacketSink sink_;
     std::function<void()> rewind_;
     std::mutex wait_mutex_;

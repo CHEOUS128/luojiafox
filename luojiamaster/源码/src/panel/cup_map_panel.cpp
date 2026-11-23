@@ -1,56 +1,100 @@
 #include "panel/cup_map_panel.h"
 #include "panel/replay_video_cards.h"
 #include "app/ul_drawing.h"
+#include "arena/replay_badges.h"
 #include "net/teammate_link.h"
+#include <cstring>
 
 namespace {
 using Time = CupMapReplay::Time;
 using Canvas = RoboGo::arena::ReplayCanvas;
 using namespace luojiamaster::replay_cards;
 
+// Recorded footage and arena simulations use the same local operator map pieces.
+// Positions are always the recorded points; only the number plates can move.
 void DrawReplayPieces(CupMapReplay& replay, const ImRect& field, bool cup_2027, Time now, Canvas* canvas) {
-    const auto peers = CupMapReplay::PeerSeats(replay.seat);
-    const auto font = ImGui::GetFontSize();
     if (field.GetWidth() < 2.f || field.GetHeight() < 2.f) return;
-    const auto radius = canvas ? font * .72f : std::clamp(field.GetWidth() * .018f, 3.f, font * .62f);
+    const bool expanded = canvas != nullptr;
+    const bool blue_side = replay.seat > 100;
+    const auto peers = CupMapReplay::PeerSeats(replay.seat);
     auto* draw = ImGui::GetWindowDrawList();
     draw->PushClipRect(field.Min,field.Max,true);
-    for (const auto& piece : replay.Visible(now)) {
-        const auto uv = CupMapReplay::FigureUV(piece.u,piece.v,cup_2027,replay.seat > 100);
-        const ImVec2 p{field.Min.x + uv.x*field.GetWidth(), field.Min.y + uv.y*field.GetHeight()};
-        if (!field.Contains(p)) continue;
-        const int id = piece.team * 100 + piece.number;
-        const bool stale = piece.age_seconds >= 3;
-        const ImU32 tint = stale ? IM_COL32(128,137,144,220)
-                                : piece.team ? IM_COL32(45,143,216,255) : IM_COL32(201,71,69,255);
-        draw->AddCircleFilled(p,radius+1.5f,IM_COL32(19,27,33,230));
-        draw->AddCircleFilled(p,radius,tint);
-        if (id == replay.seat)
-            draw->AddCircle(p,radius+2.f,IM_COL32(255,234,155,255),0,2.f);
-
-        const char* number = id == replay.seat ? "我" : piece.number == 1 ? "1" : piece.number == 3 ? "3"
-                                                                                     : piece.number == 4 ? "4" : "7";
-        if (canvas || id == replay.seat || radius >= 5.f) {
-            const float size = canvas ? font : std::max(8.f,radius*1.55f);
-            const auto measured = ImGui::GetFont()->CalcTextSizeA(size,FLT_MAX,0.f,number);
-            draw->AddText(ImGui::GetFont(),size,{p.x-measured.x*.5f,p.y-measured.y*.5f},IM_COL32_WHITE,number);
+    using RoboGo::arena::badges::Box;
+    struct Chip {
+        const RoboGo::arena::ReplayMarker* marker;
+        ImVec2 point;
+    };
+    std::array<Chip,8> chips{};
+    std::array<Box,16> occupied{};
+    int count = 0;
+    const float font = ImGui::GetFontSize();
+    const float role_size = expanded ? std::max(17.f, font) : std::clamp(field.GetWidth()*.049f, 13.f, 16.f);
+    const float radius = role_size * .72f;
+    const float number_size = expanded ? role_size*.88f : std::max(11.f, role_size*.85f);
+    const auto bounds = Box{field.Min,field.Max};
+    for (const auto& marker : replay.Visible(now)) {
+        const auto uv = CupMapReplay::FigureUV(marker.u,marker.v,cup_2027,blue_side);
+        const ImVec2 p{field.Min.x+uv.x*field.GetWidth(),field.Min.y+uv.y*field.GetHeight()};
+        if (!field.Contains(p) || count == chips.size()) continue;
+        chips[count] = {&marker,p};
+        occupied[count++] = {{p.x-radius-2.f,p.y-radius-2.f},{p.x+radius+2.f,p.y+radius+2.f}};
+        const int seat = marker.team*100 + marker.number;
+        const bool own = seat == replay.seat;
+        const bool stale = marker.age_seconds >= 3;
+        if (canvas) {
+            for (std::size_t slot = 0; slot < peers.size(); ++slot)
+                if (peers[slot] == seat) canvas->pins[slot] = {p,true,true,marker.age_seconds};
         }
-        if (!canvas) continue;
-        for (int s=0; s<2; ++s)
-            if (id == peers[s]) canvas->pins[s] = {p,true,true,piece.age_seconds};
-
+        draw->AddCircleFilled(p,radius+1.f,IM_COL32(16,23,31,245));
+        const auto tint = marker.team ? IM_COL32(39,109,178,255) : IM_COL32(170,60,60,255);
+        draw->AddCircleFilled(p,radius,stale ? IM_COL32(128,137,144,220) : tint);
+        if (own) draw->AddCircle(p,radius+2.f,IM_COL32(255,227,138,255),0,1.7f);
+        char glyph[5]{};
+        const auto role = !cup_2027 && marker.number == 1 ? U'英' : RoboGo::arena::pieces::RoleCharacter(marker.number);
+        ImTextCharToUtf8(glyph,role);
+        const auto size = ImGui::GetFont()->CalcTextSizeA(role_size,FLT_MAX,0.f,glyph);
+        draw->AddText(ImGui::GetFont(),role_size,{std::round(p.x-size.x*.5f),std::round(p.y-size.y*.5f)},
+                      stale ? IM_COL32(200,205,210,255) : IM_COL32_WHITE,glyph);
+    }
+    int reserved = count;
+    for (int i=0; i<count; ++i) {
+        const auto& marker = *chips[i].marker;
+        const bool own = marker.team*100 + marker.number == replay.seat;
         char label[32];
-        if (stale) std::snprintf(label,sizeof(label),"%s%d · %d 秒前",piece.team?"蓝":"红",piece.number,piece.age_seconds);
-        else std::snprintf(label,sizeof(label),"%s%d",piece.team?"蓝":"红",piece.number);
-        const ImVec2 size = ImGui::CalcTextSize(label);
-        const float pad = font*.24f;
-        const float x = std::clamp(p.x+radius+pad*2.f,field.Min.x,std::max(field.Min.x,field.Max.x-size.x-2.f*pad));
-        const float y = std::clamp(p.y-size.y*.5f-pad,field.Min.y,std::max(field.Min.y,field.Max.y-size.y-2.f*pad));
-        const ImRect tag({x,y},{x+size.x+2.f*pad,y+size.y+2.f*pad});
-        draw->AddRectFilled(tag.Min,tag.Max,IM_COL32(17,26,34,232),pad);
-        draw->AddText({x+pad,y+pad},stale?IM_COL32(192,199,202,255):IM_COL32_WHITE,label);
-        if (canvas->label_count < static_cast<int>(canvas->labels.size()))
-            canvas->labels[canvas->label_count++] = {tag.Min,tag.Max,{p.x-radius,p.y-radius},{p.x+radius,p.y+radius}};
+        std::snprintf(label,sizeof(label),"%s%d%s",expanded ? (marker.team ? "蓝" : "红") : "",
+                      marker.number,own ? " 我" : "");
+        if (expanded && marker.age_seconds >= 3) {
+            const auto n = std::strlen(label);
+            std::snprintf(label+n,sizeof(label)-n," · %d 秒前", marker.age_seconds);
+        }
+        const auto text = ImGui::GetFont()->CalcTextSizeA(number_size,FLT_MAX,0.f,label);
+        const float pad = expanded ? 3.f : 2.f;
+        const ImVec2 size{text.x+2*pad,text.y+2.f};
+        if (size.x > field.GetWidth() || size.y > field.GetHeight()) continue;
+        const auto tag = RoboGo::arena::badges::Place(occupied[i],size,bounds,occupied.data(),reserved);
+        occupied[reserved++] = tag;
+        const auto p = chips[i].point;
+        const ImVec2 end{std::clamp(p.x,tag.lo.x,tag.hi.x),std::clamp(p.y,tag.lo.y,tag.hi.y)};
+        const ImVec2 begin{std::clamp(end.x,occupied[i].lo.x,occupied[i].hi.x),
+                           std::clamp(end.y,occupied[i].lo.y,occupied[i].hi.y)};
+        const ImU32 ink = own ? IM_COL32(255,227,138,255) : IM_COL32_WHITE;
+        draw->AddLine(begin,end,ink,1.f);
+        draw->AddRectFilled(tag.lo,tag.hi,IM_COL32(18,25,31,232),2.f);
+        draw->AddText(ImGui::GetFont(),number_size,{tag.lo.x+pad,tag.lo.y+1.f},ink,label);
+        if (canvas && canvas->label_count < static_cast<int>(canvas->labels.size()))
+            canvas->labels[canvas->label_count++] = {tag.lo,tag.hi,occupied[i].lo,occupied[i].hi};
+    }
+    if (const auto cue = replay.Landmark(now)) {
+        const auto uv = CupMapReplay::FigureUV(cue->u,cue->v,cup_2027,blue_side);
+        const ImVec2 p{field.Min.x + uv.x*field.GetWidth(), field.Min.y + uv.y*field.GetHeight()};
+        const float ring = expanded ? font*.72f : std::clamp(field.GetWidth()*.018f,3.f,font*.62f);
+        draw->AddCircle(p,ring+3.f,IM_COL32(255,218,118,255),16,2.f);
+        const char* label = cue->label;
+        const auto width = ImGui::CalcTextSize(label).x;
+        const float x = std::clamp(p.x+ring+5.f, field.Min.x, std::max(field.Min.x,field.Max.x-width));
+        const float y = std::clamp(p.y-font, field.Min.y, std::max(field.Min.y,field.Max.y-font));
+        draw->AddText({x+1,y+1},IM_COL32(15,17,24,255),label);
+        draw->AddText({x,y},IM_COL32(255,235,162,255),label);
     }
     draw->PopClipRect();
 }
@@ -91,22 +135,24 @@ MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 size, bool cup
     ImGui::PushStyleColor(ImGuiCol_WindowBg,ImVec4(.049f,.074f,.088f,1.f));
     const auto flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings;
     if (ImGui::Begin("超级对抗赛全场图###CupExpandedMap",nullptr,flags)) {
-        const bool local = replay && recordings;
+        const bool operator_view = replay && recordings;
         const auto now = CupMapReplay::Samples::Clock::now();
         const auto competition = cup_2027 ? RoboGo::app::Competition::Uc2027 : RoboGo::app::Competition::Uc2026;
         ImGui::AlignTextToFramePadding();
         ImGui::Text("%d 超级对抗赛 · %s方",cup_2027?2027:2026,blue?"蓝":"红");
         RecordingSlot slots[2]{};
-        if (local) {
+        if (operator_view) {
             const auto peers = CupMapReplay::PeerSeats(replay->seat);
             for (int i=0; i<2; ++i) {
                 const int source = ReplaySlotFor(*recordings,peers[i]);
                 slots[i] = {RoboGo::net::TeamSeatName(competition,peers[i]),source<0?nullptr:&recordings->peers[source],source};
             }
             ImGui::SameLine(0,pad);
-            ImGui::TextDisabled("本地测试 · 位置：本地样例");
-            ImGui::SameLine(0,pad);
-            LocalSignalMenu(*replay,slots,now,actions);
+            if (replay->Local()) {
+                ImGui::TextDisabled(replay->Full() ? "完整赛程 · 场馆仿真" : "本地测试 · 位置：本地样例");
+                ImGui::SameLine(0,pad);
+                LocalSignalMenu(*replay,slots,now,actions);
+            } else ImGui::TextDisabled("正式 · 全场图位置未接入");
         }
         const char* hint = "M / Esc 收起";
         const float hint_x = ImGui::GetWindowWidth()-pad-ImGui::CalcTextSize(hint).x;
@@ -125,9 +171,9 @@ MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 size, bool cup
             const float aspect = std::abs((b.x-a.x)*size.x) / std::max(1.f,std::abs((b.y-a.y)*size.y));
             const auto box = RoboGo::app::ul_drawing::Fit(canvas.lo,canvas.hi,std::max(.01f,aspect));
             ImGui::GetWindowDrawList()->AddImage(texture,box.a,box.b,a,b);
-            if (local) DrawReplayPieces(*replay,{box.a,box.b},cup_2027,now,&canvas);
+            if (operator_view && replay->Local()) DrawReplayPieces(*replay,{box.a,box.b},cup_2027,now,&canvas);
         } else ImGui::TextDisabled("场馆图未就绪");
-        if (local) {
+        if (operator_view) {
             const auto& io = ImGui::GetIO();
             const int hit = ImGui::IsWindowHovered() ? replay->cards.Hit(io.MousePos,replay->focused,2) : -1;
             int clicked = -1;

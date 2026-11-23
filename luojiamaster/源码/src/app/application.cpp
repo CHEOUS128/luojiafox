@@ -3,6 +3,8 @@
 #include "app/ul_live_view.h"
 #include "app/local_session_replay.h"
 #include "app/local_peer_replay.h"
+#include "app/full_match_video.h"
+#include "video/video_shards_manager.h"
 #include "platform/platform_util.h"
 #include "app/trial_match.h"
 #include "panel/start_panel.h"
@@ -133,6 +135,7 @@ struct PeerChannel {
     int robot_id;
     std::string label;
     bool paused = false;
+    std::unique_ptr<RoboGo::video::VideoShardsManager> scene_shards;
     RoboGo::app::LatestVideoFrameMailbox<VideoFrame> mailbox;
     RoboGo::video::TeammateVideoReceiver decoder;
     std::unique_ptr<RoboGo::net::TeammateLink> link;
@@ -178,6 +181,10 @@ public:
                     }
                 });
             video_stream_manager_ = std::make_unique<RoboGo::video::VideoStreamManager>(on_frame);
+            if (options.match_scene) {
+                SPDLOG_INFO("完整比赛素材就绪，等待选择本地岗位");
+                return;
+            }
             replay_ = std::make_unique<RoboGo::app::LocalSessionReplay>(
                 [this](unsigned lane, RoboGo::app::local_capture::Bytes bytes) {
                     if (lane == 0) {
@@ -191,7 +198,7 @@ public:
                     video_stream_manager_->restart_recording();
                     custom_byte_block_decoder_worker_.restart_recording();
                 });
-            SPDLOG_INFO("本地测试：双路录像就绪，等待选择身份；网络服务未启动");
+            SPDLOG_INFO("本地双路实录就绪，等待选择身份");
             return;
         }
 
@@ -291,7 +298,8 @@ public:
             const std::lock_guard lock(peer_publish_mutex_);
             peers_.swap(next);
         }
-        if (options.local_trial) {
+        if (options.match_scene) PrepareFullVideos(options.competition, login_id);
+        if (options.local_trial && !options.match_scene) {
             StartPeerReplay(options.cup_layout_benchmark ? options.commander_video_dir : std::string{});
         }
         SPDLOG_INFO("队友视角已按登录身份建立 本机={} 队友数={} 来源={}", login_id, peers_.size(),
@@ -306,12 +314,28 @@ public:
             const int id = seat + (team == 1 ? 100 : 0);
             peers_.push_back(std::make_unique<PeerChannel>(id, RoboGo::net::TeamSeatName(options.competition, id), true));
         }
-        StartPeerReplay(options.commander_video_dir);
+        if (options.match_scene) PrepareFullVideos(options.competition, 0);
+        else StartPeerReplay(options.commander_video_dir);
         SPDLOG_INFO("本地指挥席 三路录像已启动 team={} source={}", team, options.commander_video_dir.empty() ? "embedded" : options.commander_video_dir);
     }
 
     void ToggleReplayPeer(std::size_t slot) {
-        if (!local_peers_ || slot >= peers_.size()) return;
+        if (slot >= peers_.size()) return;
+        if (!full_peers_.empty()) {
+            auto& peer = peers_[slot];
+            if (peer->paused) {
+                peer = std::make_unique<PeerChannel>(peer->robot_id, peer->label, peers_.size()==3);
+                PreparePeerShards(*peer);
+                full_peers_[slot]->SetPaused(false);
+            } else {
+                full_peers_[slot]->SetPaused(true);
+                peer->decoder.stop();
+                peer->mailbox.Clear();
+                peer->paused = true;
+            }
+            return;
+        }
+        if (!local_peers_) return;
         auto &channel = peers_[slot];
         if (channel->paused) {
             // Replace the stopped decoder while that producer is parked. Its
@@ -361,6 +385,17 @@ public:
             };
         }
         replay_->Start(start, std::move(tick));
+    }
+
+    void StartFullVideos(std::chrono::steady_clock::time_point epoch) {
+        if (full_self_) full_self_->Start(epoch);
+        for (auto& peer : full_peers_) peer->Start(epoch);
+    }
+
+    void FullClockTick(RoboGo::app::Competition event, int seat, int second) {
+        const std::lock_guard lock(trial_writer_mutex_);
+        const auto emit = [this](const auto& topic, const auto& payload){ OnMessage(topic, payload); };
+        RoboGo::app::EmitSceneTick(event, seat, second, trial_loadout_, cup_seat_, emit);
     }
 
     void ProcessMessages(State &state) {
@@ -422,6 +457,7 @@ public:
             return;
         }
         stopped_ = true;
+        full_self_.reset();
         replay_.reset(); // Join the recording producer before stopping either receive queue.
         mqtt_client_->stop();
         StopPeers();
@@ -436,6 +472,39 @@ public:
     }
 
 private:
+    static void PreparePeerShards(PeerChannel& peer) {
+        peer.scene_shards = std::make_unique<RoboGo::video::VideoShardsManager>();
+        peer.scene_shards->set_frame_callback([&peer](const std::vector<std::uint8_t>& frame) {
+            peer.decoder.submit_frame(std::vector<std::uint8_t>(frame));
+        });
+    }
+
+    // Called on the login thread before taking the common match epoch.
+    void PrepareFullVideos(RoboGo::app::Competition event, int self) {
+        using namespace RoboGo::app;
+        const auto manifest = ReadFullMatchManifest(event);
+        if (self) {
+            full_self_ = std::make_unique<FullMatchVideo>(event, self, manifest.at(self), true,
+                [this](unsigned lane, local_capture::Bytes bytes) {
+                    if (lane == 0) video_stream_manager_->receive_datagram(bytes.data(),bytes.size());
+                    else OnMessage("CustomByteBlock", std::string(reinterpret_cast<const char*>(bytes.data()),bytes.size()));
+                }, [this]{
+                    video_stream_manager_->restart_recording();
+                    custom_byte_block_decoder_worker_.restart_recording();
+                });
+        }
+        for (size_t slot=0; slot<peers_.size(); ++slot) {
+            const int seat = peers_[slot]->robot_id;
+            PreparePeerShards(*peers_[slot]);
+            full_peers_.push_back(std::make_unique<FullMatchVideo>(event, seat, manifest.at(seat), false,
+                [this, slot](unsigned, local_capture::Bytes bytes) {
+                    auto& shards = *peers_[slot]->scene_shards;
+                    shards.on_receive_shard(bytes.data(),bytes.size());
+                    shards.handle_once();
+                }, [this,slot]{ peers_[slot]->scene_shards->reset_stream(); }));
+        }
+    }
+
     void StartPeerReplay(const std::string &video_dir) {
         std::vector<int> seats;
         for (const auto &peer : peers_) seats.push_back(peer->robot_id);
@@ -446,6 +515,8 @@ private:
     }
 
     void StopPeers() {
+        full_peers_.clear();
+        full_self_.reset();
         local_peers_.reset();
         decltype(peers_) previous;
         {
@@ -479,6 +550,8 @@ private:
     std::mutex peer_publish_mutex_;
     std::vector<std::unique_ptr<PeerChannel>> peers_;
     std::unique_ptr<RoboGo::app::LocalPeerReplay> local_peers_;
+    std::unique_ptr<RoboGo::app::FullMatchVideo> full_self_;
+    std::vector<std::unique_ptr<RoboGo::app::FullMatchVideo>> full_peers_;
     std::thread io_thread_;
     bool stopped_ = false;
 };
@@ -671,9 +744,15 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         if (options.teammate_off) SPDLOG_INFO("队友专线已关闭（peer=off）");
     }
 
+    const bool full_match = static_cast<bool>(options.match_scene);
+    if (full_match && (!options.local_trial || options.competition == Competition::Uc2026 ||
+                       options.commander_benchmark)) {
+        SPDLOG_ERROR("请选择 2027 赛事的本地场馆仿真。");
+        return 1;
+    }
     const bool alliance = options.competition == Competition::Ul2027;
     const bool commander_allowed = options.local_trial && options.competition == Competition::Uc2027;
-    if (options.cup_layout_benchmark && (!commander_allowed || options.commander_benchmark || options.commander_video_dir.empty())) {
+    if (options.cup_layout_benchmark && (!commander_allowed || options.commander_benchmark || (!full_match && options.commander_video_dir.empty()))) {
         SPDLOG_ERROR("操作手地图对比需要 2027 超级对抗赛本地测试及录像目录");
         return 1;
     }
@@ -707,6 +786,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
 
     State state = CreateInitialState();
     state.competition = options.competition;
+    state.match_scene = static_cast<bool>(options.match_scene);
     int session_result = 0;
 
     TextureSlot map_slot = TextureSlot::MiniMap;
@@ -742,6 +822,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         if (options.commander_benchmark) benchmark.emplace(options.commander_comparison);
         bool trial_started = false;
         int trial_second = -1;
+        int commander_round = -1;
         auto trial_start = std::chrono::steady_clock::time_point{};
         std::chrono::steady_clock::time_point last_udp_frame_time = std::chrono::steady_clock::time_point::min();
         std::chrono::steady_clock::time_point last_custom_frame_time = std::chrono::steady_clock::time_point::min();
@@ -797,16 +878,20 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 if (!trial_started) {
                     trial_started = true;
                     trial_start = std::chrono::steady_clock::now();
-                    background_services.StartLocalReplay(trial_start, options.competition, login_id);
+                    if (full_match) {
+                        trial_start -= std::chrono::seconds(options.match_scene->start_second);
+                        background_services.StartFullVideos(trial_start);
+                    } else background_services.StartLocalReplay(trial_start, options.competition, login_id);
                     if (!alliance && IsCupMapSeat(login_id)) enter_game_mode();
                     SPDLOG_INFO("本地测试开始 robot_id={}", login_id);
                 }
-                if (options.competition == Competition::Uc2026) {
+                if (options.competition == Competition::Uc2026 || full_match) {
                     const int seconds = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(
                         std::chrono::steady_clock::now() - trial_start).count());
                     if (seconds != trial_second) {
                         trial_second = seconds;
-                        EmitTrialMatch(options.competition, login_id, seconds,
+                        if (full_match) background_services.FullClockTick(options.competition, login_id, seconds);
+                        else EmitTrialMatch(options.competition, login_id, seconds,
                             [&](const auto &topic, const auto &payload) { background_services.OnMessage(topic, payload); });
                     }
                 }
@@ -816,7 +901,23 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     Clock::now() - trial_start).count());
                 if (seconds != trial_second) {
                     trial_second = seconds;
-                    background_services.OnMessage("GameStatus", CupTrialClock(seconds).SerializeAsString());
+                    if (full_match) {
+                        const auto epoch = static_cast<int>(FullMatchTimeline::At(std::chrono::seconds(seconds)).round_index);
+                        if (epoch != commander_round) {
+                            commander_state.replay.Start(trial_start, options.match_scene->route.get());
+                            commander_state.cards = {};
+                            commander_state.focused = -1;
+                            commander_state.zoom.fill(1.f);
+                            for (std::size_t slot=0; slot<background_services.Peers().size(); ++slot) {
+                                if (background_services.Peers()[slot]->paused) {
+                                    background_services.ToggleReplayPeer(slot);
+                                    last_peer_frames[slot] = Clock::time_point::min();
+                                }
+                            }
+                            commander_round = epoch;
+                        }
+                        background_services.FullClockTick(options.competition, 0, seconds);
+                    } else background_services.OnMessage("GameStatus", CupTrialClock(seconds).SerializeAsString());
                 }
             } else if (options.local_trial && trial_started) {
                 session_result = kReturnToLauncher;
@@ -830,17 +931,18 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             const bool identity_changed = hud.SelectIdentity(alliance_signed_in || cup_seat ? connected_identity : 0);
             if (identity_changed) {
                 if (alliance) last_udp_frame_time = last_custom_frame_time = std::chrono::steady_clock::time_point::min();
-                if (cup_seat && options.local_trial) cup_replay.emplace();
+                if (cup_seat) cup_replay.emplace();
                 else cup_replay.reset();
                 cup_replay_round.reset();
             }
             if (cup_replay) {
                 const auto round = state.game_status ? state.game_status->current_round() : 0u;
                 if (cup_replay_round != round) {
-                    cup_replay->Reset(connected_identity, Clock::now());
+                    cup_replay->Reset(connected_identity, options.match_scene ? trial_start : Clock::now(),
+                                      options.match_scene ? options.match_scene->route.get() : nullptr, options.local_trial);
                     cup_replay_round = round;
                     const auto &peers = background_services.Peers();
-                    for (std::size_t slot = 0; slot < peers.size(); ++slot) {
+                    for (std::size_t slot = 0; options.local_trial && slot < peers.size(); ++slot) {
                         if (peers[slot]->paused) {
                             background_services.ToggleReplayPeer(slot);
                             last_peer_frames[slot] = Clock::time_point::min();
@@ -1057,8 +1159,8 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     mini_map_texture.texture_ref,
                     mini_map_texture.size,
                     teammate_view, options.local_trial, hud.menu_open, map_owns_input,
-                    cup_replay ? &*cup_replay : nullptr, cup_replay ? &teammate_view : nullptr);
-                if (cup_replay && ui_actions.toggle_replay_feed >= 0 &&
+                    cup_replay ? &*cup_replay : nullptr);
+                if (options.local_trial && cup_replay && ui_actions.toggle_replay_feed >= 0 &&
                     ui_actions.toggle_replay_feed < teammate_view.count) {
                     const auto slot = static_cast<size_t>(ui_actions.toggle_replay_feed);
                     background_services.ToggleReplayPeer(slot);
@@ -1068,11 +1170,16 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 if (benchmark) ui_actions.commander_team = 0;
                 if (commander_allowed && ui_actions.commander_team >= 0) {
                     commander_state.team = ui_actions.commander_team;
-                    commander_state.replay.Start(options.commander_comparison == CommanderComparison::Layouts
-                                                ? Clock::time_point{} : Clock::now());
                     background_services.SelectCommanderPeers(options, commander_state.team);
-                    RoboGo::arena::ResetCamera();
                     trial_start = Clock::now();
+                    if (full_match) {
+                        trial_start -= std::chrono::seconds(options.match_scene->start_second);
+                        background_services.StartFullVideos(trial_start);
+                    }
+                    commander_state.replay.Start(options.commander_comparison == CommanderComparison::Layouts
+                                                ? Clock::time_point{} : trial_start,
+                                                full_match ? options.match_scene->route.get() : nullptr);
+                    RoboGo::arena::ResetCamera();
                     trial_second = -1;
                     commander_active = true;
                 }

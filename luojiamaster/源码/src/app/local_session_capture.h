@@ -29,8 +29,8 @@ inline std::uint32_t RecordCrc(Bytes bytes) {
     for (auto c : bytes) v = table[(v ^ c) & 255] ^ (v >> 8);
     return ~v;
 }
-inline Capture ReadSample(Bytes bytes) {
-    const auto bad = [] { throw std::runtime_error("内置双路录流不完整或校验失败"); };
+inline Capture ReadSample(Bytes bytes, Microseconds scene_period = {}) {
+    const auto bad = [] { throw std::runtime_error("双路录流不完整或校验失败"); };
     if (bytes.size() < 16 || std::memcmp(bytes.data(), "RBNCAP1\n", 8) != 0 || UnsignedLe(bytes, 8, 4) != 2) bad();
     bytes = bytes.subspan(16);
     Capture result;
@@ -59,12 +59,27 @@ inline Capture ReadSample(Bytes bytes) {
         result.lanes[lane].push_back({time,payload,body.subspan(off)});
         bytes = bytes.subspan(12+n);
     }
-    if (result.lanes[0].empty() || result.lanes[1].empty() || last-first > 60'000'000ULL) bad();
+    if (result.lanes[0].empty() || result.lanes[1].empty()) bad();
+    const bool scene = scene_period.count() > 0;
+    if (scene) {
+        if (first != 0 || last >= static_cast<std::uint64_t>(scene_period.count())) bad();
+    } else if (last-first > 60'000'000ULL) bad();
     for (auto &lane : result.lanes) {
         std::stable_sort(lane.begin(),lane.end(),[](const Packet &a,const Packet &b) { return a.at < b.at; });
         for (auto &p : lane) p.at -= first;
+        if (scene) {
+            constexpr std::uint64_t interval = 50'000; // Scene v1 records one exposure every 50 ms.
+            const bool camera_lane = &lane == &result.lanes[1];
+            std::uint64_t next_frame = 0;
+            for (const auto &p : lane) {
+                const auto offset = p.at % interval;
+                if (p.at > next_frame || (offset != 0 && !(camera_lane && offset == 20'000))) bad();
+                if (p.at == next_frame) next_frame += interval;
+            }
+            if (next_frame != static_cast<std::uint64_t>(scene_period.count())) bad();
+        }
     }
-    result.period = Microseconds(last-first+50'000); // Same explicit EOF padding as existing offline test.
+    result.period = scene ? scene_period : Microseconds(last-first+50'000);
     return result;
 }
 

@@ -240,6 +240,14 @@ Set-Content -LiteralPath (Join-Path $rmHudCheck.FullName '队友视角.ini') -Va
 & (Join-Path $rmHudCheck.FullName 'luojiamaster.exe') --competition=ul2027 --mqtt_server 'tcp://127.0.0.1:59335' --video_port 59336
 ```
 
+**用场馆回放对正式登录。** 第一个窗口把上面的服务命令换成下面这行，第二个窗口沿用同一操作。两个窗口都在本机运行。测试服务按登录岗位发放该车的两路录像和相同赛况，客户端按正式的收包、解码和界面流程显示。队友专线和指挥席身份需另外复核。
+
+```powershell
+python '.\luojiamaster\源码\tests\loopback_match_replay.py' --competition ul2027 --scene-at 228 --seconds 25
+```
+
+对照联盟赛「红方占区前」可观察控制度变化。超级对抗赛使用 `--competition uc2027`，客户端的启动参数也换为 `--competition=uc2027`。只想检查文件可加 `--check`，此时不打开网络端口。镜头时间、冻结与结算取自该赛项的回放时钟。
+
 现成码流放在 `源码/tests/fixtures/测试画面.h265`。图像转换复核只测转换环节，输出到临时目录：
 
 ```powershell

@@ -42,6 +42,7 @@ struct ReturnedPreference {
 
 struct State {
     RoboGo::app::Competition competition = RoboGo::app::Competition::Uc2026;
+    bool match_scene = false;
     uint64_t round_generation = 0;
     struct UlRosterEvidence {
         bool heavy_at_450 = false;
@@ -148,8 +149,7 @@ MainWindowActions ShowMainWindow(const State &state,
                                  ImTextureRef mini_map_texture_ref,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
-                                 bool map_open = false, CupMapReplay* local_cup_replay = nullptr,
-                                 const TeammateViewState* local_recordings = nullptr);
+                                 bool map_open = false, CupMapReplay* cup_map = nullptr);
 
 void UpdateState(State &state);
 

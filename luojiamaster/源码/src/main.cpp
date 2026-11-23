@@ -1,5 +1,6 @@
 #include "app/application.h"
 #include "app/ul_preview.h"
+#include "app/full_match_video.h"
 #include "app/video_stability_test.h"
 #include "logging/logging.h"
 #include "luojiamaster_brand.h"
@@ -99,6 +100,18 @@ int RunMain(const std::vector<std::string> &args) {
     struct LogShutdown { ~LogShutdown() { logging::shutdown(); } } logs;
     try {
         app::SessionChoice choice{requested_event.value_or(app::Competition::Ul2027), local_trial};
+        if (has("--full-match")) {
+            if (welcome || !local_trial || (requested_event != app::Competition::Uc2027 && requested_event != app::Competition::Ul2027))
+                throw std::invalid_argument("--full-match 仅用于 2027 赛事本地测试");
+            int offset = 0;
+            for (const auto& arg : args) if (arg.starts_with("--match-start=")) {
+                auto number = std::string_view(arg).substr(14);
+                const auto parsed = std::from_chars(number.data(), number.data()+number.size(), offset);
+                if (parsed.ec != std::errc{} || parsed.ptr != number.data()+number.size())
+                    throw std::invalid_argument("--match-start 需要秒数");
+            }
+            choice.match_scene = app::FullMatchSession(*requested_event, offset);
+        }
         if (welcome) {
             auto selected = app::RunCompetitionLauncher(*platform_backend);
             if (!selected) return 0;
@@ -107,6 +120,7 @@ int RunMain(const std::vector<std::string> &args) {
         }
         options.competition = choice.competition;
         options.local_trial = choice.local_trial;
+        options.match_scene = choice.match_scene;
         options.uc_classic = choice.competition != app::Competition::Ul2027;
         SPDLOG_INFO("进入赛事 {} / {}", app::CompetitionName(choice.competition),
                     choice.local_trial ? "本地测试" : "正式登录");
