@@ -8,4 +8,5 @@ void ResetStartPanelSession(RoboGo::app::Competition competition);
 void PositionMatchMenu();
 ImRect MatchMenuBounds();
 MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool local_trial,
-                      bool over_ul_desk = false, bool waiting_for_video = false);
+                      bool over_ul_desk = false, bool waiting_for_video = false,
+                      luojiamaster::DisplaySeats *displays = nullptr);

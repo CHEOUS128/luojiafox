@@ -3,6 +3,7 @@
 #include <pch.h>
 
 #include "app/application_types.h"
+#include "platform/aux_display.h"
 #include "resource/resources.h"
 
 namespace RoboGo::platform {
@@ -51,6 +52,16 @@ public:
     virtual void RequestBenchmarkMonitor(bool) {}
     virtual void PreferPerformanceAdapter(bool) {}
     virtual void SetDesktopWindowKind(DesktopWindowKind) {}
+
+    virtual std::vector<AuxMonitor> AuxMonitors() const { return {}; }
+    virtual bool OpenAuxDisplay(const std::string &, bool) { return false; }
+    virtual void CloseAuxDisplay() {}
+    virtual bool SwapAuxMonitors() { return false; }
+    virtual AuxDisplayStatus GetAuxDisplayStatus() const { return {}; }
+    virtual ImVec2 AuxDisplaySize() const { return {}; }
+    virtual void SetAuxDrawData(ImDrawData *) {}
+    virtual std::optional<ImVec2> TakeAuxClick() { return {}; }
+    virtual bool AuxOwnsFocus() const { return false; }
 
     [[nodiscard]] virtual bool UploadTexture(app::TextureSlot slot, const app::VideoFrame &frame) = 0;
 

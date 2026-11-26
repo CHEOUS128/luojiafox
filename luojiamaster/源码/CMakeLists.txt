@@ -251,6 +251,7 @@ add_executable(luojiamaster WIN32
     src/video/video_stream_manager.cpp
     src/platform/linux_platform_backend.cpp
     src/platform/windows_platform_backend.cpp
+    src/platform/windows_aux_display.cpp
     src/resource/resources.cpp
     gen/messages.pb.cc
     ${EMBEDDED_RESOURCE_SOURCES}

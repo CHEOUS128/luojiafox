@@ -7,6 +7,8 @@
 #include "video/video_shards_manager.h"
 #include "platform/platform_util.h"
 #include "app/trial_match.h"
+#include "panel/display_seats.h"
+#include "panel/aux_video_panel.h"
 #include "panel/start_panel.h"
 #include <charconv>
 #include "embedded_ul_map.h"
@@ -811,6 +813,8 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         UlHudView hud;
         bool commander_active = false;
         CommanderDeskState commander_state;
+        luojiamaster::DisplaySeats displays{platform_backend};
+        AuxVideoPanel aux_video;
         std::optional<CupMapReplay> cup_replay;
         std::optional<uint32_t> cup_replay_round;
         std::optional<CupLayoutBenchmark> cup_benchmark;
@@ -929,8 +933,14 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             const bool alliance_signed_in = alliance && conn == Connection::Connected && login_id > 0;
             const bool cup_seat = !alliance && !commander_active && IsCupMapSeat(connected_identity);
             const bool identity_changed = hud.SelectIdentity(alliance_signed_in || cup_seat ? connected_identity : 0);
+            const bool heavy_display = options.competition == Competition::Uc2027 &&
+                                       (connected_identity == 1 || connected_identity == 101);
             if (identity_changed) {
-                if (alliance) last_udp_frame_time = last_custom_frame_time = std::chrono::steady_clock::time_point::min();
+                platform_backend.CloseAuxDisplay();
+                aux_video.Reset();
+                displays.identify_until = {};
+                if (alliance || options.competition == Competition::Uc2027)
+                    last_udp_frame_time = last_custom_frame_time = std::chrono::steady_clock::time_point::min();
                 if (cup_seat) cup_replay.emplace();
                 else cup_replay.reset();
                 cup_replay_round.reset();
@@ -986,7 +996,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             if (alliance_signed_in && !map_owns_input && !leaving_overview_with_esc && escape_pressed) {
                 hud.menu_open = !hud.menu_open;
             } else if (!commander_active && !alliance) {
-                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input, any_match_controls_held());
+                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input || platform_backend.AuxOwnsFocus(), any_match_controls_held());
                 if (!options.local_trial) {
                     if (peer_input_step.release_cursor) platform_backend.SetGameInputCapture(false);
                     if (peer_input_step.restore_cursor)
@@ -1128,13 +1138,14 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 const auto replay_now = benchmark ? benchmark->ReplayTime(now) : now;
                 commander_actions = ShowCommanderDesk(commander_state, teammate_view, state.game_status ? &*state.game_status : nullptr,
                                                        mini_map_texture.texture_ref.GetTexID(), replay_now,
-                                                        benchmark ? benchmark->CameraSeconds() : -1.);
+                                                        benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays);
                 if (previously_paused != commander_state.replay.Blue3Paused())
                     SPDLOG_INFO("指挥席本地样例 蓝3位置={}", commander_state.replay.Blue3Paused() ? "暂停" : "恢复");
                 for (std::size_t slot = 0; slot < peer_channels.size(); ++slot) {
                     auto &decoder = peer_channels[slot]->decoder;
                     const auto source = decoder.stats();
-                    decoder.SetPreviewWidth(commander_state.PreviewWidth(slot, source.width, source.height));
+                    decoder.SetPreviewWidth(platform_backend.GetAuxDisplayStatus().open ? 0 :
+                                            commander_state.PreviewWidth(slot, source.width, source.height));
                 }
                 if (commander_actions.return_to_events) session_result = kReturnToLauncher;
                 if (commander_actions.toggle_feed >= 0 && commander_actions.toggle_feed < teammate_view.count) {
@@ -1159,7 +1170,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     mini_map_texture.texture_ref,
                     mini_map_texture.size,
                     teammate_view, options.local_trial, hud.menu_open, map_owns_input,
-                    cup_replay ? &*cup_replay : nullptr);
+                    cup_replay ? &*cup_replay : nullptr, heavy_display ? &displays : nullptr);
                 if (options.local_trial && cup_replay && ui_actions.toggle_replay_feed >= 0 &&
                     ui_actions.toggle_replay_feed < teammate_view.count) {
                     const auto slot = static_cast<size_t>(ui_actions.toggle_replay_feed);
@@ -1206,6 +1217,17 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 reset_client_session_input();
             }
 
+            if ((commander_active || heavy_display) && platform_backend.GetAuxDisplayStatus().open) {
+                const bool blue = commander_active ? commander_state.team == 1 : connected_identity == 101;
+                const bool custom_ready = IsVideoDisplayReady(custom_video_texture, last_custom_frame_time,
+                    kCustomVideoLiveTimeout, now, pending_video_presentation.custom);
+                platform_backend.SetAuxDrawData(aux_video.Build(platform_backend.AuxDisplaySize(), commander_active,
+                    blue, custom_video_texture, custom_ready, teammate_view,
+                    platform_backend.TakeAuxClick(), displays.Identifying()));
+                displays.DrawMainLabel();
+            } else {
+                aux_video.Reset();
+            }
             ImGui::Render();
             const auto render_begin = benchmark ? Clock::now() : Clock::time_point{};
             const bool presented = platform_backend.RenderFrame(ImGui::GetDrawData());
@@ -1250,6 +1272,8 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             if (session_result == kReturnToLauncher) break;
         }
 
+        aux_video.Reset();
+        platform_backend.CloseAuxDisplay();
         SPDLOG_INFO("开始关闭网络与后台线程");
         background_services.Stop();
         background_services.DrainCustomVideoLogs(state);

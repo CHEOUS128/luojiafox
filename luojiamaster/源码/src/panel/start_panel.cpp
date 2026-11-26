@@ -1,5 +1,7 @@
+#include "panel/display_seats.h"
 #include "start_panel.h"
 #include "app/cup_role_status.h"
+#include "app/match_values.h"
 #include "panel/cup_assembly_menu.h"
 #include "panel/cup_recovery_menu.h"
 #include "panel/brand_mark.h"
@@ -168,13 +170,6 @@ struct PerformancePanelState {
     uint32_t sentry_control = std::numeric_limits<uint32_t>::max();
     std::chrono::steady_clock::time_point last_handled_remote_sync = std::chrono::steady_clock::time_point::min();
     std::chrono::steady_clock::time_point ignore_remote_sync_until = std::chrono::steady_clock::time_point::min();
-    struct Choice {
-        std::string label;
-        uint32_t value = 0;
-        std::chrono::steady_clock::time_point selected_at;
-    };
-    std::array<std::optional<Choice>, 3> requested;
-    uint64_t round_generation = 0;
 };
 
 struct MenuInputs {
@@ -186,9 +181,9 @@ struct MenuInputs {
     PerformancePanelState performance;
     CupAssemblyMenuState cup_assembly;
     luojiamaster::cup_menu::CupRecoveryUi cup_recovery;
-    std::optional<ReturnedPreference> cup_chassis_request;
-    uint32_t cup_robot = 0;
-    uint64_t cup_round = 0;
+    std::optional<ReturnedPreference> chassis_request;
+    uint32_t chassis_request_seat = 0;
+    uint64_t chassis_request_round = 0;
 };
 MenuInputs menu_inputs;
 
@@ -628,11 +623,6 @@ DartPanelState &GetDartPanelState(const State &state) {
 
 PerformancePanelState &GetPerformancePanelState(const State &state) {
     auto &performance_panel_state = menu_inputs.performance;
-    if (state.competition == RoboGo::app::Competition::Ul2027 &&
-        performance_panel_state.round_generation != state.round_generation) {
-        performance_panel_state = {};
-        performance_panel_state.round_generation = state.round_generation;
-    }
     if (state.robot_performance_selection_sync.has_value() &&
         performance_panel_state.last_handled_remote_sync < state.last_received_robot_performance_selection_sync) {
         performance_panel_state.last_handled_remote_sync = state.last_received_robot_performance_selection_sync;
@@ -640,10 +630,9 @@ PerformancePanelState &GetPerformancePanelState(const State &state) {
             SPDLOG_DEBUG("忽略性能选择远端同步，等待本地下发结果稳定");
         } else {
             const auto &sync = *state.robot_performance_selection_sync;
-            const bool partial = state.competition == RoboGo::app::Competition::Ul2027;
-            if (!partial || sync.has_shooter()) performance_panel_state.shooter = sync.shooter();
-            if (!partial || sync.has_chassis()) performance_panel_state.chassis = sync.chassis();
-            if (!partial || sync.has_sentry_control()) performance_panel_state.sentry_control = sync.sentry_control();
+            performance_panel_state.shooter = sync.shooter();
+            performance_panel_state.chassis = sync.chassis();
+            performance_panel_state.sentry_control = sync.sentry_control();
         }
     }
     return performance_panel_state;
@@ -1179,53 +1168,31 @@ void ShowPerformancePanel(const State &state,
 
     float offset_from_start_x1 = ImGui::CalcTextSize("发射机构:").x + 10 * ImGui::GetScale();
     float offset_from_start_x2 = offset_from_start_x1 + 150 * ImGui::GetScale();
-    const bool alliance = state.competition == RoboGo::app::Competition::Ul2027;
-    enum Field : size_t { Shooter, Chassis, Sentry };
-    const auto choice = [&](Field field, const char *label, uint32_t &selected,
+    const auto choice = [&](const char *label, uint32_t &selected,
                             const char *first, uint32_t a, const char *second, uint32_t b) {
-        if (!ShowLabeledRadioPair(label, offset_from_start_x1, offset_from_start_x2, first, a, second, b, selected)) return;
-        is_send = true;
-        if (alliance) {
-            const std::string_view name = selected == a ? first : second;
-            performance_panel_state.requested[field] = PerformancePanelState::Choice{
-                std::string(name.substr(0, name.find("##"))), selected, std::chrono::steady_clock::now()};
-        }
+        if (ShowLabeledRadioPair(label, offset_from_start_x1, offset_from_start_x2, first, a, second, b, selected))
+            is_send = true;
     };
     if (show_robot_performance_options) {
         if (is_hero) {
-            choice(Shooter, "发射机构:", performance_panel_state.shooter, "近战优先##shooter3", 3, "远程优先##shooter4", 4);
+            choice("发射机构:", performance_panel_state.shooter, "近战优先##shooter3", 3, "远程优先##shooter4", 4);
         } else {
-            choice(Shooter, "发射机构:", performance_panel_state.shooter, "冷却优先##shooter1", 1, "爆发优先##shooter2", 2);
+            choice("发射机构:", performance_panel_state.shooter, "冷却优先##shooter1", 1, "爆发优先##shooter2", 2);
         }
 
         if (is_hero) {
-            choice(Chassis, "底盘:", performance_panel_state.chassis, "近战优先##chassis3", 3, "远程优先##chassis4", 4);
+            choice("底盘:", performance_panel_state.chassis, "近战优先##chassis3", 3, "远程优先##chassis4", 4);
         } else {
-            choice(Chassis, "底盘:", performance_panel_state.chassis, "血量优先##chassis1", 1, "功率优先##chassis2", 2);
+            choice("底盘:", performance_panel_state.chassis, "血量优先##chassis1", 1, "功率优先##chassis2", 2);
         }
     }
 
     if (show_sentry_performance_option) {
-        choice(Sentry, "哨兵:", performance_panel_state.sentry_control, "自动##sentry0", 0, "半自动##sentry1", 1);
+        choice("哨兵:", performance_panel_state.sentry_control, "自动##sentry0", 0, "半自动##sentry1", 1);
     }
 
     if (is_send) {
         SendPerformanceSelection(mqtt_client, performance_panel_state);
-    }
-    if (alliance) {
-        const auto feedback = [&](Field field, const char *group, const std::optional<ReturnedPreference> &reply) {
-            const auto &request = performance_panel_state.requested[field];
-            if (!request) return;
-            const bool newer = reply && reply->received_at > request->selected_at;
-            const char *status = !newer ? "等待回执" : reply->value == request->value ? "回传一致" : "回传值不同";
-            ImGui::TextWrapped("%s申请：%s · %s", group, request->label.c_str(), status);
-        };
-        feedback(Shooter, "发射机构", state.shooter_return);
-        feedback(Chassis, "底盘", state.chassis_return);
-        feedback(Sentry, "哨兵", state.sentry_return);
-        if (std::ranges::none_of(performance_panel_state.requested, [](const auto &r) { return r.has_value(); })) {
-            ImGui::TextDisabled("点选后可查看裁判端回执");
-        }
     }
 }
 
@@ -1251,8 +1218,7 @@ void ShowRecoverReviveRow(const State &state,
 void ShowMarkerPerformanceRow(const State &state,
                               RoboGo::io::MqttClient &mqtt_client,
                               const StartPanelVisibility &visibility) {
-    const bool alliance = state.competition == RoboGo::app::Competition::Ul2027;
-    ShowPanelRow("MarkerPerformanceRow", alliance ? 6.f : 4.f, {
+    ShowPanelRow("MarkerPerformanceRow", 4.f, {
             {.visible = visibility.show_marker_panel, .render = [&](float width) { ShowMarkerPanel(width); }},
             {.visible = visibility.show_performance_panel, .render = [&](float width) {
                  ShowPerformancePanel(state,
@@ -1289,14 +1255,14 @@ void ShowMouseSensitivityRow() {
     }
 }
 
-void ShowCupChassis(const State &state, RoboGo::io::MqttClient &client, bool can_select, bool local_trial) {
+void ShowInfantryChassis(const State &state, RoboGo::io::MqttClient &client, bool can_select, bool local_trial) {
     using RoboGo::app::CupChassisName;
     const auto &robot = *state.robot_static_status;
     const std::string actual = robot.has_performance_system_chassis()
         ? CupChassisName(robot.performance_system_chassis()) : "等待上报";
     ImGui::Text("本车底盘  %s", actual.c_str());
     ImGui::TextDisabled("赛前可选，开赛后锁定。未选时规则默认血量优先。");
-    const auto &request = menu_inputs.cup_chassis_request;
+    const auto &request = menu_inputs.chassis_request;
     const auto now = std::chrono::steady_clock::now();
     const bool ready = !request || now - request->received_at >= std::chrono::milliseconds(100);
     ImGui::BeginDisabled(!can_select || !ready);
@@ -1305,7 +1271,7 @@ void ShowCupChassis(const State &state, RoboGo::io::MqttClient &client, bool can
         if (ImGui::Button(CupChassisName(option).c_str())) {
             RobotPerformanceSelectionCommand command;
             command.set_chassis(option);  // Optional fields: send only the choice that was clicked.
-            menu_inputs.cup_chassis_request = ReturnedPreference{option, std::chrono::steady_clock::now()};
+            menu_inputs.chassis_request = ReturnedPreference{option, std::chrono::steady_clock::now()};
             PublishProto(client, "RobotPerformanceSelectionCommand", command);
         }
     }
@@ -1322,14 +1288,16 @@ void ShowCupChassis(const State &state, RoboGo::io::MqttClient &client, bool can
     }
 }
 
-void ShowCupRoleMenu(const State &state, RoboGo::io::MqttClient &client, bool local_trial) {
+void ShowRoleMenu2027(const State &state, RoboGo::io::MqttClient &client, bool local_trial) {
+    const bool league = state.competition == Competition::Ul2027;
     const uint32_t robot = GetCurrentRobotId(state);
-    if (robot != menu_inputs.cup_robot || state.round_generation != menu_inputs.cup_round) {
-        menu_inputs.cup_chassis_request.reset();
-        menu_inputs.cup_robot = robot;
-        menu_inputs.cup_round = state.round_generation;
+    if (robot != menu_inputs.chassis_request_seat || state.round_generation != menu_inputs.chassis_request_round) {
+        menu_inputs.chassis_request.reset();
+        menu_inputs.chassis_request_seat = robot;
+        menu_inputs.chassis_request_round = state.round_generation;
     }
-    if (!IsOneOf(robot, 1, 3, 4, 101, 103, 104) || client.get_client_id() != std::to_string(robot)) {
+    const bool eligible = IsOneOf(robot, 1, 3, 101, 103) || (!league && IsOneOf(robot, 4, 104));
+    if (!eligible || client.get_client_id() != std::to_string(robot)) {
         ImGui::TextUnformatted("等待裁判同步本席身份");
         return;
     }
@@ -1345,9 +1313,30 @@ void ShowCupRoleMenu(const State &state, RoboGo::io::MqttClient &client, bool lo
     ImGui::TextColored(ImVec4(1.f, .82f, .45f, 1.f), "%s%s %u 号  /  %s",
                        robot >= 100 ? "蓝方" : "红方", heavy ? "重装" : "步兵", robot % 100, phase);
     ImGui::Separator();
+    if (league) {
+        const auto &body = state.robot_dynamic_status;
+        const auto &identity = *state.robot_static_status;
+        ImGui::Text("本车血量  %s", body && body->has_current_health()
+                    ? std::to_string(body->current_health()).c_str() : "等待上报");
+        ImGui::SameLine(0, 24.f * ImGui::GetScale());
+        ImGui::Text("血量上限  %s", identity.has_max_health()
+                    ? std::to_string(identity.max_health()).c_str() : "等待上报");
+        for (const bool blue : {false, true}) {
+            const auto value = RoboGo::app::ControlDegree2027(state, blue);
+            if (blue) ImGui::SameLine(0, 24.f * ImGui::GetScale());
+            ImGui::Text("%s方控制度  %s", blue ? "蓝" : "红",
+                        value ? std::to_string(*value).c_str() : "等待上报");
+        }
+        if (!heavy) {
+            ImGui::Spacing();
+            // RMUL allows selection from preparation until the start of play, including countdown.
+            ShowInfantryChassis(state, client, running && stage >= 1 && stage <= 3, local_trial);
+        }
+        return;
+    }
     const bool in_play = running && stage == 4;
     if (heavy) ShowCupAssemblyMenu(state, client, in_play, menu_inputs.cup_assembly);
-    else ShowCupChassis(state, client, running && RoboGo::app::CupChassisStage(stage), local_trial);
+    else ShowInfantryChassis(state, client, running && RoboGo::app::CupChassisStage(stage), local_trial);
     ImGui::Spacing();
     luojiamaster::cup_menu::DrawCupRecovery(state, client, menu_inputs.cup_recovery, local_trial);
 }
@@ -1401,7 +1390,7 @@ void PositionMatchMenu() {
 }
 
 MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool local_trial,
-                      bool over_ul_desk, bool waiting_for_video) {
+                      bool over_ul_desk, bool waiting_for_video, luojiamaster::DisplaySeats *displays) {
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoDecoration |
                                    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings;
     ScopedStyle window_style = MakeStartPanelWindowStyle();
@@ -1410,16 +1399,16 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
         return MenuAction::None;
     }
     // Raise the menu above HUD windows without stealing focus from its input fields.
-    ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+    if (!ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup))
+        ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
     MenuAction action = MenuAction::None;
-    const bool cup_menu = state.competition == Competition::Uc2027 &&
-        client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected;
-    if (cup_menu) {
-        ImGui::Text("2027 超级对抗赛  /  岗位菜单  /  %s", local_trial ? "本地测试" : "正式登录");
+    const bool connected = client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected;
+    const bool role_menu = connected && state.competition != Competition::Uc2026;
+    if (role_menu) {
+        ImGui::Text("%s  /  岗位菜单  /  %s", RoboGo::app::CompetitionName(state.competition),
+                    local_trial ? "本地测试" : "正式登录");
     } else if (over_ul_desk) {
         ImGui::TextUnformatted("比赛菜单");
-        ImGui::SameLine();
-        ImGui::TextDisabled("兑换、回血和复活均为申请，结果由裁判端回传");
     } else {
         ImGui::Text("%s  /  %s", RoboGo::app::CompetitionName(state.competition),
                     local_trial ? "本地测试" : "正式登录");
@@ -1432,9 +1421,10 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
     ImGui::Separator();
     const float footer = kPrimaryActionButtonHeight * ImGui::GetScale() + ImGui::GetStyle().ItemSpacing.y;
     if (ImGui::BeginChild("比赛菜单内容", ImVec2(0, -footer))) {
-        if (cup_menu) ShowCupRoleMenu(state, client, local_trial);
-        if (ShowTeamRobotSelection(client, local_trial, state.competition, over_ul_desk || cup_menu)) action = MenuAction::ReturnToEvents;
-        if (!cup_menu && client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
+        if (role_menu && displays) displays->Controls();
+        if (role_menu) ShowRoleMenu2027(state, client, local_trial);
+        if (ShowTeamRobotSelection(client, local_trial, state.competition, over_ul_desk || role_menu)) action = MenuAction::ReturnToEvents;
+        if (!role_menu && connected) {
             const StartPanelVisibility visibility = GetStartPanelVisibility(state);
             ShowAmmoAssemblyDeployRow(state, client, visibility);
             ShowRecoverReviveRow(state, client, visibility);

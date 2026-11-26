@@ -168,6 +168,13 @@ static ImGui_ImplDX12_Data* ImGui_ImplDX12_GetBackendData()
 
 // Local safety boundary: no resource is released by throwing this error.
 // WindowsPlatformBackend fences this SAME queue before renderer destruction.
+void ImGuiDx12SelectFrameBuffer(unsigned index)
+{
+    ImGui_ImplDX12_Data* bd = ImGui_ImplDX12_GetBackendData();
+    IM_ASSERT(bd && index < bd->numFramesInFlight);
+    bd->frameIndex = index - 1u; // RenderDrawData advances before accessing the buffer.
+}
+
 static ImGuiDx12FailureHook g_SafetyFailureHook = nullptr;
 static void* g_SafetyFailureUser = nullptr;
 void ImGuiDx12SetFailureHook(ImGuiDx12FailureHook hook, void* user)

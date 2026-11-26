@@ -24,6 +24,9 @@ private:
 using ImGuiDx12FailureHook = bool (*)(const char *stage, void *user);
 void ImGuiDx12SetFailureHook(ImGuiDx12FailureHook hook, void *user);
 
+// Both windows share an active frame fence. Each has a distinct geometry buffer within that frame.
+void ImGuiDx12SelectFrameBuffer(unsigned index);
+
 // Ownership contract: a GpuBackendError after Execute retains all renderer data.
 // The platform must mark same-queue work unfenced, then call DX12 Shutdown only
 // after a new queue-fence reaches completion or device removal is confirmed.

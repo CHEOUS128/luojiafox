@@ -126,9 +126,9 @@ namespace {
     }
 
     MenuAction DrawCenteredMenu(const State &state, RoboGo::io::MqttClient &client, bool local_trial, bool waiting,
-                                bool over_alliance_hud = false) {
+                                bool over_alliance_hud = false, luojiamaster::DisplaySeats *displays = nullptr) {
         PositionMatchMenu();
-        return StartPanel(state, client, local_trial, over_alliance_hud, waiting);
+        return StartPanel(state, client, local_trial, over_alliance_hud, waiting, displays);
     }
 
     void DrawMatchNotice(const TimedMatchNotice &notice, const ImGuiViewport &view) {
@@ -219,7 +219,7 @@ MainWindowActions ShowMainWindow(const State &state,
                                  const ImTextureRef mini_map_texture_ref,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
-                                 bool map_open, CupMapReplay* cup_map) {
+                                 bool map_open, CupMapReplay* cup_map, luojiamaster::DisplaySeats *displays) {
     const ImGuiViewport *viewport = ImGui::GetMainViewport();
     ImGuiStyle &style = ImGui::GetStyle();
     float font_size = ImGui::GetFontSize();
@@ -245,7 +245,7 @@ MainWindowActions ShowMainWindow(const State &state,
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         unsigned drawn_mask = 0;
         const int clicked = ShowTeammateOverview(teammate_view, menu_open, local_trial, drawn_mask);
-        const auto action = menu_open ? DrawCenteredMenu(state, mqtt_client, local_trial, waiting_for_video, alliance)
+        const auto action = menu_open ? DrawCenteredMenu(state, mqtt_client, local_trial, waiting_for_video, alliance, displays)
                                       : MenuAction::None;
         return {.return_to_events = action == MenuAction::ReturnToEvents,
                 .close_menu = action == MenuAction::Resume,
@@ -443,7 +443,7 @@ MainWindowActions ShowMainWindow(const State &state,
     ShowBottomPanel(state);
     if (large_view > 0.f) ImGui::PopFont();
     ImGui::PopItemFlag();
-    if (menu_open) menu_action = DrawCenteredMenu(state, mqtt_client, local_trial, waiting_for_video, alliance);
+    if (menu_open) menu_action = DrawCenteredMenu(state, mqtt_client, local_trial, waiting_for_video, alliance, displays);
 
     if (!alliance && !cup_2027 && local_trial && is_in_game_mode()) {
         const ImVec2 p(viewport->Pos.x + style.WindowPadding.x, viewport->Pos.y + style.WindowPadding.y);

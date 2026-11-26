@@ -136,9 +136,10 @@ inline void EmitCupTrialEvent(int tick, const TrialMessageSink &emit) {
     emit("Event", notice.SerializeAsString());
 }
 
-inline int UlTrialMaxHealth(int id, int seat, int chassis) {
+inline int UlTrialMaxHealth(int id, int seat, int chassis, int tick) {
     switch (id % 100) {
-        case 1: return 100;  // No module installation in this excerpt.
+        case 1: return tick < (id == 1 ? 15 : 18) ? LeagueMatchTimeline::initial_heavy_hp
+                                                   : LeagueMatchTimeline::upgraded_heavy_cap;
         case 3: return (id == seat ? chassis : DefaultUlChassis(id)) == 1 ? 350 : 300;
         case 7: return 400;
         default: return 0;   // Protocol slot 4 is unused in 3V3.
@@ -146,9 +147,10 @@ inline int UlTrialMaxHealth(int id, int seat, int chassis) {
 }
 
 inline int UlTrialHealth(int id, int tick, int seat, int chassis) {
+    if (id % 100 == 1) return LeagueMatchTimeline::initial_heavy_hp;
     if (id == 103 && tick >= 19) return 0;
     if (id % 100 == 3 && tick >= 6) return 150;
-    return UlTrialMaxHealth(id, seat, chassis);
+    return UlTrialMaxHealth(id, seat, chassis, tick);
 }
 
 inline int UlTrialBlueControl(int tick) {
@@ -224,7 +226,7 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
         identity.set_field_state(0);
         identity.set_alive_state(UlTrialHealth(robot_id, tick, robot_id, chassis) == 0 ? 2 : 1);
         identity.set_level(1);
-        identity.set_max_health(UlTrialMaxHealth(robot_id, robot_id, chassis));
+        identity.set_max_health(UlTrialMaxHealth(robot_id, robot_id, chassis, tick));
         if (robot_id % 100 == 3) identity.set_performance_system_chassis(chassis);
         identity.set_max_heat(100);
         identity.set_max_buffer_energy(100);
@@ -295,9 +297,10 @@ inline void EmitLeagueMatchSeat(int seat, int second, int chassis, const TrialMe
     const bool settled = time.stage == 5;
     const int red_control = Story::Control(false, played);
     const int blue_control = Story::Control(true, played);
-    const auto max_hp = [seat,chassis](int id) {
+    const auto max_hp = [seat,chassis,played](int id) {
         switch (id % 100) {
-            case 1: return 100;  // No module installation in this recording.
+            case 1: return played < (id == 1 ? Story::red_capacity_change : Story::blue_capacity_change)
+                           ? Story::initial_heavy_hp : Story::upgraded_heavy_cap;
             case 3: return id == seat && chassis == 2 ? 300 : 350;
             case 7: return 400;
             default: return 0;  // Unused fourth operator's slot in the protocol.

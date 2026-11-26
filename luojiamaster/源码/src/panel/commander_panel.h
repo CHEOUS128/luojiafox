@@ -5,6 +5,8 @@
 #include "panel/teammate_panel.h"
 #include "panel/replay_card_layout.h"
 
+namespace luojiamaster { struct DisplaySeats; }
+
 struct CommanderDeskState {
     int team = 0;
     int focused = -1;
@@ -41,4 +43,4 @@ class GameStatus;
 CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateViewState &feeds,
                                        const GameStatus *game,
                                        ImTextureID field_plan, RoboGo::app::CommanderMarkerReplay::Time frame_time,
-                                       double benchmark_seconds = -1);
+                                       double benchmark_seconds = -1, luojiamaster::DisplaySeats *displays = nullptr);

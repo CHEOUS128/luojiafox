@@ -277,8 +277,16 @@ int main(int argc, char **argv) {
               state.robot_dynamic_status->current_buffer_energy() == energy_at_pause, "pause freeze");
         run(15);
         check(!state.game_status->is_paused() && state.game_status->stage_countdown_sec() == 18, "resume");
+        if (id == 1 || id == 101)
+            check(state.robot_static_status->has_max_health() &&
+                  state.robot_static_status->max_health() == (id == 1 ? 450u : 100u) &&
+                  state.robot_dynamic_status->current_health() == 100u &&
+                  !state.robot_module_status->has_big_shooter(), "only red heavy capacity changes at 15s");
         check(state.robot_module_status->has_rfid() && state.robot_module_status->rfid() == 0, "RFID offline");
         run(18);
+        if (id == 1 || id == 101)
+            check(HealthCap2027(state,id >= 100,1) == 450u && !HealthCap2027(state,id < 100,1) &&
+                  hp(false,1) == 100u && hp(true,1) == 100u, "both heavies retain current HP; remote cap stays unknown");
         check(ControlDegree2027(state,true) == 595u, "zone losses track running seconds");
         check(state.robot_module_status->rfid() == 1, "RFID returned");
         run(19);
@@ -304,6 +312,8 @@ int main(int argc, char **argv) {
         ApplyMatchClock(state,std::move(next_round));
         check(!ControlDegree2027(state,false) && !hp(true,3) && !HealthCap2027(state,true,3), "round clears score and configuration evidence");
         run(39);
+        check(HealthCap2027(state,false,1) == 100u && HealthCap2027(state,true,1) == 100u,
+              "new short round starts both heavy capacities at 100");
         check(state.game_status->current_round() == 2 && ControlDegree2027(state,true) == 600u && hp(true,3) == 350u && !state.robot_dynamic_status &&
               !state.robot_module_status && state.active_buffs.empty() && state.system_logs.empty() &&
               state.vehicle_logs.empty(), "fresh round");
@@ -625,8 +635,28 @@ int main(int argc, char **argv) {
                       units.total_cp_enemy() == unsigned(blue ? red_points : blue_points), "league own/opponent control points");
                 if (time.stage == 5) check(clock.game_result() == 1 && clock.end_reason() == 2 &&
                                            red_points == 564 && blue_points == 560, "league time-limit final result");
+                if (seat % 100 == 1) {
+                    const auto expected = played < (blue ? 60 : 32) ? 100u : 450u;
+                    check(identity.has_max_health() && identity.max_health() == expected &&
+                          body.has_current_health() && body.current_health() == 100u, "full round heavy capacity is independent of current HP");
+                }
             }
             check(deaths == 2, "one league elimination per full round");
+        }
+        for (int seat : {1, 101}) {
+            const int change = League::start_second + (seat == 1 ? 32 : 60);
+            for (int second : {change-1, change, League::pause_second, League::settlement_second,
+                               League::round_length, League::round_length + change}) {
+                UlTrialLoadout fresh_seat;
+                CupTrialSeat cup;
+                RobotStaticStatus self;
+                EmitSceneTick(Competition::Ul2027,seat,second,fresh_seat,cup,
+                    [&](const std::string &topic, const std::string &bytes) {
+                        if (topic == "RobotStaticStatus") check(self.ParseFromString(bytes), "league direct chapter identity");
+                    });
+                check(self.has_max_health() && self.max_health() == (second % League::round_length < change ? 100u : 450u),
+                      "direct chapter entry carries the same heavy capacity as continuous play");
+            }
         }
         UlTrialLoadout selection;
         RobotPerformanceSelectionCommand choose;

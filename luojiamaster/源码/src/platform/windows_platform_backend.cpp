@@ -1,5 +1,6 @@
 #ifdef _WIN32
 #include "platform/platform_backend.h"
+#include "platform/windows_aux_display.h"
 #include "platform/window_display_ime.h"
 #include "platform/imgui_dx12_backend.h"
 #include "app/imgui_setup.h"
@@ -113,6 +114,15 @@ public:
     void RequestBenchmarkMonitor(bool match) override { benchmark_monitor_ = match; }
     void PreferPerformanceAdapter(bool prefer) override { prefer_performance_ = prefer; }
     bool IsFullscreen() const override { return borderless_; }
+    std::vector<RoboGo::platform::AuxMonitor> AuxMonitors() const override { return aux_.Monitors(hwnd_); }
+    bool OpenAuxDisplay(const std::string &id, bool preview) override { return aux_.Open(hwnd_, id, preview); }
+    void CloseAuxDisplay() override { aux_.Close(); }
+    bool SwapAuxMonitors() override { return aux_.Swap(hwnd_, borderless_, windowed_placement_); }
+    RoboGo::platform::AuxDisplayStatus GetAuxDisplayStatus() const override { return aux_.Status(); }
+    ImVec2 AuxDisplaySize() const override { return aux_.Size(); }
+    void SetAuxDrawData(ImDrawData *data) override { aux_draw_data_ = prepared_ ? data : nullptr; }
+    std::optional<ImVec2> TakeAuxClick() override { return aux_.TakeClick(); }
+    bool AuxOwnsFocus() const override { return aux_.HasInput(hwnd_); }
     void SetDesktopWindowKind(DesktopWindowKind kind) override { window_kind_ = kind; }
 
     bool Initialize() override {
@@ -199,7 +209,11 @@ public:
             TranslateMessage(&message); DispatchMessageW(&message);
             if (message.message == WM_QUIT) should_close_ = true;
         }
-        if (!should_close_) MaintainGpu();
+        if (!should_close_) {
+            MaintainGpu();
+            if (!recovery_requested_ && !unfenced_work_)
+                aux_.Maintain(hwnd_, device_.Get(), queue_.Get(), CompletedFence());
+        }
         return !should_close_;
     }
 
@@ -252,7 +266,13 @@ public:
         commands->OMSetRenderTargets(1, &rtv_handles_[back], FALSE, nullptr);
         RoboGo::arena::SetRenderTarget(rtv_handles_[back], back_buffers_[back]->GetDesc(), srv_heap_.Get());
         auto *heap = srv_heap_.Get(); commands->SetDescriptorHeaps(1, &heap);
-        try { ImGui_ImplDX12_RenderDrawData(draw_data, commands); }
+        try {
+            const unsigned buffer = 2 * static_cast<unsigned>(frame_index_ % kFrames);
+            ImGuiDx12SelectFrameBuffer(buffer);
+            ImGui_ImplDX12_RenderDrawData(draw_data, commands);
+            ImGuiDx12SelectFrameBuffer(buffer + 1);
+            aux_.Record(commands, std::exchange(aux_draw_data_, nullptr));
+        }
         catch (const RoboGo::platform::GpuBackendError &e) { RecordFailure(e.stage(), static_cast<HRESULT>(e.hresult())); unfenced_work_ = true; AbortFrame(); recovery_requested_ = true; return false; }
         catch (const std::exception &e) { SPDLOG_ERROR("GPU ImGui render exception: {}", e.what()); RecordFailure("imgui_render", E_FAIL); unfenced_work_ = true; AbortFrame(); recovery_requested_ = true; return false; }
         std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
@@ -266,6 +286,7 @@ public:
         const UINT64 fence_value = ++last_signal_;
         if (!Check("signal", queue_->Signal(fence_.Get(), fence_value))) { AbandonFrame(); recovery_requested_ = true; return false; }
         unfenced_work_ = false; last_submitted_ = fence_value; active_->fence = fence_value;
+        aux_.Submitted(fence_value);
         RoboGo::arena::ConfirmUpload(fence_value, fence_->GetCompletedValue());
         for (auto &set : textures_) {
             if (set.pending >= 0) {
@@ -403,6 +424,8 @@ private:
         return CompletedFence() >= last_submitted_;
     }
     void AbandonFrame() {
+        aux_.CancelRecord();
+        aux_draw_data_ = nullptr;
         prepared_ = false; active_ = nullptr;
         for (auto &set : textures_) set.pending = -1;
     }
@@ -451,6 +474,8 @@ private:
     bool map_key_ = false;
     std::array<bool, kDisplayKeys.size()> display_key_down_{};
     WindowDisplayIme window_ime_;
+    RoboGo::platform::WindowsAuxDisplay aux_;
+    ImDrawData *aux_draw_data_ = nullptr;
 
     std::array<FrameContext, kFrames> frames_;
     std::array<TextureSet, 8> textures_;
@@ -572,7 +597,8 @@ bool WindowsPlatformBackend::InitializeRenderer() {
         return static_cast<WindowsPlatformBackend *>(user)->Fail(stage);
     }, this);
     ImGui_ImplDX12_InitInfo info{};
-    info.Device = device_.Get(); info.CommandQueue = queue_.Get(); info.NumFramesInFlight = kFrames;
+    // At most two ImGui submissions per fenced frame context (main + auxiliary).
+    info.Device = device_.Get(); info.CommandQueue = queue_.Get(); info.NumFramesInFlight = 2 * kFrames;
     info.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM; info.DSVFormat = DXGI_FORMAT_UNKNOWN;
     info.SrvDescriptorHeap = srv_heap_.Get(); info.UserData = this;
     info.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo *value, D3D12_CPU_DESCRIPTOR_HANDLE *cpu, D3D12_GPU_DESCRIPTOR_HANDLE *gpu) {
@@ -812,6 +838,8 @@ bool WindowsPlatformBackend::DrainForShutdown() {
 }
 
 void WindowsPlatformBackend::CleanupGpu(bool safe) {
+    aux_.Release(safe);
+    aux_draw_data_ = nullptr;
     RoboGo::arena::ReleaseGpu(safe);
     for (auto &set : textures_) {
         for (auto &slot : set.slots) {

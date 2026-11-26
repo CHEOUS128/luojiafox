@@ -6,6 +6,8 @@
 #include "io/mqtt_client.h"
 #include "panel/teammate_panel.h"
 
+namespace luojiamaster { struct DisplaySeats; }
+
 struct LogEntry {
     char time[9];
     std::string text;
@@ -149,7 +151,8 @@ MainWindowActions ShowMainWindow(const State &state,
                                  ImTextureRef mini_map_texture_ref,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
-                                 bool map_open = false, CupMapReplay* cup_map = nullptr);
+                                 bool map_open = false, CupMapReplay* cup_map = nullptr,
+                                 luojiamaster::DisplaySeats *displays = nullptr);
 
 void UpdateState(State &state);
 
