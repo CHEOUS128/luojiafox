@@ -3,6 +3,45 @@
 #include "main_window.h"
 
 namespace RoboGo::app {
+inline constexpr auto kMatchClockTimeout = std::chrono::seconds(4);
+enum class MatchReception { Waiting, Current, Stale };
+
+inline MatchReception MatchClockFreshness(const State &state, std::chrono::steady_clock::time_point now) {
+    if (!state.game_status) return MatchReception::Waiting;
+    return now - state.cup_clock_received_at >= kMatchClockTimeout ? MatchReception::Stale : MatchReception::Current;
+}
+
+inline bool CanShowScoreChange(const State &state, std::chrono::steady_clock::time_point at) {
+    return !state.awaiting_clock_recovery && MatchClockFreshness(state, at) == MatchReception::Current &&
+           state.game_status->current_stage() == 4 && state.game_status->has_is_paused() && !state.game_status->is_paused();
+}
+
+inline void MarkMatchReceptionGap(State &state) {
+    if (state.awaiting_clock_recovery) return;
+    state.awaiting_clock_recovery = true;
+    state.hud_changes = {};
+    state.match_notice.reset();
+}
+
+// A new subscription or round must not inherit another seat's relative team
+// scores, preference receipts, or transient cues. Log sequence IDs stay unique.
+inline void ResetMatchSnapshot(State &state, const std::optional<uint32_t> seat, bool keep_video = false) {
+    State next{};
+    next.competition = state.competition;
+    next.match_scene = state.match_scene;
+    next.room_replay = state.room_replay;
+    next.test_match_signal_paused = state.test_match_signal_paused;
+    next.round_generation = state.round_generation + 1;
+    next.next_log_sequence = state.next_log_sequence;
+    if (keep_video) {
+        next.official_image_at = state.official_image_at;
+        next.industrial_image_at = state.industrial_image_at;
+        next.peer_images = std::move(state.peer_images);
+    }
+    if (seat) next.robot_static_status.emplace().set_robot_id(*seat);
+    state = std::move(next);
+}
+
 inline void ExpireHudTimers(State &state, std::chrono::steady_clock::time_point now) {
     if (state.match_notice && now >= state.match_notice->until) state.match_notice.reset();
     std::erase_if(state.active_buffs, [now](const BuffWithTimestamp &entry) {
@@ -10,24 +49,22 @@ inline void ExpireHudTimers(State &state, std::chrono::steady_clock::time_point 
     });
 }
 
-inline void ApplyMatchClock(State &state, GameStatus received) {
-    if (received.has_current_round() && state.game_status && state.game_status->has_current_round() &&
-        state.game_status->current_round() != received.current_round()) {
-        if (state.competition == Competition::Ul2027 || state.competition == Competition::Uc2027) {
-            // Keep the identity and log sequence of this login. Every other
-            // displayed value belongs to the finished round until sent again.
-            State next{};
-            next.competition = state.competition;
-            next.match_scene = state.match_scene;
-            next.round_generation = state.round_generation + 1;
-            next.next_log_sequence = state.next_log_sequence;
-            if (state.robot_static_status && state.robot_static_status->has_robot_id()) {
-                next.robot_static_status.emplace().set_robot_id(state.robot_static_status->robot_id());
-            }
-            state = std::move(next);
-        }
+inline void ApplyMatchClock(State &state, GameStatus received,
+                            std::chrono::steady_clock::time_point at = std::chrono::steady_clock::now()) {
+    const bool new_round = received.has_current_round() && state.game_status && state.game_status->has_current_round() &&
+                           state.game_status->current_round() != received.current_round();
+    if (state.competition != Competition::Uc2026 && new_round) {
+        std::optional<uint32_t> seat;
+        if (state.robot_static_status && state.robot_static_status->has_robot_id()) seat = state.robot_static_status->robot_id();
+        ResetMatchSnapshot(state, seat, true);
+    } else if (state.awaiting_clock_recovery || MatchClockFreshness(state, at) == MatchReception::Stale) {
+        // Periodic topics can arrive before the new clock; those snapshots remain valid.
+        state.hud_changes = {};
+        state.match_notice.reset();
     }
+    state.awaiting_clock_recovery = false;
     state.game_status = std::move(received);
+    state.cup_clock_received_at = at;
 }
 
 // 2027 protocol §2.2.4: own 1/3/4/7, then opposing 1/3/4/7.

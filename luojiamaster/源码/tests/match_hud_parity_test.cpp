@@ -1,8 +1,11 @@
 #include "keyboard_mouse_state_manager.h"
+#include "app/match_values.h"
+#include "app/trial_match.h"
 #include "main_window.h"
 #include "net/teammate_link.h"
 #include "panel/cup_map_replay.h"
 #include "panel/start_panel.h"
+#include "panel/header_panel.h"
 #include <cstdio>
 #include <stdexcept>
 #include <tuple>
@@ -167,12 +170,167 @@ void expect_text(const std::string &text, std::string_view part, bool visible = 
     throw std::runtime_error("unexpected league menu contents");
 }
 
+void check_scoreboard_continuity() {
+    using namespace RoboGo::app;
+    using namespace std::chrono_literals;
+    using Clock = std::chrono::steady_clock;
+    const auto start = Clock::time_point{} + 1000s;
+    for (const auto event : {Competition::Ul2027, Competition::Uc2027}) {
+        State state{};
+        state.competition = event;
+        RoboGo::io::MqttClient client;
+        client.set_client_id("103");
+        const auto subscription = client.subscription_epoch();
+        UlTrialLoadout league;
+        CupTrialSeat cup;
+        const int start_second = event == Competition::Ul2027 ? LeagueMatchTimeline::start_second+57 :
+                                                                FullMatchTimeline::start_second+54;
+        const int round_length = event == Competition::Ul2027 ? LeagueMatchTimeline::round_length : FullMatchTimeline::round_length;
+        auto tick = [&](int seat, int second, bool receive = true) {
+            EmitSceneTick(event, seat, second, league, cup, [&](const auto &topic, const auto &bytes) {
+                if (receive) HandleMqttMessage(state, client, topic, bytes, {}, start + std::chrono::seconds(second));
+            });
+        };
+        const auto at = start + std::chrono::seconds(start_second);
+        require(MatchClockFreshness(state, at) == MatchReception::Waiting, "cold start needs a scoreboard");
+        tick(103, start_second);
+        require(state.game_status->current_stage() == 4 && state.robot_static_status->robot_id() == 103 &&
+                state.robot_dynamic_status->has_current_health() && state.global_unit_status->has_total_cp_ally() &&
+                state.hud_changes.own_health.Strength(at) == 0.f, "mid-round login gets current snapshot without a loss cue");
+        const int countdown = state.game_status->stage_countdown_sec();
+        MarkMatchReceptionGap(state);
+        for (int i=1; i<=6; ++i) tick(103, start_second+i, false);
+        require(state.game_status->stage_countdown_sec() == countdown && state.units_received_at == at &&
+                MatchClockFreshness(state, at+3999ms) == MatchReception::Current &&
+                MatchClockFreshness(state, at+4s) == MatchReception::Stale, "lost scoreboard holds last reading and labels it stale");
+        tick(103, start_second+7);
+        require(state.game_status->stage_countdown_sec() == countdown-7 && state.units_received_at == at+7s &&
+                !state.awaiting_clock_recovery && state.hud_changes.own_health.Strength(at+7s) == 0.f &&
+                state.hud_changes.control[0].Strength(at+7s) == 0.f && state.hud_changes.control[1].Strength(at+7s) == 0.f,
+                "resume goes straight to current time without replaying lost cues");
+        state.match_notice = TimedMatchNotice{"previous", Clock::time_point::max()};
+        state.official_image_at = at;
+        tick(103, round_length);
+        require(state.round_generation == 1 && !state.match_notice && state.robot_static_status->robot_id() == 103 &&
+                state.game_status->current_round() == 2 && state.official_image_at == at,
+                "next round resets scoreboard and leaves video alone");
+        client.set_client_id("3");
+        ResetMatchSnapshot(state, std::nullopt);
+        require(client.subscription_epoch() != subscription && !state.game_status && !state.robot_static_status &&
+                !state.global_unit_status && !state.robot_dynamic_status && state.units_received_at == Clock::time_point{},
+                "changed team cannot see previous subscription values");
+        tick(3, start_second);
+        require(state.robot_static_status->robot_id() == 3 && state.game_status->current_round() == 1 &&
+                state.hud_changes.own_health.Strength(at) == 0.f, "new team appears on its own first snapshot");
+        GameStatus finish;
+        finish.set_current_round(1);
+        finish.set_current_stage(5);
+        auto result_text = [&]() {
+            HandleMqttMessage(state, client, "GameStatus", finish.SerializeAsString(), {}, at+8s);
+            return event == Competition::Ul2027 ? LeaguePhaseText(&*state.game_status) : CupPhaseText(&*state.game_status);
+        };
+        finish.set_game_result(0);
+        finish.set_end_reason(5);
+        require(result_text() == "平局", "draw is an explicit referee result");
+        finish.clear_game_result();
+        finish.set_end_reason(6);
+        const auto aborted = result_text();
+        require(aborted.find("异常终止") != std::string::npos && aborted.find("平局") == std::string::npos,
+                "aborted match with missing winner must not appear as a draw");
+        finish.set_game_result(1);
+        finish.set_end_reason(7);
+        const auto referee = result_text();
+        require(referee.find("裁判判定") != std::string::npos && referee.find("红方胜利") != std::string::npos,
+                "referee decision identifies the declared winner");
+    }
+    std::puts("PASS UL/UC scoreboard: mid-round, four-second signal timeout, resume at current time, round and team reset");
+    std::puts("PASS UL/UC referee results: draw, exceptional end without a winner, explicit winner");
+}
+
 ImGuiID chassis_button_id() {
     auto* panel = ImGui::FindWindowByName("StartPanel");
     for (auto *child : panel->DC.ChildWindows)
         if (child->ChildId == panel->GetID("比赛菜单内容"))
             return child->GetID("功率优先");
     throw std::runtime_error("league menu content window missing");
+}
+
+// Feed the same protobuf messages as the official/local paths. Look at the
+// submitted vertices so a change to either message handling or HUD drawing is caught.
+void check_score_cues() {
+    State state{};
+    state.competition = Competition::Ul2027;
+    RoboGo::io::MqttClient session([](const auto&, const auto&){});
+    session.set_client_id("3");
+    TeammateViewState peers{};
+    const auto receive = [&](const char* topic, const auto& message) {
+        HandleMqttMessage(state, session, topic, message.SerializeAsString());
+    };
+    GameStatus clock;
+    clock.set_current_round(1);
+    clock.set_current_stage(4);
+    clock.set_is_paused(false);
+    RobotStaticStatus identity;
+    identity.set_robot_id(3);
+    RobotDynamicStatus own;
+    GlobalUnitStatus scores;
+    auto update = [&](unsigned hp, unsigned points) {
+        own.set_current_health(hp);
+        scores.set_total_cp_ally(points);
+        receive("RobotDynamicStatus", own);
+        receive("GlobalUnitStatus", scores);
+    };
+    auto expect_cues = [&](bool hurt, bool trail, bool menu = false) {
+        ImGui::NewFrame();
+        ShowMainWindow(state, session, texture(Main), {1280,720}, texture(Secondary), {640,360},
+                       false,false,true,true,true,false,texture(Field),field_size(state.competition),
+                       peers,true,menu);
+        ImGui::Render();
+        bool edges = false, points = false;
+        const ImVec2 area = ImGui::GetIO().DisplaySize;
+        for (const auto *list : ImGui::GetDrawData()->CmdLists) {
+            for (const auto &vertex : list->VtxBuffer) {
+                const ImU32 rgb = vertex.col & ~IM_COL32_A_MASK;
+                if (!(vertex.col & IM_COL32_A_MASK)) continue;
+                if (rgb == IM_COL32(170,26,28,0)) {
+                    edges = true;
+                    const auto pos = vertex.pos;
+                    require(pos.x < area.x * .05f || pos.x > area.x * .95f ||
+                            pos.y < area.y * .05f || pos.y > area.y * .95f,
+                            "damage cue covered the center");
+                }
+                if (rgb == IM_COL32(255,232,198,0)) points = true;
+            }
+        }
+        require(edges == hurt, "wrong damage cue");
+        require(points == trail, "wrong control score trail");
+    };
+    receive("GameStatus", clock);
+    receive("RobotStaticStatus", identity);
+    update(150, 480);
+    expect_cues(false,false);
+    update(130, 473);
+    expect_cues(true,true);
+    update(130, 473);
+    expect_cues(true,true);
+    expect_cues(false,true,true);
+    // The receiver can see the first packets of a new snapshot before its clock.
+    state.cup_clock_received_at -= std::chrono::seconds(5);
+    update(40, 400);
+    expect_cues(false,false);
+    receive("GameStatus", clock);
+    update(40, 400);
+    expect_cues(false,false);
+    update(0, 0);
+    expect_cues(true,true);
+    clock.set_current_round(2);
+    receive("GameStatus", clock);
+    update(120, 320);
+    expect_cues(false,false);
+    clock.set_is_paused(true);
+    receive("GameStatus", clock);
+    update(90, 300);
+    expect_cues(false,false);
 }
 
 void check_league_menu(int seat, bool local) {
@@ -198,6 +356,10 @@ void check_league_menu(int seat, bool local) {
     auto &identity = state.robot_static_status.emplace();
     identity.set_robot_id(seat);
     const auto missing = render();
+    expect_text(missing, "断开赛况接收", local);
+    state.test_match_signal_paused = true;
+    expect_text(render(), "恢复赛况接收", local);
+    state.test_match_signal_paused = false;
     expect_text(missing, "2027 高校联盟赛");
     expect_text(missing, local ? "本地测试" : "正式登录");
     expect_text(missing, title + "  /  等待比赛阶段");
@@ -279,7 +441,10 @@ int main() {
             }
         }
         std::printf("PASS %d official/local HUD comparisons, video loss, K/L, M and map orientation\n",scenario_count);
+        check_scoreboard_continuity();
         io.DisplaySize = {1920, 1080};
+        check_score_cues();
+        std::puts("PASS live HUD vertices: initial join, real drops to zero, duplicate, menu, stale, recovery, new round and pause");
         for (int seat : {1, 3, 101, 103})
             for (bool local : {false, true})
                 check_league_menu(seat, local);

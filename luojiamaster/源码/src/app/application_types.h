@@ -2,12 +2,15 @@
 
 #include <pch.h>
 
+namespace luojiamaster::trial_room { class Room; }
+
 namespace RoboGo::app {
 
 class MatchSceneRoute;
 struct MatchSceneSession {
     std::shared_ptr<const MatchSceneRoute> route;
     int start_second = 0;
+    std::shared_ptr<luojiamaster::trial_room::Room> room;
 };
 
 enum class Competition { Uc2026, Ul2027, Uc2027 };

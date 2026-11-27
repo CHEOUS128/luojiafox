@@ -100,6 +100,24 @@ int RunMain(const std::vector<std::string> &args) {
     struct LogShutdown { ~LogShutdown() { logging::shutdown(); } } logs;
     try {
         app::SessionChoice choice{requested_event.value_or(app::Competition::Ul2027), local_trial};
+        std::optional<luojiamaster::trial_room::Config> room_config;
+        for (const auto& arg : args) {
+            constexpr std::string_view host="--trial-host=", guest="--trial-join=";
+            if (!arg.starts_with(host) && !arg.starts_with(guest)) continue;
+            if (room_config || !has("--full-match") || !local_trial || welcome ||
+                (requested_event!=app::Competition::Ul2027 && requested_event!=app::Competition::Uc2027))
+                throw std::invalid_argument("桌上联机需要 2027 本地场馆回放");
+            const bool hosting=arg.starts_with(host);
+            const auto endpoint=std::string_view(arg).substr(hosting?host.size():guest.size());
+            const auto split=endpoint.find(',');
+            if (split==std::string_view::npos) throw std::invalid_argument("桌上联机地址格式为 IPv4,岗位号");
+            int seat=0;
+            const auto id=endpoint.substr(split+1);
+            const auto parsed=std::from_chars(id.data(),id.data()+id.size(),seat);
+            if (parsed.ec!=std::errc{} || parsed.ptr!=id.data()+id.size()) throw std::invalid_argument("无效的联机岗位号");
+            room_config.emplace(luojiamaster::trial_room::Config{hosting,requested_event==app::Competition::Ul2027,
+                seat,std::string(endpoint.substr(0,split)),0,!has("--trial-arena-video")});
+        }
         if (has("--full-match")) {
             if (welcome || !local_trial || (requested_event != app::Competition::Uc2027 && requested_event != app::Competition::Ul2027))
                 throw std::invalid_argument("--full-match 仅用于 2027 赛事本地测试");
@@ -110,7 +128,23 @@ int RunMain(const std::vector<std::string> &args) {
                 if (parsed.ec != std::errc{} || parsed.ptr != number.data()+number.size())
                     throw std::invalid_argument("--match-start 需要秒数");
             }
-            choice.match_scene = app::FullMatchSession(*requested_event, offset);
+            std::shared_ptr<luojiamaster::trial_room::Room> room;
+            if (room_config) {
+                using namespace luojiamaster::trial_room;
+                room_config->start_second=offset;
+                room=std::make_shared<Room>(*room_config);
+                const auto limit=Clock::now()+std::chrono::seconds(6);
+                do {
+                    room->Poll();
+                    if (room->State()!=Status::Waiting) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                } while (Clock::now()<limit);
+                if (room->State()!=Status::Ready) {
+                    SPDLOG_ERROR("联机测试未进入：{}", Describe(room->State()));
+                    return 2;
+                }
+            }
+            choice.match_scene = app::FullMatchSession(*requested_event, offset, std::move(room));
         }
         if (welcome) {
             auto selected = app::RunCompetitionLauncher(*platform_backend);

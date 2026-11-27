@@ -3,7 +3,8 @@
 #include "panel/cup_map_replay.h"
 
 std::pair<ImVec2,ImVec2> LegacyMapFieldUV(const ImVec2& size);
-void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup_2027);
+void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup_2027,
+                       ImDrawList* draw = nullptr, float panel_font = 0.f);
 
-MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 texture_size, bool cup_2027, bool blue,
+MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, ImVec2 texture_size, bool cup_2027, bool blue,
                                      CupMapReplay* local_replay, const TeammateViewState* recordings);

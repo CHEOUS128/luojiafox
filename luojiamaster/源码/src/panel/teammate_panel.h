@@ -14,6 +14,7 @@ struct TeammatePeerView {
     bool frame_inverted = false;
     bool paused = false;  // 本地测试中手动断开这一份录像
     int robot_id = 0;
+    bool just_recovered = false;
 };
 
 struct TeammateViewState {

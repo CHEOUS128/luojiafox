@@ -1,77 +1,88 @@
 #pragma once
 
-#include "app/application_types.h"
-#include "panel/teammate_panel.h"
+#include "panel/cup_map_panel.h"
+#include "panel/cup_zone_marks.h"
+#include "app/ul_drawing.h"
+#include "net/teammate_link.h"
 
 namespace RoboGo::app {
 
-// Only references textures uploaded for the main window during this frame.
+// Desktop information window. All video and map textures belong to the same match.
 class AuxVideoPanel {
 public:
     void Reset() {
         draw_data_.Clear();
         list_.reset();
         focused_ = -1;
-        native_size_ = false;
+        log_page_ = 0;
+        log_lines_.clear();
+        log_sequence_ = 0;
     }
 
-    ImDrawData* Build(ImVec2 size, bool commander, bool blue,
-                      const TextureView& industrial, bool industrial_ready,
+    ImDrawData* Build(ImVec2 size, bool commander, bool blue, const TextureView& map,
+                      CupMapReplay* replay, const State& state, bool local_trial,
                       const TeammateViewState& teammates, std::optional<ImVec2> click = {},
                       bool identify = false) {
         if (size.x < 1.f || size.y < 1.f) return nullptr;
-        if (commander_ != commander || blue_ != blue) Reset();
+        if (commander != commander_ || blue != blue_ || round_ != state.round_generation) Reset();
         commander_ = commander;
         blue_ = blue;
+        round_ = state.round_generation;
+
         if (!list_) list_ = std::make_unique<ImDrawList>(ImGui::GetDrawListSharedData());
         list_->_ResetForNewFrame();
         list_->PushClipRect({0,0}, size);
         list_->PushTexture(ImGui::GetIO().Fonts->TexRef);
-        list_->AddRectFilled({0,0}, size, IM_COL32(15,19,23,255));
-        const float font = std::clamp(std::min(size.x,size.y) / 39.f, 13.f, 34.f);
-        const ImRect screen{{0,0}, size};
-        if (!commander) {
-            if (click && screen.Contains(*click)) native_size_ = !native_size_;
-            if (industrial_ready && industrial.IsReady()) {
-                DrawImage(industrial,screen,false,native_size_);
-                Label({font * .6f,font * .5f}, native_size_ ? "工业相机 · 原始像素" : "工业相机 · 适应窗口",font);
-            } else {
-                Center(screen,"等待工业相机画面",font);
-            }
-        } else {
-            const auto tiles = Tiles(size,font);
-            if (click && screen.Contains(*click)) {
-                if (focused_ >= 0) focused_ = -1;
-                else for (int i = 0; i < 3; ++i) {
+        list_->AddRectFilled({0,0}, size, IM_COL32(15,23,30,255));
+
+        const float font = std::clamp(std::min(size.x / 63.f,size.y / 41.f),13.f,34.f);
+        const float pad = font*.65f;
+        const float bar = std::min(size.y*.12f, font*2.5f);
+        Text({pad,(bar-font*1.16f)*.5f},commander ? "指挥工作区" : "重装信息屏",font*1.16f);
+        const char* source = local_trial ? (blue ? "蓝方 · 本地测试" : "红方 · 本地测试")
+                                        : (blue ? "蓝方 · 正式比赛" : "红方 · 正式比赛");
+        Text({pad+font*7.f,(bar-font)*.5f}, source, font, kMuted);
+        list_->AddLine({pad,bar},{size.x-pad,bar},kLine);
+        const ImRect body{pad,bar+pad,size.x-pad,size.y-pad};
+        if (body.GetWidth()>4*pad && body.GetHeight()>4*pad) {
+            std::array<ImRect,3> tiles;
+            ImRect info;
+            Layout(body,pad,commander,tiles,info);
+            const int count = commander ? 3 : 2;
+            const int first = commander ? 0 : 1;
+            if (click) {
+                if (focused_ >= 0 && body.Contains(*click)) {
+                    focused_ = -1;
+                    click.reset();  // Returning to the overview consumes the video click.
+                }
+                else for (int i=0; i<count; ++i) {
                     if (tiles[i].Contains(*click)) { focused_ = i; break; }
                 }
             }
-            constexpr std::array<int,3> roles{1,3,4};
-            constexpr std::array<const char*,3> red{"红方 重装 1 号","红方 步兵 3 号","红方 步兵 4 号"};
-            constexpr std::array<const char*,3> blue_labels{"蓝方 重装 1 号","蓝方 步兵 3 号","蓝方 步兵 4 号"};
-            for (int i = 0; i < 3; ++i) {
-                if (focused_ >= 0 && focused_ != i) continue;
-                const ImRect tile = focused_ == i ? screen : tiles[i];
-                const int id = roles[i] + (blue ? 100 : 0);
-                const auto end = teammates.peers.begin() + std::clamp(teammates.count,0,3);
-                const auto peer = std::find_if(teammates.peers.begin(),end,
-                    [id](const TeammatePeerView& view) { return view.robot_id == id; });
-                list_->PushClipRect(tile.Min,tile.Max,true);
-                list_->AddRectFilled(tile.Min,tile.Max,IM_COL32(7,10,13,255));
-                TextureView image{};
-                if (peer != end) image = {peer->texture_ref,peer->texture_size};
-                if (peer != end && !peer->paused && peer->display_ready && image.IsReady()) {
-                    DrawImage(image,tile,peer->frame_inverted,false);
-                    if (!peer->live) Center(tile,"画面暂停",font);
-                } else {
-                    Center(tile,"等待队友画面",font);
-                }
-                Label({tile.Min.x + font * .55f,tile.Min.y + font * .45f},
-                      (blue ? blue_labels : red)[i],font);
-                list_->PopClipRect();
+            if (focused_ < 0) {
+                if (commander) DrawStatus(info,state,font,pad,click);
+                else DrawHeavy(info,map,replay,state,blue,font,pad,click);
             }
+            ImGui::PushFont(nullptr,ImGui::GetStyle().FontSizeBase*font / ImGui::GetFontSize());
+            constexpr std::array<int,3> seats{1,3,4};
+            for (int i=0; i<count; ++i) {
+                if (focused_ >= 0 && focused_ != i) continue;
+                const int id = (blue ? 100 : 0) + seats[first+i];
+                const int slot = ReplaySlotFor(teammates,id);
+                TeammatePeerView waiting{};
+                waiting.label = net::TeamSeatName(Competition::Uc2027,id);
+                const auto& peer = slot >= 0 ? teammates.peers[slot] : waiting;
+                ImRect tile = focused_ == i ? body : tiles[i];
+                list_->AddRectFilled(tile.Min,tile.Max,IM_COL32(8,13,17,255),pad*.38f);
+                tile.Expand(-pad*.5f);
+                DrawTeammateTile(list_.get(),peer,tile,1.f,true);
+            }
+            ImGui::PopFont();
         }
-        if (identify) Label({font * .6f, font * 2.5f},"副屏",font * 1.6f);
+        if (identify) {
+            list_->AddRectFilled({0,0},{font*11.f,font*2.25f},IM_COL32(18,38,47,250));
+            Text({pad,pad*.4f},"桌边信息屏",font*1.6f);
+        }
         list_->PopTexture();
         list_->PopClipRect();
         draw_data_.Clear();
@@ -83,46 +94,140 @@ public:
     }
 
 private:
-    static std::array<ImRect,3> Tiles(ImVec2 size,float font) {
-        const float gap = std::min({font * .36f,size.x * .015f,size.y * .015f});
-        if (size.x >= size.y) {
-            const float w = (size.x-gap)*.5f, h = (size.y-gap)*.5f;
-            const float x = (size.x-w)*.5f;
-            return {ImRect{0,0,w,h},ImRect{w+gap,0,size.x,h},ImRect{x,h+gap,x+w,size.y}};
+    static constexpr ImU32 kMuted = IM_COL32(169,187,197,255);
+    static constexpr ImU32 kLine = IM_COL32(62,80,90,255);
+
+    static void Layout(const ImRect& body,float gap,bool commander,
+                       std::array<ImRect,3>& tiles,ImRect& info) {
+        const float middle_x = body.Min.x + (body.GetWidth()-gap)*(commander ? .5f : .54f);
+        const float middle_y = body.Min.y + (body.GetHeight()-gap)*.5f;
+        const ImRect tl{body.Min,{middle_x,middle_y}};
+        const ImRect tr{{middle_x+gap,body.Min.y},{body.Max.x,middle_y}};
+        const ImRect bl{{body.Min.x,middle_y+gap},{middle_x,body.Max.y}};
+        const ImRect br{{middle_x+gap,middle_y+gap},body.Max};
+        if (commander) {
+            tiles = {tl,tr,bl};
+            info = br;
+        } else {
+            tiles[0] = tr;
+            tiles[1] = br;
+            info = {body.Min,{middle_x,body.Max.y}};
         }
-        const float h = (size.y-2.f*gap)/3.f;
-        return {ImRect{0,0,size.x,h},ImRect{0,h+gap,size.x,2*h+gap},ImRect{0,2*h+2*gap,size.x,size.y}};
     }
 
-    void DrawImage(const TextureView& image,const ImRect& tile,bool invert,bool native) {
-        float scale = native ? 1.f : std::min(tile.GetWidth()/image.size.x,tile.GetHeight()/image.size.y);
-        ImVec2 half{image.size.x * scale * .5f,image.size.y * scale * .5f};
-        const ImVec2 center = tile.GetCenter();
-        const ImVec2 a{std::floor(center.x-half.x),std::floor(center.y-half.y)};
-        const ImVec2 b{a.x+2.f*half.x,a.y+2.f*half.y};
-        list_->AddImage(image.texture_ref,a,b,invert ? ImVec2{1,1} : ImVec2{0,0},
-                                            invert ? ImVec2{0,0} : ImVec2{1,1});
+    void Text(ImVec2 pos,const char* text,float font,ImU32 color=IM_COL32_WHITE) {
+        list_->AddText(ImGui::GetFont(),font,pos,color,text);
     }
 
-    void Label(ImVec2 pos,const char* text,float font) {
-        auto* face = ImGui::GetFont();
-        const ImVec2 extent = face->CalcTextSizeA(font,FLT_MAX,0,text);
-        const float pad = font * .22f;
-        list_->AddRectFilled({pos.x-pad,pos.y-pad},{pos.x+extent.x+pad,pos.y+extent.y+pad},
-                             IM_COL32(12,16,19,196),pad);
-        list_->AddText(face,font,pos,IM_COL32(238,240,242,255),text);
+    void DrawHeavy(const ImRect& info,const TextureView& map,CupMapReplay* replay,
+                   const State& state,bool blue,float font,float gap,std::optional<ImVec2> click) {
+        const char* legend = replay && replay->Local() ?
+            (replay->Full() ? "位置 · 场馆仿真" : "位置 · 本地样例") : "正式位置待接入";
+        Text(info.Min,blue ? "全场地图 · 蓝方" : "全场地图 · 红方",font);
+        Text({info.Min.x,info.Min.y+font*1.28f},legend,font*.84f,kMuted);
+        const ImRect map_area{{info.Min.x,info.Min.y+font*2.45f},
+                              {info.Max.x,info.Min.y+info.GetHeight()*.63f}};
+        if (map_area.GetHeight()>1.f) {
+            if (map.IsReady()) {
+                const auto box = ul_drawing::Fit(map_area.Min,map_area.Max,map.size.x/map.size.y);
+                const ImVec2 uv0 = blue ? ImVec2{1,1} : ImVec2{0,0};
+                const ImVec2 uv1{1.f-uv0.x,1.f-uv0.y};
+                list_->AddImage(map.texture_ref,box.a,box.b,uv0,uv1);
+                if (replay && replay->Local()) DrawCupReplayMini(*replay,{box.a,box.b},true,list_.get(),font);
+                luojiamaster::cup_sites::Map(list_.get(),{box.a,box.b},blue,ReadCupZones(state),true,font*.86f);
+            } else Text(map_area.Min,"等待场馆地图",font,kMuted);
+        }
+        DrawLogs({{info.Min.x,map_area.Max.y+gap},info.Max},state,font,gap,click);
     }
 
-    void Center(const ImRect& tile,const char* text,float font) {
-        const ImVec2 extent = ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,0,text);
-        const ImVec2 center = tile.GetCenter();
-        Label({center.x - extent.x * .5f,center.y - extent.y * .5f},text,font);
+    void DrawStatus(const ImRect& info,const State& state,float font,float gap,std::optional<ImVec2> click) {
+        list_->PushClipRect(info.Min,info.Max,true);
+        float y = info.Min.y;
+        Text({info.Min.x,y},"岗位状态",font);
+        y += font*1.65f;
+        const auto& dart = state.dart_select_target_status_sync;
+        const char* gate = "等待回传";
+        if (dart && dart->has_open()) {
+            constexpr const char* names[]{"已关闭","开启中","已开启"};
+            gate = dart->open()<3 ? names[dart->open()] : "未知状态";
+        }
+        const std::string line = std::string("飞镖站闸门   ")+gate;
+        Text({info.Min.x,y},line.c_str(),font,kMuted);
+        y += font*1.4f;
+        Text({info.Min.x,y},"空中系统   本席状态待联调",font,kMuted);
+        y += font*1.8f;
+        if (y < info.Max.y) DrawLogs({{info.Min.x,y},info.Max},state,font,gap,click);
+        list_->PopClipRect();
+    }
+
+    void WrapLogs(const State& state,float width,float font) {
+        if (log_sequence_ == state.next_log_sequence && log_width_ == width && log_font_ == font) return;
+        log_sequence_ = state.next_log_sequence;
+        log_width_ = width;
+        log_font_ = font;
+        log_lines_.clear();
+        // Merge by arrival sequence. Wrap once on a new message or size change.
+        auto vehicle = state.vehicle_logs.rbegin();
+        auto system = state.system_logs.rbegin();
+        while (vehicle != state.vehicle_logs.rend() || system != state.system_logs.rend()) {
+            const bool from_vehicle = vehicle != state.vehicle_logs.rend() &&
+                (system == state.system_logs.rend() || vehicle->sequence > system->sequence);
+            const auto& entry = from_vehicle ? *vehicle++ : *system++;
+            const std::string message = std::string(entry.time)+(from_vehicle ? "  本车  " : "  系统  ")+entry.text;
+            const char* p = message.data();
+            const char* end = p + message.size();
+            while (p < end) {
+                const char* line_end = std::find(p,end,'\n');
+                const char* wrap = ImGui::GetFont()->CalcWordWrapPosition(font,p,line_end,width);
+                log_lines_.push_back({std::string(p,wrap),entry.type});
+                p = wrap;
+                if (p < end && *p == '\n') ++p;
+            }
+        }
+    }
+
+    void DrawLogs(const ImRect& box,const State& state,float font,float gap,std::optional<ImVec2> click) {
+        if (box.GetHeight() < font || box.GetWidth() < font) return;
+        list_->PushClipRect(box.Min,box.Max,true);
+        list_->AddLine(box.Min,{box.Max.x,box.Min.y},kLine);
+        float y = box.Min.y+gap*.45f;
+        Text({box.Min.x,y},"比赛日志",font);
+        const float step = font*1.42f;
+        const int rows = std::max(1,static_cast<int>((box.Max.y-y-step)/step));
+        WrapLogs(state,box.GetWidth(),font*.89f);
+        const int total = static_cast<int>(log_lines_.size());
+        const int max_page = std::max(0,(total-1)/rows);
+        log_page_ = std::min(log_page_,max_page);
+        if (max_page > 0 && box.GetWidth()>font*14.f) {
+            const ImRect newer{box.Max.x-font*5.2f,y,box.Max.x-font*2.7f,y+step};
+            const ImRect older{box.Max.x-font*2.4f,y,box.Max.x,y+step};
+            if (click && newer.Contains(*click) && log_page_>0) --log_page_;
+            if (click && older.Contains(*click) && log_page_<max_page) ++log_page_;
+            Text(newer.Min,"较新",font*.9f,log_page_>0 ? IM_COL32_WHITE : kLine);
+            Text(older.Min,"较早",font*.9f,log_page_<max_page ? IM_COL32_WHITE : kLine);
+        }
+        y += step;
+        if (!total) Text({box.Min.x,y},"暂无日志",font*.94f,kMuted);
+        const int first = log_page_*rows;
+        for (int i=first; i<std::min(total,first+rows); ++i) {
+            const auto& entry = log_lines_[i];
+            const auto ink = entry.type==2 ? IM_COL32(255,161,149,255) :
+                             entry.type==1 ? IM_COL32(244,202,130,255) : kMuted;
+            Text({box.Min.x,y},entry.text.c_str(),font*.89f,ink);
+            y += step;
+        }
+        list_->PopClipRect();
     }
 
     ImDrawData draw_data_;
     std::unique_ptr<ImDrawList> list_;
-    int focused_ = -1;
-    bool native_size_ = false, commander_ = false, blue_ = false;
+    struct LogLine { std::string text; int type; };
+    std::vector<LogLine> log_lines_;
+    uint64_t log_sequence_ = 0;
+    float log_width_ = 0.f, log_font_ = 0.f;
+    uint64_t round_ = 0;
+    int focused_ = -1, log_page_ = 0;
+    bool commander_ = false, blue_ = false;
 };
 
 } // namespace RoboGo::app

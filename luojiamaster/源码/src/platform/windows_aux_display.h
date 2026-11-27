@@ -15,15 +15,15 @@ namespace RoboGo::platform {
 class WindowsAuxDisplay {
 public:
     std::vector<AuxMonitor> Monitors(HWND main) const;
-    bool Open(HWND main, const std::string &id, bool preview);
+    bool Open(HWND main, const std::string &id, bool preview, bool fullscreen, WINDOWPLACEMENT &restore);
     void Close(std::string reason = {});
     bool Swap(HWND main, bool fullscreen, WINDOWPLACEMENT &restore);
     AuxDisplayStatus Status() const { return status_; }
     ImVec2 Size() const;
     std::optional<ImVec2> TakeClick();
     bool HasInput(HWND main) const;
-    void Maintain(HWND main, ID3D12Device *, ID3D12CommandQueue *, UINT64 completed);
-    void Record(ID3D12GraphicsCommandList *, ImDrawData *);
+    void Maintain(HWND main, ID3D12Device *, ID3D12CommandQueue *, UINT64 completed, bool fullscreen, WINDOWPLACEMENT &restore);
+    void Record(ID3D12GraphicsCommandList *, ImDrawData *, std::uint64_t frame_id);
     void Submitted(UINT64 fence);
     void CancelRecord();
     void Release(bool safe);
@@ -38,6 +38,9 @@ private:
     void TearDownChain(bool safe);
     AuxDisplayStatus status_;
     HWND window_ = nullptr;
+    std::string desk_device_;
+    RECT front_work_{}, front_full_{};
+    std::uint64_t recorded_frame_id_ = 0;
     std::optional<ImVec2> click_;
     bool pressed_ = false, layout_dirty_ = true, recorded_ = false, pending_present_ = false;
     Clock::time_point monitor_check_{};

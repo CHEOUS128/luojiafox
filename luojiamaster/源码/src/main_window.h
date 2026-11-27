@@ -2,6 +2,7 @@
 
 #include <pch.h>
 #include "app/application_types.h"
+#include "app/hud_changes.h"
 #include "custom_control_payload.h"
 #include "io/mqtt_client.h"
 #include "panel/teammate_panel.h"
@@ -45,7 +46,21 @@ struct ReturnedPreference {
 struct State {
     RoboGo::app::Competition competition = RoboGo::app::Competition::Uc2026;
     bool match_scene = false;
+    bool room_replay = false;
+    bool test_match_signal_paused = false;
+    bool awaiting_clock_recovery = false;
     uint64_t round_generation = 0;
+    RoboGo::app::HudChanges hud_changes;
+    // Last successfully presented image per source, on the local monotonic clock.
+    std::chrono::steady_clock::time_point official_image_at{}, industrial_image_at{};
+    struct PeerImageStatus {
+        std::string name;
+        std::chrono::steady_clock::time_point image_at{};
+        bool connected = false;
+        bool seen = false, was_live = false;
+        std::chrono::steady_clock::time_point recovered_until{};
+    };
+    std::array<PeerImageStatus,3> peer_images{};
     struct UlRosterEvidence {
         bool heavy_at_450 = false;
         bool infantry_at_350 = false;
@@ -54,9 +69,11 @@ struct State {
     std::optional<GameStatus> game_status;
     std::chrono::steady_clock::time_point cup_clock_received_at{};
     std::optional<TimedMatchNotice> match_notice;
+    std::optional<TimedMatchNotice> video_source_notice;
     // Global Event 15 identifies a result, without a team or robot ID.
     std::optional<uint8_t> cup_last_assembly_result;
     std::optional<GlobalUnitStatus> global_unit_status;
+    std::chrono::steady_clock::time_point units_received_at{};
     std::optional<GlobalLogisticsStatus> global_logistics_status;
     std::optional<GlobalSpecialMechanism> global_special_mechanism;
     std::optional<RobotInjuryStat> robot_injury_stat;
@@ -133,6 +150,7 @@ struct MainWindowActions {
     int commander_team = -1;                  // 本地观看席，0 红、1 蓝；无机器人身份
     unsigned map_drawn_mask = 0;              // Source slots actually drawn by the overview or local map
     int toggle_replay_feed = -1;              // Test recordings only
+    bool toggle_match_signal = false;         // Local scoreboard reception only
 };
 
 struct CupMapReplay;

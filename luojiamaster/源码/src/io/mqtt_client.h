@@ -27,6 +27,7 @@ namespace RoboGo::io {
         std::string client_id;
         std::atomic<bool> is_client_id_updated = true;
         std::atomic<ConnectionState> connection_state = ConnectionState::Idle;
+        std::atomic<uint64_t> subscription_epoch_{0};
         // 用于管理当前活动的 client 对象
         std::mutex client_mutex;
         std::shared_ptr<async_mqtt::client<async_mqtt::protocol_version::v3_1_1, async_mqtt::protocol::mqtt>> active_client;
@@ -46,6 +47,7 @@ namespace RoboGo::io {
         void set_client_id(std::string client_id);
 
         [[nodiscard]] ConnectionState get_connection_state() const;
+        [[nodiscard]] uint64_t subscription_epoch() const { return subscription_epoch_.load(std::memory_order_acquire); }
 
         [[nodiscard]] std::string get_client_id() const;
 

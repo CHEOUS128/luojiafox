@@ -1,5 +1,6 @@
 #pragma once
 #include "app/application_types.h"
+#include "app/trial_room.h"
 #include "app/full_match_timeline.h"
 #include "app/league_match_timeline.h"
 #include "app/match_scene_capture.h"
@@ -19,7 +20,7 @@ inline int SceneMediaDuration(Competition event) {
     return (event == Competition::Ul2027 ? LeagueMatchTimeline::playing_length : FullMatchTimeline::playing_length) + 1;
 }
 
-inline std::map<int, std::uint32_t> ReadFullMatchManifest(Competition event) {
+inline std::map<int, std::uint32_t> ReadFullMatchManifest(Competition event, int only_seat = -1) {
     auto input = platform_util::OpenBinaryInput(platform_util::PathToUtf8(FullMatchDirectory(event) / "manifest.txt"));
     std::map<int, std::uint32_t> result;
     int seat;
@@ -40,14 +41,17 @@ inline std::map<int, std::uint32_t> ReadFullMatchManifest(Competition event) {
         throw std::runtime_error("需要完整赛程目录下的 manifest.txt 和对应全部岗位的录像。");
     for (int id : seats) {
         std::error_code error;
-        if (!result.contains(id) || !std::filesystem::is_regular_file(FullMatchDirectory(event) /
+        if (!result.contains(id)) throw std::runtime_error("录像清单缺少岗位 " + std::to_string(id));
+        if (only_seat >= 0 && id != only_seat) continue;
+        if (!std::filesystem::is_regular_file(FullMatchDirectory(event) /
                 (std::to_string(id)+".rbn"), error))
             throw std::runtime_error("完整赛程缺少岗位录像：" + std::to_string(id));
     }
     return result;
 }
 
-inline std::shared_ptr<const MatchSceneSession> FullMatchSession(Competition event, int start_second) {
+inline std::shared_ptr<const MatchSceneSession> FullMatchSession(Competition event, int start_second,
+        std::shared_ptr<luojiamaster::trial_room::Room> room = {}) {
     if (event != Competition::Uc2027 && event != Competition::Ul2027)
         throw std::invalid_argument("场馆仿真需要选择 2027 赛项");
     const auto round = event == Competition::Ul2027 ? LeagueMatchTimeline::round_length : FullMatchTimeline::round_length;
@@ -55,8 +59,11 @@ inline std::shared_ptr<const MatchSceneSession> FullMatchSession(Competition eve
         throw std::invalid_argument("起点超出该赛事的一局时长");
     // Selection is still on screen here. Validate each fixture independently
     // so a bad copy reports the exact seat without entering the match window.
-    const auto manifest = ReadFullMatchManifest(event);
+    const int only_seat = room ? room->Settings().seat : -1;
+    const bool no_files = room && (room->Settings().recorded_vehicle || only_seat % 100 == 9);
+    const auto manifest = no_files ? std::map<int, std::uint32_t>{} : ReadFullMatchManifest(event, only_seat);
     for (const auto& [seat, expected] : manifest) {
+        if (room && seat != only_seat) continue;
         const auto file = std::to_string(seat)+".rbn";
         try {
             std::uint32_t crc{};
@@ -70,6 +77,7 @@ inline std::shared_ptr<const MatchSceneSession> FullMatchSession(Competition eve
     auto session = std::make_shared<MatchSceneSession>();
     if (event == Competition::Uc2027) session->route = std::make_shared<MatchSceneRoute>(MatchSceneRoute::FullMatch());
     session->start_second = start_second;
+    session->room = std::move(room);
     return session;
 }
 

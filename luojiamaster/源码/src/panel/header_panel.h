@@ -4,6 +4,8 @@
 
 void ShowHeaderPanel(const State &state, bool local_trial);
 
+const char *GetGameResultName(uint32_t game_result);
+std::string LeaguePhaseText(const GameStatus *game);
 std::string CupPhaseText(const GameStatus *game);
 std::string CupTimeText(const GameStatus *game);
 

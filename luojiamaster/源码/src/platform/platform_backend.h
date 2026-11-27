@@ -59,9 +59,10 @@ public:
     virtual bool SwapAuxMonitors() { return false; }
     virtual AuxDisplayStatus GetAuxDisplayStatus() const { return {}; }
     virtual ImVec2 AuxDisplaySize() const { return {}; }
-    virtual void SetAuxDrawData(ImDrawData *) {}
+    virtual void SetAuxDrawData(ImDrawData *, std::uint64_t = 0) {}
     virtual std::optional<ImVec2> TakeAuxClick() { return {}; }
     virtual bool AuxOwnsFocus() const { return false; }
+    virtual bool IsMainWindowFocused() const { return true; }
 
     [[nodiscard]] virtual bool UploadTexture(app::TextureSlot slot, const app::VideoFrame &frame) = 0;
 

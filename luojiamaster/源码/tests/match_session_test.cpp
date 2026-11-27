@@ -1,5 +1,6 @@
 #include "app/match_values.h"
 #include "app/cup_role_status.h"
+#include "app/cup_zones.h"
 #include "app/ul_live_view.h"
 #include "app/ul_drawing.h"
 #include "app/trial_match.h"
@@ -66,6 +67,24 @@ int main(int argc, char **argv) {
     auto check = [&](bool result, const char *name) {
         if (!result) { ++failures; std::cerr << name << " failed\n"; }
     };
+    {
+        using namespace std::chrono;
+        ScoreDrop effect;
+        const ScoreDrop::Time t = ScoreDrop::Time{} + seconds(20);
+        effect.Observe(150, t, true);
+        check(effect.Strength(t) == 0.f, "late login on damaged seat");
+        effect.Observe(130, t+milliseconds(200), true);
+        check(effect.before == 150 && effect.Strength(t+milliseconds(300)) > 0.f, "real health loss");
+        effect.Observe(130, t+milliseconds(400), true);
+        check(effect.Strength(t+milliseconds(730)) == 0.f, "duplicate cannot restart fade");
+        effect.Observe(60, t+seconds(7), true);
+        check(effect.Strength(t+seconds(7)) == 0.f, "no alert on reconnection");
+        effect.Observe(0, t+seconds(8), true);
+        check(effect.current == 0u && effect.Strength(t+seconds(8)) > 0.f, "zero is a real reading");
+        effect.Observe({}, t+seconds(9), true);
+        effect.Observe(100, t+seconds(10), true);
+        check(effect.Strength(t+seconds(10)) == 0.f, "missing to known");
+    }
     {
         using namespace ul_drawing;
         constexpr ImVec2 pixels{1060, 723};
@@ -384,7 +403,16 @@ int main(int argc, char **argv) {
                    "UC confirmed chassis matches the selected infantry seat");
         check(CupBaseHp(state, true) == 10000u && CupOutpostHp(state, true) == 1000u &&
               ControlDegree2027(state, false) == 0u && ControlDegree2027(state, true) == 0u, "UC starting reserves and zero points");
+        const auto received = std::chrono::steady_clock::now();
+        state.units_received_at = received;
+        auto zones = ReadCupZones(state,seat>100,received);
+        check(zones.site[0].blue == false && zones.site[1].blue == true &&
+              zones.site[2].blue == false && zones.site[3].blue == true &&
+              !zones.site[0].temporary && !zones.PairOwner(0), "UC fixed map sites agree across six seats");
         sample(6);
+        zones = ReadCupZones(state,seat>100,received);
+        check(zones.site[0].blue == false && zones.site[0].temporary,
+              "UC short event and relative packet agree on red temporary R outpost");
         sample(8);
         check(state.cup_last_assembly_result == 2, "UC new public assembly report: timeout");
         sample(9);
@@ -403,11 +431,41 @@ int main(int argc, char **argv) {
               state.global_logistics_status->has_tech_level() &&
               state.global_logistics_status->tech_level() == (seat < 100 ? 1u : 0u),
               "UC public assembly success and independent team-specific tech level");
+        zones=ReadCupZones(state,seat>100,received);
+        check(zones.PairOwner(0)==false && zones.PairOwner(2)==false && zones.site[3].temporary,
+              "UC temporary control also earns public pair rate");
+        check(!ReadCupZones(state,{},received).site[0].blue,"UC multi-seat packet requires team identity");
+        check(ReadCupZones(state,seat>100,received+kMatchClockTimeout).stale &&
+              !ReadCupZones(state,seat>100,received+kMatchClockTimeout).PairOwner(0), "UC stale packet clears ownership and rate");
+        const auto snapshot = state.global_unit_status;
+        state.global_unit_status->clear_outpost_status();
+        state.global_unit_status->set_base_shield(9);
+        zones=ReadCupZones(state,seat>100,received);
+        check(!zones.site[0].blue && zones.site[1].blue==false && !zones.site[2+int(seat>100)].blue,
+              "UC omitted and invalid statuses stay unknown independently of other sites");
+        state.competition=Competition::Uc2026;
+        check(!ReadCupZones(state,seat>100,received).site[1].blue, "legacy shield and outpost bytes never imply UC 2027 ownership");
+        state.competition=Competition::Uc2027;
+        state.global_unit_status=snapshot;
         sample(23);
         sample(28);
         const std::vector<std::pair<uint32_t, std::string>> expected_events{
             {5,"1"}, {15,"2"}, {6,"2"}, {15,"0"}, {7,"2"}, {8,"1"}};
         check(events == expected_events, "UC local notices use 2027 ids and absolute parameters");
+        for (bool full : {false,true}) {
+            State commander{};
+            commander.competition=Competition::Uc2027;
+            const int second=full ? FullMatchTimeline::start_second+FullMatchTimeline::zone_second-1 : kCupTrialPreparationSeconds+16;
+            EmitCommanderScore(seat>100,second,full,[&](const auto& topic,const auto& bytes){
+                check(topic=="Event" || topic=="GameStatus" || topic=="GlobalUnitStatus","commander fixture uses public topics only");
+                if (topic=="GlobalUnitStatus") check(commander.global_unit_status.emplace().ParseFromString(bytes),"commander score payload");
+            });
+            commander.units_received_at=received;
+            const auto observed=ReadCupZones(commander,seat>100,received);
+            check(full ? observed.PairOwner(2)==true && observed.site[2].temporary :
+                         observed.PairOwner(0)==false && observed.PairOwner(2)==false,
+                  "UC commander fixtures project identical public site owners for either team");
+        }
         sample(33);
         const auto red = ControlDegree2027(state, false), blue = ControlDegree2027(state, true);
         check(state.game_status && state.game_status->current_stage() == 5 && state.game_status->game_result() == 1 &&

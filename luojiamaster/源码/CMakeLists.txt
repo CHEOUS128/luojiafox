@@ -227,6 +227,7 @@ set(MATCH_PANEL_SOURCES
 
 add_executable(luojiamaster WIN32
     src/main.cpp
+    src/app/trial_room.cpp
     src/app/application.cpp
     src/arena/arena_view.cpp
     src/panel/commander_panel.cpp
@@ -305,6 +306,18 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(trial_room_test tests/trial_room_test.cpp src/app/trial_room.cpp)
+    target_include_directories(trial_room_test PRIVATE src)
+    target_link_libraries(trial_room_test PRIVATE Boost::asio)
+    if(WIN32)
+        target_compile_definitions(trial_room_test PRIVATE _WIN32_WINNT=0x0601 NOMINMAX)
+        target_link_libraries(trial_room_test PRIVATE ws2_32 mswsock)
+    endif()
+    if(MSVC)
+        target_compile_options(trial_room_test PRIVATE /utf-8 /W4)
+    endif()
+    add_test(NAME trial_room_test COMMAND trial_room_test)
+    set_tests_properties(trial_room_test PROPERTIES TIMEOUT 25)
     add_executable(commander_card_layout_test tests/commander_card_layout_test.cpp)
     target_include_directories(commander_card_layout_test PRIVATE src)
     target_link_libraries(commander_card_layout_test PRIVATE imgui)

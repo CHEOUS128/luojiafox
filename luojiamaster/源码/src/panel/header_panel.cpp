@@ -1,9 +1,8 @@
 #include "header_panel.h"
 #include "panel/brand_mark.h"
+#include "panel/cup_zone_marks.h"
 #include "app/match_values.h"
 #include "panel/hud_text.h"
-
-const char *GetGameResultName(uint32_t game_result);
 
 namespace {
 using RoboGo::app::kUlStartingControlDegree;
@@ -31,6 +30,16 @@ void DrawTeamBars(const State &state, bool blue, float left, float right, float 
         const float fill = (right - left) * std::min(*control, kUlStartingControlDegree) / kUlStartingControlDegree;
         draw->AddRectFilled({blue ? left : right - fill, top}, {blue ? left + fill : right, end.y},
                             team, rounding, corners);
+    }
+    const auto &drop = state.hud_changes.control[blue];
+    const float fade = drop.Strength(std::chrono::steady_clock::now());
+    if (fade > 0.f && control && drop.current == control) {
+        const float scale = (right-left) / kUlStartingControlDegree;
+        const float old_width = std::min(drop.before, kUlStartingControlDegree)*scale;
+        const float new_width = std::min(*control, kUlStartingControlDegree)*scale;
+        draw->AddRectFilled({blue ? left+new_width : right-old_width, top},
+                            {blue ? left+old_width : right-new_width, end.y},
+                            IM_COL32(255,232,198,static_cast<int>(175.f*fade)));
     }
     draw->AddRect(start, end, team, rounding, 1.f, corners);
     const char *label = blue ? "蓝方控制度" : "红方控制度";
@@ -100,7 +109,7 @@ bool ShowAllianceHeader(const State &state, bool local_trial, bool blue, bool he
         auto *draw = ImGui::GetWindowDrawList();
         const auto &game = state.game_status;
         char seat[64] = {};
-        ImFormatString(seat, IM_ARRAYSIZE(seat), "%s · %s%s", local_trial ? "本地测试" : "高校联盟赛",
+        ImFormatString(seat, IM_ARRAYSIZE(seat), "%s · %s%s", state.room_replay ? "桌上联机" : local_trial ? "本地测试" : "高校联盟赛",
                        blue ? "蓝方" : "红方", heavy ? "重装" : "步兵");
         CenteredText(draw, center, top - .15f * font, .91f * font, seat);
         char clock[32] = "--:--";
@@ -108,25 +117,20 @@ bool ShowAllianceHeader(const State &state, bool local_trial, bool blue, bool he
             const int seconds = game->stage_countdown_sec();
             ImFormatString(clock, IM_ARRAYSIZE(clock), "%02d:%02d", seconds / 60, seconds % 60);
         }
+        const bool stale = RoboGo::app::MatchClockFreshness(state, std::chrono::steady_clock::now()) ==
+                           RoboGo::app::MatchReception::Stale;
         const bool paused = game && game->has_is_paused() && game->is_paused();
         CenteredText(draw, center, top + .76f * font, 1.76f * font, clock,
-                     paused ? IM_COL32(255, 212, 118, 255) : IM_COL32_WHITE);
+                     stale || paused ? IM_COL32(255, 212, 118, 255) : IM_COL32_WHITE);
         luojiamaster::brand::DrawHudMarkInGap(draw, center - center_half_width + .2f * font,
                 center - TextWidth(clock, 1.76f * font) * .5f - .32f * font,
                 top + 1.65f * font, 1.05f * font);
-        constexpr std::array<const char *, 6> phases{"未开赛", "准备", "自检", "开赛倒计时", "比赛中", "结算"};
-        const char *phase = "等待赛况";
-        if (game && game->has_current_stage() && game->current_stage() < phases.size()) {
-            phase = paused ? "已暂停" : phases[game->current_stage()];
-            if (game->current_stage() == 5 && game->has_game_result()) {
-                if (const char *result = GetGameResultName(game->game_result())) phase = result;
-            }
-        }
+        const std::string phase = stale ? "赛况待更新" : LeaguePhaseText(game ? &*game : nullptr);
         char status[72] = {};
         if (game && game->has_current_round())
-            ImFormatString(status, IM_ARRAYSIZE(status), "第 %u 局 · %s", game->current_round(), phase);
+            ImFormatString(status, IM_ARRAYSIZE(status), "第 %u 局 · %s", game->current_round(), phase.c_str());
         else
-            ImFormatString(status, IM_ARRAYSIZE(status), "局数待定 · %s", phase);
+            ImFormatString(status, IM_ARRAYSIZE(status), "局数待定 · %s", phase.c_str());
         const float stage_width = TextWidth(status, font);
         const float stage_font = font * std::min(1.f, (2.f * center_half_width - .5f * font) / stage_width);
         CenteredText(draw, center, top + 2.55f * font, stage_font, status);
@@ -176,6 +180,19 @@ std::string CupPhaseText(const GameStatus *game) {
     constexpr std::array<const char *, 5> phases{"未开赛", "准备阶段", "裁判自检", "开赛倒计时", "比赛中"};
     if (!game->has_current_stage()) return "等待赛况";
     return game->current_stage() < phases.size() ? phases[game->current_stage()] : "未知阶段";
+}
+
+std::string LeaguePhaseText(const GameStatus *game) {
+    constexpr std::array<const char *, 6> phases{"未开赛", "准备", "自检", "开赛倒计时", "比赛中", "结算"};
+    if (!game || !game->has_current_stage() || game->current_stage() >= phases.size()) return "等待赛况";
+    if (game->current_stage() != 5) return game->is_paused() ? "已暂停" : phases[game->current_stage()];
+    const char *winner = game->has_game_result() ? GetGameResultName(game->game_result()) : nullptr;
+    if (game->has_end_reason() && (game->end_reason() == 6 || game->end_reason() == 7)) {
+        std::string reason = game->end_reason() == 6 ? "异常终止" : "裁判判定";
+        if (winner) reason.append(" · ").append(winner);
+        return reason;
+    }
+    return winner ? winner : "结算";
 }
 
 std::string CupTimeText(const GameStatus *game) {
@@ -251,6 +268,24 @@ void DrawCupTeam(ImDrawList *draw, const State &state, bool blue, float left, fl
     }
 }
 
+void DrawCupPair(ImDrawList* draw, const RoboGo::app::CupZones& zones, size_t first,
+                 float left, float right, float y, float font, bool playing) {
+    using namespace luojiamaster::cup_sites;
+    const float width=right-left;
+    const auto owner=zones.PairOwner(first);
+    const char* gain=first == 0 ? "+1/秒" : "+3/秒";
+    char group[64];
+    if (owner && playing) ImFormatString(group,IM_ARRAYSIZE(group),"%s  %s%s",first == 0 ? "前哨" : "基地",*owner ? "蓝" : "红",gain);
+    else ImFormatString(group,IM_ARRAYSIZE(group),"%s阵地",first == 0 ? "前哨" : "基地");
+    CupCenteredText(draw,left+width*.19f,y,font,width*.36f,group,Tint(playing ? owner : std::nullopt));
+    for (int i=0; i<2; ++i) {
+        const auto& zone=zones.site[first+i];
+        char token[48];
+        ImFormatString(token,IM_ARRAYSIZE(token),"%c · %s",i ? 'B' : 'R',Owner(zone,zones.stale));
+        CupCenteredText(draw,left+width*(.52f+.32f*i),y,font,width*.30f,token,Tint(zone.blue));
+    }
+}
+
 void DrawCupHeader(const State &state, bool local_trial) {
     auto *draw = ImGui::GetWindowDrawList();
     const auto pos = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
@@ -262,15 +297,24 @@ void DrawCupHeader(const State &state, bool local_trial) {
 
     const auto *game = state.game_status ? &*state.game_status : nullptr;
     const auto time = CupTimeText(game);
-    const auto phase = CupPhaseText(game);
-    const bool paused = game && game->has_is_paused() && game->is_paused();
+    const auto now = std::chrono::steady_clock::now();
+    const auto reception=RoboGo::app::MatchClockFreshness(state,now);
+    const bool stale = reception == RoboGo::app::MatchReception::Stale;
+    const auto phase = stale ? std::string("赛况待更新") : CupPhaseText(game);
+    const bool paused = !stale && game && game->has_is_paused() && game->is_paused();
+    const auto zones = RoboGo::app::ReadCupZones(state, RoboGo::app::BlueIdentity2027(state.robot_static_status), now);
+    const bool playing = game && game->has_current_stage() && game->current_stage() == 4 && !paused &&
+        reception == RoboGo::app::MatchReception::Current;
+    DrawCupPair(draw,zones,0,pos.x+font,center-half,top+5.21f*font,.78f*font,playing);
+    DrawCupPair(draw,zones,2,center+half,pos.x+size.x-font,top+5.21f*font,.78f*font,playing);
     const float center_width = 2.f * half - font * .4f;
     CupCenteredText(draw, center, top, .92f * font, center_width, "2027 超级对抗赛");
     CupCenteredText(draw, center, top + .92f * font, 1.65f * font, center_width, time.c_str(),
                     paused ? IM_COL32(255, 211, 127, 255) : IM_COL32_WHITE);
     luojiamaster::brand::DrawHudMarkInGap(draw, center - half + .3f * font,
             center - .5f * TextWidth(time.c_str(), 1.65f * font) - .3f * font, top + 1.72f * font, font);
-    CupCenteredText(draw, center, top + 2.65f * font, font, center_width, phase.c_str());
+    CupCenteredText(draw, center, top + 2.65f * font, font, center_width, phase.c_str(),
+                    stale ? IM_COL32(250,208,136,255) : IM_COL32_WHITE);
 
     std::string round = "局数待定";
     if (game && game->has_current_round()) {
@@ -286,7 +330,7 @@ void DrawCupHeader(const State &state, bool local_trial) {
     const auto own_blue = RoboGo::app::BlueIdentity2027(state.robot_static_status);
     const auto role = own_blue ? state.robot_static_status->robot_id() % 100u : 0u;
     const char *seat = role == 1 ? "重装 1" : role == 3 ? "步兵 3" : role == 4 ? "步兵 4" : nullptr;
-    std::string identity = state.match_scene ? "场馆仿真" : local_trial ? "本地测试" : "正式";
+    std::string identity = state.room_replay ? "桌上联机" : state.match_scene ? "场馆仿真" : local_trial ? "本地测试" : "正式";
     if (seat) identity.append(*own_blue ? " · 蓝方" : " · 红方").append(seat);
     else identity += " · 身份待确认";
     CupCenteredText(draw, center, top + 4.89f * font, .86f * font, center_width, identity.c_str());

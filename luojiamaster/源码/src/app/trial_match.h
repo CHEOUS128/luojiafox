@@ -115,9 +115,18 @@ inline void FillCupTrialScore(GlobalUnitStatus &units, bool blue, int tick) {
     // Field 4 is always site R and field 9 is always site B in 2027.
     units.set_outpost_health(tick < 7 ? 1000 : 870);
     units.set_enemy_outpost_health(tick < 16 ? 1000 : 640);
-    const int running = std::clamp(tick - 3, 0, 6) + std::clamp(tick - 14, 0, 19);
-    const int red_points = running * 2;
-    const int blue_points = running;
+    // These wire values match the events below. Outpost R/B are fixed sites;
+    // their ownership values are relative to the receiver.
+    units.set_outpost_status(tick < 6 ? (blue ? 4 : 1) : (blue ? 3 : 2));
+    units.set_enemy_outpost_status(tick < 16 ? (blue ? 1 : 4) : (blue ? 4 : 1));
+    const unsigned r_base = tick < 23 ? 1u : 2u;
+    const unsigned b_base = tick >= 15 && tick < 28 ? 2u : 1u;
+    units.set_base_shield(blue ? b_base : r_base);
+    units.set_enemy_base_shield(blue ? r_base : b_base);
+    // Each span begins after the pause. Rates are the scripted source's rules;
+    // the display always reads the independent transmitted total.
+    const int red_points = 3*std::clamp(tick-15,0,8) + std::clamp(tick-16,0,17);
+    const int blue_points = 3*std::clamp(tick-28,0,5);
     units.set_total_cp_ally(blue ? blue_points : red_points);
     units.set_total_cp_enemy(blue ? red_points : blue_points);
 }
@@ -127,6 +136,7 @@ inline void EmitCupTrialEvent(int tick, const TrialMessageSink &emit) {
     switch (tick) {
         case 6:  notice.set_event_id(5); notice.set_param("1"); break;
         case 8:  notice.set_event_id(15); notice.set_param("2"); break;
+        case 15: notice.set_event_id(8); notice.set_param("2"); break;
         case 16: notice.set_event_id(6); notice.set_param("2"); break;
         case 19: notice.set_event_id(15); notice.set_param("0"); break;
         case 23: notice.set_event_id(7); notice.set_param("2"); break;
@@ -386,27 +396,8 @@ inline void EmitFullMatchPublic(int second, const TrialMessageSink &emit) {
     }
 }
 
-inline void EmitFullMatchSeat(int seat, int second, int chassis, const TrialMessageSink &emit) {
-    const auto t = FullMatchTimeline::At(std::chrono::seconds(second));
+inline void FillFullPublicScore(GlobalUnitStatus& units, bool blue, FullMatchTimeline::RoundTime t) {
     const int played = static_cast<int>(t.playing_seconds);
-    const bool blue = seat >= 100;
-    EmitFullMatchPublic(second,emit);
-    const auto health = [played](int id) {
-        if (id == 3 && played >= 55 && played < 340) return 73;
-        if (id == 104 && played >= 230) return 96;
-        return id % 100 == 1 ? 100 : id % 100 == 7 ? 300 : 200;
-    };
-    RobotStaticStatus identity;
-    identity.set_robot_id(seat);
-    identity.set_alive_state(1);
-    identity.set_level(1);
-    if (chassis && (seat % 100 == 3 || seat % 100 == 4)) identity.set_performance_system_chassis(chassis);
-    emit("RobotStaticStatus",identity.SerializeAsString());
-
-    GlobalUnitStatus units;
-    for (int side : {int(blue),int(!blue)}) {
-        for (int role : {1,3,4,7}) units.add_robot_health(health(side*100 + role));
-    }
     units.set_base_health(10000);
     units.set_enemy_base_health(10000);
     units.set_outpost_health(1000);
@@ -428,8 +419,38 @@ inline void EmitFullMatchSeat(int seat, int second, int chassis, const TrialMess
         else red_b = !first;
     }
     accrue(played);
+    units.set_outpost_status(blue ? 4 : 1);
+    units.set_enemy_outpost_status(blue ? 1 : 4);
+    const unsigned r_base = red_r ? 1u : 2u;
+    const unsigned b_base = red_b ? 2u : 1u;
+    units.set_base_shield(blue ? b_base : r_base);
+    units.set_enemy_base_shield(blue ? r_base : b_base);
     units.set_total_cp_ally(points[blue]);
     units.set_total_cp_enemy(points[!blue]);
+}
+
+inline void EmitFullMatchSeat(int seat, int second, int chassis, const TrialMessageSink &emit) {
+    const auto t = FullMatchTimeline::At(std::chrono::seconds(second));
+    const int played = static_cast<int>(t.playing_seconds);
+    const bool blue = seat >= 100;
+    EmitFullMatchPublic(second,emit);
+    const auto health = [played](int id) {
+        if (id == 3 && played >= 55 && played < 340) return 73;
+        if (id == 104 && played >= 230) return 96;
+        return id % 100 == 1 ? 100 : id % 100 == 7 ? 300 : 200;
+    };
+    RobotStaticStatus identity;
+    identity.set_robot_id(seat);
+    identity.set_alive_state(1);
+    identity.set_level(1);
+    if (chassis && (seat % 100 == 3 || seat % 100 == 4)) identity.set_performance_system_chassis(chassis);
+    emit("RobotStaticStatus",identity.SerializeAsString());
+
+    GlobalUnitStatus units;
+    for (int side : {int(blue),int(!blue)}) {
+        for (int role : {1,3,4,7}) units.add_robot_health(health(side*100 + role));
+    }
+    FillFullPublicScore(units, blue, t);
     emit("GlobalUnitStatus",units.SerializeAsString());
     RobotDynamicStatus body;
     body.set_current_health(health(seat));
@@ -448,6 +469,24 @@ inline void EmitFullMatchSeat(int seat, int second, int chassis, const TrialMess
     revival.set_can_free_respawn(false);
     revival.set_can_pay_for_respawn(false);
     emit("RobotRespawnStatus",revival.SerializeAsString());
+}
+
+// A commander has a chosen team, not an operator identity. Emit only the
+// public fixture topics, with relative score fields encoded for that team.
+inline void EmitCommanderScore(bool blue, int second, bool full_match, const TrialMessageSink& emit) {
+    if (second < 0) return;
+    GlobalUnitStatus units;
+    if (full_match) {
+        EmitFullMatchPublic(second, emit);
+        FillFullPublicScore(units,blue,FullMatchTimeline::At(std::chrono::seconds(second)));
+    } else {
+        emit("GameStatus",CupTrialClock(second).SerializeAsString());
+        const int tick = CupTrialExcerptSecond(second) % kTrialRoundSeconds;
+        if (tick < 3) return;
+        FillCupTrialScore(units,blue,tick);
+        EmitCupTrialEvent(tick,emit);
+    }
+    emit("GlobalUnitStatus",units.SerializeAsString());
 }
 
 class CupTrialSeat {
@@ -542,7 +581,7 @@ inline void EmitSceneTick(Competition event, int seat, int second, UlTrialLoadou
         league.AdvanceFull(seat, second);
         EmitLeagueMatchSeat(seat, second, league.chassis, emit);
     } else if (seat == 0) {
-        EmitFullMatchPublic(second, emit);
+        EmitCommanderScore(false,second,true,emit);
     } else {
         cup.Tick(seat, second, emit, true);
     }

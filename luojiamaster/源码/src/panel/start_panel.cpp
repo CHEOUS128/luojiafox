@@ -1,5 +1,6 @@
 #include "panel/display_seats.h"
 #include "start_panel.h"
+#include "header_panel.h"
 #include "app/cup_role_status.h"
 #include "app/match_values.h"
 #include "panel/cup_assembly_menu.h"
@@ -821,7 +822,8 @@ void ShowLoginRobotSelection(TeamRobotSelectionState &selection_state, Competiti
     const float button_width = (ImGui::GetContentRegionAvail().x - button_gap * (count - 1)) / count;
     const float button_height = kLoginRobotButtonHeight * ImGui::GetScale();
 
-    ImGui::TextDisabled("岗位");
+    ImGui::TextDisabled(competition == Competition::Uc2027 && !local_trial ?
+                        "岗位 · 指挥手正式身份待官方端联调" : "岗位");
     for (const int i : roles) {
         if (i != roles.front()) {
             ImGui::SameLine();
@@ -1312,6 +1314,13 @@ void ShowRoleMenu2027(const State &state, RoboGo::io::MqttClient &client, bool l
     const bool heavy = robot % 100 == 1;
     ImGui::TextColored(ImVec4(1.f, .82f, .45f, 1.f), "%s%s %u 号  /  %s",
                        robot >= 100 ? "蓝方" : "红方", heavy ? "重装" : "步兵", robot % 100, phase);
+    if (running && (stage == 1 || stage == 2 || stage == 3)) {
+        if (heavy) ImGui::TextDisabled("准备检查：确认本车画面和队友连接。");
+        else if (league || stage < 3) ImGui::TextDisabled("准备检查：选择底盘后，确认裁判回传的配置。");
+    } else if (fresh && stage == 5) {
+        const auto result = game->has_game_result() ? GetGameResultName(game->game_result()) : nullptr;
+        ImGui::Text("本局结果　%s", result ? result : "等裁判公布");
+    }
     ImGui::Separator();
     if (league) {
         const auto &body = state.robot_dynamic_status;
@@ -1372,6 +1381,14 @@ void ResetStartPanelSession(RoboGo::app::Competition competition) {
     if (competition != RoboGo::app::Competition::Uc2026) menu_inputs.selection.selected_robot = 2;
 }
 
+void PrepareRoomSeatSelection(int seat) {
+    auto& choice = GetTeamRobotSelectionState();
+    choice.selected_team = seat / 100;
+    const auto& ids = kLoginRobotIds[choice.selected_team];
+    const auto it=std::find(ids.begin(),ids.end(),seat);
+    if (it!=ids.end()) choice.selected_robot=static_cast<int>(it-ids.begin());
+}
+
 ImRect MatchMenuBounds() {
     const auto *vp = ImGui::GetMainViewport();
     const float inset_x = std::min(24.f, vp->WorkSize.x * .03f);
@@ -1388,6 +1405,36 @@ void PositionMatchMenu() {
     ImGui::SetNextWindowPos(bounds.Min);
     ImGui::SetNextWindowSize(bounds.GetSize());
 }
+
+namespace {
+void DrawConnectionDetails(const State& state) {
+    if (!ImGui::CollapsingHeader("连接与画面")) return;
+    using Clock = std::chrono::steady_clock;
+    const auto now = Clock::now();
+    const auto row = [&](const char* name, Clock::time_point received, const char* empty) {
+        if (received == Clock::time_point{} || received == Clock::time_point::min()) {
+            ImGui::Text("%s　%s", name, empty);
+            return;
+        }
+        const auto age = std::max(0., std::chrono::duration<double>(now-received).count());
+        ImGui::Text("%s　上次更新 %.1f 秒前", name, age);
+    };
+    row("裁判赛况", state.cup_clock_received_at, "等待裁判数据");
+    row("官方图传", state.official_image_at, "等待画面");
+    row("工业相机", state.industrial_image_at, "等待画面");
+    for (const auto &peer : state.peer_images) {
+        if (peer.name.empty()) continue;
+        if (peer.connected) {
+            row(peer.name.c_str(), peer.image_at, "已连接，等待画面");
+        } else if (peer.seen && peer.image_at != Clock::time_point::min() && peer.image_at != Clock::time_point{}) {
+            const auto age = std::max(0., std::chrono::duration<double>(now-peer.image_at).count());
+            ImGui::Text("%s　已断开，上次画面 %.1f 秒前", peer.name.c_str(), age);
+        } else {
+            ImGui::Text("%s　等待队友", peer.name.c_str());
+        }
+    }
+}
+} // namespace
 
 MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool local_trial,
                       bool over_ul_desk, bool waiting_for_video, luojiamaster::DisplaySeats *displays) {
@@ -1421,7 +1468,10 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
     ImGui::Separator();
     const float footer = kPrimaryActionButtonHeight * ImGui::GetScale() + ImGui::GetStyle().ItemSpacing.y;
     if (ImGui::BeginChild("比赛菜单内容", ImVec2(0, -footer))) {
+        if (local_trial && connected && ImGui::Button(state.test_match_signal_paused ? "恢复赛况接收" : "断开赛况接收"))
+            action = MenuAction::ToggleMatchSignal;
         if (role_menu && displays) displays->Controls();
+        if (role_menu) DrawConnectionDetails(state);
         if (role_menu) ShowRoleMenu2027(state, client, local_trial);
         if (ShowTeamRobotSelection(client, local_trial, state.competition, over_ul_desk || role_menu)) action = MenuAction::ReturnToEvents;
         if (!role_menu && connected) {

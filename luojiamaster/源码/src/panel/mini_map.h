@@ -10,5 +10,5 @@ void ShowMiniMap(const State &state,
 
 void ShowAllianceVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue);
 void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial);
-void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay = nullptr,
+void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay = nullptr,
                      const TeammateViewState* peers = nullptr, float cards_height = 0.f, unsigned* drawn = nullptr);

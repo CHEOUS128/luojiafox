@@ -1,4 +1,5 @@
 #include "arena/arena_view.h"
+#include "panel/cup_zone_marks.h"
 #include "arena/replay_badges.h"
 #include "arena/replay_role_ink.h"
 #include "platform/platform_util.h"
@@ -382,7 +383,7 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
 void ResetCamera() { camera={}; drag={}; pending_focus={}; }
 const char* Status() { return status.c_str(); }
 Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark_seconds,
-          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue) {
+          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue, const app::CupZones* zones) {
     if (canvas) *canvas={};
     if (size.x<1 || size.y<1) return Mode::Unavailable;
     const auto pos=ImGui::GetCursorScreenPos();
@@ -414,6 +415,13 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
                 if (canvas && canvas->label_count<static_cast<int>(canvas->labels.size()))
                     canvas->labels[canvas->label_count++]={label.lo,label.hi,piece.lo,piece.hi};
             });
+        if (zones) {
+            luojiamaster::cup_sites::Draw(list,{pos,end},*zones,[&](size_t,const luojiamaster::cup_sites::Site& site) {
+                const float v=(site.y-NavCamera::figure_y0)/NavCamera::figure_v_y;
+                const float u=(site.x-NavCamera::figure_x0-NavCamera::figure_v_x*v)/NavCamera::figure_u_x;
+                return project(u,v,site.mesh_top);
+            },true,ImGui::GetFontSize()*.86f,canvas);
+        }
         if (cue) {
             const auto pt = project(cue->u, cue->v, 0.f);
             const auto gold = IM_COL32(255,207,87,245);
@@ -461,7 +469,7 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
         std::copy_n(markers.begin(),view.num_pieces,view.pieces.begin());
         list->AddCallback(Render,nullptr);
         list->AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState,nullptr);
-        if (shown==requested && (!markers.empty() || cue)) {
+        if (shown==requested && (!markers.empty() || cue || zones)) {
             draw_badges([&](float u,float v,float y) {
                 const auto p=nav.Project(size.x,size.y,false,{(u-.5f)*28.f,y,(v-.5f)*15.f});
                 return ImVec2(pos.x+p.x,pos.y+p.y);

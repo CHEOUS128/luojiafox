@@ -12,6 +12,7 @@
 #include "panel/header_panel.h"
 #include "panel/log_panel.h"
 #include "panel/mini_map.h"
+#include "panel/display_seats.h"
 #include "panel/robot_status_panel.h"
 #include "panel/start_panel.h"
 #include "panel/teammate_panel.h"
@@ -159,6 +160,19 @@ namespace {
         if (shortened) draw->AddText(font, size, {x + width, y}, color, "…");
     }
 
+    void DrawDamageEdges(const ImGuiViewport &vp, float strength) {
+        if (strength <= 0.f) return;
+        auto *d = ImGui::GetForegroundDrawList();
+        const auto a = vp.Pos, b = ImVec2(a.x + vp.Size.x, a.y + vp.Size.y);
+        const float w = std::min(vp.Size.x, vp.Size.y) * .035f;
+        const auto red = IM_COL32(170, 26, 28, static_cast<int>(105.f * strength));
+        const auto clear = IM_COL32(170, 26, 28, 0);
+        d->AddRectFilledMultiColor(a, {b.x, a.y+w}, red, red, clear, clear);
+        d->AddRectFilledMultiColor({a.x, b.y-w}, b, clear, clear, red, red);
+        d->AddRectFilledMultiColor({a.x, a.y+w}, {a.x+w, b.y-w}, red, clear, clear, red);
+        d->AddRectFilledMultiColor({b.x-w, a.y+w}, {b.x, b.y-w}, clear, red, red, clear);
+    }
+
     constexpr float kHeroRulerSpacingPx = 200.0f;
     constexpr ImU32 kRulerLineColor = IM_COL32(180, 80, 255, 120);
     constexpr ImU32 kRulerLabelColor = IM_COL32(255, 255, 255, 180);
@@ -229,17 +243,27 @@ MainWindowActions ShowMainWindow(const State &state,
     const bool menu_open = alliance ? alliance_menu_open : !is_in_game_mode();
     const bool waiting_for_video = !udp_video_display_ready && !custom_video_display_ready;
 
+    const bool heavy_front = displays && displays->platform.GetAuxDisplayStatus().open;
     const bool expanded_map = map_open;
-    if (state.match_notice && !menu_open &&
+    if (!menu_open && (alliance || cup_2027) && mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected)
+        DrawDamageEdges(*viewport, state.hud_changes.own_health.Strength(std::chrono::steady_clock::now()));
+    if (!menu_open && (alliance || cup_2027) &&
+        RoboGo::app::MatchClockFreshness(state, std::chrono::steady_clock::now()) == RoboGo::app::MatchReception::Stale &&
+        mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
+        DrawMatchNotice({"赛况未更新 · 显示上次数据", std::chrono::steady_clock::time_point::max()}, *viewport);
+    } else if (state.match_notice && !menu_open &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         DrawMatchNotice(*state.match_notice, *viewport);
+    } else if (!menu_open && state.video_source_notice &&
+               std::chrono::steady_clock::now() < state.video_source_notice->until) {
+        DrawMatchNotice(*state.video_source_notice, *viewport);
     }
     // The cup map covers the viewport. Video decoding/presentation is advanced
     // in the application loop, so the hidden full-size picture need not be drawn.
     const auto id = mqtt_client.get_client_id();
     const bool blue = id.size() == 3 && id.front() == '1';
     if (expanded_map && !alliance)
-        return ShowCupExpandedMap(mini_map_texture_ref,mini_map_texture_size,cup_2027,blue,
+        return ShowCupExpandedMap(state,mini_map_texture_ref,mini_map_texture_size,cup_2027,blue,
                                   cup_map,&teammate_view);
     if (!expanded_map && teammate_view.count > 0 && teammate_view.take_main_screen &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
@@ -249,7 +273,8 @@ MainWindowActions ShowMainWindow(const State &state,
                                       : MenuAction::None;
         return {.return_to_events = action == MenuAction::ReturnToEvents,
                 .close_menu = action == MenuAction::Resume,
-                .teammate_slot_clicked = clicked, .map_drawn_mask = drawn_mask};
+                .teammate_slot_clicked = clicked, .map_drawn_mask = drawn_mask,
+                .toggle_match_signal = action == MenuAction::ToggleMatchSignal};
     }
 
     const ImTextureRef background_video_texture_ref = using_custom_video_as_main
@@ -263,14 +288,14 @@ MainWindowActions ShowMainWindow(const State &state,
     // 主画面用「粗」超时：自定义流断包时继续显示最后一帧（最多 kCustomVideoFallbackTimeout），
     // 而不是留一片黑。所以按 H 之后切到自定义流，断包时画面只会冻住、不会消失。
     const bool main_image_available = using_custom_video_as_main
-                                              ? (alliance ? custom_video_display_ready : custom_video_hold_as_main)
+                                              ? ((alliance || heavy_front) ? custom_video_display_ready : custom_video_hold_as_main)
                                               : udp_video_display_ready;
     if (!menu_open && !main_image_available) {
         // Background layer: never intercept input or cover the existing login/menu.
         const char *label = using_custom_video_as_main ? "等待工业相机图传" : "等待官方图传";
         const auto size = ImGui::CalcTextSize(label);
         const auto p = ImVec2(viewport->Pos.x + (viewport->Size.x - size.x) * 0.5f,
-                              viewport->Pos.y + viewport->Size.y * (alliance ? 0.5f : 0.15f) + style.ItemSpacing.y);
+                              viewport->Pos.y + viewport->Size.y * ((alliance || heavy_front) ? 0.5f : 0.15f) + style.ItemSpacing.y);
         ImGui::GetBackgroundDrawList()->AddText(p, IM_COL32(201, 210, 215, 255), label);
     }
     if (main_image_available && background_video_texture_ref.GetTexID() != ImTextureID_Invalid) {
@@ -344,54 +369,57 @@ MainWindowActions ShowMainWindow(const State &state,
     ShowRobotStatusPanel(state);
 
     const float left_panel_total_height = viewport->Size.y - (alliance ? left_panel_top : viewport->Size.y * .2f) - robot_status_panel_height;
-    const float left_panel_spacing = style.ItemSpacing.y;
-    const float custom_video_panel_height = std::max(1.f,(left_panel_total_height - left_panel_spacing) * (alliance ? .61f : .5f));
-    const float log_panel_height = left_panel_total_height - left_panel_spacing - custom_video_panel_height;
-    const ImTextureRef secondary_video_texture_ref = using_custom_video_as_main
-                                                             ? video_texture_ref
-                                                             : custom_video_texture_ref;
-    const ImVec2 secondary_video_size = using_custom_video_as_main
-                                                ? video_size
-                                                : custom_video_size;
-    const bool secondary_video_display_ready = using_custom_video_as_main
-                                                       ? udp_video_display_ready
-                                                       : custom_video_display_ready;
-    const char *secondary_video_title = state.match_scene ? (using_custom_video_as_main ? "仿真全幅" : "仿真窄视野") : alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
-                                                ? "UDP 视频流"
-                                                : "本车视频";
-    std::string secondary_video_unavailable_message;
-    if (!secondary_video_display_ready) {
-        if (alliance) {
-            secondary_video_unavailable_message = using_custom_video_as_main ? "等待官方图传" : "等待工业相机";
-        } else if (using_custom_video_as_main) {
-            secondary_video_unavailable_message = prefer_custom_video_as_main
-                                                          ? "UDP 视频流当前不可用。"
-                                                          : "UDP 视频流当前不可用，主画面正在临时使用 CustomByteBlock 视频流；UDP 恢复后会自动切回。";
-        } else if (udp_video_display_ready) {
-            secondary_video_unavailable_message = prefer_custom_video_as_main
-                                                          ? "CustomByteBlock 视频流当前不可用，恢复后会自动切换到主画面。"
-                                                          : "等待 CustomByteBlock 视频流...";
-        } else {
-            secondary_video_unavailable_message = prefer_custom_video_as_main
-                                                          ? "当前两路视频都不可用，主画面偏好为 CustomByteBlock 视频流。"
-                                                          : "当前两路视频都不可用，主画面偏好为 UDP 视频流。";
-        }
-    }
-
-    ImGui::SetNextWindowPos(ImVec2(0, left_panel_top), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(left_panel_width, custom_video_panel_height));
     bool toggle_main_video = false;
-    const bool toggle_udp_video_inversion_requested = ShowCustomVideoPanel(
-            secondary_video_texture_ref,
-            secondary_video_size,
-            secondary_video_title,
-            secondary_video_display_ready,
-            secondary_video_unavailable_message,
-            udp_video_inverted, !alliance || using_custom_video_as_main, alliance ? &toggle_main_video : nullptr);
+    bool toggle_udp_video_inversion_requested = false;
+    if (!heavy_front) {
+        const float left_panel_spacing = style.ItemSpacing.y;
+        const float custom_video_panel_height = std::max(1.f,(left_panel_total_height - left_panel_spacing) * (alliance ? .61f : .5f));
+        const float log_panel_height = left_panel_total_height - left_panel_spacing - custom_video_panel_height;
+        const ImTextureRef secondary_video_texture_ref = using_custom_video_as_main
+                                                                 ? video_texture_ref
+                                                                 : custom_video_texture_ref;
+        const ImVec2 secondary_video_size = using_custom_video_as_main
+                                                    ? video_size
+                                                    : custom_video_size;
+        const bool secondary_video_display_ready = using_custom_video_as_main
+                                                           ? udp_video_display_ready
+                                                           : custom_video_display_ready;
+        const char *secondary_video_title = state.match_scene ? (using_custom_video_as_main ? "仿真全幅" : "仿真窄视野") : alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
+                                                    ? "UDP 视频流"
+                                                    : "本车视频";
+        std::string secondary_video_unavailable_message;
+        if (!secondary_video_display_ready) {
+            if (alliance) {
+                secondary_video_unavailable_message = using_custom_video_as_main ? "等待官方图传" : "等待工业相机";
+            } else if (using_custom_video_as_main) {
+                secondary_video_unavailable_message = prefer_custom_video_as_main
+                                                              ? "UDP 视频流当前不可用。"
+                                                              : "UDP 视频流当前不可用，主画面正在临时使用 CustomByteBlock 视频流；UDP 恢复后会自动切回。";
+            } else if (udp_video_display_ready) {
+                secondary_video_unavailable_message = prefer_custom_video_as_main
+                                                              ? "CustomByteBlock 视频流当前不可用，恢复后会自动切换到主画面。"
+                                                              : "等待 CustomByteBlock 视频流...";
+            } else {
+                secondary_video_unavailable_message = prefer_custom_video_as_main
+                                                              ? "当前两路视频都不可用，主画面偏好为 CustomByteBlock 视频流。"
+                                                              : "当前两路视频都不可用，主画面偏好为 UDP 视频流。";
+            }
+        }
 
-    ImGui::SetNextWindowPos(ImVec2(0, left_panel_top + custom_video_panel_height + left_panel_spacing), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(left_panel_width, log_panel_height));
-    ShowLogPanel(state);
+        ImGui::SetNextWindowPos(ImVec2(0, left_panel_top), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(left_panel_width, custom_video_panel_height));
+        toggle_udp_video_inversion_requested = ShowCustomVideoPanel(
+                secondary_video_texture_ref,
+                secondary_video_size,
+                secondary_video_title,
+                secondary_video_display_ready,
+                secondary_video_unavailable_message,
+                udp_video_inverted, !alliance || using_custom_video_as_main, alliance ? &toggle_main_video : nullptr);
+
+        ImGui::SetNextWindowPos(ImVec2(0, left_panel_top + custom_video_panel_height + left_panel_spacing), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(left_panel_width, log_panel_height));
+        ShowLogPanel(state);
+    }
 
     MenuAction menu_action = MenuAction::None;
     if (!alliance && is_in_game_mode()) {
@@ -413,18 +441,22 @@ MainWindowActions ShowMainWindow(const State &state,
         std::min(viewport->Size.y*.13f, ImGui::GetTextLineHeightWithSpacing() + mini_map_width*.27f) : 0.f;
     mini_map_height += mini_cards_height;
     unsigned mini_drawn = 0;
-    ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - mini_map_width, viewport->Size.y - mini_map_height), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(mini_map_width, mini_map_height));
-    if (alliance) ShowAllianceVenueMap(mini_map_texture_ref, mini_map_texture_size, blue);
-    else if (cup_2027) ShowCupVenueMap(mini_map_texture_ref, mini_map_texture_size, blue, !id.empty(), cup_map,
-        peers_above_map ? &teammate_view : nullptr, mini_cards_height, &mini_drawn);
-    else ShowMiniMap(state, mqtt_client, mini_map_texture_ref, mini_map_texture_size, cup_map && cup_map->Local() ? cup_map : nullptr);
+    if (heavy_front) {
+        mini_map_height = 0.f;
+    } else {
+        ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - mini_map_width, viewport->Size.y - mini_map_height), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(mini_map_width, mini_map_height));
+        if (alliance) ShowAllianceVenueMap(mini_map_texture_ref, mini_map_texture_size, blue);
+        else if (cup_2027) ShowCupVenueMap(state,mini_map_texture_ref, mini_map_texture_size, blue, !id.empty(), cup_map,
+            peers_above_map ? &teammate_view : nullptr, mini_cards_height, &mini_drawn);
+        else ShowMiniMap(state, mqtt_client, mini_map_texture_ref, mini_map_texture_size, cup_map && cup_map->Local() ? cup_map : nullptr);
+    }
 
     // 给地图和增益留出位置。宽屏上小窗高度封顶，左右两侧不会挤到主画面中间。
     const float sidebar_room = viewport->Size.y - left_panel_top - mini_map_height;
     const float sidebar_max = std::min(viewport->Size.y * (alliance ? .29f : .43f),
                                        std::max(0.f, sidebar_room - 3.f * ImGui::GetTextLineHeightWithSpacing()));
-    const float teammate_panel_height = peers_above_map ? 0.f : ShowTeammateSidebar(teammate_view,
+    const float teammate_panel_height = (heavy_front || peers_above_map) ? 0.f : ShowTeammateSidebar(teammate_view,
             {viewport->Pos.x + viewport->Size.x - left_panel_width, viewport->Pos.y + left_panel_top},
             left_panel_width, sidebar_max);
 
@@ -456,7 +488,8 @@ MainWindowActions ShowMainWindow(const State &state,
                              .toggle_main_video = toggle_main_video,
                              .commander_team = menu_action == MenuAction::CommanderRed ? 0 :
                                                menu_action == MenuAction::CommanderBlue ? 1 : -1,
-                             .map_drawn_mask = mini_drawn};
+                             .map_drawn_mask = mini_drawn,
+                             .toggle_match_signal = menu_action == MenuAction::ToggleMatchSignal};
 }
 
 void UpdateState(State &state) {
@@ -560,8 +593,7 @@ void HandleMqttMessage(State &state,
                 SPDLOG_INFO("比赛开始，空中支援剩余反制次数初始化为{}",
                             kInitialAirSupportCounterRemaining);
             }
-            RoboGo::app::ApplyMatchClock(state, std::move(game_status));
-            state.cup_clock_received_at = received_at;
+            RoboGo::app::ApplyMatchClock(state, std::move(game_status), received_at);
         } else {
             log_parse_failure(topic);
         }
@@ -570,7 +602,14 @@ void HandleMqttMessage(State &state,
         if (global_unit_status.ParseFromString(payload)) {
             log_parse_success(topic, global_unit_status);
             state.global_unit_status = global_unit_status;
+            state.units_received_at = received_at;
             RoboGo::app::ObserveUlHealthCaps(state);
+            if (state.competition == RoboGo::app::Competition::Ul2027) {
+                const bool playing = !state.awaiting_clock_recovery &&
+                    RoboGo::app::CanShowScoreChange(state, received_at);
+                for (bool blue : {false, true})
+                    state.hud_changes.control[blue].Observe(RoboGo::app::ControlDegree2027(state, blue), received_at, playing);
+            }
             // The 2027 display reads the raw roster with the current identity;
             // the old five-slot team mapping below applies only to the 2026 client.
             if (state.competition != RoboGo::app::Competition::Uc2026) return;
@@ -883,6 +922,10 @@ void HandleMqttMessage(State &state,
         RobotStaticStatus robot_static_status;
         if (robot_static_status.ParseFromString(payload)) {
             log_parse_success(topic, robot_static_status);
+            const bool changed_seat = state.competition != RoboGo::app::Competition::Uc2026 &&
+                state.robot_static_status && state.robot_static_status->has_robot_id() && robot_static_status.has_robot_id() &&
+                state.robot_static_status->robot_id() != robot_static_status.robot_id();
+            if (changed_seat) RoboGo::app::ResetMatchSnapshot(state, robot_static_status.robot_id());
             state.robot_static_status = robot_static_status;
             RoboGo::app::ObserveUlHealthCaps(state);
         } else {
@@ -892,6 +935,11 @@ void HandleMqttMessage(State &state,
         RobotDynamicStatus robot_dynamic_status;
         if (robot_dynamic_status.ParseFromString(payload)) {
             log_parse_success(topic, robot_dynamic_status);
+            if (state.competition != RoboGo::app::Competition::Uc2026 && robot_dynamic_status.has_current_health()) {
+                const bool playing = !state.awaiting_clock_recovery && state.robot_static_status && state.robot_static_status->has_robot_id() &&
+                    RoboGo::app::CanShowScoreChange(state, received_at);
+                state.hud_changes.own_health.Observe(robot_dynamic_status.current_health(), received_at, playing);
+            }
             state.robot_dynamic_status = robot_dynamic_status;
         } else {
             log_parse_failure(topic);

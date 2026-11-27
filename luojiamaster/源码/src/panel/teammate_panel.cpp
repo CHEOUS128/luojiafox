@@ -10,6 +10,7 @@ bool HasImage(const TeammatePeerView &peer) {
 
 const char *Status(const TeammatePeerView &peer) {
     if (peer.paused) return "测试信号已断开";
+    if (peer.just_recovered && HasImage(peer) && peer.live) return "已恢复";
     if (HasImage(peer)) return peer.live ? "在线" : "画面暂停";
     return peer.peer_connected || peer.peer_served ? "等待图传" : "等待连接";
 }
@@ -52,6 +53,8 @@ bool DrawTeammateTile(ImDrawList *draw, const TeammatePeerView &peer, const ImRe
         const ImVec2 c = picture.GetCenter();
         hud::Outline(draw, {c.x - text.x * .5f, c.y - text.y * .5f}, hud::muted, waiting);
     }
+    if (draw_image && peer.just_recovered && peer.live)
+        draw->AddRect(picture.Min, picture.Max, IM_COL32(141,220,181,218), 2.f, 1.5f);
     draw->PopClipRect();
     return draw_image;
 }

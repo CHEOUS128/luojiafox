@@ -7,6 +7,7 @@
 #include "video/video_shards_manager.h"
 #include "platform/platform_util.h"
 #include "app/trial_match.h"
+#include "app/match_values.h"
 #include "panel/display_seats.h"
 #include "panel/aux_video_panel.h"
 #include "panel/start_panel.h"
@@ -20,6 +21,7 @@
 #include "app/latest_video_frame.h"
 
 #include <cctype>
+#include <cstdlib>
 
 #include "keyboard_mouse_state_manager.h"
 #include "main_window.h"
@@ -137,6 +139,7 @@ struct PeerChannel {
     int robot_id;
     std::string label;
     bool paused = false;
+    std::uint32_t room_token = 0;
     std::unique_ptr<RoboGo::video::VideoShardsManager> scene_shards;
     RoboGo::app::LatestVideoFrameMailbox<VideoFrame> mailbox;
     RoboGo::video::TeammateVideoReceiver decoder;
@@ -182,22 +185,24 @@ public:
                         }
                     }
                 });
+            room_ = options.match_scene ? options.match_scene->room : nullptr;
             video_stream_manager_ = std::make_unique<RoboGo::video::VideoStreamManager>(on_frame);
             if (options.match_scene) {
                 SPDLOG_INFO("完整比赛素材就绪，等待选择本地岗位");
-                return;
+                if (!room_ || !room_->Settings().recorded_vehicle || room_->Settings().seat % 100==9) return;
             }
             replay_ = std::make_unique<RoboGo::app::LocalSessionReplay>(
                 [this](unsigned lane, RoboGo::app::local_capture::Bytes bytes) {
                     if (lane == 0) {
-                        video_stream_manager_->receive_datagram(bytes.data(), bytes.size());
+                        // In a room the official-view panel shows the same outgoing clip the teammate gets.
+                        if (!room_) video_stream_manager_->receive_datagram(bytes.data(), bytes.size());
                     } else {
                         OnMessage("CustomByteBlock", std::string(
                             reinterpret_cast<const char *>(bytes.data()), bytes.size()));
                     }
                 },
                 [this]() {
-                    video_stream_manager_->restart_recording();
+                    if (!room_) video_stream_manager_->restart_recording();
                     custom_byte_block_decoder_worker_.restart_recording();
                 });
             SPDLOG_INFO("本地双路实录就绪，等待选择身份");
@@ -300,7 +305,11 @@ public:
             const std::lock_guard lock(peer_publish_mutex_);
             peers_.swap(next);
         }
-        if (options.match_scene) PrepareFullVideos(options.competition, login_id);
+        if (room_ && room_->Settings().recorded_vehicle) {
+            const std::array<int,1> own_seat{login_id};
+            room_sender_ = std::make_unique<RoboGo::app::LocalPeerReplay>(own_seat,
+                [this](std::size_t, std::vector<std::uint8_t>&& frame) { ShareRecordedFrame(frame); });
+        } else if (options.match_scene) PrepareFullVideos(options.competition, login_id);
         if (options.local_trial && !options.match_scene) {
             StartPeerReplay(options.cup_layout_benchmark ? options.commander_video_dir : std::string{});
         }
@@ -316,6 +325,7 @@ public:
             const int id = seat + (team == 1 ? 100 : 0);
             peers_.push_back(std::make_unique<PeerChannel>(id, RoboGo::net::TeamSeatName(options.competition, id), true));
         }
+        if (options.match_scene && room_) return; // Spectator receives only remote test streams.
         if (options.match_scene) PrepareFullVideos(options.competition, 0);
         else StartPeerReplay(options.commander_video_dir);
         SPDLOG_INFO("本地指挥席 三路录像已启动 team={} source={}", team, options.commander_video_dir.empty() ? "embedded" : options.commander_video_dir);
@@ -323,6 +333,12 @@ public:
 
     void ToggleReplayPeer(std::size_t slot) {
         if (slot >= peers_.size()) return;
+        if (room_) {
+            auto& peer = peers_[slot];
+            if (peer->paused) peer = std::make_unique<PeerChannel>(peer->robot_id, peer->label, peers_.size()==3);
+            else { peer->paused=true; peer->decoder.stop(); peer->mailbox.Clear(); }
+            return;
+        }
         if (!full_peers_.empty()) {
             auto& peer = peers_[slot];
             if (peer->paused) {
@@ -354,6 +370,39 @@ public:
     }
 
     [[nodiscard]] const auto &Peers() const { return peers_; }
+    void PollRoom() {
+        if (!room_) return;
+        const auto select_source = [this](std::unique_ptr<PeerChannel>& channel) {
+            const auto token = room_->SourceToken(channel->robot_id);
+            if (channel->room_token == token) return;
+            const bool paused = channel->paused;
+            channel = std::make_unique<PeerChannel>(channel->robot_id, channel->label, peers_.size() == 3);
+            channel->room_token = token;
+            channel->paused = paused;
+        };
+        room_->Poll([&](int id, std::vector<uint8_t>&& frame) {
+            for (auto& channel : peers_) {
+                if (channel->robot_id != id) continue;
+                select_source(channel);
+                if (!channel->paused) channel->decoder.submit_frame(std::move(frame));
+                break;
+            }
+        });
+        // A leave or a replacement may be the last datagram of this poll, before any new video.
+        for (auto& channel : peers_) select_source(channel);
+    }
+
+    void ToggleLocalMatchSignal(State &state) {
+        const std::lock_guard lock(trial_writer_mutex_);
+        state.test_match_signal_paused = !state.test_match_signal_paused;
+        test_match_paused_.store(state.test_match_signal_paused, std::memory_order_release);
+        if (state.test_match_signal_paused) {
+            QueuedMessage discard;
+            while (message_queue_.try_dequeue(discard)) {}
+            RoboGo::app::MarkMatchReceptionGap(state);
+        }
+        SPDLOG_INFO("本地测试 赛况接收={} 视频继续", state.test_match_signal_paused ? "断开" : "恢复");
+    }
 
     void OnMessage(const std::string &topic, const std::string &payload) {
         if (topic == "CustomByteBlock") {
@@ -365,7 +414,8 @@ public:
             const auto &bytes = message.data();
             custom_byte_block_decoder_worker_.enqueue_packet_bytes(std::span<const std::uint8_t>(
                 reinterpret_cast<const std::uint8_t *>(bytes.data()), bytes.size()));
-        } else if (!message_queue_.try_emplace(topic, payload, std::chrono::steady_clock::now())) {
+        } else if (!test_match_paused_.load(std::memory_order_acquire) &&
+                   !message_queue_.try_emplace(topic, payload, std::chrono::steady_clock::now(), mqtt_client_->subscription_epoch())) {
             messages_dropped_.fetch_add(1, std::memory_order_relaxed);
         }
     }
@@ -390,6 +440,7 @@ public:
     }
 
     void StartFullVideos(std::chrono::steady_clock::time_point epoch) {
+        if (room_ && room_->Settings().recorded_vehicle && replay_) replay_->Start(std::chrono::steady_clock::now(), {});
         if (full_self_) full_self_->Start(epoch);
         for (auto& peer : full_peers_) peer->Start(epoch);
     }
@@ -400,12 +451,16 @@ public:
         RoboGo::app::EmitSceneTick(event, seat, second, trial_loadout_, cup_seat_, emit);
     }
 
-    void ProcessMessages(State &state) {
+    void ProcessMessages(State &state, uint64_t subscription, bool accepting) {
         QueuedMessage message;
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(2);
-        for (std::size_t handled = 0; handled < 128 && std::chrono::steady_clock::now() < deadline
-                                      && message_queue_.try_dequeue(message); ++handled) {
-            HandleMqttMessage(state, *mqtt_client_, message.topic, message.payload, {}, message.received_at);
+        for (std::size_t handled = 0; handled < 128 && std::chrono::steady_clock::now() < deadline; ++handled) {
+            const auto *next = message_queue_.peek();
+            // A new MQTT connection can go live between this UI frame's connection
+            // snapshot and the dequeue. Leave its first packets for the next frame.
+            if (!next || next->subscription > subscription || !message_queue_.try_dequeue(message)) break;
+            if (accepting && message.subscription == subscription)
+                HandleMqttMessage(state, *mqtt_client_, message.topic, message.payload, {}, message.received_at);
         }
     }
 
@@ -484,17 +539,21 @@ private:
     // Called on the login thread before taking the common match epoch.
     void PrepareFullVideos(RoboGo::app::Competition event, int self) {
         using namespace RoboGo::app;
-        const auto manifest = ReadFullMatchManifest(event);
+        const auto manifest = ReadFullMatchManifest(event,room_ ? self : -1);
         if (self) {
             full_self_ = std::make_unique<FullMatchVideo>(event, self, manifest.at(self), true,
                 [this](unsigned lane, local_capture::Bytes bytes) {
-                    if (lane == 0) video_stream_manager_->receive_datagram(bytes.data(),bytes.size());
+                    if (lane == 0) {
+                        video_stream_manager_->receive_datagram(bytes.data(),bytes.size());
+                        if (room_) room_->PublishRecording(bytes);
+                    }
                     else OnMessage("CustomByteBlock", std::string(reinterpret_cast<const char*>(bytes.data()),bytes.size()));
                 }, [this]{
                     video_stream_manager_->restart_recording();
                     custom_byte_block_decoder_worker_.restart_recording();
                 });
         }
+        if (room_) return; // A missing teammate stays blank; never read another seat’s recording.
         for (size_t slot=0; slot<peers_.size(); ++slot) {
             const int seat = peers_[slot]->robot_id;
             PreparePeerShards(*peers_[slot]);
@@ -504,6 +563,25 @@ private:
                     shards.on_receive_shard(bytes.data(),bytes.size());
                     shards.handle_once();
                 }, [this,slot]{ peers_[slot]->scene_shards->reset_stream(); }));
+        }
+    }
+
+    void ShareRecordedFrame(const std::vector<std::uint8_t>& frame) {
+        constexpr std::size_t chunk=1400;
+        if (frame.empty() || frame.size()>128*1024) return;
+        const auto id=room_frame_++;
+        const auto n=static_cast<std::uint32_t>(frame.size());
+        for (std::size_t offset=0;offset<frame.size();offset+=chunk) {
+            const auto index=offset/chunk;
+            std::vector<std::uint8_t> wire{
+                static_cast<std::uint8_t>(id>>8), static_cast<std::uint8_t>(id),
+                static_cast<std::uint8_t>(index>>8), static_cast<std::uint8_t>(index),
+                static_cast<std::uint8_t>(n>>24), static_cast<std::uint8_t>(n>>16),
+                static_cast<std::uint8_t>(n>>8), static_cast<std::uint8_t>(n)};
+            const auto end=std::min(offset+chunk,frame.size());
+            wire.insert(wire.end(),frame.begin()+offset,frame.begin()+end);
+            room_->PublishRecording(wire);
+            video_stream_manager_->receive_datagram(wire.data(),wire.size());
         }
     }
 
@@ -517,6 +595,7 @@ private:
     }
 
     void StopPeers() {
+        room_sender_.reset();
         full_peers_.clear();
         full_self_.reset();
         local_peers_.reset();
@@ -533,10 +612,12 @@ private:
         std::string topic;
         std::string payload;
         std::chrono::steady_clock::time_point received_at;
+        uint64_t subscription;
     };
     moodycamel::ReaderWriterQueue<QueuedMessage> message_queue_{2048};
     // Serialize local referee settings and the two local writers to the SPSC queue.
     std::mutex trial_writer_mutex_;
+    std::atomic<bool> test_match_paused_{false};
     RoboGo::app::UlTrialLoadout trial_loadout_;
     RoboGo::app::CupTrialSeat cup_seat_;
     std::atomic<std::uint64_t> messages_dropped_{0};
@@ -552,6 +633,9 @@ private:
     std::mutex peer_publish_mutex_;
     std::vector<std::unique_ptr<PeerChannel>> peers_;
     std::unique_ptr<RoboGo::app::LocalPeerReplay> local_peers_;
+    std::shared_ptr<luojiamaster::trial_room::Room> room_;
+    std::uint16_t room_frame_ = 0;
+    std::unique_ptr<RoboGo::app::LocalPeerReplay> room_sender_;
     std::unique_ptr<RoboGo::app::FullMatchVideo> full_self_;
     std::vector<std::unique_ptr<RoboGo::app::FullMatchVideo>> full_peers_;
     std::thread io_thread_;
@@ -582,6 +666,22 @@ PendingVideoPresentation UploadLatestVideoFrames(RoboGo::platform::PlatformBacke
         }
     }
     return pending;
+}
+
+// Offline screen comparison. A texture counts only when the window actually drew it.
+unsigned VideoDrawMask(const ImDrawData *data, const std::array<ImTextureID, 4> &textures) {
+    unsigned mask = 0;
+    if (!data) return mask;
+    for (const auto *list : data->CmdLists) {
+        for (const auto &cmd : list->CmdBuffer) {
+            if (!cmd.ElemCount || cmd.UserCallback || cmd.TexRef._TexData) continue;
+            for (size_t i = 0; i < textures.size(); ++i) {
+                if (textures[i] != ImTextureID_Invalid && textures[i] == cmd.GetTexID())
+                    mask |= 1u << i;
+            }
+        }
+    }
+    return mask;
 }
 
 void CommitVideoPresentation(const PendingVideoPresentation &pending,
@@ -626,19 +726,19 @@ void UpdateVideoLayoutPreference(State &state, bool allow_shortcuts,
 
         if (prefer_custom_video_as_main) {
             if (custom_video_display_ready) {
-                AppendSystemLog(state, 0, "主画面偏好已切换到 CustomByteBlock 视频流。");
+                AppendSystemLog(state, 0, "主画面已选择工业相机。");
             } else if (udp_video_display_ready) {
-                AppendSystemLog(state, 1, "主画面偏好已切换到 CustomByteBlock 视频流，等待 CustomByteBlock 视频流恢复后自动切换。");
+                AppendSystemLog(state, 1, "已选择工业相机，收到画面后自动切换。");
             } else {
-                AppendSystemLog(state, 1, "主画面偏好已切换到 CustomByteBlock 视频流，当前两路视频都不可用。");
+                AppendSystemLog(state, 1, "已选择工业相机，正在等待画面。");
             }
         } else {
             if (udp_video_display_ready) {
-                AppendSystemLog(state, 0, "主画面偏好已切换到 UDP 视频流。");
+                AppendSystemLog(state, 0, "主画面已选择官方图传。");
             } else if (custom_video_display_ready) {
-                AppendSystemLog(state, 1, "主画面偏好已切换到 UDP 视频流，UDP 视频流恢复后会自动切回。");
+                AppendSystemLog(state, 1, "已选择官方图传，收到画面后自动切回。");
             } else {
-                AppendSystemLog(state, 1, "主画面偏好已切换到 UDP 视频流，当前两路视频都不可用。");
+                AppendSystemLog(state, 1, "已选择官方图传，正在等待画面。");
             }
         }
     }
@@ -648,9 +748,9 @@ void UpdateVideoLayoutPreference(State &state, bool allow_shortcuts,
     if (!handled_manual_video_layout_toggle && should_use_custom_video_as_main != using_custom_video_as_main) {
         using_custom_video_as_main = should_use_custom_video_as_main;
         if (using_custom_video_as_main) {
-            AppendSystemLog(state, 1, "UDP 视频流无数据，主画面已切换到 CustomByteBlock 视频流");
+            AppendSystemLog(state, 1, "正在显示工业相机");
         } else if (udp_video_display_ready) {
-            AppendSystemLog(state, 0, "UDP 视频流恢复，主画面已切回 UDP 视频流");
+            AppendSystemLog(state, 0, "正在显示官方图传");
         }
     } else {
         using_custom_video_as_main = should_use_custom_video_as_main;
@@ -788,7 +888,9 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
 
     State state = CreateInitialState();
     state.competition = options.competition;
-    state.match_scene = static_cast<bool>(options.match_scene);
+    const auto room = options.match_scene ? options.match_scene->room : nullptr;
+    state.room_replay = static_cast<bool>(room);
+    state.match_scene = options.match_scene && (!room || !room->Settings().recorded_vehicle);
     int session_result = 0;
 
     TextureSlot map_slot = TextureSlot::MiniMap;
@@ -815,6 +917,10 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         CommanderDeskState commander_state;
         luojiamaster::DisplaySeats displays{platform_backend};
         AuxVideoPanel aux_video;
+        const char *measure_setting = options.local_trial ? std::getenv("RM26_SEAT_MEASURE") : nullptr;
+        const bool measure_seats = measure_setting && std::string_view(measure_setting) == "1";
+        std::array<std::uint64_t, 4> video_serial{};
+        std::uint64_t measure_frame = 0;
         std::optional<CupMapReplay> cup_replay;
         std::optional<uint32_t> cup_replay_round;
         std::optional<CupLayoutBenchmark> cup_benchmark;
@@ -824,13 +930,23 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         }
         std::optional<CommanderBenchmark> benchmark;
         if (options.commander_benchmark) benchmark.emplace(options.commander_comparison);
+        if (room) SPDLOG_INFO("联机录像来源={}",room->Settings().recorded_vehicle ? "实车实录" : "场馆回放");
+        bool open_room_commander = room && room->Settings().seat % 100 == 9;
+        if (room && !open_room_commander) {
+            PrepareRoomSeatSelection(room->Settings().seat);
+            background_services.mqtt_client().set_client_id(std::to_string(room->Settings().seat));
+            SPDLOG_INFO("桌上联机 操作席={} 房主={} 本机仅播放自己的岗位录像",room->Settings().seat,room->Settings().address);
+        }
         bool trial_started = false;
         int trial_second = -1;
         int commander_round = -1;
+        int snapshot_identity = 0;
+        uint64_t snapshot_subscription = 0;
         auto trial_start = std::chrono::steady_clock::time_point{};
         std::chrono::steady_clock::time_point last_udp_frame_time = std::chrono::steady_clock::time_point::min();
         std::chrono::steady_clock::time_point last_custom_frame_time = std::chrono::steady_clock::time_point::min();
         PeerTimes last_peer_frames;
+        std::array<std::uint32_t,3> displayed_room_sources{};
         last_peer_frames.fill(std::chrono::steady_clock::time_point::min());
         bool prefer_custom_video_as_main = false;
         bool using_custom_video_as_main = false;
@@ -859,7 +975,10 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         using Clock = std::chrono::steady_clock;
         auto last_present = Clock::now(), previous_slow_log = last_present;
         while (platform_backend.ProcessEvents()) {
+            background_services.PollRoom();
+            const bool room_clock_live = !room || room->State() == luojiamaster::trial_room::Status::Ready;
             auto &client = background_services.mqtt_client();
+            const auto subscription = client.subscription_epoch();
             const auto conn = client.get_connection_state();
             using Connection = RoboGo::io::MqttClient::ConnectionState;
             // Trigger once per explicit login, not on transient reconnects.
@@ -870,6 +989,18 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 if (result.ec != std::errc{} || result.ptr != id.data()+id.size()) login_id = 0;
             }
             const int connected_identity = conn == Connection::Connected ? login_id : 0;
+            if (login_id != snapshot_identity || (conn == Connection::Connected && subscription != snapshot_subscription)) {
+                if (options.competition != Competition::Uc2026) {
+                    // On first login the role still comes from the referee. An automatic reconnect
+                    // to the same seat may retain its identity, but no old team/round statistics.
+                    const bool same_seat = login_id > 0 && login_id == snapshot_identity &&
+                        state.robot_static_status && state.robot_static_status->has_robot_id();
+                    ResetMatchSnapshot(state, same_seat ? std::optional<uint32_t>(state.robot_static_status->robot_id()) :
+                                                         std::nullopt, same_seat);
+                }
+                snapshot_identity = login_id;
+                snapshot_subscription = subscription;
+            }
             if (!commander_active && peer_identity != connected_identity) {
                 background_services.SelectPeerIdentity(options, connected_identity);
                 peer_identity = connected_identity;
@@ -883,7 +1014,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     trial_started = true;
                     trial_start = std::chrono::steady_clock::now();
                     if (full_match) {
-                        trial_start -= std::chrono::seconds(options.match_scene->start_second);
+                        trial_start = room ? room->Epoch() : trial_start - std::chrono::seconds(options.match_scene->start_second);
                         background_services.StartFullVideos(trial_start);
                     } else background_services.StartLocalReplay(trial_start, options.competition, login_id);
                     if (!alliance && IsCupMapSeat(login_id)) enter_game_mode();
@@ -892,18 +1023,20 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 if (options.competition == Competition::Uc2026 || full_match) {
                     const int seconds = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(
                         std::chrono::steady_clock::now() - trial_start).count());
-                    if (seconds != trial_second) {
+                    if (seconds != trial_second && room_clock_live) {
                         trial_second = seconds;
+                        if (room) SPDLOG_DEBUG("联机赛程 seat={} second={} state={}", login_id, seconds,
+                                               luojiamaster::trial_room::Describe(room->State()));
                         if (full_match) background_services.FullClockTick(options.competition, login_id, seconds);
                         else EmitTrialMatch(options.competition, login_id, seconds,
                             [&](const auto &topic, const auto &payload) { background_services.OnMessage(topic, payload); });
                     }
                 }
             } else if (commander_active) {
-                // The local spectator receives only the public match clock, without a robot login.
+                // Local commander receives team-relative public match topics, without a robot identity.
                 const int seconds = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(
                     Clock::now() - trial_start).count());
-                if (seconds != trial_second) {
+                if (seconds != trial_second && room_clock_live) {
                     trial_second = seconds;
                     if (full_match) {
                         const auto epoch = static_cast<int>(FullMatchTimeline::At(std::chrono::seconds(seconds)).round_index);
@@ -920,14 +1053,17 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                             }
                             commander_round = epoch;
                         }
-                        background_services.FullClockTick(options.competition, 0, seconds);
-                    } else background_services.OnMessage("GameStatus", CupTrialClock(seconds).SerializeAsString());
+                    }
+                    EmitCommanderScore(commander_state.team != 0,seconds,full_match,
+                        [&](const auto& topic, const auto& payload){ background_services.OnMessage(topic,payload); });
                 }
             } else if (options.local_trial && trial_started) {
                 session_result = kReturnToLauncher;
                 break;
             }
-            background_services.ProcessMessages(state);
+            if (!room_clock_live || MatchClockFreshness(state, Clock::now()) == MatchReception::Stale)
+                MarkMatchReceptionGap(state);
+            background_services.ProcessMessages(state, subscription, commander_active || conn == Connection::Connected);
             background_services.DrainCustomVideoLogs(state);
             UpdateState(state);
             const bool alliance_signed_in = alliance && conn == Connection::Connected && login_id > 0;
@@ -996,7 +1132,9 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             if (alliance_signed_in && !map_owns_input && !leaving_overview_with_esc && escape_pressed) {
                 hud.menu_open = !hud.menu_open;
             } else if (!commander_active && !alliance) {
-                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input || platform_backend.AuxOwnsFocus(), any_match_controls_held());
+                const bool desk_input = platform_backend.AuxOwnsFocus() ||
+                    (heavy_display && platform_backend.GetAuxDisplayStatus().open && !platform_backend.IsMainWindowFocused());
+                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input || desk_input, any_match_controls_held());
                 if (!options.local_trial) {
                     if (peer_input_step.release_cursor) platform_backend.SetGameInputCapture(false);
                     if (peer_input_step.restore_cursor)
@@ -1005,6 +1143,19 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 update_keyboard_mouse_state(client, peer_input_step.sample);
             }
             const auto upload_begin = benchmark ? Clock::now() : Clock::time_point{};
+            // An old texture stays allocated; only an upload from the current seat can make it visible.
+            if (room) {
+                const auto& channels = background_services.Peers();
+                for (size_t i = 0; i < channels.size(); ++i) {
+                    const auto token = channels[i]->room_token;
+                    if (displayed_room_sources[i] == token) continue;
+                    displayed_room_sources[i] = token;
+                    last_peer_frames[i] = Clock::time_point::min();
+                    state.peer_images[i].was_live = false;
+                    state.peer_images[i].recovered_until = {};
+                    if (token) state.peer_images[i].image_at = {};
+                }
+            }
             const auto pending_video_presentation = UploadLatestVideoFrames(platform_backend, background_services);
 
             const auto upload_end = benchmark ? Clock::now() : Clock::time_point{};
@@ -1047,9 +1198,16 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     const auto &channel = peer_channels[slot];
                     const auto link = channel->link ? channel->link->stats() : RoboGo::net::TeammateLinkStats{};
                     const auto video = channel->decoder.stats();
-                    SPDLOG_INFO("队友探针 本机={} 队友={} 发={} 收={} 入解={} 解={} 错误={} {}x{}",
-                                peer_identity, channel->robot_id, link.frames_sent, link.frames_received,
-                                video.frames_submitted, video.frames_decoded, video.decode_errors, video.width, video.height);
+                    if (room) {
+                        SPDLOG_INFO("联机录像 本机={} 队友={} 在线={} 房间总发包={} 该席收帧={} 入解={} 解={} 错误={} {}x{}",
+                            room->Settings().seat,channel->robot_id,room->Online(channel->robot_id),
+                            room->SentVideoDatagrams(),room->ReceivedFrames(channel->robot_id),
+                            video.frames_submitted,video.frames_decoded,video.decode_errors,video.width,video.height);
+                    } else {
+                        SPDLOG_INFO("队友探针 本机={} 队友={} 发={} 收={} 入解={} 解={} 错误={} {}x{}",
+                                    peer_identity, channel->robot_id, link.frames_sent, link.frames_received,
+                                    video.frames_submitted, video.frames_decoded, video.decode_errors, video.width, video.height);
+                    }
                     if (commander_active) {
                         const auto texture = platform_backend.GetTextureView(kPeerTextureSlots[slot]);
                         SPDLOG_INFO("COMMANDER_VIDEO seat={} decoded={}x{} texture={}x{}", channel->robot_id, video.width, video.height,
@@ -1076,7 +1234,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     custom_video_texture,
                     last_custom_frame_time,
                     kCustomVideoLiveTimeout,
-                    now, alliance_signed_in && pending_video_presentation.custom);
+                    now, (alliance_signed_in || heavy_display) && pending_video_presentation.custom);
             const bool custom_video_hold_as_main = IsVideoDisplayReady(
                     custom_video_texture,
                     last_custom_frame_time,
@@ -1086,13 +1244,25 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             // 自动抢主画面只看「继续用」这一档（5 秒）；手动按 H 仍然按 1 秒那档给提示。
             const bool shortcuts_enabled = !commander_active && !map_owns_input && !teammate_overview &&
                                            (!alliance || (alliance_signed_in && !hud.menu_open));
+            const bool previous_main_source = using_custom_video_as_main;
             if (alliance) {
                 if (shortcuts_enabled && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_H, false))
                     hud.industrial_main = !hud.industrial_main;
                 prefer_custom_video_as_main = using_custom_video_as_main = hud.industrial_main;
+            } else if (heavy_display && platform_backend.GetAuxDisplayStatus().open) {
+                // The front screen stays on its industrial camera, including when that feed goes quiet.
+                using_custom_video_as_main = true;
             } else {
                 UpdateVideoLayoutPreference(state, shortcuts_enabled, udp_video_display_ready, custom_video_display_ready,
                                             custom_video_hold_as_main, prefer_custom_video_as_main, using_custom_video_as_main);
+            }
+            if (options.competition != Competition::Uc2026 && !commander_active &&
+                !identity_changed && previous_main_source != using_custom_video_as_main) {
+                const bool ready = using_custom_video_as_main ? custom_video_display_ready : udp_video_display_ready;
+                const char *source = state.match_scene ? (using_custom_video_as_main ? "仿真窄视野" : "仿真全幅") :
+                                     (using_custom_video_as_main ? "工业相机" : "官方图传");
+                state.video_source_notice = TimedMatchNotice{
+                    std::string(ready ? "正在显示" : "等待") + source, now + std::chrono::milliseconds(1500)};
             }
             if (shortcuts_enabled && ImGui::IsKeyPressed(ImGuiKey_I, false) && !ImGui::GetIO().WantTextInput)
                 ToggleUdpVideoInversion(state, background_services);
@@ -1114,17 +1284,35 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 auto &view = teammate_view.peers[slot];
                 view.robot_id = channel->robot_id;
                 view.label = channel->label;
+                auto &peer_status = state.peer_images[slot];
+                if (peer_status.name != channel->label) peer_status = {};
+                peer_status.name = channel->label;
+                const bool online = !room || room->Online(channel->robot_id);
+                if (last_peer_frames[slot] != Clock::time_point::min())
+                    peer_status.image_at = last_peer_frames[slot];
+                peer_status.connected = !channel->paused && online && (options.local_trial || link.peer_connected || link.peer_served);
                 view.texture_ref = texture.texture_ref;
                 view.texture_size = texture.size;
                 view.paused = channel->paused;
-                view.display_ready = !view.paused && IsVideoDisplayReady(texture, last_peer_frames[slot], kTeammateVideoOfflineTimeout,
+                if (!online) last_peer_frames[slot] = Clock::time_point::min();
+                view.display_ready = online && !view.paused && IsVideoDisplayReady(texture, last_peer_frames[slot], kTeammateVideoOfflineTimeout,
                                                          now, pending_video_presentation.peers[slot]);
-                view.live = !view.paused && IsVideoDisplayReady(texture, last_peer_frames[slot], kTeammateVideoLiveTimeout,
+                view.live = online && !view.paused && IsVideoDisplayReady(texture, last_peer_frames[slot], kTeammateVideoLiveTimeout,
                                                 now, pending_video_presentation.peers[slot]);
-                view.peer_connected = link.peer_connected;
-                view.peer_served = options.local_trial || link.peer_served;
+                if (view.live && peer_status.seen && !peer_status.was_live)
+                    peer_status.recovered_until = now + std::chrono::seconds(1);
+                peer_status.seen |= view.live;
+                peer_status.was_live = view.live;
+                view.just_recovered = now < peer_status.recovered_until;
+                view.peer_connected = room ? online : link.peer_connected;
+                view.peer_served = room ? online : options.local_trial || link.peer_served;
                 view.frame_inverted = link.peer_frame_inverted;
             }
+
+            state.official_image_at = last_udp_frame_time;
+            state.industrial_image_at = last_custom_frame_time;
+            for (size_t unused = peer_channels.size(); unused < state.peer_images.size(); ++unused)
+                state.peer_images[unused] = {};
 
             CommanderDeskActions commander_actions{};
             MainWindowActions ui_actions{};
@@ -1135,10 +1323,12 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     commander_state.floating_cards = benchmark->FloatingCards();
                 }
                 const bool previously_paused = commander_state.replay.Blue3Paused();
+                commander_state.test_match_signal_paused = state.test_match_signal_paused;
+                commander_state.match_clock_stale = MatchClockFreshness(state, now) == MatchReception::Stale;
                 const auto replay_now = benchmark ? benchmark->ReplayTime(now) : now;
                 commander_actions = ShowCommanderDesk(commander_state, teammate_view, state.game_status ? &*state.game_status : nullptr,
                                                        mini_map_texture.texture_ref.GetTexID(), replay_now,
-                                                        benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays);
+                                                        benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays, &state);
                 if (previously_paused != commander_state.replay.Blue3Paused())
                     SPDLOG_INFO("指挥席本地样例 蓝3位置={}", commander_state.replay.Blue3Paused() ? "暂停" : "恢复");
                 for (std::size_t slot = 0; slot < peer_channels.size(); ++slot) {
@@ -1179,12 +1369,16 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 }
                 // The comparison command selects the same local seat as the start button.
                 if (benchmark) ui_actions.commander_team = 0;
+                if (open_room_commander) {
+                    ui_actions.commander_team=room->Settings().seat/100;
+                    open_room_commander=false;
+                }
                 if (commander_allowed && ui_actions.commander_team >= 0) {
                     commander_state.team = ui_actions.commander_team;
                     background_services.SelectCommanderPeers(options, commander_state.team);
                     trial_start = Clock::now();
                     if (full_match) {
-                        trial_start -= std::chrono::seconds(options.match_scene->start_second);
+                        trial_start = room ? room->Epoch() : trial_start - std::chrono::seconds(options.match_scene->start_second);
                         background_services.StartFullVideos(trial_start);
                     }
                     commander_state.replay.Start(options.commander_comparison == CommanderComparison::Layouts
@@ -1196,6 +1390,8 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 }
             }
             if (ui_actions.return_to_events) session_result = kReturnToLauncher;
+            if (options.local_trial && (ui_actions.toggle_match_signal || commander_actions.toggle_match_signal))
+                background_services.ToggleLocalMatchSignal(state);
             if (ui_actions.close_menu) hud.menu_open = false;
             if (ui_actions.open_menu) hud.menu_open = true;
             platform_backend.SetMatchDisplayShortcuts(!commander_active && connected_identity != 0 &&
@@ -1217,13 +1413,23 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 reset_client_session_input();
             }
 
+            if (room && room->State()!=luojiamaster::trial_room::Status::Ready) {
+                const auto* vp=ImGui::GetMainViewport();
+                const auto pos=ImVec2(vp->WorkPos.x+vp->WorkSize.x*.5f,vp->WorkPos.y+vp->WorkSize.y*.18f);
+                ImGui::SetNextWindowPos(pos,ImGuiCond_Always,ImVec2(.5f,0));
+                ImGui::Begin("联机状态###room-state",nullptr,ImGuiWindowFlags_AlwaysAutoResize |
+                    ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings);
+                ImGui::TextUnformatted(luojiamaster::trial_room::Describe(room->State()));
+                if (ImGui::SmallButton("返回赛事选择")) session_result=kReturnToLauncher;
+                ImGui::End();
+            }
+            ImDrawData *desk_draw = nullptr;
             if ((commander_active || heavy_display) && platform_backend.GetAuxDisplayStatus().open) {
                 const bool blue = commander_active ? commander_state.team == 1 : connected_identity == 101;
-                const bool custom_ready = IsVideoDisplayReady(custom_video_texture, last_custom_frame_time,
-                    kCustomVideoLiveTimeout, now, pending_video_presentation.custom);
-                platform_backend.SetAuxDrawData(aux_video.Build(platform_backend.AuxDisplaySize(), commander_active,
-                    blue, custom_video_texture, custom_ready, teammate_view,
-                    platform_backend.TakeAuxClick(), displays.Identifying()));
+                desk_draw = aux_video.Build(platform_backend.AuxDisplaySize(), commander_active, blue,
+                    mini_map_texture, cup_replay ? &*cup_replay : nullptr, state, options.local_trial, teammate_view,
+                    platform_backend.TakeAuxClick(), displays.Identifying());
+                platform_backend.SetAuxDrawData(desk_draw, measure_seats ? measure_frame + 1 : 0);
                 displays.DrawMainLabel();
             } else {
                 aux_video.Reset();
@@ -1231,6 +1437,22 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             ImGui::Render();
             const auto render_begin = benchmark ? Clock::now() : Clock::time_point{};
             const bool presented = platform_backend.RenderFrame(ImGui::GetDrawData());
+            if (measure_seats && (commander_active || heavy_display)) {
+                ++measure_frame;
+                std::array<ImTextureID, 4> textures{};
+                for (size_t i = 0; i < kPeerTextureSlots.size(); ++i) {
+                    textures[i] = teammate_view.peers[i].texture_ref.GetTexID();
+                    if (pending_video_presentation.peers[i]) ++video_serial[i];
+                }
+                textures[3] = custom_video_texture.texture_ref.GetTexID();
+                if (pending_video_presentation.custom) ++video_serial[3];
+                const auto status = platform_backend.GetAuxDisplayStatus();
+                const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count();
+                SPDLOG_INFO("SEAT_FRAME ms={} id={} role={} dual={} front={} desk={} shown={} desk_id={} v={},{},{},{}",
+                    ms, measure_frame, commander_active ? "commander" : "heavy", int(status.open),
+                    VideoDrawMask(ImGui::GetDrawData(), textures), VideoDrawMask(desk_draw, textures),
+                    int(presented), status.last_frame_id, video_serial[0], video_serial[1], video_serial[2], video_serial[3]);
+            }
             if (presented) {
                 CommitVideoPresentation(pending_video_presentation,
                                         last_udp_frame_time, last_custom_frame_time, last_peer_frames,

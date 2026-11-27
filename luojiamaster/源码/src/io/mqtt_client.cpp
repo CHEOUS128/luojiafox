@@ -167,6 +167,7 @@ namespace RoboGo::io {
             has_client_id = !this->client_id.empty();
         }
         const auto active = local_only_ ? ConnectionState::Connected : ConnectionState::Connecting;
+        if (local_only_) subscription_epoch_.fetch_add(1, std::memory_order_release);
         connection_state.store(has_client_id ? active : ConnectionState::Idle, std::memory_order_release);
         is_client_id_updated.store(true, std::memory_order_release);
     }
@@ -327,6 +328,7 @@ namespace RoboGo::io {
                                                                  boost::asio::use_awaitable);
                                                      });
                 SPDLOG_INFO("MQTT话题订阅成功 peer={} topic_count={}", peer, 25);
+                subscription_epoch_.fetch_add(1, std::memory_order_release);
                 connection_state.store(ConnectionState::Connected, std::memory_order_release);
 
                 // 检查在订阅过程中是否已经更新了客户端ID

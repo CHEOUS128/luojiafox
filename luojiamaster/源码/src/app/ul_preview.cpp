@@ -115,6 +115,11 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
     bool pick_trial_source = false;
     std::string scene_error;
     int full_start = 0;
+    bool configure_room = false, host_room = true, blue_room = false;
+    int role_index = 0;
+    bool room_vehicle = true;
+    char room_address[32] = "127.0.0.1";
+    std::shared_ptr<luojiamaster::trial_room::Room> room;
     while (!choice && backend.ProcessEvents()) {
         if (!backend.BeginFrame()) {
             std::this_thread::sleep_for(std::chrono::milliseconds(8));
@@ -146,6 +151,45 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
                 if (Button(CompetitionName(event), event == Competition::Ul2027, width)) competition = event;
                 Gap(4);
             }
+        } else if (configure_room) {
+            using namespace luojiamaster::trial_room;
+            const bool league = *competition == Competition::Ul2027;
+            ImGui::TextUnformatted("桌上联机");
+            ImGui::TextWrapped("房主填自己这台电脑的局域网地址，队员填房主地址。各席只发送自己的录像。");
+            ImGui::BeginDisabled(static_cast<bool>(room));
+            if (ImGui::RadioButton("我建房", host_room)) host_room=true;
+            ImGui::SameLine(); if (ImGui::RadioButton("加入房间", !host_room)) host_room=false;
+            ImGui::SetNextItemWidth(width*.65f);
+            ImGui::InputText("房主 IPv4",room_address,sizeof(room_address));
+            if (ImGui::RadioButton("红方",!blue_room)) blue_room=false;
+            ImGui::SameLine(); if (ImGui::RadioButton("蓝方",blue_room)) blue_room=true;
+            if (ImGui::RadioButton("实车实录",room_vehicle)) room_vehicle=true;
+            ImGui::SameLine(); if (ImGui::RadioButton("场馆回放",!room_vehicle)) room_vehicle=false;
+            const char* roles[]={"重装 1","步兵 3","步兵 4","指挥手"};
+            ImGui::SetNextItemWidth(width*.65f);
+            if (host_room && role_index==3) role_index=0;
+            ImGui::Combo("我的岗位",&role_index,roles,league?2:host_room?3:4);
+            if (Button(host_room?"建立并进场":"连接并进场",true,width)) {
+                try {
+                    constexpr std::array ids{1,3,4,9};
+                    room = std::make_shared<Room>(Config{host_room,league,ids[role_index]+(blue_room?100:0),
+                                                         room_address,host_room?full_start:0,room_vehicle});
+                    scene_error.clear();
+                } catch (const std::exception& e) { scene_error=e.what(); }
+            }
+            ImGui::EndDisabled();
+            if (room) {
+                room->Poll();
+                if (room->State()==Status::Ready) {
+                    try { choice=SessionChoice{*competition,true,FullMatchSession(*competition,full_start,room)}; }
+                    catch (const std::exception& e) { scene_error=e.what(); room.reset(); }
+                } else {
+                    ImGui::TextWrapped("%s",Describe(room->State()));
+                    if (Button("重新选择")) room.reset();
+                }
+            }
+            if (!scene_error.empty()) ImGui::TextWrapped("%s",scene_error.c_str());
+            if (Button("返回")) { room.reset(); configure_room=false; scene_error.clear(); }
         } else if (pick_trial_source) {
             if (Button("实车实录", false, width)) choice = SessionChoice{*competition, true};
             ImGui::TextDisabled("本车双路实录及队友录像 · 可选各岗位");
@@ -164,6 +208,9 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
                 for (const auto& [second, label] : chapters)
                     if (ImGui::Selectable(label,second == full_start)) full_start = second;
                 ImGui::EndCombo();
+            }
+            if (Button("桌上联机", false, width)) {
+                configure_room=true; role_index=0; scene_error.clear();
             }
             if (!scene_error.empty()) ImGui::TextWrapped("%s",scene_error.c_str());
             Gap(9);

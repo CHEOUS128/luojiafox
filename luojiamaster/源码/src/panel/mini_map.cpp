@@ -1,6 +1,7 @@
 #include "mini_map.h"
 #include "panel/cup_map_panel.h"
 #include "hud_text.h"
+#include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
 #include "keyboard_mouse_state_manager.h"
 #include "net/teammate_link.h"
@@ -48,13 +49,13 @@ void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue
     ImGui::PopFont();
 }
 
-void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay,
+void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay,
                      const TeammateViewState* peers, float cards_height, unsigned* drawn) {
     if (ImGui::Begin("CupVenueMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground)) {
         const char *label = !team_known ? "超级对抗赛地图" : blue ? "场馆 · 蓝方  [M]" : "场馆 · 红方  [M]";
         hud::Label(label);
-        if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled(local_replay->Full() ? "场馆仿真" : "位置：本地样例"); }
+        if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled(local_replay->Full() && !state.room_replay ? "场馆仿真" : "位置：本地样例"); }
         if (peers && cards_height > 0.f && local_replay) {
             const auto ids = CupMapReplay::PeerSeats(local_replay->seat);
             const auto top = ImGui::GetCursorScreenPos();
@@ -82,6 +83,8 @@ void ShowCupVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool t
             const ImVec2 uv1 = blue ? ImVec2(0, 0) : ImVec2(1, 1);
             ImGui::GetWindowDrawList()->AddImage(texture, box.a, box.b, uv0, uv1);
             if (local_replay && local_replay->Local()) DrawCupReplayMini(*local_replay,{box.a,box.b},true);
+            luojiamaster::cup_sites::Map(ImGui::GetWindowDrawList(),{box.a,box.b},blue,
+                RoboGo::app::ReadCupZones(state),false,std::clamp((box.b.x-box.a.x)*.045f,11.f,17.f));
         }
     }
     ImGui::End();

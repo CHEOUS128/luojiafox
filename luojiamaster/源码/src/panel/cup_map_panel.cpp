@@ -1,5 +1,6 @@
 #include "panel/cup_map_panel.h"
 #include "panel/replay_video_cards.h"
+#include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
 #include "arena/replay_badges.h"
 #include "net/teammate_link.h"
@@ -12,12 +13,12 @@ using namespace luojiamaster::replay_cards;
 
 // Recorded footage and arena simulations use the same local operator map pieces.
 // Positions are always the recorded points; only the number plates can move.
-void DrawReplayPieces(CupMapReplay& replay, const ImRect& field, bool cup_2027, Time now, Canvas* canvas) {
+void DrawReplayPieces(CupMapReplay& replay, const ImRect& field, bool cup_2027, Time now, Canvas* canvas,
+                      ImDrawList* draw, float panel_font = 0.f) {
     if (field.GetWidth() < 2.f || field.GetHeight() < 2.f) return;
     const bool expanded = canvas != nullptr;
     const bool blue_side = replay.seat > 100;
     const auto peers = CupMapReplay::PeerSeats(replay.seat);
-    auto* draw = ImGui::GetWindowDrawList();
     draw->PushClipRect(field.Min,field.Max,true);
     using RoboGo::arena::badges::Box;
     struct Chip {
@@ -28,7 +29,8 @@ void DrawReplayPieces(CupMapReplay& replay, const ImRect& field, bool cup_2027, 
     std::array<Box,16> occupied{};
     int count = 0;
     const float font = ImGui::GetFontSize();
-    const float role_size = expanded ? std::max(17.f, font) : std::clamp(field.GetWidth()*.049f, 13.f, 16.f);
+    const float role_size = panel_font > 0.f ? panel_font :
+        (expanded ? std::max(17.f, font) : std::clamp(field.GetWidth()*.049f, 13.f, 16.f));
     const float radius = role_size * .72f;
     const float number_size = expanded ? role_size*.88f : std::max(11.f, role_size*.85f);
     const auto bounds = Box{field.Min,field.Max};
@@ -116,11 +118,13 @@ void LocalSignalMenu(CupMapReplay& replay, const RecordingSlot (&slots)[2], Time
 }
 } // namespace
 
-void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup_2027) {
-    DrawReplayPieces(local_replay,field,cup_2027,CupMapReplay::Samples::Clock::now(),nullptr);
+void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup_2027, ImDrawList* draw,
+                       float panel_font) {
+    DrawReplayPieces(local_replay,field,cup_2027,CupMapReplay::Samples::Clock::now(),nullptr,
+                     draw ? draw : ImGui::GetWindowDrawList(),panel_font);
 }
 
-MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 size, bool cup_2027, bool blue,
+MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, ImVec2 size, bool cup_2027, bool blue,
                                      CupMapReplay* replay, const TeammateViewState* recordings) {
     MainWindowActions actions{};
     const auto* vp = ImGui::GetMainViewport();
@@ -149,7 +153,7 @@ MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 size, bool cup
             }
             ImGui::SameLine(0,pad);
             if (replay->Local()) {
-                ImGui::TextDisabled(replay->Full() ? "完整赛程 · 场馆仿真" : "本地测试 · 位置：本地样例");
+                ImGui::TextDisabled(state.room_replay ? "桌上联机 · 位置：本地样例" : replay->Full() ? "完整赛程 · 场馆仿真" : "本地测试 · 位置：本地样例");
                 ImGui::SameLine(0,pad);
                 LocalSignalMenu(*replay,slots,now,actions);
             } else ImGui::TextDisabled("正式 · 全场图位置未接入");
@@ -171,7 +175,10 @@ MainWindowActions ShowCupExpandedMap(ImTextureRef texture, ImVec2 size, bool cup
             const float aspect = std::abs((b.x-a.x)*size.x) / std::max(1.f,std::abs((b.y-a.y)*size.y));
             const auto box = RoboGo::app::ul_drawing::Fit(canvas.lo,canvas.hi,std::max(.01f,aspect));
             ImGui::GetWindowDrawList()->AddImage(texture,box.a,box.b,a,b);
-            if (operator_view && replay->Local()) DrawReplayPieces(*replay,{box.a,box.b},cup_2027,now,&canvas);
+            if (operator_view && replay->Local())
+                DrawReplayPieces(*replay,{box.a,box.b},cup_2027,now,&canvas,ImGui::GetWindowDrawList());
+            if (cup_2027) luojiamaster::cup_sites::Map(ImGui::GetWindowDrawList(),{box.a,box.b},blue,
+                RoboGo::app::ReadCupZones(state),true,ImGui::GetFontSize()*.88f,&canvas);
         } else ImGui::TextDisabled("场馆图未就绪");
         if (operator_view) {
             const auto& io = ImGui::GetIO();

@@ -1,6 +1,7 @@
 #include "panel/display_seats.h"
 #include "commander_panel.h"
 #include "header_panel.h"
+#include "app/cup_zones.h"
 #include "panel/replay_video_cards.h"
 #include "panel/brand_mark.h"
 
@@ -62,6 +63,8 @@ void SignalMenu(CommanderDeskState &desk, const TeammateViewState &feeds,
                 RoboGo::app::CommanderMarkerReplay::Time frame_time, CommanderDeskActions &actions) {
     if (ImGui::Button("测试信号")) ImGui::OpenPopup("##signals");
     if (!ImGui::BeginPopup("##signals")) return;
+    if (ImGui::MenuItem(desk.test_match_signal_paused ? "恢复赛况接收" : "断开赛况接收"))
+        actions.toggle_match_signal = true;
     for (int slot = 0; slot < static_cast<int>(kSeats.size()); ++slot) {
         const bool paused = slot < feeds.count && feeds.peers[slot].paused;
         const std::string label = std::string(paused ? "恢复 " : "断开 ") + kSeats[slot];
@@ -79,8 +82,8 @@ void SignalMenu(CommanderDeskState &desk, const TeammateViewState &feeds,
 CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateViewState &feeds,
                                        const GameStatus *game,
                                        ImTextureID field_plan, RoboGo::app::CommanderMarkerReplay::Time frame_time,
-                                       double benchmark_seconds, luojiamaster::DisplaySeats *displays) {
-    const bool separate_video = displays && displays->platform.GetAuxDisplayStatus().open;
+                                       double benchmark_seconds, luojiamaster::DisplaySeats *displays, const State* score) {
+    const bool desk_screen = displays && displays->platform.GetAuxDisplayStatus().open;
     CommanderDeskActions actions;
     const auto *viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->WorkPos);
@@ -99,14 +102,13 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("指挥席");
         ImGui::SameLine();
-        ImGui::TextDisabled("%s · %s", desk.replay.FullMatch() ? "场馆仿真" : "本地测试", desk.team == 0 ? "红方" : "蓝方");
+        ImGui::TextDisabled("%s · %s", score && score->room_replay ? "桌上联机" : desk.replay.FullMatch() ? "场馆仿真" : "本地测试", desk.team == 0 ? "红方" : "蓝方");
         ImGui::SameLine();
         ImGui::BeginDisabled(benchmark_seconds >= 0.);
-        ImGui::BeginDisabled(separate_video);
         bool use_floating = desk.floating_cards;
         if (ImGui::RadioButton("随车小窗", use_floating)) use_floating = true;
         ImGui::SameLine();
-        if (ImGui::RadioButton("左右分栏", !use_floating)) use_floating = false;
+        if (ImGui::RadioButton(desk_screen ? "全场地图" : "左右分栏", !use_floating)) use_floating = false;
         if (use_floating != desk.floating_cards) {
             desk.floating_cards = use_floating;
             desk.cards = {};
@@ -115,7 +117,6 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
             desk.thumbnail_pixels = {};
         }
         ImGui::SameLine();
-        ImGui::EndDisabled();
         if (displays) {
             displays->Controls();
             ImGui::SameLine();
@@ -132,18 +133,19 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
         const auto red = game && game->has_red_score() ? std::to_string(game->red_score()) : "等待";
         const auto blue = game && game->has_blue_score() ? std::to_string(game->blue_score()) : "等待";
         ImGui::TextWrapped("第 %s 局   %s   %s     比分  红 %s  ·  蓝 %s", round.c_str(),
-                           CupPhaseText(game).c_str(), CupTimeText(game).c_str(), red.c_str(), blue.c_str());
+                           desk.match_clock_stale ? "赛况待更新" : CupPhaseText(game).c_str(),
+                           CupTimeText(game).c_str(), red.c_str(), blue.c_str());
         ImGui::Separator();
         int clicked = -1;
         const bool interactive = benchmark_seconds < 0.;
-        if (!separate_video && !desk.floating_cards && desk.focused >= 0 && desk.focused < static_cast<int>(kSeats.size())) {
+        if (!desk_screen && !desk.floating_cards && desk.focused >= 0 && desk.focused < static_cast<int>(kSeats.size())) {
             ImGui::TextDisabled("单击画面回到总览 · 滚轮缩放");
             const ImVec2 area = ImGui::GetContentRegionAvail();
             DrawVideo(desk, feeds, desk.focused, {std::max(1.f,area.x), std::max(1.f,area.y)}, actions, clicked, interactive);
         } else {
             const ImVec2 area = ImGui::GetContentRegionAvail();
             const float gap = ImGui::GetStyle().ItemSpacing.x;
-            const float map_width = std::max(1.f, (separate_video || desk.floating_cards) ? area.x : (area.x - gap) * .70f);
+            const float map_width = std::max(1.f, (desk_screen || desk.floating_cards) ? area.x : (area.x - gap) * .70f);
             if (ImGui::BeginChild("场馆", {map_width,0.f}, ImGuiChildFlags_None, kNoScroll)) {
                 ImGui::SetNextItemWidth(std::min(map_width * .36f, ImGui::GetFontSize() * 8.f));
                 if (ImGui::BeginCombo("##map-choice", MapName(desk.requested_mode))) {
@@ -158,7 +160,7 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                     ImGui::SameLine();
                     ImGui::TextDisabled(desk.requested_mode == Mode::Flat ? "左键平移 · 滚轮指哪放哪" : "左键平移 · 右键旋转 · 滚轮指哪放哪");
                 }
-                if (!separate_video && desk.floating_cards && map_width > ImGui::GetFontSize() * 47.f) {
+                if (desk.floating_cards && map_width > ImGui::GetFontSize() * 47.f) {
                     ImGui::SameLine();
                     ImGui::TextDisabled("·  单击小窗放大或收起");
                 }
@@ -167,17 +169,18 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                 const ImVec2 size(std::max(1.f,available.x), std::max(1.f,available.y - status_height));
                 static const std::vector<RoboGo::arena::ReplayMarker> no_markers;
                 const auto& markers = desk.show_markers ? desk.replay.Visible(frame_time) : no_markers;
-                const int hit = !separate_video && desk.floating_cards && interactive && ImGui::IsWindowHovered()
+                const int hit = desk.floating_cards && interactive && ImGui::IsWindowHovered()
                     ? desk.cards.Hit(ImGui::GetIO().MousePos, desk.focused) : -1;
-                const bool block_mouse = !separate_video && interactive && (hit >= 0 || desk.cards.pressed >= 0);
+                const bool block_mouse = desk.floating_cards && interactive && (hit >= 0 || desk.cards.pressed >= 0);
                 RoboGo::arena::ReplayCanvas canvas{};
                 const auto landmark = desk.replay.Landmark(frame_time);
                 RoboGo::arena::MapCue cue{};
                 if (landmark) cue = {landmark->u,landmark->v,landmark->label};
+                const auto zones = score ? RoboGo::app::ReadCupZones(*score,desk.team != 0,std::chrono::steady_clock::now()) : RoboGo::app::CupZones{};
                 actions.actual_mode = RoboGo::arena::Draw(size, desk.requested_mode, field_plan, benchmark_seconds,
-                    markers, !separate_video && desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse, landmark ? &cue : nullptr);
+                    markers, desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse, landmark ? &cue : nullptr, &zones);
                 if (actions.actual_mode != Mode::Unavailable) actions.map_marker_count = markers.size();
-                if (!separate_video && desk.floating_cards)
+                if (desk.floating_cards)
                     DrawFloatingCards(desk, feeds, canvas, actions, clicked, hit, interactive);
                 ImGui::TextDisabled("%s", desk.show_markers ? "位置：本地样例" : "位置：本地样例（棋子已隐藏）");
                 if (actions.actual_mode != desk.requested_mode) {
@@ -186,7 +189,7 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                 }
             }
             ImGui::EndChild();
-            if (!separate_video && !desk.floating_cards) {
+            if (!desk_screen && !desk.floating_cards) {
                 ImGui::SameLine();
                 if (ImGui::BeginChild("队友视频", {0.f,0.f}, ImGuiChildFlags_None, kNoScroll)) {
                     const ImVec2 room = ImGui::GetContentRegionAvail();

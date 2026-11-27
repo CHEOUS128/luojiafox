@@ -11,6 +11,8 @@ struct CommanderDeskState {
     int team = 0;
     int focused = -1;
     bool floating_cards = true;
+    bool test_match_signal_paused = false;
+    bool match_clock_stale = false;
     luojiamaster::replay_cards::Layout cards;
     bool show_markers = true;
     RoboGo::app::CommanderMarkerReplay replay;
@@ -32,6 +34,7 @@ struct CommanderDeskState {
 
 struct CommanderDeskActions {
     bool return_to_events = false;
+    bool toggle_match_signal = false;
     int toggle_feed = -1;
     unsigned drawn_mask = 0;
     std::size_t map_marker_count = 0;
@@ -39,8 +42,9 @@ struct CommanderDeskActions {
 };
 
 class GameStatus;
+struct State;
 
 CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateViewState &feeds,
                                        const GameStatus *game,
                                        ImTextureID field_plan, RoboGo::app::CommanderMarkerReplay::Time frame_time,
-                                       double benchmark_seconds = -1, luojiamaster::DisplaySeats *displays = nullptr);
+                                       double benchmark_seconds = -1, luojiamaster::DisplaySeats *displays = nullptr, const State* score = nullptr);
