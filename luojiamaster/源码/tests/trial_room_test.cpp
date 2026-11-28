@@ -207,9 +207,7 @@ void Run(bool league, unsigned short port) {
     const auto error=std::chrono::duration<double,std::milli>(guest->Epoch()-host.Epoch()).count();
     Require(std::abs(error)<80,"room epoch differs");
     Room wrong_event({false,!league,3,ip,0},port), duplicate({false,league,3,ip,0},port);
-    Room different_video({false,league,3,ip,0,false},port);
-    Spin(300ms,[&]{loop();duplicate.Poll();wrong_event.Poll();different_video.Poll();});
-    Require(different_video.State()==Status::WrongEvent,"source mismatch");
+    Spin(300ms,[&]{loop();duplicate.Poll();wrong_event.Poll();});
     Require(duplicate.State()==Status::Occupied && wrong_event.State()==Status::WrongEvent,"seat validation");
     Publish(host,a,1); Publish(*guest,b,1); if(fourth) Publish(*fourth,c,1);
     Spin(160ms,loop);

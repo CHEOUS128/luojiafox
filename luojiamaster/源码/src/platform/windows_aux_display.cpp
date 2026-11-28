@@ -172,7 +172,8 @@ bool WindowsAuxDisplay::Open(HWND main, const std::string &id, bool preview,
     front_work_ = front->work;
     status_.message.clear();
     click_.reset();
-    pressed_ = false;
+    tap_ = {};
+    cancel_ = false;
     layout_dirty_ = true;
     return true;
 }
@@ -184,7 +185,8 @@ void WindowsAuxDisplay::Close(std::string reason) {
     desk_device_.clear();
     status_.message = std::move(reason);
     click_.reset();
-    pressed_ = false;
+    tap_ = {};
+    cancel_ = false;
     if (window_) {
         if (GetCapture() == window_) ReleaseCapture();
         ShowWindow(window_, SW_HIDE);
@@ -204,6 +206,7 @@ ImVec2 WindowsAuxDisplay::Size() const {
 }
 
 std::optional<ImVec2> WindowsAuxDisplay::TakeClick() { return std::exchange(click_, std::nullopt); }
+bool WindowsAuxDisplay::TakeCancel() { return std::exchange(cancel_,false); }
 
 bool WindowsAuxDisplay::HasInput(HWND main) const {
     if (!status_.open || !window_) return false;
@@ -223,19 +226,22 @@ LRESULT CALLBACK WindowsAuxDisplay::Proc(HWND window, UINT msg, WPARAM wparam, L
         case WM_MOUSEACTIVATE: return self->status_.preview ? MA_NOACTIVATE : MA_ACTIVATE;
         case WM_CLOSE: self->Close("桌边信息屏已收回"); return 0;
         case WM_DISPLAYCHANGE: self->layout_dirty_ = true; return 0;
-        case WM_LBUTTONDOWN: self->pressed_ = true; SetCapture(window); return 0;
+        case WM_LBUTTONDOWN: self->tap_.Begin(GET_X_LPARAM(lparam),GET_Y_LPARAM(lparam)); SetCapture(window); return 0;
+        case WM_MOUSEMOVE: self->tap_.Move(GET_X_LPARAM(lparam),GET_Y_LPARAM(lparam)); break;
         case WM_LBUTTONUP: {
             RECT area{}; GetClientRect(window, &area);
             POINT p{GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)};
-            if (self->pressed_ && PtInRect(&area, p))
+            if (self->tap_.End(p.x,p.y) && PtInRect(&area, p))
                 self->click_ = ImVec2(static_cast<float>(p.x), static_cast<float>(p.y));
-            self->pressed_ = false;
             if (GetCapture() == window) ReleaseCapture();
             return 0;
         }
-        case WM_CAPTURECHANGED: self->pressed_ = false; return 0;
+        case WM_CAPTURECHANGED: self->tap_ = {}; return 0;
         case WM_ERASEBKGND: return 1;
-        case WM_KEYDOWN: case WM_KEYUP: case WM_CHAR: return 0;
+        case WM_KEYDOWN:
+            if (wparam==VK_ESCAPE && !(lparam & (1u<<30))) self->cancel_=true;
+            return 0;
+        case WM_KEYUP: case WM_CHAR: return 0;
         case WM_NCDESTROY: self->window_ = nullptr; SetWindowLongPtrW(window, GWLP_USERDATA, 0); break;
     }
     return DefWindowProcW(window, msg, wparam, lparam);

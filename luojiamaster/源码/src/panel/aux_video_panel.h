@@ -4,6 +4,7 @@
 #include "panel/ping_ui.h"
 #include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
+#include "app/application_types.h"
 #include "net/teammate_link.h"
 
 namespace RoboGo::app {
@@ -15,6 +16,7 @@ public:
         draw_data_.Clear();
         list_.reset();
         focused_ = -1;
+        show_pings_ = false;
         log_page_ = 0;
         log_lines_.clear();
         log_sequence_ = 0;
@@ -23,7 +25,7 @@ public:
     ImDrawData* Build(ImVec2 size, bool commander, bool blue, const TextureView& map,
                       CupMapReplay* replay, const State& state, bool local_trial,
                       const TeammateViewState& teammates, std::optional<ImVec2> click = {},
-                      bool identify = false,const luojiamaster::PingUi* pings = nullptr) {
+                      bool identify = false,luojiamaster::PingUi* pings = nullptr) {
         if (size.x < 1.f || size.y < 1.f) return nullptr;
         if (commander != commander_ || blue != blue_ || round_ != state.round_generation) Reset();
         commander_ = commander;
@@ -44,7 +46,22 @@ public:
                                         : (blue ? "蓝方 · 正式比赛" : "红方 · 正式比赛");
         Text({pad+font*7.f,(bar-font)*.5f}, source, font, kMuted);
         list_->AddLine({pad,bar},{size.x-pad,bar},kLine);
-        const ImRect body{pad,bar+pad,size.x-pad,size.y-pad};
+        float top = bar+pad;
+        if (pings) {
+            const float button_width = font*5.4f;
+            const ImRect summary_button{size.x-pad-button_width,pad*.4f,size.x-pad,bar-pad*.4f};
+            const std::string button = std::string(show_pings_ ? "收起标点" : "标点")+" ("+std::to_string(pings->active.size())+")";
+            if (Button(summary_button,button.c_str(),font,click)) show_pings_=!show_pings_;
+            const float summary_x=font*16.f;
+            if (const auto* latest=luojiamaster::ping_ui::Latest(*pings); latest && summary_button.Min.x>summary_x+font*6.f) {
+                list_->PushClipRect({summary_x,0}, {summary_button.Min.x-pad,bar},true);
+                Text({summary_x,(bar-font)*.5f},luojiamaster::ping_ui::Summary(*pings,*latest).c_str(),
+                     font,luojiamaster::ping_ui::Color(latest->kind));
+                list_->PopClipRect();
+            }
+            if (show_pings_) top=DrawPingList(*pings,top,size.x-pad,font,pad,click);
+        }
+        const ImRect body{pad,top,size.x-pad,size.y-pad};
         if (body.GetWidth()>4*pad && body.GetHeight()>4*pad) {
             std::array<ImRect,3> tiles;
             ImRect info;
@@ -120,12 +137,51 @@ private:
         list_->AddText(ImGui::GetFont(),font,pos,color,text);
     }
 
+    bool Button(const ImRect& box,const char* label,float font,std::optional<ImVec2>& click) {
+        list_->AddRectFilled(box.Min,box.Max,IM_COL32(42,66,76,255),font*.2f);
+        const auto extent=ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,0,label);
+        Text({box.GetCenter().x-extent.x*.5f,box.GetCenter().y-font*.5f},label,font);
+        if (!click || !box.Contains(*click)) return false;
+        click.reset();
+        return true;
+    }
+
+    float DrawPingList(luojiamaster::PingUi& ui,float top,float right,float font,float pad,
+                       std::optional<ImVec2>& click) {
+        const float step=font*1.65f+pad*.3f;
+        if (ui.active.empty()) {
+            Text({pad,top},ui.connected ? "暂无队内标点" : "等待房间连接",font,kMuted);
+            return top+step;
+        }
+        for (const auto& ping : ui.active) {
+            const ImRect action{right-5.f*font,top,right,top+step-pad*.3f};
+            list_->PushClipRect({pad,top},{action.Min.x-pad,top+step},true);
+            Text({pad,top+font*.25f},luojiamaster::ping_ui::Summary(ui,ping).c_str(),
+                 font,luojiamaster::ping_ui::Color(ping.kind));
+            list_->PopClipRect();
+            if (ping.sender==ui.seat) {
+                if (Button(action,"撤回",font,click) && ui.withdraw) ui.withdraw(ping.id);
+            } else if (!ping.SeenBy(ui.seat)) {
+                if (Button(action,"收到",font,click) && ui.confirm) ui.confirm(ping.sender,ping.id);
+            }
+            top+=step;
+        }
+        return top+pad*.3f;
+    }
+
     void DrawHeavy(const ImRect& info,const TextureView& map,CupMapReplay* replay,
-                   const State& state,bool blue,float font,float gap,std::optional<ImVec2> click,const luojiamaster::PingUi* pings) {
+                   const State& state,bool blue,float font,float gap,std::optional<ImVec2> click,luojiamaster::PingUi* pings) {
         const char* legend = replay && replay->Local() ?
-            (replay->Full() ? "位置 · 场馆仿真" : "位置 · 本地样例") : "正式位置待接入";
+            "位置 · 本地样例" : "正式位置待接入";
         Text(info.Min,blue ? "全场地图 · 蓝方" : "全场地图 · 红方",font);
         Text({info.Min.x,info.Min.y+font*1.28f},legend,font*.84f,kMuted);
+        if (pings && pings->connected && map.IsReady()) {
+            const ImRect mark{info.Max.x-4.5f*font,info.Min.y,info.Max.x,info.Min.y+1.65f*font};
+            if (Button(mark,pings->armed ? "取消" : "标点",font,click)) {
+                if (pings->armed) pings->Cancel();
+                else pings->armed=luojiamaster::field_ping::Kind::Mark;
+            }
+        }
         const ImRect map_area{{info.Min.x,info.Min.y+font*2.45f},
                               {info.Max.x,info.Min.y+info.GetHeight()*.63f}};
         if (map_area.GetHeight()>1.f) {
@@ -136,7 +192,15 @@ private:
                 list_->AddImage(map.texture_ref,box.a,box.b,uv0,uv1);
                 if (replay && replay->Local()) DrawCupReplayMini(*replay,{box.a,box.b},true,list_.get(),font);
                 luojiamaster::cup_sites::Map(list_.get(),{box.a,box.b},blue,ReadCupZones(state),true,font*.86f);
-                if (pings) luojiamaster::ping_ui::DrawMap(list_.get(),{box.a,box.b},true,blue,*pings,false);
+                if (pings) {
+                    const ImRect field{box.a,box.b};
+                    luojiamaster::ping_ui::DrawMap(list_.get(),field,true,blue,*pings,false);
+                    if (pings->armed && click && field.Contains(*click)) {
+                        const auto uv=luojiamaster::ping_ui::FromFigure((click->x-box.a.x)/field.GetWidth(),
+                            (click->y-box.a.y)/field.GetHeight(),true,blue);
+                        pings->Place(uv.x,uv.y);
+                    }
+                }
             } else Text(map_area.Min,"等待场馆地图",font,kMuted);
         }
         DrawLogs({{info.Min.x,map_area.Max.y+gap},info.Max},state,font,gap,click);
@@ -230,6 +294,7 @@ private:
     uint64_t round_ = 0;
     int focused_ = -1, log_page_ = 0;
     bool commander_ = false, blue_ = false;
+    bool show_pings_ = false;
 };
 
 } // namespace RoboGo::app

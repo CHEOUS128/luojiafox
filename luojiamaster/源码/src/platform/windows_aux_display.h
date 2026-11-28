@@ -21,6 +21,7 @@ public:
     AuxDisplayStatus Status() const { return status_; }
     ImVec2 Size() const;
     std::optional<ImVec2> TakeClick();
+    bool TakeCancel();
     bool HasInput(HWND main) const;
     void Maintain(HWND main, ID3D12Device *, ID3D12CommandQueue *, UINT64 completed, bool fullscreen, WINDOWPLACEMENT &restore);
     void Record(ID3D12GraphicsCommandList *, ImDrawData *, std::uint64_t frame_id);
@@ -42,7 +43,9 @@ private:
     RECT front_work_{}, front_full_{};
     std::uint64_t recorded_frame_id_ = 0;
     std::optional<ImVec2> click_;
-    bool pressed_ = false, layout_dirty_ = true, recorded_ = false, pending_present_ = false;
+    AuxTap tap_;
+    bool cancel_ = false;
+    bool layout_dirty_ = true, recorded_ = false, pending_present_ = false;
     Clock::time_point monitor_check_{};
     ComPtr<IDXGISwapChain3> chain_;
     ComPtr<ID3D12DescriptorHeap> rtv_;

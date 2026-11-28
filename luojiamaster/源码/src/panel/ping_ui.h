@@ -50,6 +50,22 @@ inline std::string SeatName(int seat) {
     return team + (role==9 ? "方指挥手" : std::to_string(role));
 }
 
+inline const Ping* Latest(const PingUi& ui) {
+    if (ui.active.empty()) return nullptr;
+    return &*std::max_element(ui.active.begin(),ui.active.end(),
+        [](const Ping& a,const Ping& b){return a.created<b.created;});
+}
+
+inline std::string Summary(const PingUi& ui,const Ping& p) {
+    const char* area=p.u<.35f ? "红方半场" : p.u>.65f ? "蓝方半场" : "中场";
+    std::string line=SeatName(p.sender)+" · "+area+" · "+Name(p.kind);
+    if (p.sender==ui.seat) {
+        for (const int seat : field_ping::Seats)
+            if (p.SeenBy(seat)) line+="  "+SeatName(seat)+"已收到";
+    } else if (p.SeenBy(ui.seat)) line+="  已收到";
+    return line;
+}
+
 inline void Toolbar(PingUi& ui,bool commander) {
     ImGui::PushID("field-ping");
     ImGui::AlignTextToFramePadding();
@@ -165,15 +181,18 @@ inline void PickMap(const ImRect& field,bool cup,bool blue,PingUi& ui,bool block
     ui.Place(uv.x,uv.y);
 }
 
-inline void Notice(const PingUi& ui) {
+inline void Notice(const PingUi& ui,bool dual_screen=false) {
     const Ping* recent=nullptr;
-    for (const Ping& p : ui.active)
-        if (p.sender!=ui.seat && (!recent || p.created>recent->created)) recent=&p;
-    if (!recent || field_ping::Clock::now()-recent->created>std::chrono::seconds(3)) return;
+    if (dual_screen) recent=Latest(ui);
+    else {
+        for (const Ping& p : ui.active)
+            if (p.sender!=ui.seat && (!recent || p.created>recent->created)) recent=&p;
+        if (recent && field_ping::Clock::now()-recent->created>std::chrono::seconds(3)) return;
+    }
+    if (!recent) return;
     const auto* vp=ImGui::GetMainViewport();
     const float font=std::clamp(vp->Size.y/48.f,15.f,28.f);
-    const char* area=recent->u<.35f ? "红方半场" : recent->u>.65f ? "蓝方半场" : "中场";
-    const std::string msg=SeatName(recent->sender)+" · "+area+" · "+Name(recent->kind)+
+    const std::string msg=Summary(ui,*recent)+
                           (ui.seat%100==9 ? "" : "   [M]");
     const auto size=ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,0.f,msg.c_str());
     const ImVec2 pos{vp->Pos.x+(vp->Size.x-size.x)*.5f,vp->Pos.y+vp->Size.y*.265f};

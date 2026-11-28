@@ -6,7 +6,7 @@ namespace RoboGo::app {
 struct SessionChoice {
     Competition competition = Competition::Ul2027;
     bool local_trial = false;
-    std::shared_ptr<const MatchSceneSession> match_scene;
+    std::shared_ptr<luojiamaster::trial_room::Room> trial_room;
 };
 std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &backend);
 

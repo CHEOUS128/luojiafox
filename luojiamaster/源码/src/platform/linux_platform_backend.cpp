@@ -222,12 +222,19 @@ public:
             glfwWindowHint(GLFW_VISIBLE,GLFW_TRUE);
             if (!desk_) { status_.message="桌边窗口创建失败"; return false; }
             glfwSetWindowUserPointer(desk_,this);
+            glfwSetKeyCallback(desk_,[](GLFWwindow* win,int key,int,int action,int){
+                if (key==GLFW_KEY_ESCAPE && action==GLFW_PRESS)
+                    static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_cancel_=true;
+            });
+            glfwSetCursorPosCallback(desk_,[](GLFWwindow* win,double x,double y){
+                static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_tap_.Move(x,y);
+            });
             glfwSetMouseButtonCallback(desk_,[](GLFWwindow* win,int button,int action,int){
                 if (button!=GLFW_MOUSE_BUTTON_LEFT) return;
                 auto* self=static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win));
-                if (action==GLFW_PRESS) self->desk_pressed_=true;
-                if (action==GLFW_RELEASE && std::exchange(self->desk_pressed_,false)) {
-                    double x{},y{}; glfwGetCursorPos(win,&x,&y);
+                double x{},y{}; glfwGetCursorPos(win,&x,&y);
+                if (action==GLFW_PRESS) self->desk_tap_.Begin(x,y);
+                if (action==GLFW_RELEASE && self->desk_tap_.End(x,y)) {
                     const auto size=self->AuxDisplaySize();
                     if (x>=0 && y>=0 && x<size.x && y<size.y)
                         self->click_=ImVec2(static_cast<float>(x),static_cast<float>(y));
@@ -247,13 +254,13 @@ public:
         glfwShowWindow(desk_);
         front_monitor_=front->handle; desk_monitor_=side->handle; desk_id_=side->id;
         status_={true,preview,front->id,{}};
-        click_.reset(); desk_pressed_=false;
+        click_.reset(); desk_tap_={}; desk_cancel_=false;
         return true;
     }
     void CloseAuxDisplay() override {
         if (desk_) { glfwMakeContextCurrent(window_); glfwDestroyWindow(desk_); desk_=nullptr; }
         front_monitor_=desk_monitor_=nullptr; desk_data_=nullptr;
-        status_={}; click_.reset(); desk_pressed_=false;
+        status_={}; click_.reset(); desk_tap_={}; desk_cancel_=false;
     }
     bool SwapAuxMonitors() override { return desk_ && !status_.preview && OpenAuxDisplay(desk_id_,false); }
     AuxDisplayStatus GetAuxDisplayStatus() const override { return status_; }
@@ -263,6 +270,7 @@ public:
         return {static_cast<float>(w),static_cast<float>(h)};
     }
     std::optional<ImVec2> TakeAuxClick() override { return std::exchange(click_,std::nullopt); }
+    bool TakeAuxCancel() override { return std::exchange(desk_cancel_,false); }
     void SetAuxDrawData(ImDrawData* data,std::uint64_t id) override { desk_data_=data; desk_frame_=id; }
     bool UploadTexture(app::TextureSlot slot,const app::VideoFrame& frame) override {
         return Upload(slot,frame.Pixels(),frame.ByteSize(),frame.width,frame.height,frame.RowPitch());
@@ -351,7 +359,9 @@ private:
     std::optional<ImVec2> click_;
     ImDrawData* desk_data_{};
     std::uint64_t desk_frame_{};
-    bool desk_pressed_{},captured_{},select_1080_{},test_mode_{},restore_maximized_{};
+    AuxTap desk_tap_;
+    bool desk_cancel_{};
+    bool captured_{},select_1080_{},test_mode_{},restore_maximized_{};
     Bounds restore_{};
     DesktopWindowKind kind_=DesktopWindowKind::Classic;
     int max_texture_size_{};

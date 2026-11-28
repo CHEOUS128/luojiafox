@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Called by build.sh after the native build and all registered tests.
 set -euo pipefail
-# All builders must produce identical architecture-independent replay packages.
 export SOURCE_DATE_EPOCH=1704067200
 export TZ=UTC LC_ALL=C
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
@@ -60,58 +59,28 @@ install -m 644 "$src/3rdparty/ffmpeg/LICENSE.txt" "$licenses/ffmpeg"
     done
 )
 stage="$tmp/output"
-mkdir -p "$stage"/{common,"$arch"}
-write_control() {
-    local base=$1 name=$2 cpu=$3 description=$4
-    mkdir -p "$base/DEBIAN"
-    cat > "$base/DEBIAN/control" <<CONTROL
-Package: $name
+mkdir -p "$stage/$arch" "$payload/DEBIAN"
+cat > "$payload/DEBIAN/control" <<CONTROL
+Package: luojiamaster
 Version: $version
 Section: games
 Priority: optional
-Architecture: $cpu
+Architecture: $arch
 Maintainer: luojiafox <team@luojiafox.invalid>
-Description: $description
+Description: Luojiafox competition display client
+Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6 (>= 11), libgl1, libopengl0, libx11-6, libxcursor1, libxi6, libxinerama1, libxrandr2, libxkbcommon0
 CONTROL
-}
-# Separate the two common data packages so a single archive stays below GitHub's file limit.
-for event in league cup; do
-    if [[ $event == league ]]; then season='2027高校联盟赛'; else season='2027超级对抗赛'; fi
-    rel="测试素材/场馆仿真/$season/完整赛程"
-    replay="$repo/luojiamaster_windows/$rel"
-    test -s "$replay/manifest.txt"
-    data="$tmp/$event"
-    dest="$data/opt/luojiamaster/$rel"
-    mkdir -p "$dest"
-    install -m 644 "$replay/manifest.txt" "$dest/"
-    while read -r car checksum || [[ -n "$car" ]]; do
-        [[ "$car" =~ ^[0-9]+$ && -n "$checksum" && -s "$replay/$car.rbn" ]]
-        install -m 644 "$replay/$car.rbn" "$dest/"
-    done < "$replay/manifest.txt"
-    name="luojiamaster-replay-$event"
-    write_control "$data" "$name" all "Local replay assets for $season"
-    find "$data" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-    dpkg-deb -Zgzip -z6 --root-owner-group --build "$data" "$stage/common/${name}_${version}_all.deb"
-done
-write_control "$payload" luojiamaster "$arch" "Luojiafox competition display client"
-echo "Depends: luojiamaster-replay-league (= $version), luojiamaster-replay-cup (= $version), libc6 (>= 2.35), libgcc-s1, libstdc++6 (>= 11), libgl1, libopengl0, libx11-6, libxcursor1, libxi6, libxinerama1, libxrandr2, libxkbcommon0" >> "$payload/DEBIAN/control"
 dpkg-deb -Zxz -z1 --root-owner-group --build "$payload" "$stage/$arch/luojiamaster_${version}_${arch}.deb"
 
 # Replace the architecture's manifest last. Leave any previous version available for rollback.
 out="$here/packages"
-mkdir -p "$out/common" "$out/$arch"
-(cd "$stage" && sha256sum "$arch"/*.deb common/*.deb > "$arch/SHA256SUMS")
+mkdir -p "$out/$arch"
+file="$arch/luojiamaster_${version}_${arch}.deb"
+(cd "$stage" && sha256sum "$file" > "$arch/SHA256SUMS")
 exec 8<"$out"
 flock -x 8
-for deb in "$stage"/{common,"$arch"}/*.deb; do
-    file="${deb#"$stage/"}"
-    if [[ $file == common/* && -e "$out/$file" ]]; then
-        cmp --silent "$deb" "$out/$file" || { echo "同版本的通用录像包不一致: $file" >&2; exit 1; }
-        continue
-    fi
-    install -m 644 "$deb" "$out/$file.tmp"
-    mv -f -- "$out/$file.tmp" "$out/$file"
-done
+install -m 644 "$stage/$file" "$out/$file.tmp"
+mv -f -- "$out/$file.tmp" "$out/$file"
 install -m 644 "$stage/$arch/SHA256SUMS" "$out/$arch/SHA256SUMS.tmp"
 mv -f -- "$out/$arch/SHA256SUMS.tmp" "$out/$arch/SHA256SUMS"
 (cd "$out" && sha256sum -c "$arch/SHA256SUMS")

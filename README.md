@@ -20,7 +20,7 @@
 
 [三个入口怎么用](luojiamaster/README.md) · [新电脑部署](luojiamaster/部署教程/README.md) · [已实现功能和下一步](luojiamaster/部署教程/2027开发路线.md)
 
-**想和队友玩一局？** 这个分支另外提供 [whugamaster 局域网赛场](whugamaster/README.md)。两个人可以试玩，四个人可以打完整的联盟赛。大家连同一个 WiFi，房主开游戏，队友用浏览器进房即可。
+**想和队友实时打一局？** 场馆驾驶、占区和整局比赛从 [whugamaster 局域网赛场](whugamaster/README.md) 进入。两个人可以试玩，四个人可以打完整的联盟赛。大家连同一个 WiFi，房主开游戏，队友用浏览器进房。要验终端双屏标点和视频，到客户端选「本地测试」。
 
 ## 四个子系统各管什么
 

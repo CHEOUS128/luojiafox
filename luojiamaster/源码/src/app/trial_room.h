@@ -20,7 +20,6 @@ struct Config {
     int seat = 0; // Red 1/3/4/9 (commander), or the same number plus 100 for blue.
     std::string address;
     int start_second = 0;
-    bool recorded_vehicle = true;
 };
 
 class Room {

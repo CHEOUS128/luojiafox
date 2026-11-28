@@ -11,24 +11,28 @@ cd "$here"
 cd packages
 manifest="$arch/SHA256SUMS"
 sha256sum --strict -c "$manifest"
-debs=()
-client_deb=
-while read -r digest file; do
-    # Only install the three files from this release manifest.
-    [[ "$file" =~ ^($arch|common)/[a-z0-9][a-z0-9._+-]+\.deb$ ]]
-    if [[ $file == "$arch/"* ]]; then client_deb="$PWD/$file"; else debs+=("$PWD/$file"); fi
-done < "$manifest"
-[[ ${#debs[@]} == 2 && -n "$client_deb" ]]
-debs+=("$client_deb")
+mapfile -t entries < "$manifest"
+[[ ${#entries[@]} == 1 ]]
+read -r digest file <<< "${entries[0]}"
+[[ "$file" =~ ^$arch/luojiamaster_[0-9][a-zA-Z0-9.+:~-]*_${arch}\.deb$ ]]
+client_deb="$PWD/$file"
 as_root=()
 [[ $EUID == 0 ]] || as_root=(sudo)
 # Jammy's APT can reject local paths with --no-download during the install step.
-# Resolve against installed packages and our three archives before modifying anything.
+# Check the installed system dependencies before changing the local package.
 empty=$(mktemp -d)
 trap 'rmdir -- "$empty"' EXIT
 apt-get --simulate --no-download --no-remove --allow-downgrades \
     -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts="$empty" \
-    -o Dir::State::Lists="$empty" install "${debs[@]}"
-"${as_root[@]}" dpkg -i "${debs[@]}"
+    -o Dir::State::Lists="$empty" install "$client_deb"
+"${as_root[@]}" dpkg -i "$client_deb"
+# Retire only the old package-managed recordings after the upgrade succeeds.
+retired=()
+for pkg in luojiamaster-replay-cup luojiamaster-replay-league; do
+    if [[ $(dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null || true) == installed ]]; then
+        retired+=("$pkg")
+    fi
+done
+if [[ ${#retired[@]} -gt 0 ]]; then "${as_root[@]}" dpkg --remove "${retired[@]}"; fi
 /opt/luojiamaster/luojiamaster --version
 echo '从应用菜单打开 luojiamaster，选择「本地测试」。'

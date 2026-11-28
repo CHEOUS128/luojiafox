@@ -56,60 +56,26 @@ def packet_timeline(data):
     return [(us - first, topic, data) for us, topic, data in merged], period_us
 
 
-def match_messages(exe, role, seconds, competition, scene_at=None):
-    mode = "--emit-fixture" if scene_at is None else "--emit-scene"
-    command = [str(exe), mode, str(role), str(seconds), competition]
-    if scene_at is not None:
-        command.append(str(scene_at))
+def match_messages(exe, role, seconds, competition):
+    command = [str(exe), "--emit-fixture", str(role), str(seconds), competition]
     result = subprocess.run(command,
                             check=True, capture_output=True, text=True, encoding="ascii", timeout=20)
     ticks = [[] for _ in range(seconds)]
-    media = [None] * seconds
     for line in result.stdout.splitlines():
         tick, topic, hex_payload = line.split(" ", 2)
         tick = int(tick)
         if not 0 <= tick < seconds:
             raise ValueError(f"Invalid fixture tick {tick}")
-        if topic == "@media":
-            media[tick] = int(hex_payload)
-            continue
         ticks[tick].append((topic.encode("ascii"), bytes.fromhex(hex_payload)))
     if any(not tick for tick in ticks):
         raise ValueError("Fixture does not cover all requested seconds")
-    if scene_at is not None and any(m is None for m in media):
-        raise ValueError("Missing scene clock sample")
-    return ticks, media
+    return ticks
 
 
 def load_session(args, role):
-    ticks, media = match_messages(args.fixture_exe, role, args.seconds, args.competition, args.scene_at)
-    if args.scene_at is None:
-        events, period = recording(args.capture)
-        return ticks, events, period
-    directory = args.scene_dir
-    if directory is None:
-        name = "2027高校联盟赛" if args.competition == "ul2027" else "2027超级对抗赛"
-        directory = HERE.parents[2] / "luojiamaster_windows" / "测试素材" / "场馆仿真" / name / "完整赛程"
-    expected = {int(k): int(v, 16) for k, v in
-                (row.split() for row in (directory / "manifest.txt").read_text(encoding="ascii").splitlines())}
-    data = (directory / f"{role}.rbn").read_bytes()
-    magic, seconds, fps, size, crc = struct.unpack_from("<8sIIII", data)
-    body = data[24:]
-    duration = 301 if args.competition == "ul2027" else 421
-    if ((magic, seconds, fps, size) != (b"LJSCENE1", duration, 20, len(body))
-            or expected.get(role) != crc or zlib.crc32(body) != crc):
-        raise ValueError(f"Recording and manifest do not match role {role}")
-    by_second = [[] for _ in range(seconds)]
-    for us, topic, packet in packet_timeline(body)[0]:
-        second, offset = divmod(us, 1_000_000)
-        by_second[second].append((offset, topic, packet))
-    events = []
-    for tick, second in enumerate(media):
-        if not 0 <= second < seconds or not by_second[second]:
-            raise ValueError(f"No video for scene second {second}")
-        events.extend((tick * 1_000_000 + us, topic, packet)
-                      for us, topic, packet in by_second[second])
-    return ticks, events, args.seconds * 1_000_000
+    ticks = match_messages(args.fixture_exe, role, args.seconds, args.competition)
+    events, period = recording(args.capture)
+    return ticks, events, period
 
 
 def mqtt_packet(header, payload):
@@ -238,10 +204,10 @@ def run_session(conn, udp, args):
                 continue
             second = video_us // 1_000_000
             if video_topic == UDP:
-                if args.scene_at is not None or not 16 <= second < 18:
+                if not 16 <= second < 18:
                     udp.sendto(video_payload, (HOST, args.video_port))
                     counts[UDP] += 1
-            elif args.scene_at is not None or not 20 <= second < 26:
+            elif not 20 <= second < 26:
                 send_mqtt(0x30, struct.pack(">H", len(CBB)) + CBB + video_payload)
                 counts[CBB] += 1
             index += 1
@@ -269,8 +235,6 @@ def main():
     parser.add_argument("--video-port", type=int, default=59336)
     parser.add_argument("--seconds", type=int, default=180)
     parser.add_argument("--hold-state-at", type=int)
-    parser.add_argument("--scene-at", type=int, metavar="SECOND", help="Play the selected venue replay from this match-clock second.")
-    parser.add_argument("--scene-dir", type=Path, help="Override the directory containing manifest.txt and seat recordings.")
     parser.add_argument("--check-role", type=int, default=3, help="Seat used by --check without a login.")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
@@ -278,11 +242,6 @@ def main():
         parser.error("Use 1..600 seconds and ports 49152..65535.")
     if args.hold_state_at is not None and not 0 <= args.hold_state_at < args.seconds:
         parser.error("Hold tick must fall within replay.")
-    cycle = 510 if args.competition == "ul2027" else 630
-    if args.scene_at is not None and (not 0 <= args.scene_at < cycle or args.hold_state_at is not None):
-        parser.error("The scene start must be within the round and uses its own match clock.")
-    if args.scene_dir is not None and args.scene_at is None:
-        parser.error("--scene-dir requires --scene-at")
     if args.check:
         ticks, events, period = load_session(args, args.check_role)
         for lane in (UDP, CBB):

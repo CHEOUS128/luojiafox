@@ -20,7 +20,7 @@ int ReadPositive(std::string_view value) {
 }
 
 // Loopback QA feeds these exact bytes to the standard MQTT subscriber.
-int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view event, const char *start_arg = nullptr) {
+int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view event) {
     if (event != "ul2027" && event != "uc2027") return 2;
     const int id = ReadPositive(id_arg);
     const int duration = ReadPositive(duration_arg);
@@ -28,15 +28,7 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
                          (event == "uc2027" && (id == 4 || id == 104));
     if (!allowed || duration == 0 || duration > 3600) return 2;
     const Competition competition = event == "uc2027" ? Competition::Uc2027 : Competition::Ul2027;
-    int start = 0;
-    if (start_arg) {
-        const std::string_view value = start_arg;
-        const auto parsed = std::from_chars(value.data(), value.data() + value.size(), start);
-        const int length = competition == Competition::Ul2027 ? LeagueMatchTimeline::round_length : FullMatchTimeline::round_length;
-        if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() || start < 0 || start >= length) return 2;
-    }
     CupTrialSeat cup_seat;
-    UlTrialLoadout league_loadout;
     for (int second = 0; second < duration; ++second) {
         const auto emit = [&](const std::string &topic, const std::string &bytes) {
             static constexpr char hex[] = "0123456789abcdef";
@@ -44,13 +36,7 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
             for (unsigned char byte : bytes) std::cout << hex[byte >> 4] << hex[byte & 15];
             std::cout << '\n';
         };
-        if (start_arg) {
-            const auto elapsed = std::chrono::seconds(start + second);
-            const auto media = competition == Competition::Ul2027 ? LeagueMatchTimeline::MediaTime(elapsed)
-                                                                   : FullMatchTimeline::MediaTime(elapsed);
-            std::cout << second << " @media " << std::chrono::duration_cast<std::chrono::seconds>(media).count() << '\n';
-            EmitSceneTick(competition, id, start + second, league_loadout, cup_seat, emit);
-        } else if (competition == Competition::Uc2027) cup_seat.Tick(id, second, emit);
+        if (competition == Competition::Uc2027) cup_seat.Tick(id, second, emit);
         else EmitTrialMatch(competition, id, second, emit);
     }
     return std::cout ? 0 : 1;
@@ -60,8 +46,6 @@ int EmitFixture(const char *id_arg, const char *duration_arg, std::string_view e
 int main(int argc, char **argv) {
     if ((argc == 4 || argc == 5) && std::string_view(argv[1]) == "--emit-fixture")
         return EmitFixture(argv[2], argv[3], argc == 5 ? argv[4] : "ul2027");
-    if (argc == 6 && std::string_view(argv[1]) == "--emit-scene")
-        return EmitFixture(argv[2], argv[3], argv[4], argv[5]);
     if (argc != 1) return 2;
     int failures = 0;
     auto check = [&](bool result, const char *name) {
@@ -577,16 +561,16 @@ int main(int argc, char **argv) {
               !ref.Receive("AssemblyCommand", operation.SerializeAsString()), "different seat has independent status");
     }
     {
-        for (bool scene : {false, true}) {
+        for (bool room : {false, true}) {
             State session{};
             session.competition = Competition::Uc2027;
-            session.match_scene = scene;
+            session.room_replay = room;
             session.robot_static_status.emplace().set_robot_id(3);
             for (unsigned round = 1; round <= 3; ++round) {
                 GameStatus clock;
                 clock.set_current_round(round);
                 ApplyMatchClock(session, std::move(clock));
-                check(session.match_scene == scene && session.round_generation == round - 1 &&
+                check(session.room_replay == room && session.round_generation == round - 1 &&
                       session.robot_static_status->robot_id() == 3 && !session.robot_dynamic_status,
                       "round reset keeps test source and identity while clearing previous health");
                 session.robot_dynamic_status.emplace().set_current_health(73);

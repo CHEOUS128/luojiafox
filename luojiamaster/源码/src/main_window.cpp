@@ -386,7 +386,7 @@ MainWindowActions ShowMainWindow(const State &state,
         const bool secondary_video_display_ready = using_custom_video_as_main
                                                            ? udp_video_display_ready
                                                            : custom_video_display_ready;
-        const char *secondary_video_title = state.match_scene ? (using_custom_video_as_main ? "仿真全幅" : "仿真窄视野") : alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
+        const char *secondary_video_title = alliance ? (using_custom_video_as_main ? "官方图传" : "工业相机") : using_custom_video_as_main
                                                     ? "UDP 视频流"
                                                     : "本车视频";
         std::string secondary_video_unavailable_message;

@@ -154,7 +154,7 @@ MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, I
             }
             ImGui::SameLine(0,pad);
             if (replay->Local()) {
-                ImGui::TextDisabled(state.room_replay ? "桌上联机 · 位置：本地样例" : replay->Full() ? "完整赛程 · 场馆仿真" : "本地测试 · 位置：本地样例");
+                ImGui::TextDisabled(state.room_replay ? "桌上联机 · 位置：本地样例" : "本地测试 · 位置：本地样例");
                 ImGui::SameLine(0,pad);
                 LocalSignalMenu(*replay,slots,now,actions);
             } else ImGui::TextDisabled("正式 · 全场图位置未接入");

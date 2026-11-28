@@ -1,6 +1,5 @@
 #include "app/trial_room.h"
-#include "app/full_match_timeline.h"
-#include "app/league_match_timeline.h"
+#include "app/scene_round_clock.h"
 #include <boost/asio.hpp>
 #include <algorithm>
 #include <array>
@@ -18,6 +17,7 @@ using boost::asio::ip::udp;
 using Bytes = std::vector<std::uint8_t>;
 using View = std::span<const std::uint8_t>;
 using namespace std::chrono_literals;
+constexpr std::uint8_t recorded_video = 1; // Compatible with real-recording rooms from v1.1.0.
 constexpr std::size_t header = 24, chunk = 1400, max_frame = 128 * 1024;
 constexpr auto lease = 1800ms;
 enum Kind : std::uint8_t { Hello = 1, Ack, Busy, Mismatch, Leave, Media, Roster, PingRequest, PingSnapshot };
@@ -139,7 +139,7 @@ struct Room::Impl {
     Bytes Packet(Kind kind, int seat, std::uint32_t token, std::uint32_t value = 0) const {
         Bytes b(header);
         std::memcpy(b.data(),"LJROOM2",7);
-        b[7]=kind; b[8]=config.league ? 3 : 7; b[9]=static_cast<std::uint8_t>(seat); b[10]=mask; b[11]=config.recorded_vehicle;
+        b[7]=kind; b[8]=config.league ? 3 : 7; b[9]=static_cast<std::uint8_t>(seat); b[10]=mask; b[11]=recorded_video;
         Put(b,12,session); Put(b,16,token); Put(b,20,value);
         return b;
     }
@@ -219,8 +219,7 @@ struct Room::Impl {
     }
     std::uint32_t RoundAt(Clock::time_point now) const {
         using namespace RoboGo::app;
-        const int period=config.recorded_vehicle ? (config.league?kTrialRoundSeconds:kCupTrialPeriod)
-            : (config.league?LeagueMatchTimeline::round_length:FullMatchTimeline::round_length);
+        const int period=config.league ? kTrialRoundSeconds : kCupTrialPeriod;
         const auto elapsed=std::chrono::duration_cast<std::chrono::seconds>(now-epoch).count();
         return static_cast<std::uint32_t>(std::max<std::int64_t>(0,elapsed)/period);
     }
@@ -327,7 +326,7 @@ struct Room::Impl {
         if (idx<0 || !token) return;
         if (kind==PingSnapshot) {
             if (!config.host && from==host && status==Status::Ready && room==session && seat==config.seat &&
-                token==me && b[8]==(config.league?3:7) && b[11]==static_cast<unsigned>(config.recorded_vehicle)) ReadPingSnapshot(b);
+                token==me && b[8]==(config.league?3:7) && b[11]==recorded_video) ReadPingSnapshot(b);
             return;
         }
         if ((kind==PingRequest ? b.size()!=ping_command_size : kind!=Media && b.size()!=header) ||
@@ -335,7 +334,7 @@ struct Room::Impl {
         if (config.host) {
             if (kind==Hello) {
                 auto response=Packet(Ack,seat,token,value);
-                if (b[8]!=(config.league?3:7) || b[11]!=config.recorded_vehicle || !ValidSeat(config.league,seat)) response[7]=Mismatch;
+                if (b[8]!=(config.league?3:7) || b[11]!=recorded_video || !ValidSeat(config.league,seat)) response[7]=Mismatch;
                 else if (room && room!=session) {
                     // Let the returning client detect a restarted host without reserving the old seat.
                     response.resize(roster_size);
@@ -353,7 +352,7 @@ struct Room::Impl {
                 return;
             }
             if (room!=session || token!=members[idx].token || from!=members[idx].address ||
-                b[8]!=(config.league?3:7) || b[11]!=config.recorded_vehicle) return;
+                b[8]!=(config.league?3:7) || b[11]!=recorded_video) return;
             if (kind==Leave) { Remove(idx); return; }
             if (kind==PingRequest && value>last_command[idx]) {
                 last_command[idx]=value;
@@ -365,7 +364,7 @@ struct Room::Impl {
                 Collect(seat,token,b.subspan(header),sink);
             }
         } else if (from==host && kind==Media && status==Status::Ready && session==room &&
-                   b[8]==(config.league?3:7) && b[11]==config.recorded_vehicle && (mask & (1u<<idx)) && seat%100!=9) {
+                   b[8]==(config.league?3:7) && b[11]==recorded_video && (mask & (1u<<idx)) && seat%100!=9) {
             Collect(seat,token,b.subspan(header),sink);
         } else if (from==host && seat==config.seat && token==me && value==sequence) {
             if (kind==Busy) status=Status::Occupied;
@@ -392,7 +391,7 @@ struct Room::Impl {
             if (ec) break;
             const View packet(b.data(),n);
             if (!config.host && n==roster_size && from==host && std::memcmp(b.data(),"LJROOM2",7)==0 &&
-                (b[7]==Ack || b[7]==Roster) && b[8]==(config.league?3:7) && b[11]==config.recorded_vehicle &&
+                (b[7]==Ack || b[7]==Roster) && b[8]==(config.league?3:7) && b[11]==recorded_video &&
                 b[9]==config.seat && Get(packet,16)==me) {
                 const auto room=Get(packet,12), elapsed=Get(packet,header);
                 if (!room || elapsed>604800000u) continue;

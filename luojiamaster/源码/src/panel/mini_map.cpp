@@ -69,7 +69,7 @@ void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &siz
         const char *label = !team_known ? "超级对抗赛地图" : blue ? "场馆 · 蓝方  [M]" : "场馆 · 红方  [M]";
         hud::Label(label);
         if (pings && interactive) luojiamaster::ping_ui::MiniButton(*pings);
-        if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled(local_replay->Full() && !state.room_replay ? "场馆仿真" : "位置：本地样例"); }
+        if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled("位置：本地样例"); }
         if (peers && cards_height > 0.f && local_replay) {
             const auto ids = CupMapReplay::PeerSeats(local_replay->seat);
             const auto top = ImGui::GetCursorScreenPos();

@@ -3,7 +3,7 @@
 #include "app/ul_preview_ui.h"
 #include "app/latest_video_frame.h"
 #include "app/local_session_capture.h"
-#include "app/full_match_video.h"
+#include "app/trial_room.h"
 #include "platform/platform_util.h"
 #include "platform/platform_backend.h"
 #include "resource/resources.h"
@@ -114,10 +114,8 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
     std::optional<SessionChoice> choice;
     bool pick_trial_source = false;
     std::string scene_error;
-    int full_start = 0;
     bool configure_room = false, host_room = true, blue_room = false;
     int role_index = 0;
-    bool room_vehicle = true;
     char room_address[32] = "127.0.0.1";
     std::shared_ptr<luojiamaster::trial_room::Room> room;
     while (!choice && backend.ProcessEvents()) {
@@ -163,8 +161,6 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
             ImGui::InputText("房主 IPv4",room_address,sizeof(room_address));
             if (ImGui::RadioButton("红方",!blue_room)) blue_room=false;
             ImGui::SameLine(); if (ImGui::RadioButton("蓝方",blue_room)) blue_room=true;
-            if (ImGui::RadioButton("实车实录",room_vehicle)) room_vehicle=true;
-            ImGui::SameLine(); if (ImGui::RadioButton("场馆回放",!room_vehicle)) room_vehicle=false;
             const char* roles[]={"重装 1","步兵 3","步兵 4","指挥手"};
             ImGui::SetNextItemWidth(width*.65f);
             if (host_room && role_index==3) role_index=0;
@@ -173,7 +169,7 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
                 try {
                     constexpr std::array ids{1,3,4,9};
                     room = std::make_shared<Room>(Config{host_room,league,ids[role_index]+(blue_room?100:0),
-                                                         room_address,host_room?full_start:0,room_vehicle});
+                                                         room_address});
                     scene_error.clear();
                 } catch (const std::exception& e) { scene_error=e.what(); }
             }
@@ -181,8 +177,7 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
             if (room) {
                 room->Poll();
                 if (room->State()==Status::Ready) {
-                    try { choice=SessionChoice{*competition,true,FullMatchSession(*competition,full_start,room)}; }
-                    catch (const std::exception& e) { scene_error=e.what(); room.reset(); }
+                    choice = SessionChoice{*competition, true, room};
                 } else {
                     ImGui::TextWrapped("%s",Describe(room->State()));
                     if (Button("重新选择")) room.reset();
@@ -191,24 +186,9 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
             if (!scene_error.empty()) ImGui::TextWrapped("%s",scene_error.c_str());
             if (Button("返回")) { room.reset(); configure_room=false; scene_error.clear(); }
         } else if (pick_trial_source) {
-            if (Button("实车实录", false, width)) choice = SessionChoice{*competition, true};
+            if (Button("实车实录", true, width)) choice = SessionChoice{*competition, true};
             ImGui::TextDisabled("本车双路实录及队友录像 · 可选各岗位");
             Gap(9);
-            const bool league = *competition == Competition::Ul2027;
-            const auto& chapters = league ? LeagueMatchTimeline::chapters : FullMatchTimeline::chapters;
-            if (Button("场馆回放", true, width)) {
-                try { choice = SessionChoice{*competition, true, FullMatchSession(*competition,full_start)}; }
-                catch (const std::exception& error) { scene_error = error.what(); }
-            }
-            ImGui::TextDisabled(league ? "双方重装、步兵的本车双路与队友视角" : "双方三个操作席和指挥席共用同一场比赛");
-            ImGui::SetNextItemWidth(width);
-            const auto selected = std::find_if(chapters.begin(),chapters.end(),
-                [full_start](const auto& chapter){ return chapter.first == full_start; });
-            if (ImGui::BeginCombo("##match-start", selected == chapters.end() ? chapters.front().second : selected->second)) {
-                for (const auto& [second, label] : chapters)
-                    if (ImGui::Selectable(label,second == full_start)) full_start = second;
-                ImGui::EndCombo();
-            }
             if (Button("桌上联机", false, width)) {
                 configure_room=true; role_index=0; scene_error.clear();
             }
@@ -221,13 +201,12 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
             Gap(9);
             if (Button("本地测试", false, width)) {
                 if (*competition != Competition::Uc2026) {
-                    full_start = 0;
                     scene_error.clear();
                     pick_trial_source = true;
                 }
                 else choice = SessionChoice{*competition, true};
             }
-            ImGui::TextDisabled(*competition != Competition::Uc2026 ? "选择实车实录或场馆回放" : "本车和队友均播放录像，可在比赛界面测试");
+            ImGui::TextDisabled(*competition != Competition::Uc2026 ? "可单机看实车录像，也可与队友桌上联机" : "本车和队友均播放录像，可在比赛界面测试");
             Gap(13);
             if (Button("返回选择赛事")) competition.reset();
         }

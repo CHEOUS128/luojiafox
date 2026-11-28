@@ -28,7 +28,6 @@ inline void MarkMatchReceptionGap(State &state) {
 inline void ResetMatchSnapshot(State &state, const std::optional<uint32_t> seat, bool keep_video = false) {
     State next{};
     next.competition = state.competition;
-    next.match_scene = state.match_scene;
     next.room_replay = state.room_replay;
     next.test_match_signal_paused = state.test_match_signal_paused;
     next.round_generation = state.round_generation + 1;

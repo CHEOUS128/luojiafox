@@ -5,6 +5,8 @@
 #include "net/teammate_link.h"
 #include "panel/cup_map_replay.h"
 #include "panel/ping_ui.h"
+#include "panel/aux_video_panel.h"
+#include "platform/aux_display.h"
 #include "panel/mini_map.h"
 #include "panel/start_panel.h"
 #include "panel/header_panel.h"
@@ -14,7 +16,7 @@
 
 namespace {
 using Competition = RoboGo::app::Competition;
-enum class Source { Formal, Recording, Venue };
+enum class Source { Formal, Recording, Room };
 enum class View { Driving, NoVideo, MissingPeer, Collapsed, Overview, Map };
 enum Image { Main, Secondary, Field, Peer1, Peer2, Count };
 using Pictures = std::array<std::vector<std::array<float,8>>, Count>;
@@ -68,14 +70,13 @@ ImVec2 field_size(Competition event) {
     return {1285.f,711.f};
 }
 
-Pictures render(Competition event, int seat, Source source, View view, const RoboGo::app::MatchSceneRoute& route) {
+Pictures render(Competition event, int seat, Source source, View view) {
     const bool league = event == Competition::Ul2027;
     const bool local = source != Source::Formal;
     const bool ready = view != View::NoVideo;
-    const bool venue = source == Source::Venue;
     State state{};
     state.competition = event;
-    state.match_scene = venue;
+    state.room_replay = source == Source::Room;
     state.robot_static_status.emplace().set_robot_id(seat);
     // This in-process client gives both UI branches the same signed-in status.
     // It opens no socket, starts no platform backend and sends nothing to hardware.
@@ -95,7 +96,7 @@ Pictures render(Competition event, int seat, Source source, View view, const Rob
         peer.texture_size = {640,360};
     }
     CupMapReplay cup;
-    cup.Reset(seat, CupMapReplay::Samples::Clock::now(), venue && !league ? &route : nullptr, local);
+    cup.Reset(seat, CupMapReplay::Samples::Clock::now(), nullptr, local);
     // Repeated frames let windows that have just become visible finish auto-sizing.
     for (int i=0; i<3; ++i) {
         ImGui::NewFrame();
@@ -142,6 +143,77 @@ void check_operator_ping_input() {
             "blue seat picked wrong map location");
 }
 
+void check_dual_screen_pings() {
+    namespace fp=luojiamaster::field_ping;
+    const ImVec2 size{1200,800};
+    ImGui::GetIO().DisplaySize=size;
+    const RoboGo::app::TextureView map{texture(Field),{903,499}};
+    const TeammateViewState peers{};
+    State state{};
+    state.competition=Competition::Uc2027;
+    RoboGo::app::AuxVideoPanel desk;
+    luojiamaster::PingUi ui;
+    fp::Board board;
+    ui.seat=101; ui.connected=true;
+    ui.place=[&](fp::Kind k,float u,float v,float h){return board.Place(ui.seat,k,u,v,h);};
+    ui.confirm=[&](int sender,std::uint32_t id){return board.Confirm(ui.seat,sender,id);};
+    ui.withdraw=[&](std::uint32_t id){return board.Withdraw(ui.seat,id);};
+    auto frame=[&](bool commander,std::optional<ImVec2> click={}) {
+        ImGui::NewFrame();
+        ui.active=board.Active();
+        auto* data=desk.Build(size,commander,true,map,nullptr,state,true,peers,click,false,&ui);
+        ImGui::Render();
+        return data;
+    };
+    const float font=std::min(size.x/63.f,size.y/41.f);
+    const float pad=font*.65f, bar=font*2.5f;
+    const ImVec2 menu{size.x-3.f*font,bar*.5f}, action{size.x-3.f*font,bar+pad+font*.5f};
+    const auto* first=frame(false);
+    ImRect field{};
+    for (const auto* list : first->CmdLists) for (const auto& cmd : list->CmdBuffer) {
+        if (cmd.GetTexID()!=map.texture_ref.GetTexID()) continue;
+        const auto* indices=list->IdxBuffer.Data+cmd.IdxOffset;
+        const auto* vertices=list->VtxBuffer.Data+cmd.VtxOffset;
+        field={vertices[indices[0]].pos,vertices[indices[2]].pos};
+    }
+    require(field.GetWidth()>200,"heavy auxiliary map not drawn");
+    // The arm button is right aligned with the map panel; the map itself is fitted.
+    const float infoRight=pad+(size.x-3*pad)*.54f;
+    frame(false,ImVec2{infoRight-font*2.f,bar+pad+font*.5f});
+    require(ui.armed==fp::Kind::Mark,"heavy desk could not arm ping");
+    const ImVec2 point{.28f,.73f};
+    const auto uv=luojiamaster::ping_ui::ToFigure(point.x,point.y,true,true);
+    frame(false,ImVec2{field.Min.x+field.GetWidth()*uv.x,field.Min.y+field.GetHeight()*uv.y});
+    frame(false);
+    require(!ui.armed && ui.active.size()==1 && ui.active[0].sender==101 &&
+            std::abs(ui.active[0].u-point.x)<.001f && std::abs(ui.active[0].v-point.y)<.001f,
+            "auxiliary blue heavy posted a different map coordinate");
+    const auto id=ui.active[0].id;
+    // Switch the local viewer to the allied commander, including a focused video.
+    ui.seat=109;
+    frame(true);
+    frame(true,ImVec2{100,150});
+    frame(true,menu);
+    frame(true,action);
+    frame(true);
+    require(ui.active.size()==1 && ui.active[0].id==id && ui.active[0].SeenBy(109),
+            "commander desk could not confirm the heavy ping with a video enlarged");
+    ui.seat=101;
+    frame(false);
+    require(luojiamaster::ping_ui::Summary(ui,ui.active.front()).find("已收到")!=std::string::npos,
+            "heavy did not see the receipt");
+    frame(false,menu);
+    frame(false,action);
+    frame(false);
+    require(ui.active.empty(),"heavy desk withdraw did not clear the shared marker");
+
+    RoboGo::platform::AuxTap tap;
+    tap.Begin(20,20); tap.Move(40,20);
+    require(!tap.End(20,20),"round-trip desk drag became a map click");
+    tap.Begin(20,20);
+    require(tap.End(21,21) && !tap.End(21,21),"a desk tap must be consumed exactly once");
+}
+
 void expect_counts(const Pictures& p, Competition event, View v) {
     const bool league = event == Competition::Ul2027;
     const bool map = v == View::Map;
@@ -183,18 +255,18 @@ void compare(const Pictures& formal, const Pictures& other, View view, bool leag
     ++scenario_count;
 }
 
-void check(Competition event, int seat, const RoboGo::app::MatchSceneRoute& route) {
+void check(Competition event, int seat) {
     float small_width = 0;
     for (auto view : {View::Driving,View::NoVideo,View::MissingPeer,View::Collapsed,View::Overview,View::Map}) {
-        const auto formal = render(event,seat,Source::Formal,view,route);
+        const auto formal = render(event,seat,Source::Formal,view);
         expect_counts(formal,event,view);
         check_layout(formal,event,seat,view);
         if (view == View::Driving) small_width = formal[Field][0][2]-formal[Field][0][0];
         if (view == View::Map)
             require(formal[Field][0][2]-formal[Field][0][0] > small_width*2,"M did not enlarge the field");
-        for (auto source : {Source::Recording, Source::Venue}) {
-            if (source == Source::Venue && event == Competition::Uc2026) continue;
-            const auto sample = render(event,seat,source,view,route);
+        for (auto source : {Source::Recording, Source::Room}) {
+            if (source == Source::Room && event == Competition::Uc2026) continue;
+            const auto sample = render(event,seat,source,view);
             expect_counts(sample,event,view);
             check_layout(sample,event,seat,view);
             compare(formal,sample,view,event == Competition::Ul2027);
@@ -480,12 +552,11 @@ int main() {
     try {
         require(io.Fonts->AddFontFromFileTTF("zcool.ttf",14.f) != nullptr,"client font missing");
         enter_game_mode();
-        const auto route = RoboGo::app::MatchSceneRoute::FullMatch();
         for (auto screen : {ImVec2{1920,1080}, ImVec2{1366,768}}) {
             io.DisplaySize = screen;
             for (auto event : {Competition::Uc2026,Competition::Ul2027,Competition::Uc2027}) {
                 for (int seat : {3,103}) {
-                    try { check(event,seat,route); }
+                    try { check(event,seat); }
                     catch (...) {
                         std::fprintf(stderr,"event=%d seat=%d screen=%.0fx%.0f: ",int(event),seat,screen.x,screen.y);
                         throw;
@@ -496,6 +567,8 @@ int main() {
         std::printf("PASS %d official/local HUD comparisons, video loss, K/L, M and map orientation\n",scenario_count);
         check_ping_figures();
         check_operator_ping_input();
+        check_dual_screen_pings();
+        std::puts("PASS dual-screen blue heavy placement, focused commander receipt and heavy withdrawal");
         std::puts("PASS team ping coordinate round trips on both fields and teams, blue operator click, drag, one-shot and disarmed map");
         check_scoreboard_continuity();
         io.DisplaySize = {1920, 1080};
