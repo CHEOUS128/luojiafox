@@ -1,0 +1,3 @@
+# The host reads the team-provided arena meshes at runtime.
+/arena/*.mesh
+/whugamaster.build.exe

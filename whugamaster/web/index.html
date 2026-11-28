@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151c20">
+  <title>whugamaster · 局域网赛场</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="fox-mark" viewBox="0 0 218.02 143.71"><polygon points="39.56,5.31 61.56,17.47 74.56,25.57 92.56,38.62 93.56,38.81 90.37,20.71 90.34,18.71 91.56,18.73 111.56,35.38 136.56,58.03 145.56,63.94 162.56,73.39 168.51,77.71 171.56,80.47 180.56,90.94 188.56,98.15 200.56,106.15 208.56,110.19 217.48,113.71 218.02,114.71 215.56,116.91 210.56,119.89 204.56,121.96 211.14,115.71 210.94,114.71 196.56,107.81 188.56,102.77 180.56,96.44 167.56,82.51 163.56,79.20 154.56,73.53 140.56,65.98 132.70,60.71 95.56,27.38 95.09,28.71 99.12,47.71 98.56,48.77 83.56,37.43 67.56,26.62 35.56,7.79 28.32,0.71 28.56,0.00"/><polygon points="139.56,97.32 156.56,99.42 175.56,104.40 190.75,110.71 188.56,110.79 169.56,105.37 151.56,102.28 134.56,101.39 112.56,103.50 86.56,109.37 61.56,117.45 32.56,128.40 0.56,143.71 0.00,142.71 7.56,137.46 21.56,129.53 38.56,121.50 58.56,113.40 76.56,107.36 97.56,101.58 108.56,99.34 122.56,97.56"/><polygon points="155.56,111.52 172.56,113.43 181.56,115.49 193.56,119.42 196.71,121.71 197.27,122.71 196.56,122.92 181.56,118.38 170.56,116.28 155.56,114.98 138.56,115.37 124.56,117.38 108.56,121.28 96.56,125.32 75.56,134.72 74.02,134.71 81.56,129.42 88.56,125.53 102.56,119.49 120.56,114.31 132.56,112.30 140.56,111.63"/><polygon points="123.56,72.45 144.56,77.35 153.56,81.38 163.03,88.71 161.56,89.00 154.56,87.02 93.65,67.71 94.56,67.38"/><polygon points="34.04,13.71 67.01,82.71 67.05,84.71 64.56,90.11 27.31,7.71 27.05,6.71 27.56,6.24"/></symbol></svg>
+  <main id="lobby" class="lobby">
+    <header class="brand">luojiafox <span>珞珈狐战队</span></header>
+    <div class="lobby-grid">
+      <article class="intro">
+        <div class="season" id="lobby-season">2027 场馆</div>
+        <h1>whuga<span>master</span><small id="mode-name">局域网赛场</small></h1>
+        <p id="description">正在读取房间……</p>
+        <div class="seat-picker">
+          <label for="team-select" id="team-label">阵营</label><select id="team-select"><option value="-1">自动</option><option value="0">红方</option><option value="1">蓝方</option></select>
+          <label for="role-select">本局岗位</label>
+          <select id="role-select" aria-describedby="role-help">
+            <option value="0">自动分配空位</option>
+            <option value="1">重装 1 号 · 跳跃</option>
+            <option value="3">步兵 3 号 · 跳跃</option>
+            <option value="4">步兵 4 号 · 低姿</option>
+            <option value="7">哨兵 7 号 · 低姿</option>
+          </select>
+        </div>
+        <div id="role-help" aria-live="polite">重装 1、步兵 3 按空格跳跃；步兵 4、哨兵 7 按 C 切换低姿。</div>
+        <button id="join" class="primary" disabled>加入游戏 <b>→</b></button>
+        <p id="lobby-note" class="note" role="status"></p>
+        <div id="address-wrap" hidden><span class="address-label">同一 WiFi 的队友打开</span><div id="addresses"></div></div>
+      </article>
+      <figure class="map-preview"><img alt="2027 超级对抗赛场馆俯视图" src="/field.png"><figcaption><i></i><span id="lobby-objective">占领区</span></figcaption></figure>
+    </div>
+    <footer><span>WASD 移动　·　鼠标转向　·　左键光球　·　M 地图</span><small>made by CH</small></footer>
+  </main>
+  <main id="match" hidden>
+    <canvas id="scene" tabindex="0" aria-label="第一人称场馆，点击进入操作"></canvas>
+    <div id="view-loss" hidden>第一视角暂停 · 等待热量冷却</div>
+    <div id="damage"></div>
+    <header class="cup-header" aria-label="超级对抗赛公共赛况">
+      <div class="cup-team red-side" id="red-team"></div>
+      <div class="cup-clock"><span id="event-name">2027 超级对抗赛</span><div class="clock-face"><svg class="fox"><use href="#fox-mark"/></svg><strong id="clock">--:--</strong></div><span id="stage">等待赛况</span><small id="round-score"></small><small id="identity"></small></div>
+      <div class="cup-team blue-side" id="blue-team"></div>
+    </header>
+    <div id="notice" class="notice" role="status"></div>
+    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b></div>
+    <div id="objective" class="objective"></div>
+    <aside class="hud-section secondary-video"><div class="hud-heading"><span id="second-label">仿真窄视野</span><button id="camera-btn" type="button">H 切换</button></div><canvas id="secondary-canvas" hidden></canvas><div id="secondary-wait" class="hud-muted">等待画面</div></aside>
+    <aside class="hud-section match-log"><div class="hud-heading">本车日志 + 场地日志</div><ol id="log-lines"></ol></aside>
+    <aside class="hud-section vehicle"><div class="hud-heading">本车状态</div><div class="health-text">血量　<span id="hp">等待</span></div><div class="health-rail"><i id="hp-bar"></i></div>
+      <div id="stance-row">姿态　等待</div><div id="seat-extra"></div><div class="energy-text">缓冲能量　等待 / 等待</div><div id="vehicle-level">等级 等待　经验 等待</div><div id="xp-wait">升级还需 等待</div><div id="ammo">允许发弹量　等待</div><div id="heat-caption">热量　等待</div><div class="heat-rail"><i id="heat-fill"></i></div>
+      <div class="hud-heading device">设备状态</div><div class="hud-muted">等待设备上报</div>
+    </aside>
+    <aside class="hud-section buffs"><div class="hud-heading">Buff 状态</div><div class="hud-muted" id="vehicle-buff">等待增益数据</div></aside>
+    <div class="hud-map-stack"><div class="map-title" id="map-title"></div><div class="map-peers" id="map-peers"></div>
+    <button id="mini-btn" class="mini" aria-label="展开全场地图"><canvas id="mini"></canvas></button></div>
+    <button id="menu-btn" class="menu-btn">比赛菜单　Esc</button>
+    <section id="map-layer" class="layer" hidden><div class="map-card">
+      <div class="sheet-title"><h2 id="large-map-title">2027 超级对抗赛</h2><button id="map-close">M / Esc 收起</button></div>
+      <canvas id="large-map"></canvas>
+    </div></section>
+    <section id="menu-layer" class="layer" hidden><div class="cup-menu">
+      <header><strong id="menu-title">岗位菜单</strong><span class="signature"><svg class="fox"><use href="#fox-mark"/></svg>whugamaster <small>made by CH</small></span></header>
+      <div class="menu-scroll">
+        <details><summary>连接与画面</summary><p id="room-recap"></p><p id="connection-status"></p><p>裁判系统、官方图传、工业相机　未接入</p><button id="fullscreen">切换全屏　F11</button></details>
+        <h3 id="menu-seat"></h3>
+        <p id="move-help"></p>
+        <div id="menu-role"></div>
+        <section id="shop" hidden>
+          <h4>团队金币</h4><p id="funds"></p>
+          <div id="ammo-order" class="ammo-order">
+            <label for="ammo-packs">换弹数量</label>
+            <input id="ammo-packs" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="换弹数量（发）"><span>发</span>
+            <div id="ammo-presets" role="group" aria-label="常用数量">
+              <button type="button" data-packs="1">1 发</button>
+              <button type="button" data-packs="5">5 发</button>
+              <button type="button" data-packs="10">10 发</button>
+            </div>
+            <button id="buy-ammo" type="button">兑换</button>
+          </div>
+          <button id="buy-revive" type="button" hidden>立即复活</button><span id="shop-status" role="status"></span>
+        </section>
+        <details><summary>操作与视角</summary><p>WASD 移动，左键发光球。鼠标上移抬头、下移低头，左右移动转身。也可按住右键拖动，或用四个方向键看四周。H 交换广角和窄角，M 看地图。</p><p id="terrain-help"></p><p id="coop-help" hidden>K 收起队友画面，L 放大或还原。</p></details>
+      </div>
+      <footer><button id="exit">返回房间首页</button><button id="resume">回到比赛画面</button></footer>
+    </div></section>
+    <section id="finish-layer" class="layer" hidden><div class="dialog"><div class="season">本局结算</div><h2 id="result"></h2><p id="result-score"></p><button id="restart" class="primary">再来一局</button><button id="finish-exit" class="secondary">离开房间</button></div></section>
+  </main>
+  <script src="/venue-hall.js"></script>
+  <script src="/arena-render.js"></script>
+  <script src="/match-hud.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
