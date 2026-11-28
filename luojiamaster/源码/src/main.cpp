@@ -1,9 +1,11 @@
 #include "app/application.h"
 #include "app/ul_preview.h"
+#include <cstdio>
 #include "app/full_match_video.h"
 #include "app/video_stability_test.h"
 #include "logging/logging.h"
 #include "luojiamaster_brand.h"
+#include "luojiamaster_version.h"
 #include "platform/launcher_restart.h"
 #include "platform/platform_backend.h"
 
@@ -40,6 +42,14 @@ std::vector<std::string> CollectCommandLineArgs(const int argc, char *argv[]) {
 #endif
 
 int RunMain(const std::vector<std::string> &args) {
+    if (args.size() == 1 && args.front() == "--version") {
+        std::puts(LUOJIAMASTER_VERSION_STRING);
+        return 0;
+    }
+    if (args.size() == 1 && args.front() == "--edition") {
+        std::puts("luojiamaster viewer");
+        return 0;
+    }
     auto platform_backend = RoboGo::platform::CreatePlatformBackend();
     if (std::find(args.begin(), args.end(), "--offline-video-test") != args.end()) {
         // Branch before normal options, services, sockets, MQTT and keyboard/mouse state.
@@ -180,7 +190,12 @@ int WINAPI WinMain(HINSTANCE h_instance, HINSTANCE previous_instance, PSTR comma
     (void) previous_instance;
     (void) command_line;
     (void) show_command;
-    return RunMain(CollectCommandLineArgs());
+    try {
+        return RunMain(CollectCommandLineArgs());
+    } catch (const std::exception&) {
+        MessageBoxW(nullptr, L"客户端启动失败。请检查个人日志目录是否可写，再重新打开。", LUOJIAMASTER_PRODUCT_W, MB_OK | MB_ICONERROR);
+        return 1;
+    }
 }
 #else
 int main(const int argc, char *argv[]) {

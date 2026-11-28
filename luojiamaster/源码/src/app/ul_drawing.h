@@ -54,7 +54,7 @@ inline ImVec2 LeagueMapPoint(Rect box, ImVec2 uv, bool blue) {
     return {box.a.x + (box.b.x - box.a.x) * uv.x, box.a.y + (box.b.y - box.a.y) * uv.y};
 }
 enum class LeagueMapDetail { Terrain, Named };
-inline void Map(const TextureView &tex, float height, bool blue, LeagueMapDetail detail, bool sample_points = false) {
+inline std::optional<Rect> Map(const TextureView &tex, float height, bool blue, LeagueMapDetail detail, bool sample_points = false) {
     const ImVec2 top = ImGui::GetCursorScreenPos();
     const ImVec2 area{std::max(1.f, ImGui::GetContentRegionAvail().x), std::max(1.f, height)};
     ImGui::Dummy(area);
@@ -62,13 +62,13 @@ inline void Map(const TextureView &tex, float height, bool blue, LeagueMapDetail
     if (!tex.IsReady()) {
         Label(draw, {top.x + area.x * .5f, top.y + area.y * .5f}, ImGui::GetFontSize(),
               "场馆图未就绪", IM_COL32_WHITE);
-        return;
+        return {};
     }
     const auto field = Fit(top, {top.x + area.x, top.y + area.y}, LeagueMapAspect(tex.size));
     const ImVec2 uv0 = blue ? ImVec2(1, 1) : ImVec2(0, 0);
     const ImVec2 uv1 = blue ? ImVec2(0, 0) : ImVec2(1, 1);
     draw->AddImage(tex.texture_ref, field.a, field.b, uv0, uv1);
-    if (detail == LeagueMapDetail::Terrain && !sample_points) return;
+    if (detail == LeagueMapDetail::Terrain && !sample_points) return field;
     draw->PushClipRect(field.a, field.b, true);
     const float width = field.b.x - field.a.x;
     const float font = std::min(ImGui::GetFontSize(), width / 24.f);
@@ -91,5 +91,6 @@ inline void Map(const TextureView &tex, float height, bool blue, LeagueMapDetail
         dot({.79f, .26f}, "2");
     }
     draw->PopClipRect();
+    return field;
 }
 } // namespace RoboGo::app::ul_drawing

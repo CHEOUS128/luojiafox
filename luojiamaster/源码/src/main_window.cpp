@@ -233,13 +233,15 @@ MainWindowActions ShowMainWindow(const State &state,
                                  const ImTextureRef mini_map_texture_ref,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
-                                 bool map_open, CupMapReplay* cup_map, luojiamaster::DisplaySeats *displays) {
+                                 bool map_open, CupMapReplay* cup_map, luojiamaster::DisplaySeats *displays,
+                                 luojiamaster::PingUi* pings) {
     const ImGuiViewport *viewport = ImGui::GetMainViewport();
     ImGuiStyle &style = ImGui::GetStyle();
     float font_size = ImGui::GetFontSize();
 
     const bool alliance = state.competition == RoboGo::app::Competition::Ul2027;
     const bool cup_2027 = state.competition == RoboGo::app::Competition::Uc2027;
+    if (!local_trial || (!cup_2027 && !alliance)) pings = nullptr;
     const bool menu_open = alliance ? alliance_menu_open : !is_in_game_mode();
     const bool waiting_for_video = !udp_video_display_ready && !custom_video_display_ready;
 
@@ -264,7 +266,7 @@ MainWindowActions ShowMainWindow(const State &state,
     const bool blue = id.size() == 3 && id.front() == '1';
     if (expanded_map && !alliance)
         return ShowCupExpandedMap(state,mini_map_texture_ref,mini_map_texture_size,cup_2027,blue,
-                                  cup_map,&teammate_view);
+                                  cup_map,&teammate_view,pings);
     if (!expanded_map && teammate_view.count > 0 && teammate_view.take_main_screen &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         unsigned drawn_mask = 0;
@@ -334,7 +336,7 @@ MainWindowActions ShowMainWindow(const State &state,
         return {.return_to_events = action == MenuAction::ReturnToEvents};
     }
     if (expanded_map) {
-        ShowAllianceExpandedMap(mini_map_texture_ref, mini_map_texture_size, blue, local_trial);
+        ShowAllianceExpandedMap(mini_map_texture_ref, mini_map_texture_size, blue, local_trial,pings);
         return {};
     }
     // The first click after opening the menu must not hit an underlying HUD widget.
@@ -446,9 +448,9 @@ MainWindowActions ShowMainWindow(const State &state,
     } else {
         ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - mini_map_width, viewport->Size.y - mini_map_height), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(mini_map_width, mini_map_height));
-        if (alliance) ShowAllianceVenueMap(mini_map_texture_ref, mini_map_texture_size, blue);
+        if (alliance) ShowAllianceVenueMap(mini_map_texture_ref, mini_map_texture_size, blue,pings,!menu_open);
         else if (cup_2027) ShowCupVenueMap(state,mini_map_texture_ref, mini_map_texture_size, blue, !id.empty(), cup_map,
-            peers_above_map ? &teammate_view : nullptr, mini_cards_height, &mini_drawn);
+            peers_above_map ? &teammate_view : nullptr, mini_cards_height, &mini_drawn,pings,!menu_open);
         else ShowMiniMap(state, mqtt_client, mini_map_texture_ref, mini_map_texture_size, cup_map && cup_map->Local() ? cup_map : nullptr);
     }
 

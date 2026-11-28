@@ -1,7 +1,10 @@
 #include "app/trial_room.h"
+#include "app/full_match_timeline.h"
+#include "app/league_match_timeline.h"
 #include <boost/asio.hpp>
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstring>
 #include <deque>
 #include <mutex>
@@ -17,7 +20,9 @@ using View = std::span<const std::uint8_t>;
 using namespace std::chrono_literals;
 constexpr std::size_t header = 24, chunk = 1400, max_frame = 128 * 1024;
 constexpr auto lease = 1800ms;
-enum Kind : std::uint8_t { Hello = 1, Ack, Busy, Mismatch, Leave, Media, Roster };
+enum Kind : std::uint8_t { Hello = 1, Ack, Busy, Mismatch, Leave, Media, Roster, PingRequest, PingSnapshot };
+enum class PingAction : std::uint8_t { Place = 1, Confirm, Withdraw };
+constexpr std::size_t ping_command_size=header+28, snapshot_prefix=header+12, ping_entry=28;
 // Eight seats, zero broadcasts. Route exclusively to test computers on the same side.
 constexpr std::array seats{1,3,4,9,101,103,104,109};
 constexpr std::size_t roster_size=header+8+4*seats.size();
@@ -96,6 +101,16 @@ struct Room::Impl {
     std::array<Partial,8> partial;
     std::array<std::uint64_t,8> frames{};
     std::array<std::uint32_t,8> sources{};
+    field_ping::Board ping_board; // host-owned for both sides; views are always filtered.
+    std::vector<field_ping::Ping> remote_pings;
+    std::array<std::uint32_t,8> last_command{};
+    std::uint32_t next_command=0, snapshot_serial=0;
+    std::uint32_t ping_round=0;
+    struct Pending {
+        Bytes wire;
+        Clock::time_point queued, sent{};
+    };
+    std::deque<Pending> ping_queue;
     std::mutex mutex;
     std::deque<Bytes> outgoing;
 
@@ -135,6 +150,9 @@ struct Room::Impl {
     }
     void SetOccupant(int i, std::uint32_t token) {
         if (sources[i]==token) return;
+        ping_board.ForgetSeat(seats[i]);
+        last_command[i]=0;
+        std::erase_if(remote_pings,[&](const auto& p){return p.sender==seats[i];});
         sources[i]=token;
         partial[i]={};
         if (token) mask |= static_cast<std::uint8_t>(1u<<i);
@@ -142,6 +160,8 @@ struct Room::Impl {
     }
     void ClearRoster() {
         for (int i=0;i<8;++i) SetOccupant(i,0);
+        ping_queue.clear();
+        remote_pings.clear();
         revision=0;
     }
     void WriteRoster(Bytes& b, Clock::time_point now) const {
@@ -189,12 +209,128 @@ struct Room::Impl {
         if (!incarnation || sources[i]!=incarnation) return;
         partial[i].Add(seat,body,sink,frames[i]);
     }
+    std::vector<field_ping::Ping> Pings(Clock::time_point now) const {
+        if (status!=Status::Ready || RoundAt(now)!=ping_round) return {};
+        auto active=config.host ? ping_board.Active(now) : remote_pings;
+        std::erase_if(active,[&](const auto& p){
+            return p.sender/100!=config.seat/100 || now-p.created>=field_ping::Lifetime;
+        });
+        return active;
+    }
+    std::uint32_t RoundAt(Clock::time_point now) const {
+        using namespace RoboGo::app;
+        const int period=config.recorded_vehicle ? (config.league?kTrialRoundSeconds:kCupTrialPeriod)
+            : (config.league?LeagueMatchTimeline::round_length:FullMatchTimeline::round_length);
+        const auto elapsed=std::chrono::duration_cast<std::chrono::seconds>(now-epoch).count();
+        return static_cast<std::uint32_t>(std::max<std::int64_t>(0,elapsed)/period);
+    }
+    void SyncRound(Clock::time_point now) {
+        if (status!=Status::Ready || RoundAt(now)==ping_round) return;
+        ping_round=RoundAt(now);
+        ping_board.Clear();
+        remote_pings.clear();
+        ping_queue.clear();
+    }
+    void SendPingSnapshot(int i, Clock::time_point now) {
+        if (!members[i].token) return;
+        auto b=Packet(PingSnapshot,seats[i],members[i].token,++snapshot_serial);
+        b.resize(snapshot_prefix);
+        Put(b,header,last_command[i]);
+        Put(b,header+4,revision);
+        Put(b,header+8,ping_round);
+        for (const auto& p:ping_board.Active(now)) {
+            if (p.sender/100!=seats[i]/100) continue;
+            const auto off=b.size();
+            b.resize(off+ping_entry);
+            b[off]=static_cast<std::uint8_t>(p.sender);
+            b[off+1]=static_cast<std::uint8_t>(p.kind);
+            b[off+2]=p.acknowledgements;
+            Put(b,off+4,p.id);
+            Put(b,off+8,sources[Index(p.sender)]);
+            Put(b,off+12,static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(p.created-epoch).count()));
+            Put(b,off+16,std::bit_cast<std::uint32_t>(p.u));
+            Put(b,off+20,std::bit_cast<std::uint32_t>(p.v));
+            Put(b,off+24,std::bit_cast<std::uint32_t>(p.height));
+        }
+        Send(members[i].address,b);
+    }
+    void ReadPingSnapshot(View b) {
+        if (b.size()<snapshot_prefix || (b.size()-snapshot_prefix)%ping_entry ||
+            b.size()>snapshot_prefix+4*ping_entry || Get(b,header+4)!=revision ||
+            Get(b,header+8)!=ping_round || Get(b,20)<=snapshot_serial) return;
+        std::vector<field_ping::Ping> next;
+        for (auto at=snapshot_prefix;at<b.size();at+=ping_entry) {
+            field_ping::Ping p;
+            p.sender=b[at]; p.kind=static_cast<field_ping::Kind>(b[at+1]);
+            p.acknowledgements=b[at+2]; p.id=Get(b,at+4);
+            const int i=Index(p.sender);
+            if (i<0 || p.sender/100!=config.seat/100 || !sources[i] || sources[i]!=Get(b,at+8)) return;
+            p.created=epoch+std::chrono::milliseconds(Get(b,at+12));
+            p.u=std::bit_cast<float>(Get(b,at+16));
+            p.v=std::bit_cast<float>(Get(b,at+20));
+            p.height=std::bit_cast<float>(Get(b,at+24));
+            if (!p.id || !field_ping::Valid(p.kind,p.u,p.v,p.height)) return;
+            next.push_back(p);
+        }
+        remote_pings=std::move(next);
+        snapshot_serial=Get(b,20);
+        while (!ping_queue.empty() && Get(ping_queue.front().wire,20)<=Get(b,header)) ping_queue.pop_front();
+    }
+    bool ApplyPing(int actor, View b, Clock::time_point now) {
+        if (Get(b,header+20)!=ping_round) return false;
+        const auto issued=epoch+std::chrono::milliseconds(Get(b,header+24));
+        if (now-issued>lease || issued-now>lease) return false;
+        const auto action=static_cast<PingAction>(b[header]);
+        const int sender=b[header+2];
+        const auto id=Get(b,header+4);
+        if (action==PingAction::Confirm) return ping_board.Confirm(actor,sender,id,now);
+        if (action==PingAction::Withdraw) return ping_board.Withdraw(actor,id,now);
+        return action==PingAction::Place &&
+            ping_board.Place(actor,static_cast<field_ping::Kind>(b[header+1]),
+                             std::bit_cast<float>(Get(b,header+8)),std::bit_cast<float>(Get(b,header+12)),
+                             std::bit_cast<float>(Get(b,header+16)),now);
+    }
+    void NotifyPings(int team, Clock::time_point now) {
+        for (int i=0;i<8;++i) if (seats[i]/100==team) SendPingSnapshot(i,now);
+    }
+    bool IssuePing(PingAction action, field_ping::Kind kind, int sender, std::uint32_t id,
+                   float u=0,float v=0,float height=0) {
+        if (status!=Status::Ready || ping_queue.size()>=8 || !field_ping::Valid(kind,u,v,height)) return false;
+        const auto now=Clock::now();
+        SyncRound(now);
+        if (action!=PingAction::Place) {
+            const auto marks=Pings(now);
+            if (std::none_of(marks.begin(),marks.end(),[&](const auto& mark){
+                return mark.sender==sender && mark.id==id && (action==PingAction::Withdraw ?
+                    sender==config.seat : sender!=config.seat && !mark.SeenBy(config.seat));
+            })) return false;
+        }
+        auto b=Packet(PingRequest,config.seat,me,++next_command);
+        b.resize(ping_command_size);
+        b[header]=static_cast<std::uint8_t>(action);
+        b[header+1]=static_cast<std::uint8_t>(kind);
+        b[header+2]=static_cast<std::uint8_t>(sender);
+        Put(b,header+4,id); Put(b,header+8,std::bit_cast<std::uint32_t>(u));
+        Put(b,header+12,std::bit_cast<std::uint32_t>(v)); Put(b,header+16,std::bit_cast<std::uint32_t>(height));
+        Put(b,header+20,ping_round);
+        Put(b,header+24,static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(now-epoch).count()));
+        if (!config.host) { ping_queue.push_back({std::move(b),now}); return true; }
+        const bool changed=ApplyPing(config.seat,b,now);
+        if (changed) NotifyPings(config.seat/100,now);
+        return changed;
+    }
     void OnPacket(const udp::endpoint& from, View b, Clock::time_point now, const Receive& sink) {
         if (b.size()<header || std::memcmp(b.data(),"LJROOM2",7)!=0 || !Private(from.address().to_v4())) return;
         const auto kind=b[7];
         const int seat=b[9], idx=Index(seat);
         const auto room=Get(b,12), token=Get(b,16), value=Get(b,20);
-        if (idx<0 || !token || (kind!=Media && b.size()!=header) ||
+        if (idx<0 || !token) return;
+        if (kind==PingSnapshot) {
+            if (!config.host && from==host && status==Status::Ready && room==session && seat==config.seat &&
+                token==me && b[8]==(config.league?3:7) && b[11]==static_cast<unsigned>(config.recorded_vehicle)) ReadPingSnapshot(b);
+            return;
+        }
+        if ((kind==PingRequest ? b.size()!=ping_command_size : kind!=Media && b.size()!=header) ||
             (kind==Media && !ValidShard(b.subspan(header)))) return;
         if (config.host) {
             if (kind==Hello) {
@@ -213,11 +349,17 @@ struct Room::Impl {
                     WriteRoster(response,now);
                 }
                 Send(from,response);
+                if (response[7]==Ack && members[idx].token==token && members[idx].address==from) SendPingSnapshot(idx,now);
                 return;
             }
             if (room!=session || token!=members[idx].token || from!=members[idx].address ||
                 b[8]!=(config.league?3:7) || b[11]!=config.recorded_vehicle) return;
             if (kind==Leave) { Remove(idx); return; }
+            if (kind==PingRequest && value>last_command[idx]) {
+                last_command[idx]=value;
+                if (ApplyPing(seat,b,now)) NotifyPings(seat/100,now);
+                else SendPingSnapshot(idx,now);
+            }
             if (kind==Media && seat%100!=9) {
                 Relay(b,seat);
                 Collect(seat,token,b.subspan(header),sink);
@@ -232,6 +374,7 @@ struct Room::Impl {
     }
     void Poll(const Receive& sink) {
         const auto now=Clock::now();
+        SyncRound(now);
         if (!config.host && status==Status::RoomChanged) return;
         if (config.host) {
             for (int i=0;i<8;++i) if (members[i].token && now-members[i].seen>lease) Remove(i);
@@ -264,6 +407,7 @@ struct Room::Impl {
                 if (!session) epoch=sample;
                 session=room;
                 status=Status::Ready;
+                SyncRound(now);
                 last_ack=now;
                 ReadRoster(packet);
             } else OnPacket(from,packet,now,sink);
@@ -271,6 +415,11 @@ struct Room::Impl {
         std::deque<Bytes> pending;
         { std::lock_guard lock(mutex); pending.swap(outgoing); }
         if (status!=Status::Ready) return;
+        while (!ping_queue.empty() && now-ping_queue.front().queued>lease) ping_queue.pop_front();
+        if (!ping_queue.empty() && now-ping_queue.front().sent>=100ms) {
+            Send(host,ping_queue.front().wire);
+            ping_queue.front().sent=now;
+        }
         for (auto& shard:pending) {
             auto packet=Packet(Media,config.seat,me);
             packet.insert(packet.end(),shard.begin(),shard.end());
@@ -304,6 +453,16 @@ std::uint64_t Room::ReceivedFrames(int id) const {
     return i>=0 ? impl_->frames[i] : 0;
 }
 void Room::Poll(const Receive& receive) { impl_->Poll(receive); }
+std::vector<field_ping::Ping> Room::Pings() const { return impl_->Pings(Clock::now()); }
+bool Room::PlacePing(field_ping::Kind kind,float u,float v,float height) {
+    return impl_->IssuePing(PingAction::Place,kind,impl_->config.seat,0,u,v,height);
+}
+bool Room::ConfirmPing(int sender,std::uint32_t id) {
+    return impl_->IssuePing(PingAction::Confirm,field_ping::Kind::Mark,sender,id);
+}
+bool Room::WithdrawPing(std::uint32_t id) {
+    return impl_->IssuePing(PingAction::Withdraw,field_ping::Kind::Mark,impl_->config.seat,id);
+}
 void Room::PublishRecording(View shard) {
     if (!ValidShard(shard) || impl_->config.seat%100==9) return;
     std::lock_guard lock(impl_->mutex);

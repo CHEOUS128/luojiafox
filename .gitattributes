@@ -24,3 +24,4 @@ lower-machine/26赛季全向轮步兵/gimbal_project/application/remote_control.
 
 # Recorded video fixtures must retain their exact wire bytes.
 *.bin binary
+*.rbn binary

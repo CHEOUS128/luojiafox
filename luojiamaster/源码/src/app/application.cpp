@@ -9,6 +9,7 @@
 #include "app/trial_match.h"
 #include "app/match_values.h"
 #include "panel/display_seats.h"
+#include "panel/ping_ui.h"
 #include "panel/aux_video_panel.h"
 #include "panel/start_panel.h"
 #include <charconv>
@@ -58,7 +59,7 @@ struct TeammateConfig {
 [[nodiscard]] TeammateConfig LoadTeammateConfig() {
     TeammateConfig config;
     using namespace RoboGo::platform_util;
-    const auto path = ExecutableDirectory() / PathFromUtf8(kTeammateConfigFileName);
+    const auto path = ConfigDirectory() / PathFromUtf8(kTeammateConfigFileName);
     std::error_code error;
     if (!std::filesystem::exists(path, error)) return config;
 
@@ -915,6 +916,27 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         UlHudView hud;
         bool commander_active = false;
         CommanderDeskState commander_state;
+        luojiamaster::field_ping::Board solo_pings;
+        luojiamaster::PingUi ping_ui;
+        ping_ui.place = [&](luojiamaster::field_ping::Kind kind, float u, float v, float height) {
+            if (!ping_ui.connected) return false;
+            const bool ok = room ? room->PlacePing(kind,u,v,height) : solo_pings.Place(ping_ui.seat,kind,u,v,height);
+            if (ok) SPDLOG_INFO("本地地图落点 seat={} kind={} uv=({:.3f},{:.3f})",ping_ui.seat,static_cast<int>(kind),u,v);
+            return ok;
+        };
+        ping_ui.confirm = [&](int sender, std::uint32_t id) {
+            if (!ping_ui.connected) return false;
+            const bool ok = room ? room->ConfirmPing(sender,id) : solo_pings.Confirm(ping_ui.seat,sender,id);
+            if (ok) SPDLOG_INFO("本地地图确认 seat={} sender={} id={}",ping_ui.seat,sender,id);
+            return ok;
+        };
+        ping_ui.withdraw = [&](std::uint32_t id) {
+            if (!ping_ui.connected) return false;
+            const bool ok = room ? room->WithdrawPing(id) : solo_pings.Withdraw(ping_ui.seat,id);
+            if (ok) SPDLOG_INFO("本地地图撤回 seat={} id={}",ping_ui.seat,id);
+            return ok;
+        };
+        auto ping_generation = state.round_generation;
         luojiamaster::DisplaySeats displays{platform_backend};
         AuxVideoPanel aux_video;
         const char *measure_setting = options.local_trial ? std::getenv("RM26_SEAT_MEASURE") : nullptr;
@@ -1068,6 +1090,20 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             UpdateState(state);
             const bool alliance_signed_in = alliance && conn == Connection::Connected && login_id > 0;
             const bool cup_seat = !alliance && !commander_active && IsCupMapSeat(connected_identity);
+            const int ping_seat = options.local_trial && options.competition != Competition::Uc2026 ?
+                (commander_active ? 100*commander_state.team+9 : connected_identity) : 0;
+            const bool ping_connected = ping_seat > 0 && room_clock_live;
+            if (ping_ui.seat != ping_seat || ping_generation != state.round_generation ||
+                ping_ui.connected != ping_connected) {
+                solo_pings.Clear();
+                ping_ui.Cancel();
+                ping_generation = state.round_generation;
+            }
+            ping_ui.seat = ping_seat;
+            ping_ui.connected = ping_connected;
+            ping_ui.active = !ping_connected ? std::vector<luojiamaster::field_ping::Ping>{} :
+                room ? room->Pings() : solo_pings.Active();
+            auto* local_pings = ping_seat > 0 ? &ping_ui : nullptr;
             const bool identity_changed = hud.SelectIdentity(alliance_signed_in || cup_seat ? connected_identity : 0);
             const bool heavy_display = options.competition == Competition::Uc2027 &&
                                        (connected_identity == 1 || connected_identity == 101);
@@ -1101,7 +1137,10 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             const bool menu_open = alliance ? hud.menu_open : !is_in_game_mode();
             const auto &peer_channels = background_services.Peers();
             const auto &io = ImGui::GetIO();
-            const bool escape_pressed = ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+            const bool escape_key = ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+            const bool cancel_ping = local_pings && local_pings->armed.has_value() && escape_key;
+            if (cancel_ping) local_pings->Cancel();
+            const bool escape_pressed = escape_key && !cancel_ping;
             const bool map_was_open = hud.map_open;
             if (cup_benchmark && cup_replay) {
                 hud.map_open = cup_benchmark->Map();
@@ -1113,6 +1152,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 menu_open || is_marker_mode());
             if (map_was_open != hud.map_open)
                 SPDLOG_INFO("操作手二维大图 {} seat={}", hud.map_open ? "打开" : "关闭", hud.identity);
+            if (map_was_open && !hud.map_open && local_pings) local_pings->Cancel();
             const bool peer_keys = !commander_active && !map_owns_input && !peer_channels.empty() && !menu_open && !io.WantTextInput;
             if (peer_keys && ImGui::IsKeyPressed(ImGuiKey_K, false) && !teammate_overview)
                 teammates_collapsed = !teammates_collapsed;
@@ -1134,7 +1174,8 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             } else if (!commander_active && !alliance) {
                 const bool desk_input = platform_backend.AuxOwnsFocus() ||
                     (heavy_display && platform_backend.GetAuxDisplayStatus().open && !platform_backend.IsMainWindowFocused());
-                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input || desk_input, any_match_controls_held());
+                const bool marking = local_pings && (local_pings->armed.has_value() || cancel_ping);
+                peer_input_step = peer_input.Advance(teammate_overview || map_owns_input || desk_input || marking, any_match_controls_held());
                 if (!options.local_trial) {
                     if (peer_input_step.release_cursor) platform_backend.SetGameInputCapture(false);
                     if (peer_input_step.restore_cursor)
@@ -1328,7 +1369,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 const auto replay_now = benchmark ? benchmark->ReplayTime(now) : now;
                 commander_actions = ShowCommanderDesk(commander_state, teammate_view, state.game_status ? &*state.game_status : nullptr,
                                                        mini_map_texture.texture_ref.GetTexID(), replay_now,
-                                                        benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays, &state);
+                                                        benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays, &state, local_pings);
                 if (previously_paused != commander_state.replay.Blue3Paused())
                     SPDLOG_INFO("指挥席本地样例 蓝3位置={}", commander_state.replay.Blue3Paused() ? "暂停" : "恢复");
                 for (std::size_t slot = 0; slot < peer_channels.size(); ++slot) {
@@ -1360,7 +1401,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     mini_map_texture.texture_ref,
                     mini_map_texture.size,
                     teammate_view, options.local_trial, hud.menu_open, map_owns_input,
-                    cup_replay ? &*cup_replay : nullptr, heavy_display ? &displays : nullptr);
+                    cup_replay ? &*cup_replay : nullptr, heavy_display ? &displays : nullptr, local_pings);
                 if (options.local_trial && cup_replay && ui_actions.toggle_replay_feed >= 0 &&
                     ui_actions.toggle_replay_feed < teammate_view.count) {
                     const auto slot = static_cast<size_t>(ui_actions.toggle_replay_feed);
@@ -1390,6 +1431,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 }
             }
             if (ui_actions.return_to_events) session_result = kReturnToLauncher;
+            if (local_pings) luojiamaster::ping_ui::Notice(*local_pings);
             if (options.local_trial && (ui_actions.toggle_match_signal || commander_actions.toggle_match_signal))
                 background_services.ToggleLocalMatchSignal(state);
             if (ui_actions.close_menu) hud.menu_open = false;
@@ -1428,7 +1470,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 const bool blue = commander_active ? commander_state.team == 1 : connected_identity == 101;
                 desk_draw = aux_video.Build(platform_backend.AuxDisplaySize(), commander_active, blue,
                     mini_map_texture, cup_replay ? &*cup_replay : nullptr, state, options.local_trial, teammate_view,
-                    platform_backend.TakeAuxClick(), displays.Identifying());
+                    platform_backend.TakeAuxClick(), displays.Identifying(), local_pings);
                 platform_backend.SetAuxDrawData(desk_draw, measure_seats ? measure_frame + 1 : 0);
                 displays.DrawMainLabel();
             } else {

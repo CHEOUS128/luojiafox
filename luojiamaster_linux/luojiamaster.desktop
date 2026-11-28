@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=luojiamaster
+Comment=珞珈狐自定义终端
+Exec=/opt/luojiamaster/luojiamaster
+Icon=luojiamaster
+Terminal=false
+Categories=Game;

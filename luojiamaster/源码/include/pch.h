@@ -77,7 +77,7 @@ extern "C" {
 #include <dxgi1_5.h>
 #else
 // glfw
-#define GLFW_INCLUDE_VULKAN
+#define GL_GLEXT_PROTOTYPES
 #include <GLFW/glfw3.h>
 #endif
 // imgui
@@ -87,7 +87,7 @@ extern "C" {
 #include "imgui_impl_win32.h"
 #else
 #include "imgui_impl_glfw.h"
-#include "imgui_impl_vulkan.h"
+#include "imgui_impl_opengl3.h"
 #endif
 #include "imgui_internal.h"
 #include "imgui_stdlib.h"

@@ -4,6 +4,8 @@
 #include "main_window.h"
 #include "net/teammate_link.h"
 #include "panel/cup_map_replay.h"
+#include "panel/ping_ui.h"
+#include "panel/mini_map.h"
 #include "panel/start_panel.h"
 #include "panel/header_panel.h"
 #include <cstdio>
@@ -23,6 +25,21 @@ void require(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
 }
 bool equal_pixels(float a, float b) { return std::abs(a-b) < .01f; }
+void check_ping_figures() {
+    using namespace luojiamaster::ping_ui;
+    for (bool cup : {false,true}) for (bool blue : {false,true}) {
+        for (const ImVec2 sample : {ImVec2{.07f,.83f},ImVec2{.5f,.5f},ImVec2{.94f,.16f}}) {
+            auto uv=ToFigure(sample.x,sample.y,cup,blue);
+            auto expected=cup ? CupMapReplay::FigureUV(sample.x,sample.y,true,blue)
+                              : (blue ? ImVec2{1.f-sample.x,1.f-sample.y} : sample);
+            require(std::abs(uv.x-expected.x)<1e-5f && std::abs(uv.y-expected.y)<1e-5f,"wrong map orientation for a team ping");
+            const auto restored=FromFigure(uv.x,uv.y,cup,blue);
+            require(std::abs(sample.x-restored.x)<1e-5f && std::abs(sample.y-restored.y)<1e-5f,"picked and painted team ping disagree");
+        }
+    }
+    const auto border=FromFigure(0,0,true,false);
+    require(border.x<0.f && border.y<0.f,"printed margin is outside playable field");
+}
 ImTextureRef texture(Image image) { return ImTextureRef(first_texture + image); }
 
 // Read the geometry that ImGui would submit for our input textures. Labels and
@@ -88,6 +105,41 @@ Pictures render(Competition event, int seat, Source source, View view, const Rob
         ImGui::Render();
     }
     return pictures();
+}
+
+void check_operator_ping_input() {
+    luojiamaster::PingUi ui;
+    ui.connected=true;
+    ui.seat=103;
+    int sent=0;
+    ImVec2 received{};
+    ui.place=[&](luojiamaster::field_ping::Kind kind,float u,float v,float h) {
+        require(kind==luojiamaster::field_ping::Kind::Mark && h==0.f,"incorrect operator ping");
+        ++sent; received={u,v}; return true;
+    };
+    auto& io=ImGui::GetIO();
+    auto frame=[&] {
+        ImGui::NewFrame();
+        ShowAllianceExpandedMap(texture(Field),field_size(Competition::Ul2027),true,true,&ui);
+        ImGui::Render();
+    };
+    for (int i=0;i<3;++i) frame();
+    const auto initial=pictures()[Field].at(0);
+    const ImVec2 point{initial[0]+.26f*(initial[2]-initial[0]),initial[1]+.75f*(initial[3]-initial[1])};
+    auto move=[&](ImVec2 p) {io.AddMousePosEvent(p.x,p.y); frame();};
+    auto press=[&](bool down) {io.AddMouseButtonEvent(0,down); frame();};
+    move(point); press(true); press(false);
+    require(sent==0,"map click sent without selecting mark");
+    ui.armed=luojiamaster::field_ping::Kind::Mark;
+    frame();
+    const auto field=pictures()[Field].at(0);
+    press(true); move({point.x+40,point.y+15}); move(point); press(false);
+    require(sent==0 && ui.armed,"drag must not issue a ping, even back at the origin");
+    press(true); press(false); press(true); press(false);
+    require(sent==1 && !ui.armed,"one field click must consume precisely one mark");
+    require(std::abs(received.x-(1.f-(point.x-field[0])/(field[2]-field[0])))<.002f &&
+            std::abs(received.y-(1.f-(point.y-field[1])/(field[3]-field[1])))<.002f,
+            "blue seat picked wrong map location");
 }
 
 void expect_counts(const Pictures& p, Competition event, View v) {
@@ -392,8 +444,9 @@ void check_league_menu(int seat, bool local) {
     const auto button = chassis_button_id();
     auto activate = [&] { ImGui::ActivateItemByID(button); return render(); };
     const auto request = activate();
-    require(publications == (heavy ? 0 : 1), "wrong preparation controls for league seat");
-    if (!heavy) {
+    const int expected = local && !heavy ? 1 : 0;
+    require(publications == expected, "league preparation controls: local seat vs read-only viewer");
+    if (expected) {
         expect_text(request, "等待状态同步");
         state.chassis_return = ReturnedPreference{2, Clock::now() - std::chrono::seconds(1)};
         expect_text(render(), "等待状态同步");
@@ -413,7 +466,7 @@ void check_league_menu(int seat, bool local) {
         phase(stage, paused, fresh);
         expect_text(activate(), title + "  /  " + name);
     }
-    require(publications == (heavy ? 0 : 1), "locked league menu published a command");
+    require(publications == expected, "locked league menu published a command");
 }
 } // namespace
 
@@ -441,6 +494,9 @@ int main() {
             }
         }
         std::printf("PASS %d official/local HUD comparisons, video loss, K/L, M and map orientation\n",scenario_count);
+        check_ping_figures();
+        check_operator_ping_input();
+        std::puts("PASS team ping coordinate round trips on both fields and teams, blue operator click, drag, one-shot and disarmed map");
         check_scoreboard_continuity();
         io.DisplaySize = {1920, 1080};
         check_score_cues();

@@ -153,6 +153,7 @@ struct MainWindowActions {
     bool toggle_match_signal = false;         // Local scoreboard reception only
 };
 
+namespace luojiamaster { struct PingUi; }
 struct CupMapReplay;
 MainWindowActions ShowMainWindow(const State &state,
                                  RoboGo::io::MqttClient &mqtt_client,
@@ -170,7 +171,8 @@ MainWindowActions ShowMainWindow(const State &state,
                                  const ImVec2 &mini_map_texture_size,
                                  const TeammateViewState &teammate_view, bool local_trial, bool alliance_menu_open,
                                  bool map_open = false, CupMapReplay* cup_map = nullptr,
-                                 luojiamaster::DisplaySeats *displays = nullptr);
+                                 luojiamaster::DisplaySeats *displays = nullptr,
+                                 luojiamaster::PingUi* pings = nullptr);
 
 void UpdateState(State &state);
 

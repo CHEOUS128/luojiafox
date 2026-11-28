@@ -1453,12 +1453,12 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
     const bool role_menu = connected && state.competition != Competition::Uc2026;
     if (role_menu) {
         ImGui::Text("%s  /  岗位菜单  /  %s", RoboGo::app::CompetitionName(state.competition),
-                    local_trial ? "本地测试" : "正式登录");
+                    local_trial ? "本地测试" : "正式登录 · 只读");
     } else if (over_ul_desk) {
         ImGui::TextUnformatted("比赛菜单");
     } else {
         ImGui::Text("%s  /  %s", RoboGo::app::CompetitionName(state.competition),
-                    local_trial ? "本地测试" : "正式登录");
+                    local_trial ? "本地测试" : "正式登录 · 只读");
         if (waiting_for_video && client.get_connection_state() != RoboGo::io::MqttClient::ConnectionState::Connected) {
             ImGui::SameLine();
             ImGui::TextDisabled("等待图传");
@@ -1472,14 +1472,18 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
             action = MenuAction::ToggleMatchSignal;
         if (role_menu && displays) displays->Controls();
         if (role_menu) DrawConnectionDetails(state);
+        ImGui::BeginDisabled(!local_trial);
         if (role_menu) ShowRoleMenu2027(state, client, local_trial);
+        ImGui::EndDisabled();
         if (ShowTeamRobotSelection(client, local_trial, state.competition, over_ul_desk || role_menu)) action = MenuAction::ReturnToEvents;
         if (!role_menu && connected) {
+            ImGui::BeginDisabled(!local_trial);
             const StartPanelVisibility visibility = GetStartPanelVisibility(state);
             ShowAmmoAssemblyDeployRow(state, client, visibility);
             ShowRecoverReviveRow(state, client, visibility);
             ShowMarkerPerformanceRow(state, client, visibility);
             ShowDartAndAirSupportRow(state, client, visibility.show_dart_panel, visibility.show_air_support_panel);
+            ImGui::EndDisabled();
         }
         ShowMouseSensitivityRow();
     }

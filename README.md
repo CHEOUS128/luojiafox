@@ -1,10 +1,16 @@
 # luojiafox · 珞珈狐战队机器人软件
 
-仓库有四个子系统。当前开发核心是 Windows 自定义客户端 **luojiamaster**。已有实车记录来自 2026 全向轮步兵；2027 联盟赛和超级对抗赛的界面可在 Windows 上本地测试。
+自定义客户端由 luojiafox 珞珈狐战队维护，Windows 和 Ubuntu 22.04 使用同一份比赛界面、规则和录像。游戏及车端程序各自独立。
 
 ## 第一次打开
 
-解压后双击 [luojiamaster.exe](luojiamaster/程序/luojiamaster.exe)，选 **2027 高校联盟赛 → 本地测试 → 步兵 3 号**。点开始后按 **F11** 全屏，按 **M** 看全场，按 **Esc** 回到刚才的画面。
+| 队员的电脑 | 取哪个目录 | 怎么打开 |
+| --- | --- | --- |
+| Windows 10/11 x64 | [luojiamaster_windows](luojiamaster_windows/README.md) | 双击里面的 `luojiamaster.exe` |
+| Ubuntu 22.04 桌面 | [luojiamaster_linux](luojiamaster_linux/README.md) | 进入目录执行 `bash ./install.sh`，然后在应用菜单打开 luojiamaster |
+| 开发和维护 | [luojiamaster](luojiamaster/README.md) | 功能结构、源码、版本和共同验收结果 |
+
+第一次选 **2027 高校联盟赛 → 本地测试 → 实车实录 → 红方步兵 3**，点开始后按 **F11 → M → Esc** 试全屏、开图和收图。同步桌面版的正式入口用于接收画面和赛况。下文的旧车记录对应原 Windows 程序。
 
 两个超级对抗赛入口也能按 M 看当年的场馆。本地测试里，两位队友的录像跟着样例车号移动；2027 指挥席另有三路录像和可旋转的三维场馆。正式入口的操作手大图可看底图和收到的队友视频，车辆坐标待正式端联调。
 
@@ -18,7 +24,7 @@
 
 | 目录 | 用途 | 队员入口 |
 | --- | --- | --- |
-| `luojiamaster/` | Windows 比赛客户端、单机测试、队友画面和指挥席。支持接口匹配的不同车辆。 | [客户端使用说明](luojiamaster/README.md) · [部署教程](luojiamaster/部署教程/README.md) |
+| `luojiamaster/` | 双系统共用比赛界面、单机测试、队友画面和指挥席。支持接口匹配的不同车辆。 | [客户端使用说明](luojiamaster/README.md) · [部署教程](luojiamaster/部署教程/README.md) |
 | `compression-war/` | Windows 压片仿真，在同一带宽条件下比较画质、延迟和帧率；保留双包基线、B 档和离线重放。 | [从实车样片开始仿真](compression-war/README.md) |
 | `autoaim/` | 2026 全向轮步兵的 Jetson 参考实现。本车现役记录对应 `my_lf_INF_20261025`，另有早期版本。 | [自瞄与 Jetson 维护记录](autoaim/README.md) |
 | `lower-machine/` | 2026 全向轮步兵的 Keil 云台与底盘参考工程，保存云台视频 DMA 转发的实车经验。 | [电控工程与实车记录](lower-machine/README.md) |
@@ -29,7 +35,7 @@
 
 - **实车上不要按 Ctrl。串口数据接线不接 12V、VCC、5V、3V3 电源脚。** 官方网口和队内网口的用途见[工具与现场接线](luojiamaster/工具/README.md)。
 - 车端改动先核对当前环境。车上文件由队员通过 ToDesk 手动传输，交接要写清文件、目的地和版本核对办法。Jetson 沿用参考车的两个指定编译目标，禁止全量 `make`。固件烧录由电控操作，先经 CH 确认。
-- 客户端编译前核对 `C:\rm26build` 指向 `luojiamaster/源码`，构建后同步 `luojiamaster/程序/luojiamaster.exe` 并核对 MD5。压片仿真使用指向仓库根的 `C:\rm26cw`。
+- 客户端编译前核对 `C:\rm26build` 指向 `luojiamaster/源码`，构建后同步 `luojiamaster_windows/luojiamaster.exe` 并核对 MD5。压片仿真使用指向仓库根的 `C:\rm26cw`。
 - Markdown 用 UTF-8 无 BOM 和 LF，PowerShell 用 UTF-8 BOM 和 CRLF。批处理保留原有 GBK 或纯 ASCII 和 CRLF。Windows 中文路径的文件访问沿用各项目的 `platform_util`。
 - 操作说明进所属子系统的 README。客户端的排错经验合并进同一页，旧版逐次记录通过 Git 历史查。开发依赖、原始录像、场馆模型和个人电脑配置按各子系统说明保管。GitHub 提交与推送由 CH 操作。
 

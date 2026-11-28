@@ -1,4 +1,5 @@
 #include "panel/cup_map_panel.h"
+#include "panel/ping_ui.h"
 #include "panel/replay_video_cards.h"
 #include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
@@ -125,7 +126,7 @@ void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup
 }
 
 MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, ImVec2 size, bool cup_2027, bool blue,
-                                     CupMapReplay* replay, const TeammateViewState* recordings) {
+                                     CupMapReplay* replay, const TeammateViewState* recordings,luojiamaster::PingUi* pings) {
     MainWindowActions actions{};
     const auto* vp = ImGui::GetMainViewport();
     const float base = ImGui::GetFontSize();
@@ -163,10 +164,12 @@ MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, I
         if (ImGui::GetItemRectMax().x+pad < ImGui::GetWindowPos().x+hint_x)
             ImGui::SameLine(hint_x);
         ImGui::TextDisabled("%s",hint);
+        if (pings) luojiamaster::ping_ui::Toolbar(*pings,false);
         ImGui::Separator();
         const auto lo = ImGui::GetCursorScreenPos();
         const auto area = ImGui::GetContentRegionAvail();
         Canvas canvas{};
+        std::optional<ImRect> ping_field;
         canvas.lo = lo;
         canvas.hi = {lo.x+std::max(1.f,area.x),lo.y+std::max(1.f,area.y)};
         if (texture.GetTexID()!=ImTextureID_Invalid && size.x>0.f && size.y>0.f) {
@@ -179,15 +182,22 @@ MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, I
                 DrawReplayPieces(*replay,{box.a,box.b},cup_2027,now,&canvas,ImGui::GetWindowDrawList());
             if (cup_2027) luojiamaster::cup_sites::Map(ImGui::GetWindowDrawList(),{box.a,box.b},blue,
                 RoboGo::app::ReadCupZones(state),true,ImGui::GetFontSize()*.88f,&canvas);
+            if (pings) {
+                ping_field.emplace(box.a,box.b);
+                luojiamaster::ping_ui::DrawMap(ImGui::GetWindowDrawList(),*ping_field,true,blue,*pings,false);
+            }
         } else ImGui::TextDisabled("场馆图未就绪");
+        bool over_video=false;
         if (operator_view) {
             const auto& io = ImGui::GetIO();
             const int hit = ImGui::IsWindowHovered() ? replay->cards.Hit(io.MousePos,replay->focused,2) : -1;
             int clicked = -1;
             DrawRecordingCards(replay->cards,replay->focused,replay->zoom,slots,2,canvas,true,true,hit,
                                clicked,actions.map_drawn_mask);
+            over_video=hit>=0 || clicked>=0 || replay->cards.Hit(io.MousePos,replay->focused,2)>=0;
             if (clicked>=0) replay->focused = replay->focused==clicked ? -1 : clicked;
         }
+        if (ping_field) luojiamaster::ping_ui::PickMap(*ping_field,true,blue,*pings,over_video);
     }
     ImGui::End();
     ImGui::PopStyleColor();

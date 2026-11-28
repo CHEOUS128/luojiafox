@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -48,7 +49,37 @@ inline std::filesystem::path ExecutableDirectory() {
     buffer.resize(size);
     return std::filesystem::path(buffer).parent_path();
 #else
-    return std::filesystem::current_path();
+    return std::filesystem::read_symlink("/proc/self/exe").parent_path();
+#endif
+}
+
+#ifndef _WIN32
+inline std::filesystem::path UserDirectory(const char* variable, const char* fallback) {
+    if (const char* value = std::getenv(variable); value && std::filesystem::path(value).is_absolute())
+        return std::filesystem::path(value) / "luojiamaster";
+    const char* home = std::getenv("HOME");
+    if (!home || !std::filesystem::path(home).is_absolute())
+        throw std::runtime_error("Missing absolute HOME or XDG directory");
+    return std::filesystem::path(home) / fallback / "luojiamaster";
+}
+#endif
+
+inline std::filesystem::path ConfigDirectory() {
+#ifdef _WIN32
+    return ExecutableDirectory();
+#else
+    return UserDirectory("XDG_CONFIG_HOME", ".config");
+#endif
+}
+
+inline std::filesystem::path DefaultLogDirectory() {
+#ifdef _WIN32
+    const wchar_t* root = _wgetenv(L"LOCALAPPDATA");
+    if (!root || !std::filesystem::path(root).is_absolute())
+        throw std::runtime_error("Cannot locate LOCALAPPDATA for logs");
+    return std::filesystem::path(root) / L"luojiamaster" / L"logs";
+#else
+    return UserDirectory("XDG_STATE_HOME", ".local/state") / "logs";
 #endif
 }
 

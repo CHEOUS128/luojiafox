@@ -440,7 +440,7 @@ int RunVideoStabilityTest(platform::PlatformBackend &backend, const std::vector<
         const auto options = ParseOptions(args);
         const Source source = LoadCapture(options.capture, options.replay_window_seconds);
         auto report_dir = options.report_dir.empty()
-            ? platform_util::ExecutableDirectory() / platform_util::PathFromUtf8("offline-video-test-" + std::to_string(std::time(nullptr)))
+            ? logging::log_directory() / platform_util::PathFromUtf8("offline-video-test-" + std::to_string(std::time(nullptr)))
             : platform_util::PathFromUtf8(options.report_dir);
         std::filesystem::create_directories(report_dir);
         auto samples = platform_util::OpenUtf8Output(platform_util::PathToUtf8(report_dir / "samples.csv"));

@@ -4,6 +4,7 @@
 #include "app/cup_zones.h"
 #include "panel/replay_video_cards.h"
 #include "panel/brand_mark.h"
+#include "panel/ping_ui.h"
 
 namespace {
 
@@ -82,7 +83,8 @@ void SignalMenu(CommanderDeskState &desk, const TeammateViewState &feeds,
 CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateViewState &feeds,
                                        const GameStatus *game,
                                        ImTextureID field_plan, RoboGo::app::CommanderMarkerReplay::Time frame_time,
-                                       double benchmark_seconds, luojiamaster::DisplaySeats *displays, const State* score) {
+                                       double benchmark_seconds, luojiamaster::DisplaySeats *displays, const State* score,
+                                       luojiamaster::PingUi* pings) {
     const bool desk_screen = displays && displays->platform.GetAuxDisplayStatus().open;
     CommanderDeskActions actions;
     const auto *viewport = ImGui::GetMainViewport();
@@ -138,6 +140,8 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
         ImGui::Separator();
         int clicked = -1;
         const bool interactive = benchmark_seconds < 0.;
+        if (pings && pings->armed && ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+            pings->Cancel();
         if (!desk_screen && !desk.floating_cards && desk.focused >= 0 && desk.focused < static_cast<int>(kSeats.size())) {
             ImGui::TextDisabled("单击画面回到总览 · 滚轮缩放");
             const ImVec2 area = ImGui::GetContentRegionAvail();
@@ -164,6 +168,8 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                     ImGui::SameLine();
                     ImGui::TextDisabled("·  单击小窗放大或收起");
                 }
+                if (pings && interactive)
+                    luojiamaster::ping_ui::Toolbar(*pings, true);
                 const ImVec2 available = ImGui::GetContentRegionAvail();
                 const float status_height = ImGui::GetTextLineHeightWithSpacing();
                 const ImVec2 size(std::max(1.f,available.x), std::max(1.f,available.y - status_height));
@@ -178,7 +184,8 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
                 if (landmark) cue = {landmark->u,landmark->v,landmark->label};
                 const auto zones = score ? RoboGo::app::ReadCupZones(*score,desk.team != 0,std::chrono::steady_clock::now()) : RoboGo::app::CupZones{};
                 actions.actual_mode = RoboGo::arena::Draw(size, desk.requested_mode, field_plan, benchmark_seconds,
-                    markers, desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse, landmark ? &cue : nullptr, &zones);
+                    markers, desk.floating_cards ? &canvas : nullptr, desk.team, block_mouse, landmark ? &cue : nullptr, &zones,
+                    interactive ? pings : nullptr);
                 if (actions.actual_mode != Mode::Unavailable) actions.map_marker_count = markers.size();
                 if (desk.floating_cards)
                     DrawFloatingCards(desk, feeds, canvas, actions, clicked, hit, interactive);

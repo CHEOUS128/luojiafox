@@ -1,4 +1,5 @@
 #include "mini_map.h"
+#include "panel/ping_ui.h"
 #include "panel/cup_map_panel.h"
 #include "hud_text.h"
 #include "panel/cup_zone_marks.h"
@@ -6,18 +7,24 @@
 #include "keyboard_mouse_state_manager.h"
 #include "net/teammate_link.h"
 
-void ShowAllianceVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue) {
+void ShowAllianceVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue,luojiamaster::PingUi* pings,bool interactive) {
+    const auto inputs = pings && interactive ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoInputs;
     if (ImGui::Begin("AllianceVenueMap", nullptr, ImGuiWindowFlags_NoDecoration |
-                     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
+                     ImGuiWindowFlags_NoMove | inputs | ImGuiWindowFlags_NoSavedSettings |
                      ImGuiWindowFlags_NoBackground)) {
         hud::Label(blue ? "联盟赛地图 · 蓝方  [M]" : "联盟赛地图 · 红方  [M]");
+        if (pings && interactive) luojiamaster::ping_ui::MiniButton(*pings);
         using namespace RoboGo::app::ul_drawing;
-        Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Terrain);
+        if (auto field=Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Terrain); pings && field) {
+            const ImRect box{field->a,field->b};
+            luojiamaster::ping_ui::DrawMap(ImGui::GetWindowDrawList(),box,false,blue,*pings,true);
+            if (interactive) luojiamaster::ping_ui::PickMap(box,false,blue,*pings);
+        }
     }
     ImGui::End();
 }
 
-void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial) {
+void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial,luojiamaster::PingUi* pings) {
     using namespace RoboGo::app::ul_drawing;
     const auto *viewport = ImGui::GetMainViewport();
     const float base = ImGui::GetFontSize();
@@ -30,7 +37,7 @@ void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {pad,pad});
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(.049f,.074f,.088f,1.f));
     if (ImGui::Begin("AllianceExpandedMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                     ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings)) {
+                     (pings ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoInputs) | ImGuiWindowFlags_NoSavedSettings)) {
         ImGui::Text("2027 高校联盟赛 · %s方", blue ? "蓝" : "红");
         if (local_trial) {
             ImGui::SameLine(0.f, pad);
@@ -40,8 +47,13 @@ void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue
         const float x = ImGui::GetWindowWidth() - pad - ImGui::CalcTextSize(hint).x;
         if (ImGui::GetItemRectMax().x + pad <= ImGui::GetWindowPos().x + x) ImGui::SameLine(x);
         ImGui::TextDisabled("%s", hint);
+        if (pings) luojiamaster::ping_ui::Toolbar(*pings,false);
         ImGui::Separator();
-        Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Named);
+        if (auto field=Map({texture, size}, ImGui::GetContentRegionAvail().y, blue, LeagueMapDetail::Named); pings && field) {
+            const ImRect box{field->a,field->b};
+            luojiamaster::ping_ui::DrawMap(ImGui::GetWindowDrawList(),box,false,blue,*pings,false);
+            luojiamaster::ping_ui::PickMap(box,false,blue,*pings);
+        }
     }
     ImGui::End();
     ImGui::PopStyleColor();
@@ -50,11 +62,13 @@ void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue
 }
 
 void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &size, bool blue, bool team_known, CupMapReplay* local_replay,
-                     const TeammateViewState* peers, float cards_height, unsigned* drawn) {
+                     const TeammateViewState* peers, float cards_height, unsigned* drawn,luojiamaster::PingUi* pings,bool interactive) {
+    const auto inputs = pings && interactive ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoInputs;
     if (ImGui::Begin("CupVenueMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                     ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground)) {
+                     inputs | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground)) {
         const char *label = !team_known ? "超级对抗赛地图" : blue ? "场馆 · 蓝方  [M]" : "场馆 · 红方  [M]";
         hud::Label(label);
+        if (pings && interactive) luojiamaster::ping_ui::MiniButton(*pings);
         if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled(local_replay->Full() && !state.room_replay ? "场馆仿真" : "位置：本地样例"); }
         if (peers && cards_height > 0.f && local_replay) {
             const auto ids = CupMapReplay::PeerSeats(local_replay->seat);
@@ -85,6 +99,10 @@ void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &siz
             if (local_replay && local_replay->Local()) DrawCupReplayMini(*local_replay,{box.a,box.b},true);
             luojiamaster::cup_sites::Map(ImGui::GetWindowDrawList(),{box.a,box.b},blue,
                 RoboGo::app::ReadCupZones(state),false,std::clamp((box.b.x-box.a.x)*.045f,11.f,17.f));
+            if (pings) {
+                luojiamaster::ping_ui::DrawMap(ImGui::GetWindowDrawList(),{box.a,box.b},true,blue,*pings,true);
+                if (interactive) luojiamaster::ping_ui::PickMap({box.a,box.b},true,blue,*pings);
+            }
         }
     }
     ImGui::End();

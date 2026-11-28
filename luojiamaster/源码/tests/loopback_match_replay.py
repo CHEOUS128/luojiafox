@@ -89,7 +89,7 @@ def load_session(args, role):
     directory = args.scene_dir
     if directory is None:
         name = "2027高校联盟赛" if args.competition == "ul2027" else "2027超级对抗赛"
-        directory = HERE.parents[1] / "程序" / "测试素材" / "场馆仿真" / name / "完整赛程"
+        directory = HERE.parents[2] / "luojiamaster_windows" / "测试素材" / "场馆仿真" / name / "完整赛程"
     expected = {int(k): int(v, 16) for k, v in
                 (row.split() for row in (directory / "manifest.txt").read_text(encoding="ascii").splitlines())}
     data = (directory / f"{role}.rbn").read_bytes()

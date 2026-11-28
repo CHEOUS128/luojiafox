@@ -9,8 +9,6 @@ namespace RoboGo::app {
 
 using TrialMessageSink = std::function<void(const std::string &, const std::string &)>;
 
-inline constexpr int kTrialRoundSeconds = 39;
-
 inline int DefaultUlChassis(int id) { return id == 103 ? 1 : 2; }
 
 // Local referee records the chosen infantry chassis during the countdown.
@@ -86,9 +84,6 @@ inline GameStatus TrialClock(Competition competition, int elapsed_seconds) {
 
 // Each interactive UC round has time to open the menu before the 39-second
 // match excerpt. The operator and commander share this clock.
-inline constexpr int kCupTrialPreparationSeconds = 25;
-inline constexpr int kCupTrialPeriod = kCupTrialPreparationSeconds + kTrialRoundSeconds;
-
 inline int CupTrialExcerptSecond(int second) {
     return second / kCupTrialPeriod * kTrialRoundSeconds +
            std::max(0, second % kCupTrialPeriod - kCupTrialPreparationSeconds);

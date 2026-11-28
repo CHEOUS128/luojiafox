@@ -47,4 +47,5 @@ struct State;
 CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateViewState &feeds,
                                        const GameStatus *game,
                                        ImTextureID field_plan, RoboGo::app::CommanderMarkerReplay::Time frame_time,
-                                       double benchmark_seconds = -1, luojiamaster::DisplaySeats *displays = nullptr, const State* score = nullptr);
+                                       double benchmark_seconds = -1, luojiamaster::DisplaySeats *displays = nullptr, const State* score = nullptr,
+                                       luojiamaster::PingUi* pings = nullptr);

@@ -217,7 +217,7 @@ std::optional<SessionChoice> RunCompetitionLauncher(platform::PlatformBackend &b
             if (Button("返回")) { pick_trial_source = false; scene_error.clear(); }
         } else {
             if (Button("正式登录", true, width)) choice = SessionChoice{*competition, false};
-            ImGui::TextDisabled("连接官方选手端");
+            ImGui::TextDisabled("接收比赛画面和赛况（只读）");
             Gap(9);
             if (Button("本地测试", false, width)) {
                 if (*competition != Competition::Uc2026) {

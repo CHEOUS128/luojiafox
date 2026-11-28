@@ -1,6 +1,7 @@
 #pragma once
 
 #include "panel/cup_map_panel.h"
+#include "panel/ping_ui.h"
 #include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
 #include "net/teammate_link.h"
@@ -22,7 +23,7 @@ public:
     ImDrawData* Build(ImVec2 size, bool commander, bool blue, const TextureView& map,
                       CupMapReplay* replay, const State& state, bool local_trial,
                       const TeammateViewState& teammates, std::optional<ImVec2> click = {},
-                      bool identify = false) {
+                      bool identify = false,const luojiamaster::PingUi* pings = nullptr) {
         if (size.x < 1.f || size.y < 1.f) return nullptr;
         if (commander != commander_ || blue != blue_ || round_ != state.round_generation) Reset();
         commander_ = commander;
@@ -61,7 +62,7 @@ public:
             }
             if (focused_ < 0) {
                 if (commander) DrawStatus(info,state,font,pad,click);
-                else DrawHeavy(info,map,replay,state,blue,font,pad,click);
+                else DrawHeavy(info,map,replay,state,blue,font,pad,click,pings);
             }
             ImGui::PushFont(nullptr,ImGui::GetStyle().FontSizeBase*font / ImGui::GetFontSize());
             constexpr std::array<int,3> seats{1,3,4};
@@ -120,7 +121,7 @@ private:
     }
 
     void DrawHeavy(const ImRect& info,const TextureView& map,CupMapReplay* replay,
-                   const State& state,bool blue,float font,float gap,std::optional<ImVec2> click) {
+                   const State& state,bool blue,float font,float gap,std::optional<ImVec2> click,const luojiamaster::PingUi* pings) {
         const char* legend = replay && replay->Local() ?
             (replay->Full() ? "位置 · 场馆仿真" : "位置 · 本地样例") : "正式位置待接入";
         Text(info.Min,blue ? "全场地图 · 蓝方" : "全场地图 · 红方",font);
@@ -135,6 +136,7 @@ private:
                 list_->AddImage(map.texture_ref,box.a,box.b,uv0,uv1);
                 if (replay && replay->Local()) DrawCupReplayMini(*replay,{box.a,box.b},true,list_.get(),font);
                 luojiamaster::cup_sites::Map(list_.get(),{box.a,box.b},blue,ReadCupZones(state),true,font*.86f);
+                if (pings) luojiamaster::ping_ui::DrawMap(list_.get(),{box.a,box.b},true,blue,*pings,false);
             } else Text(map_area.Min,"等待场馆地图",font,kMuted);
         }
         DrawLogs({{info.Min.x,map_area.Max.y+gap},info.Max},state,font,gap,click);

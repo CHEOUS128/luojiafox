@@ -7,4 +7,5 @@ void DrawCupReplayMini(CupMapReplay& local_replay, const ImRect& field, bool cup
                        ImDrawList* draw = nullptr, float panel_font = 0.f);
 
 MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, ImVec2 texture_size, bool cup_2027, bool blue,
-                                     CupMapReplay* local_replay, const TeammateViewState* recordings);
+                                     CupMapReplay* local_replay, const TeammateViewState* recordings,
+                                     luojiamaster::PingUi* pings=nullptr);
