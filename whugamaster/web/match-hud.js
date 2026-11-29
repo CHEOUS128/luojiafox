@@ -209,10 +209,10 @@
     peers(args);
     const heatReady=!offline && Number.isFinite(p.heat) && p.heatLimit>0;
     const heatLabel=p.heatProfile?heatName(p.heatProfile)+'　热量':'枪口热量';
-    text('heat-caption',heatLabel+'　'+(offline?'等待':heatReady?Math.ceil(p.heat)+' / '+p.heatLimit+'　每秒冷却 '+p.cooling:'试玩不限热量'));
+    text('heat-caption',heatLabel+'　'+(offline?'等待':heatReady?Math.ceil(p.heat)+' / '+p.heatLimit+'　每秒冷却 '+p.cooling+(p.fireWaitReason==='heat'?' · 冷却等待':''):'等待热量数据'));
     el('heat-fill').parentElement.hidden=!p.heatLimit;
     const ratio=heatReady?p.heat/p.heatLimit:0;
-    el('heat-fill').style.width=Math.min(100,ratio*100)+'%';el('heat-fill').style.background=p.heatLocked?'#ff635d':ratio>.8?'#ffce6b':'#85dace';
+    el('heat-fill').style.width=Math.min(100,ratio*100)+'%';el('heat-fill').style.background=p.heatLocked?'#ff635d':window.WhugaReticleHud.heatColor(ratio);
     el('view-loss').hidden=!p.heatLocked || s.phase!=='playing';
     text('ammo','允许发弹量　'+(!season?'试玩不限弹量':offline?'等待':p.ammo));
     text('menu-title',(s.mode==='league'?'高校联盟赛':s.mode==='outpost'?'超级对抗赛 · 阵地争夺':'双人试玩')+'　/　岗位菜单');

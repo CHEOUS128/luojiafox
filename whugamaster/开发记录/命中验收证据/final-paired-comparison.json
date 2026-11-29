@@ -1,0 +1,94 @@
+{
+  "schema": "whuga-paired-hit-comparison-v1",
+  "shots": 1000,
+  "beforeHits": 309,
+  "afterHits": 408,
+  "beforeRate": 0.309,
+  "afterRate": 0.408,
+  "difference": 0.099,
+  "bootstrap95": [
+    0.057,
+    0.144
+  ],
+  "bootstrapUnit": "entire seed/run, not independently resampled adjacent shots",
+  "bootstrapReplicates": 20000,
+  "paired": {
+    "bothHit": 297,
+    "beforeOnlyHit": 12,
+    "afterOnlyHit": 111,
+    "bothMiss": 580
+  },
+  "runs": [
+    {
+      "seed": 4001,
+      "shots": 100,
+      "beforeHits": 30,
+      "afterHits": 50,
+      "difference": 0.2
+    },
+    {
+      "seed": 4002,
+      "shots": 100,
+      "beforeHits": 46,
+      "afterHits": 53,
+      "difference": 0.07
+    },
+    {
+      "seed": 4003,
+      "shots": 100,
+      "beforeHits": 12,
+      "afterHits": 15,
+      "difference": 0.03
+    },
+    {
+      "seed": 4004,
+      "shots": 100,
+      "beforeHits": 47,
+      "afterHits": 53,
+      "difference": 0.06000000000000005
+    },
+    {
+      "seed": 4005,
+      "shots": 100,
+      "beforeHits": 12,
+      "afterHits": 15,
+      "difference": 0.03
+    },
+    {
+      "seed": 4006,
+      "shots": 100,
+      "beforeHits": 31,
+      "afterHits": 52,
+      "difference": 0.21000000000000002
+    },
+    {
+      "seed": 4007,
+      "shots": 100,
+      "beforeHits": 36,
+      "afterHits": 53,
+      "difference": 0.17000000000000004
+    },
+    {
+      "seed": 4008,
+      "shots": 100,
+      "beforeHits": 39,
+      "afterHits": 53,
+      "difference": 0.14
+    },
+    {
+      "seed": 4009,
+      "shots": 100,
+      "beforeHits": 47,
+      "afterHits": 53,
+      "difference": 0.06000000000000005
+    },
+    {
+      "seed": 4010,
+      "shots": 100,
+      "beforeHits": 9,
+      "afterHits": 11,
+      "difference": 0.020000000000000004
+    }
+  ],
+  "interpretation": "same true shot times, target seeds and physics; combined core/adapter comparison only, not an official UA full-system acceptance"
+}

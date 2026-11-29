@@ -110,17 +110,23 @@
       // applying a large accumulated rotation. Acceleration also bounds reversal.
       let remaining=Math.min(dt,.1);
       while(remaining>1e-9) {
-        const delta=Math.min(remaining,1/120);remaining-=delta;
+        const delta=Math.min(remaining,1/120);
+        const midpoint=now-(remaining-delta/2)*1000;
+        remaining-=delta;
         for(const axis of ['yaw','pitch']) {
           const rate=this._coast?0:this._target.rate[axis];
-          const extrapolation=this._coast?0:Math.min(.12,Math.max(0,now-this._target.receivedAt)/1000);
+          // Compare the moving reference and the camera at the same substep
+          // midpoint. Reusing the frame's final time in every substep made a
+          // constant-speed reference pull the camera ahead of its actual time.
+          const extrapolation=this._coast?0:Math.min(.12,Math.max(0,midpoint-this._target.receivedAt)/1000);
           const goal=this._target[axis]+rate*extrapolation;
-          const error=axis==='yaw'?wrap(goal-view.yaw):goal-view.pitch;
+          const before=this._velocity[axis];
+          const cameraMidpoint=view[axis]+before*delta/2;
+          const error=axis==='yaw'?wrap(goal-cameraMidpoint):goal-cameraMidpoint;
           const acceleration=this.options.maxAcceleration;
           const stoppingSpeed=Math.sqrt(2*acceleration*Math.abs(error));
           const desired=clamp((rate+error*this.options.gain)*weight,
             -Math.min(this.options.maxSpeed*weight,Math.abs(rate)+stoppingSpeed),Math.min(this.options.maxSpeed*weight,Math.abs(rate)+stoppingSpeed));
-          const before=this._velocity[axis];
           const after=approach(before,desired,acceleration*delta);
           view[axis]+=(before+after)*delta/2;this._velocity[axis]=after;
         }

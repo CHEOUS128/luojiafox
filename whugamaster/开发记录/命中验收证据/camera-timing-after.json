@@ -1,0 +1,85 @@
+{
+  "controller": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-control.js",
+  "results": [
+    {
+      "cadence": "12fps",
+      "observation": "fresh each interval",
+      "meanYawErrorRad": -0.0002960526315789485,
+      "maxYawErrorRad": 0.00029605263158380895,
+      "meanOffsetAt5m": -0.0014802632011416982,
+      "maxOffsetAt5m": 0.0014802632011660004
+    },
+    {
+      "cadence": "30fps",
+      "observation": "fresh each interval",
+      "meanYawErrorRad": 1.5117719330556825e-16,
+      "maxYawErrorRad": 1.0413211676572032e-14,
+      "meanOffsetAt5m": 7.558859665278412e-16,
+      "maxOffsetAt5m": 5.206605838286016e-14
+    },
+    {
+      "cadence": "60fps",
+      "observation": "fresh each interval",
+      "meanYawErrorRad": -1.8060459055610489e-16,
+      "maxYawErrorRad": 3.797643038629971e-15,
+      "meanOffsetAt5m": -9.030229527805244e-16,
+      "maxOffsetAt5m": 1.8988215193149856e-14
+    },
+    {
+      "cadence": "120fps",
+      "observation": "fresh each interval",
+      "meanYawErrorRad": -2.1894755129085412e-17,
+      "maxYawErrorRad": 7.350356717430472e-15,
+      "meanOffsetAt5m": -1.0947377564542705e-16,
+      "maxOffsetAt5m": 3.675178358715236e-14
+    },
+    {
+      "cadence": "jitter",
+      "observation": "fresh each interval",
+      "meanYawErrorRad": 1.2791818316937614e-17,
+      "maxYawErrorRad": 3.3077843189710302e-15,
+      "meanOffsetAt5m": 6.395909158468807e-17,
+      "maxOffsetAt5m": 1.653892159485515e-14
+    },
+    {
+      "cadence": "12fps",
+      "observation": "at most15Hz",
+      "meanYawErrorRad": -0.0002960526315789485,
+      "maxYawErrorRad": 0.00029605263158380895,
+      "meanOffsetAt5m": -0.0014802632011416982,
+      "maxOffsetAt5m": 0.0014802632011660004
+    },
+    {
+      "cadence": "30fps",
+      "observation": "at most15Hz",
+      "meanYawErrorRad": 1.4624286875167868e-16,
+      "maxYawErrorRad": 1.2189568515972283e-14,
+      "meanOffsetAt5m": 7.312143437583934e-16,
+      "maxOffsetAt5m": 6.094784257986141e-14
+    },
+    {
+      "cadence": "60fps",
+      "observation": "at most15Hz",
+      "meanYawErrorRad": -6.432496457865123e-17,
+      "maxYawErrorRad": 6.462178297730347e-15,
+      "meanOffsetAt5m": -3.2162482289325614e-16,
+      "maxOffsetAt5m": 3.2310891488651735e-14
+    },
+    {
+      "cadence": "120fps",
+      "observation": "at most15Hz",
+      "meanYawErrorRad": 8.063488163741076e-17,
+      "maxYawErrorRad": 1.0014891976530848e-14,
+      "meanOffsetAt5m": 4.031744081870538e-16,
+      "maxOffsetAt5m": 5.007445988265424e-14
+    },
+    {
+      "cadence": "jitter",
+      "observation": "at most15Hz",
+      "meanYawErrorRad": -0.0002462570682910682,
+      "maxYawErrorRad": 0.0010507065468219104,
+      "meanOffsetAt5m": -0.0012312853663447667,
+      "maxOffsetAt5m": 0.005253534667382867
+    }
+  ]
+}

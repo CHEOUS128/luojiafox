@@ -213,6 +213,11 @@ internal sealed class AutoAimBridge : IDisposable
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true };
                 var process=new Process{StartInfo=start};
                 process.ErrorDataReceived += delegate(object sender,DataReceivedEventArgs e) { /* diagnostics stay out of protocol */ };
+                // The worker protocol is UTF-8, including calibration provenance
+                // and error text. The Windows ANSI code page can turn a CJK
+                // trailing byte into a backslash and corrupt otherwise valid JSON.
+                process.StartInfo.StandardOutputEncoding=new UTF8Encoding(false);
+                process.StartInfo.StandardErrorEncoding=new UTF8Encoding(false);
                 try { process.Start();process.BeginErrorReadLine(); }
                 catch(Exception ex) { process.Dispose();throw new InvalidOperationException("算法组件启动失败："+ex.Message); }
                 s=new Session{Process=process,Game=game!=null};sessions.Add(id,s);

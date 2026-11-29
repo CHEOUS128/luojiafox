@@ -1,9 +1,12 @@
 {
-  "schema": "whuga-game-worker-build-v4",
+  "schema": "whuga-game-worker-build-v5",
   "source": "luojiafox-cpp-game-geometry-planner",
   "originalProject": "autoaim/my_lf_INF_20261025",
   "executable": "whuga-autoaim-game.exe",
   "preservedLegacyExecutable": "whuga-autoaim-worker.exe",
+  "snapshot": "vendor/luojiafox_autoaim",
+  "snapshotCommit": "bf4094f1752e6aafc74a0a758bdb6f07a9be7ff7",
+  "snapshotManifestSha256": "dd9079b5ef20c4e58717681de2e10f3dc6630e5030cde3509af12412306ca98d",
   "gameOnly": true,
   "omitted": [
     "YOLO inference",
@@ -37,11 +40,11 @@
   "gameAdaptationSources": [
     {
       "path": "CMakeLists.txt",
-      "sha256": "a8f9988ad694804e979dada2923015deb30759acb1c252a92f72345042c0cbc0"
+      "sha256": "5b708b48d6c2a8974148e1297b31b08c250a1918452b262a87f64b6f7c6912a3"
     },
     {
       "path": "game_tracking.cmake",
-      "sha256": "e6301429aab94779993075bc21ef9a48d866b1f865b55ac4e8116ccc6f90d6a6"
+      "sha256": "6ade4ffb6304e892ec1d3c3059ab73e3c0a640668454bcc5843111c963a8667b"
     },
     {
       "path": "game_tracking_state.inc",
@@ -56,8 +59,24 @@
       "sha256": "4dc32e67099d7630076fea4e5417a1d7d57a41a53fcf35973000519f9820447e"
     },
     {
+      "path": "game_innovation.cmake",
+      "sha256": "8730d4b0cde56eeaa4364dd484ea700c34881bab02b1c48b83d6686e6da914f1"
+    },
+    {
+      "path": "game_adaptive.hpp",
+      "sha256": "d070a366c9d309a944ecdc3e960b955066d286d10326d169f60acd07968cb9c2"
+    },
+    {
+      "path": "game_quality.hpp",
+      "sha256": "c47d9aee66794c26129c14112c4440d1f13ce25b56cecf2c0897306b2333039e"
+    },
+    {
+      "path": "probability_mapping.hpp",
+      "sha256": "8331607a42162d9865d20f43c4d3908d0f7a1f449fa942bad943066932e62220"
+    },
+    {
       "path": "worker.cpp",
-      "sha256": "f2ddc65664abcf6b0d7268f21af2624c1232ee68b52af4389e2ace2024c99160"
+      "sha256": "b1b50a3a927ff4509842bb2310dc1da6774d9cafffa71214639e41810893006c"
     },
     {
       "path": "game_geometry.cpp",
@@ -68,8 +87,20 @@
       "sha256": "bbdc2de77de2afebf72cee4abd2383bcbbe674b1cc0025d9edb99ec1fcf606af"
     },
     {
+      "path": "tests/calibrate-hit-rate.py",
+      "sha256": "fc7ba5852a5dd1f48e962edec941f92be583f8a0e1cc3fafebcb7dd45482671a"
+    },
+    {
       "path": "../web/aim-control.js",
-      "sha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1"
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+    },
+    {
+      "path": "../web/aim-quality.js",
+      "sha256": "4cbb29176a29ad94abfcd65773dee408679f4e17eafe909b9406e5088676c3fb"
+    },
+    {
+      "path": "../web/reticle-hud.js",
+      "sha256": "3679890c9b49af3b31bc06066bf1e024708ac1cc10e152a74f10cc2b66431524"
     },
     {
       "path": "../web/autoaim-client.js",
@@ -77,7 +108,7 @@
     },
     {
       "path": "../web/game.js",
-      "sha256": "2384084ecfab9e976828dbe19a5a704dbced6c1eb508eb23da40b4d90e5e3eb7"
+      "sha256": "8eec7e0502cffe10e74732caa8ffc9a5cf47b0d7857973fbf38983145f979c09"
     },
     {
       "path": "../src/ArcadeBody.cs",
@@ -99,11 +130,6 @@
     {
       "path": "tasks/auto_aim/armor.cpp",
       "sha256": "12d0a16090dafd08dcc55dbcb453c49810816a81d919912d1f91c27444f12ff2",
-      "usage": "compiled repository source without game transformations"
-    },
-    {
-      "path": "tools/extended_kalman_filter.cpp",
-      "sha256": "c81c8f842e26573c523ae2daacb208f915cfe600a1a8dfad65cc7e2ae62007a7",
       "usage": "compiled repository source without game transformations"
     },
     {
@@ -154,7 +180,7 @@
     {
       "path": "tools/extended_kalman_filter.hpp",
       "sha256": "f77603cfe239db8967d3b97706ec121f93e8700a77c05bc8811f277cc84b1c8a",
-      "usage": "included hashed repository header"
+      "usage": "guarded generated game adaptation of the hashed repository source"
     },
     {
       "path": "tools/math_tools.hpp",
@@ -170,6 +196,11 @@
       "path": "tasks/omniperception/detection.hpp",
       "sha256": "ddd80ef6e698ee715493e43a9e9ac77c18e2a6f89d3e0abc25b64cc3e223b98f",
       "usage": "included hashed repository header"
+    },
+    {
+      "path": "tools/extended_kalman_filter.cpp",
+      "sha256": "c81c8f842e26573c523ae2daacb208f915cfe600a1a8dfad65cc7e2ae62007a7",
+      "usage": "guarded generated game adaptation of the hashed repository source"
     },
     {
       "path": "tasks/auto_aim/solver.cpp",
@@ -252,7 +283,7 @@
     },
     {
       "file": "game_target.cpp",
-      "sha256": "ad952bdc8e32505d088e54a529922aa6fbe2d50a9547fe4e9886cc8dfd17caaf"
+      "sha256": "d554e9480089d3474dfacdeea69edf167f750be344a345f9f15d77ce09f9b9ea"
     },
     {
       "file": "game_tracker.cpp",
@@ -260,11 +291,33 @@
     },
     {
       "file": "tasks/auto_aim/target.hpp",
-      "sha256": "9b1e30bf85abc4491fcb1660136721d044c8fcad2ce2612ce3221185c09ae017"
+      "sha256": "3ffa075e5ac5bf08d3e66320f9772588ad5763c108d090cb6ec2f58efcca9597"
     },
     {
       "file": "tasks/auto_aim/tracker.hpp",
       "sha256": "e9dad6be0a051e768d264bdc1b3fe1bc596dca5708e5e2992231da4da6a26b6e"
+    },
+    {
+      "file": "tools/extended_kalman_filter.hpp",
+      "sha256": "981c0668e37d9f113d8677dfdbcb9b493701300c1bca3116766fe6011a8bfdae"
+    },
+    {
+      "file": "game_extended_kalman_filter.cpp",
+      "sha256": "1f5fcda49d05e11d5090a621d439a356df23d732ae3085cbef3a964ad900999d"
+    }
+  ],
+  "runtimeConfiguration": [
+    {
+      "file": "planner-standard3.yaml",
+      "sha256": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01"
+    },
+    {
+      "file": "game-tracking.json",
+      "sha256": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19"
+    },
+    {
+      "file": "hit-calibration.json",
+      "sha256": "1b200556c1f7a94604421ed8ee52347afa4392acff19b2f67d671ea7d3152b2f"
     }
   ],
   "artifacts": [
@@ -275,8 +328,8 @@
     },
     {
       "file": "whuga-autoaim-game.exe",
-      "bytes": 925184,
-      "sha256": "cfd16f6b6bb86f8a6e9cf46a5f0ffac576d8d8f5438f82124d59784709332478"
+      "bytes": 999424,
+      "sha256": "4cc3a0e822da8b6db2157a594c305a276a72bcf211e545cee58ec181a5a78438"
     }
   ]
 }

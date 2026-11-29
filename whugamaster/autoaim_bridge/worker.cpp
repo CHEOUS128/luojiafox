@@ -17,6 +17,8 @@
 #include <nlohmann/json.hpp>
 #include <yaml-cpp/yaml.h>
 #include "game_geometry.hpp"
+#include "game_adaptive.hpp"
+#include "game_quality.hpp"
 #include "game_planner.hpp"
 #include "tasks/auto_aim/solver.hpp"
 #include "tasks/auto_aim/tracker.hpp"
@@ -25,7 +27,7 @@ using Json = nlohmann::json;
 namespace fs = std::filesystem;
 namespace {
 constexpr const char* kSchema = "whuga-observation-v1";
-constexpr const char* kBuild = "whuga-game-rigid-armor-20261129-v4";
+constexpr const char* kBuild = "whuga-game-hit-quality-20261129-v5a";
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kWidth = 1280, kHeight = 1024;
 
@@ -192,6 +194,7 @@ struct RuntimeDirectory {
 };
 
 class Worker {
+  whuga::HitCalibration calibration_;
   std::string session_;
   Camera camera_{};
   auto_aim::Color color_ = auto_aim::red;
@@ -294,6 +297,10 @@ public:
     const double match_age = tracker_->last_match_age();
     result["lastMatchAge"] = std::isfinite(match_age) ? Json(match_age) : Json(nullptr);
     result["controlEligible"] = false;
+    result["trackingMode"] = whuga::adaptive_config.enabled ? "adaptive" : "baseline";
+    result["motionGate"] = whuga::adaptive_config.motion_gate;
+    result["quality"] = {{"valid",false},{"calibrated",false},{"probability",nullptr},
+      {"level","unknown"},{"reason","not_tracking"},{"profileId",""}};
     if (!targets.empty()) {
       const auto& target = targets.front();
       const auto state = target.ekf_x();
@@ -310,6 +317,10 @@ public:
       result["center"] = {state[0], state[2], state[4]};
       result["velocity"] = {state[1], state[3], state[5]};
       result["number"] = game_number(target.name);
+      result["innovation"] = {{"valid",target.ekf().prior_valid},
+        {"nis",target.ekf().prior_valid ? Json(target.ekf().prior_nis) : Json(nullptr)},
+        {"dimensions",target.ekf().prior_dimensions},{"kind","prior_innovation"}};
+      result["adaptiveQScale"] = target.adaptive_q_scale();
       result["selectedArmor"] = selected;
       result["armors"] = Json::array();
       for (const auto& xyza : positions) result["armors"].push_back(vec3(xyza.head<3>()));
@@ -343,6 +354,34 @@ public:
           result["predictionStatus"] = "ready";
           result["flightTime"] = whuga::planning_flight_time();
           result["flightTimeSource"] = "game wrapper records original Planner initial Trajectory estimate; not a Plan field";
+          double width = 10, height = 10;
+          for (const auto& observation:frame.observations) {
+            width=std::min(width,observation.width);height=std::min(height,observation.height);
+          }
+          result["quality"] = whuga::estimate_quality(target,selected,width,height,
+            whuga::planning_flight_time(),frame.prediction->delay+std::max(0.,match_age),
+            frame.yaw,frame.pitch,-plan.target_yaw,-plan.target_pitch,
+            (position-frame.prediction->origin).norm(),
+            tracker_->state()=="tracking" && tracker_->matched_this_frame() &&
+              game_number(target.name)!=8 && game_number(target.name)!=9);
+          result["quality"]["evaluatedAt"] = frame.time+frame.prediction->delay;
+          result["quality"]["domain"] = "whugamaster-visible-corners-v1";
+          result["quality"]["trackingMode"] = whuga::adaptive_config.enabled ? "adaptive" : "baseline";
+          result["quality"]["motionGate"] = whuga::adaptive_config.motion_gate;
+          result["quality"]["workerBuild"] = kBuild;
+          result["quality"]["targetNumber"] = game_number(target.name);
+          result["quality"]["projectileSpeed"] = frame.prediction->speed;
+          result["quality"]["gravity"] = frame.prediction->gravity;
+          result["quality"]["referenceYaw"] = -plan.target_yaw;
+          result["quality"]["referencePitch"] = -plan.target_pitch;
+          result["quality"]["rateSource"] = "held-reference";
+          result["quality"]["observationAge"] = frame.prediction->delay+std::max(0.,match_age);
+          result["quality"]["frameId"] = frame.seq;
+          result["quality"]["captureTime"] = frame.time;
+          result["quality"]["distance"] = (position-frame.prediction->origin).norm();
+          result["quality"]["panelWidth"] = width;
+          result["quality"]["panelHeight"] = height;
+          calibration_.apply(result["quality"]);
         } else {
           result.erase("yaw"); result.erase("pitch");
           result["predictionStatus"] = "unsolvable";
@@ -367,6 +406,36 @@ int main(int argc, char** argv) {
   }
   try {
     RuntimeDirectory runtime;
+    try {
+      std::ifstream input(fs::path("..")/".."/"game-tracking.json");
+      if(input) {
+        Json config;input>>config;
+        whuga::adaptive_config.enabled=config.value("mode","baseline")=="adaptive";
+        whuga::adaptive_config.motion_gate=config.value("motionGate",false);
+        whuga::adaptive_config.maximum=config.value("qMax",16.);
+        whuga::adaptive_config.gain=config.value("gain",2.);
+        whuga::adaptive_config.attack=config.value("attackSeconds",.025);
+        whuga::adaptive_config.recovery=config.value("recoverySeconds",.2);
+      }
+    } catch(...) {throw std::runtime_error("invalid game-tracking.json");}
+    for(int i=1;i<argc;++i) {
+      const std::string option=argv[i];
+      if(option=="--tracking=baseline")whuga::adaptive_config.enabled=false;
+      else if(option=="--tracking=adaptive")whuga::adaptive_config.enabled=true;
+      else if(option=="--motion-gate")whuga::adaptive_config.motion_gate=true;
+      else if(option=="--no-motion-gate")whuga::adaptive_config.motion_gate=false;
+      else if(option.rfind("--q-max=",0)==0)whuga::adaptive_config.maximum=std::stod(option.substr(8));
+      else if(option.rfind("--q-gain=",0)==0)whuga::adaptive_config.gain=std::stod(option.substr(9));
+      else if(option.rfind("--q-attack=",0)==0)whuga::adaptive_config.attack=std::stod(option.substr(11));
+      else if(option.rfind("--q-recovery=",0)==0)whuga::adaptive_config.recovery=std::stod(option.substr(13));
+      else throw std::runtime_error("unsupported worker option");
+    }
+    const auto& adaptive=whuga::adaptive_config;
+    if(!std::isfinite(adaptive.maximum)||adaptive.maximum<1||adaptive.maximum>128||
+       !std::isfinite(adaptive.gain)||adaptive.gain<0||adaptive.gain>64||
+       !std::isfinite(adaptive.attack)||adaptive.attack<.001||adaptive.attack>2||
+       !std::isfinite(adaptive.recovery)||adaptive.recovery<.001||adaptive.recovery>5)
+      throw std::runtime_error("adaptive process settings outside limits");
     Worker worker;
     std::string line;
     while (std::getline(std::cin, line)) {

@@ -1,4 +1,5 @@
 /_deps/
 /build/
+/build-stage/
 /*.log
 /bin/runtime/

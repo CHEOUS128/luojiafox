@@ -1,0 +1,84 @@
+// Same online definition for the browser HUD and emitted-shot calibration.
+// Only observations and the player's current view enter this module.
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.WhugaAimQuality=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const names=['uncertaintyNorm','aimYawNorm','aimPitchNorm','observationAge','innovationNorm','switchRecency','speedFlightNorm','turnRateAbs'];
+  const finite=n=>typeof n==='number'&&Number.isFinite(n);
+  const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+  const empty=reason=>({valid:false,calibrated:false,probability:null,level:'unknown',reason,featureNames:names.slice(),features:null,profileId:null});
+  function evaluate(basis,view){
+    if(!basis||basis.valid!==true)return empty(basis?.reason||'unavailable');
+    if(!view||!finite(view.yaw)||!finite(view.pitch)||!finite(view.ageSeconds??0)||(view.ageSeconds??0)<0)
+      return empty('invalid_view');
+    if(!Array.isArray(basis.featureNames)||basis.featureNames.join('|')!==names.join('|')||
+       !Array.isArray(basis.features)||basis.features.length!==names.length||!basis.features.every(finite))
+      return empty('feature_schema');
+    for(const key of ['referenceYaw','referencePitch','distance','panelWidth','panelHeight'])
+      if(!finite(basis[key]))return empty('invalid_geometry');
+    if(basis.distance<=0||basis.panelWidth<=0||basis.panelHeight<=0)return empty('invalid_geometry');
+    const age=view.ageSeconds??0,features=basis.features.slice();
+    features[3]+=age;
+    if(features[3]>.2)return empty('stale');
+    const extra=Math.min(age,.12);
+    const yaw=basis.referenceYaw+(finite(basis.referenceYawRate)?basis.referenceYawRate*extra:0);
+    const pitch=basis.referencePitch+(finite(basis.referencePitchRate)?basis.referencePitchRate*extra:0);
+    const dyaw=wrap(view.yaw-yaw),dpitch=view.pitch-pitch;
+    if(Math.abs(dyaw)>=Math.PI/2||Math.abs(dpitch)>=Math.PI/2)return empty('outside_view');
+    features[1]=Math.abs(Math.tan(dyaw))*basis.distance/(basis.panelWidth/2);
+    features[2]=Math.abs(Math.tan(dpitch))*basis.distance/(basis.panelHeight/2);
+    if(!features.every(finite))return empty('non_finite');
+    const margin=Math.max(features[1],features[2])+Math.max(0,features[0]);
+    const result={valid:true,calibrated:false,probability:null,level:margin<.35?'high':margin<1?'medium':'low',
+      reason:'uncalibrated',featureNames:names.slice(),features,profileId:null,
+      domain:basis.domain,targetNumber:basis.targetNumber,projectileSpeed:basis.projectileSpeed,gravity:basis.gravity,
+      trackingMode:basis.trackingMode,workerBuild:basis.workerBuild,motionGate:basis.motionGate};
+    const model=basis.calibration;
+    if(!model||model.schema!=='whuga-hit-calibration-v1'||model.validated!==true)return result;
+    const conditions=model.conditions;
+    if(!conditions||conditions.domain!==basis.domain||!Array.isArray(conditions.targetNumbers)||
+       !conditions.targetNumbers.includes(basis.targetNumber)||!finite(basis.projectileSpeed)||!finite(basis.gravity)||
+       !finite(conditions.speed)||!finite(conditions.gravity)||
+       Math.abs(conditions.speed-basis.projectileSpeed)>1e-9||Math.abs(conditions.gravity-basis.gravity)>1e-9||
+       ['trackingMode','workerBuild','motionGate'].some(k=>Object.hasOwn(conditions,k)&&conditions[k]!==basis[k]))
+      return {...result,reason:'outside_calibration'};
+    const vectors=['mean','scale','coefficients','bounds'];
+    if(!Array.isArray(model.featureNames)||model.featureNames.join('|')!==names.join('|')||
+       !finite(model.intercept)||vectors.some(k=>!Array.isArray(model[k])||model[k].length!==names.length))
+      return {...result,reason:'invalid_calibration'};
+    let linear=model.intercept;
+    for(let i=0;i<names.length;i++){
+      const limits=model.bounds[i];
+      if(!finite(model.mean[i])||!finite(model.scale[i])||model.scale[i]<=0||!finite(model.coefficients[i])||
+         !Array.isArray(limits)||limits.length!==2||!limits.every(finite)||limits[0]>limits[1])
+        return {...result,reason:'invalid_calibration'};
+      if(features[i]<limits[0]-1e-9||features[i]>limits[1]+1e-9)return {...result,reason:'outside_calibration'};
+      linear+=model.coefficients[i]*(features[i]-model.mean[i])/model.scale[i];
+    }
+    let probability=1/(1+Math.exp(-Math.max(-40,Math.min(40,linear))));
+    if(Object.hasOwn(model,'calibrationPoints')){
+      const points=model.calibrationPoints;
+      if(!Array.isArray(points)||points.length<2||points.some((p,i)=>!Array.isArray(p)||p.length!==2||
+        !p.every(finite)||p[0]<0||p[0]>1||p[1]<0||p[1]>1||i>0&&(p[0]<=points[i-1][0]||p[1]<points[i-1][1])))
+        return {...result,reason:'invalid_calibration'};
+      if(probability<=points[0][0])probability=points[0][1];
+      else if(probability>=points[points.length-1][0])probability=points[points.length-1][1];
+      else for(let i=1;i<points.length;i++)if(probability<=points[i][0]){
+        const a=points[i-1],b=points[i];probability=a[1]+(b[1]-a[1])*(probability-a[0])/(b[0]-a[0]);break;
+      }
+    }
+    if(Object.hasOwn(model,'supportedProbabilityBins')){
+      const bins=model.supportedProbabilityBins;
+      if(!Array.isArray(bins)||bins.some(b=>!Array.isArray(b)||b.length!==2||!b.every(finite)||b[0]<0||b[1]>1||b[0]>b[1]))
+        return {...result,reason:'invalid_calibration'};
+      if(!bins.some(b=>probability>=b[0]&&probability<=b[1]))
+        return {...result,reason:'insufficient_calibration_support'};
+    }
+    return {...result,calibrated:true,probability,level:probability>=.8?'high':probability>=.5?'medium':'low',
+      reason:'calibrated',profileId:model.profileId||null};
+  }
+  return {evaluate,featureNames:names.slice()};
+});

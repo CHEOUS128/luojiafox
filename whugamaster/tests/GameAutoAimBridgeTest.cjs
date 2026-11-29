@@ -17,7 +17,7 @@ if(base.protocol!=='http:' || !['127.0.0.1','localhost','[::1]'].includes(base.h
   throw Error('Use a separate localhost test host, never ports 47826 or 47926.');
 
 const sessions=new Set(),seats=new Set();
-let runtime;
+let runtime,calibrationFile;
 const camera={width:960,height:540,fx:600,fy:600,cx:480,cy:270};
 let checks=0,hostPid;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -105,6 +105,7 @@ async function identifyHost(){
   const executable=await powershell(`(Get-CimInstance Win32_Process -Filter "ProcessId=${hostPid}").ExecutablePath | ConvertTo-Json -Compress`);
   check(typeof executable==='string'&&path.isAbsolute(executable),'Test host executable location is known');
   runtime=path.join(path.dirname(executable),'autoaim_bridge','bin','runtime');
+  calibrationFile=path.join(path.dirname(executable),'autoaim_bridge','bin','hit-calibration.json');
 }
 async function workers(){
   const found=await powershell(`@(Get-CimInstance Win32_Process -Filter "ParentProcessId=${hostPid}" | Where-Object { $_.Name -eq 'whuga-autoaim-game.exe' } | Select-Object ProcessId,ParentProcessId) | ConvertTo-Json -Compress`);
@@ -171,6 +172,11 @@ async function hostPrediction(token){
   near(result.projectileSpeed,22,1e-9,'Current game speed');near(result.gravity,9.7833,1e-9,'Current game gravity');
   check(result.predictionDelaySeconds>=0&&result.predictionDelaySeconds<=.5,'Host supplies bounded observation age');
   check(Number.isFinite(result.yaw)&&Number.isFinite(result.pitch),'Prediction angles are finite');
+  if(fs.existsSync(calibrationFile)){
+    const expected=JSON.parse(fs.readFileSync(calibrationFile,'utf8'));
+    same(result.quality?.calibration?.profileId,expected.profileId,'Calibration profile survives the actual worker/Host transport');
+    same(result.quality?.calibration?.inputFiles,expected.inputFiles,'UTF-8 provenance paths survive without ANSI corruption or invalid JSON escapes');
+  }
   // Independently integrate the returned ideal angle using the public game rules.
   // The reference rectangle is generated here; no enemy state was read for it.
   const flight=4/(result.projectileSpeed*Math.cos(result.predictedTargetPitch));

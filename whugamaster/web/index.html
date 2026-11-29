@@ -56,7 +56,12 @@
     </header>
     <div id="notice" class="notice" role="status"></div>
     <div id="ping-toast" role="status"></div>
-    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b><span id="assist-status" hidden></span></div>
+    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b><span id="assist-status" hidden></span>
+      <div id="reticle-telemetry">
+        <div class="reticle-heat" data-reticle-heat><span class="heat-side left"><span></span></span><span class="heat-side right"><span></span></span><span class="reticle-heat-value" data-reticle-heat-text>热量 --</span><span class="reticle-heat-wait" data-reticle-wait hidden></span></div>
+        <div class="reticle-quality"><span data-reticle-quality-caption>自瞄关闭</span><strong data-reticle-probability>--</strong><span class="quality-track"><span data-reticle-probability-bar></span></span></div>
+      </div>
+    </div>
     <div id="objective" class="objective"></div>
     <aside class="hud-section secondary-video"><div class="hud-heading"><span id="second-label">仿真窄视野</span><button id="camera-btn" type="button">H 切换</button></div><canvas id="secondary-canvas" hidden></canvas><div id="secondary-wait" class="hud-muted">等待画面</div></aside>
     <aside class="hud-section match-log"><div class="hud-heading">本车日志 + 场地日志</div><ol id="log-lines"></ol></aside>
@@ -117,6 +122,8 @@
   <script src="/match-hud.js"></script>
   <script src="/autoaim-client.js"></script>
   <script src="/aim-control.js"></script>
+  <script src="/aim-quality.js"></script>
+  <script src="/reticle-hud.js"></script>
   <script src="/game.js"></script>
 </body>
 </html>

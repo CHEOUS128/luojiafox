@@ -107,4 +107,35 @@ function fixture(options={}) {
   f.accept(result(.2,0,{predictionDelaySeconds:.1}),520);
   ok(!f.c.active,'uncompensated old result still releases the camera');
 }
+{
+  // An independent analytic reference: both angles are affine functions of
+  // elapsed time. The camera returned by step belongs to the END of that
+  // interval. No controller internals or integration formula are copied here.
+  const cadences=[
+    ['12fps',[1/12]],['30fps',[1/30]],['60fps',[1/60]],['120fps',[1/120]],
+    ['jitter',[1/120,1/30,1/60,.045,.012,.021]]
+  ];
+  const timing=[];
+  for(const [name,intervals] of cadences){
+    const c=new Control({pitchOffset:0});
+    const epoch=123456,yawRate=.45,pitchRate=-.1,startYaw=3;
+    let t=0,i=0,view={yaw:startYaw,pitch:0};
+    const yawErrors=[],pitchErrors=[];
+    while(t<10){
+      const dt=Math.min(intervals[i++%intervals.length],10-t);
+      // A fresh reference at each interval start isolates integration timing
+      // from the independently tested policy that weakens old observations.
+      c.accept(result(wrap(startYaw+yawRate*t),pitchRate*t,{yawRate,pitchRate}),epoch+t*1000,{ageMs:0});
+      view=c.step(view,dt,epoch+(t+dt)*1000);
+      if(t>4){yawErrors.push(wrap(view.yaw-(startYaw+yawRate*(t+dt))));pitchErrors.push(view.pitch-pitchRate*(t+dt));}
+      t+=dt;
+    }
+    const maxAbs=values=>Math.max(...values.map(Math.abs));
+    const mean=values=>values.reduce((a,b)=>a+b,0)/values.length;
+    ok(maxAbs(yawErrors)<rad(.06),name+' constant yaw rate matches the interval-end reference, including wrap');
+    ok(maxAbs(pitchErrors)<rad(.06),name+' constant pitch rate matches the interval-end reference');
+    timing.push({cadence:name,meanYawErrorRad:mean(yawErrors),maxYawErrorRad:maxAbs(yawErrors),meanPitchErrorRad:mean(pitchErrors)});
+  }
+  console.log(JSON.stringify({test:'camera-timing-analytic-reference',timing}));
+}
 console.log(JSON.stringify({test:'game-aim-control',checks,passed:true}));

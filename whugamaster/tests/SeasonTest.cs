@@ -285,7 +285,11 @@ internal static class SeasonTest
         Check(m.Counter("coins",0)==0,"shared budget cannot be overspent");
         Check((int)m.Player(2)["ammo"]==100 && (int)m.Player(0)["ammo"]==10,"20 purchases total");
         for(int n=0;n<15;n++){m.game.Input(m.tokens[2],n,0,0,true);m.Advance(.12);}
-        Check((bool)m.Player(2)["heatLocked"],"room records overheat");
+        Check(!(bool)m.Player(2)["heatLocked"] && Convert.ToDouble(m.Player(2)["heat"])<=88,
+            "normal held fire is thermally protected");
+        // Exceptional heat from a referee/debug state still uses the existing
+        // full-cool recovery path; normal firing no longer creates this state.
+        Set(m.players[2],"HeatTenths",890);Set(m.players[2],"HeatLocked",true);
         m.game.Input(m.tokens[2],16,0,0,false);m.Advance(5);
         Check(!(bool)m.Player(2)["heatLocked"] && Convert.ToDouble(m.Player(2)["heat"])==0,"cooled to actual zero");
         ((int[])Field(m.game,"controls").GetValue(m.game))[0]=195;
@@ -411,7 +415,10 @@ internal static class SeasonTest
         }
         room.Advance(7.0/60);
         for(int i=0;i<2;i++){
-            Check((bool)room.Player(i)["heatLocked"],"strictly over limit locks");
+            Check(!(bool)room.Player(i)["heatLocked"] && Convert.ToDouble(room.Player(i)["heat"])<=limits[i],
+                "next shot waits instead of exceeding limit");
+            Check((int)room.Player(i)["ammo"]==(practice?0:19),"thermal wait consumes no ammunition");
+            Set(room.players[i],"HeatTenths",limits[i]*10+10);Set(room.players[i],"HeatLocked",true);
             room.game.Input(room.tokens[i],2,0,0,false);
         }
         double before=Convert.ToDouble(room.Player(0)["heat"]);

@@ -27,7 +27,7 @@ for %%F in ("%FIELD%") do set "RMASSETS=%%~dpF"
   /resource:web\key-bindings.js,key-bindings.js /resource:web\driving-effects.js,driving-effects.js /resource:web\field-pings.js,field-pings.js ^
   /resource:web\venue-hall.js,venue-hall.js /resource:web\arena-render.js,arena-render.js /resource:web\match-hud.js,match-hud.js ^
   /resource:web\autoaim-lab.html,autoaim-lab.html /resource:web\autoaim-lab.css,autoaim-lab.css /resource:web\autoaim-lab.js,autoaim-lab.js ^
-  /resource:web\autoaim-client.js,autoaim-client.js /resource:web\aim-control.js,aim-control.js ^
+  /resource:web\autoaim-client.js,autoaim-client.js /resource:web\aim-control.js,aim-control.js /resource:web\aim-quality.js,aim-quality.js /resource:web\reticle-hud.js,reticle-hud.js ^
   src\*.cs
 if errorlevel 1 goto failed
 move /y whugamaster.build.exe "%OUTPUT%" >nul

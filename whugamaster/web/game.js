@@ -16,6 +16,9 @@
   const aimControl=new window.WhugaAimControl({pitchOffset:5*Math.PI/180,pitchLimit});
   const aimOwnsView=()=>assistEnabled && aimControl.active;
   const reticle=$('reticle');
+  const reticleHud=window.WhugaReticleHud.create($('reticle-telemetry'));
+  let aimQuality=null,aimQualityReceivedAt=-Infinity,aimQualityInitialAgeMs=Infinity,qualityTracking=false;
+  function clearAimQuality(){aimQuality=null;aimQualityReceivedAt=-Infinity;aimQualityInitialAgeMs=Infinity;qualityTracking=false;}
   const keybinds=window.whugaKeys, assistStatus=$('assist-status');
   const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
   let assistEnabled=false, lastPick=-Infinity, lastAimTick=-1, assistClient, aimPendingAt=-Infinity;
@@ -27,6 +30,7 @@
   }
   function setAssist(enabled) {
     assistEnabled=enabled;
+    clearAimQuality();
     aimControl.reset();
     lastPick=-Infinity;lastAimTick=-1;
     if(assistClient)assistClient.suspend();
@@ -61,6 +65,7 @@
   }
   function assistViewKey(){return [narrowMain,scene.clientWidth,scene.clientHeight].join(':');}
   function pauseAssist(){
+    clearAimQuality();
     aimControl.reset();
     if(assistClient)assistClient.suspend();
     lastPick=-Infinity;lastAimTick=-1;showAssistState(false);
@@ -99,6 +104,10 @@
     },
     onResult:(output,meta)=>{
       if(!assistEnabled || !isPlaying())return;
+      aimQuality=output.quality||null;
+      aimQualityReceivedAt=performance.now();
+      aimQualityInitialAgeMs=Number.isFinite(meta.ageMs)?Math.max(0,meta.ageMs-(Number.isFinite(output.predictionDelaySeconds)?output.predictionDelaySeconds*1000:0)):Infinity;
+      qualityTracking=output.status==='tracking'&&output.matchedThisFrame!==false&&output.controlEligible!==false;
       aimControl.accept(output,performance.now(),meta);
       reticle.dataset.aimResult=JSON.stringify({status:output.status,valid:output.valid,
         time:output.time,count:output.observationCount,matched:output.matchedThisFrame,lastMatchAge:output.lastMatchAge,
@@ -546,6 +555,11 @@
   }
   function updateHud(now) {
     if (!signIn()) return;
+    const evaluatedQuality=window.WhugaAimQuality.evaluate(aimQuality,{yaw,pitch:pitch-5*Math.PI/180,
+      ageSeconds:Math.max(0,now-aimQualityReceivedAt)/1000});
+    reticleHud.update({player:player(state,state.me),quality:evaluatedQuality,
+      qualityAgeMs:aimQualityInitialAgeMs+Math.max(0,now-aimQualityReceivedAt),
+      assist:assistEnabled,tracking:qualityTracking&&aimControl.active,offline:now-lastNetwork>1400});
     window.fieldPings.controls(view,now-lastNetwork>1400);
     window.matchHud.update({
       state, player:player(state,state.me), others:teamMates(state,player(state,state.me)), selectedPeer,

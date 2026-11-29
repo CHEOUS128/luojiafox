@@ -124,7 +124,5 @@ string(REPLACE "\r\n" "\n" GAME_STATE_MACHINE "${GAME_STATE_MACHINE}")
 guarded_replace(GAME_TRACKER "${ORIGINAL_STATE_MACHINE}" "${GAME_STATE_MACHINE}\n\n" 1)
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_target.cpp" CONTENT "// Generated game timing and plate-continuity adaptation.\n${GAME_TARGET}")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_tracker.cpp" CONTENT "// Generated game confirmation, timeout and camera-center adaptation.\n${GAME_TRACKER}")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/target.hpp" CONTENT "// Generated game Target header; original source is unchanged.\n${GAME_TARGET_HEADER}")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/tracker.hpp" CONTENT "// Generated game Tracker header; original source is unchanged.\n${GAME_TRACKER_HEADER}")

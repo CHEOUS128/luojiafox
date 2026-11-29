@@ -1,0 +1,296 @@
+{
+  "profileId": "whuga-v5a-gate-midpoint-20261129",
+  "droppedRows": 166,
+  "counts": {
+    "train": 4161,
+    "validation": 2707,
+    "test": 2766
+  },
+  "disjointRuns": true,
+  "accepted": false,
+  "reasons": [
+    "heldout_expected_calibration_error_above_0.05",
+    "supported_probability_bin_error_above_0.10"
+  ],
+  "results": {
+    "train": {
+      "count": 4161,
+      "hits": 2676,
+      "observedRate": 0.6431146359048305,
+      "brier": 0.1048473969502591,
+      "ece": 0.04964446302673958,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 673,
+          "predicted": 0.00924494912463341,
+          "actual": 0.008915304606240713
+        },
+        {
+          "lower": 0.1,
+          "count": 56,
+          "predicted": 0.14958180153693945,
+          "actual": 0.14285714285714285
+        },
+        {
+          "lower": 0.2,
+          "count": 139,
+          "predicted": 0.25394845807790456,
+          "actual": 0.4676258992805755
+        },
+        {
+          "lower": 0.3,
+          "count": 245,
+          "predicted": 0.3583388107397128,
+          "actual": 0.42448979591836733
+        },
+        {
+          "lower": 0.4,
+          "count": 224,
+          "predicted": 0.45603053155491136,
+          "actual": 0.45535714285714285
+        },
+        {
+          "lower": 0.5,
+          "count": 251,
+          "predicted": 0.5395166752711484,
+          "actual": 0.5139442231075697
+        },
+        {
+          "lower": 0.6,
+          "count": 271,
+          "predicted": 0.6444635176387458,
+          "actual": 0.5350553505535055
+        },
+        {
+          "lower": 0.7,
+          "count": 217,
+          "predicted": 0.737515593115609,
+          "actual": 0.4976958525345622
+        },
+        {
+          "lower": 0.8,
+          "count": 461,
+          "predicted": 0.8664356879232952,
+          "actual": 0.8351409978308026
+        },
+        {
+          "lower": 0.9,
+          "count": 1624,
+          "predicted": 0.9646692428379371,
+          "actual": 1.0
+        }
+      ]
+    },
+    "validation": {
+      "count": 2707,
+      "hits": 1724,
+      "observedRate": 0.6368673808644255,
+      "brier": 0.09796767343542162,
+      "ece": 0.06315173234096937,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 449,
+          "predicted": 0.010301544922760255,
+          "actual": 0.011135857461024499
+        },
+        {
+          "lower": 0.1,
+          "count": 34,
+          "predicted": 0.1547562659977909,
+          "actual": 0.11764705882352941
+        },
+        {
+          "lower": 0.2,
+          "count": 109,
+          "predicted": 0.2527411631734398,
+          "actual": 0.3669724770642202
+        },
+        {
+          "lower": 0.3,
+          "count": 177,
+          "predicted": 0.36726058005132894,
+          "actual": 0.423728813559322
+        },
+        {
+          "lower": 0.4,
+          "count": 150,
+          "predicted": 0.46712761035796896,
+          "actual": 0.42
+        },
+        {
+          "lower": 0.5,
+          "count": 126,
+          "predicted": 0.5514584488649081,
+          "actual": 0.6349206349206349
+        },
+        {
+          "lower": 0.6,
+          "count": 230,
+          "predicted": 0.645419656332418,
+          "actual": 0.391304347826087
+        },
+        {
+          "lower": 0.7,
+          "count": 74,
+          "predicted": 0.740155511291999,
+          "actual": 0.4594594594594595
+        },
+        {
+          "lower": 0.8,
+          "count": 288,
+          "predicted": 0.8739409402207048,
+          "actual": 0.9131944444444444
+        },
+        {
+          "lower": 0.9,
+          "count": 1070,
+          "predicted": 0.9637748462400274,
+          "actual": 1.0
+        }
+      ]
+    },
+    "test": {
+      "count": 2766,
+      "hits": 1763,
+      "observedRate": 0.6373825018076645,
+      "brier": 0.10529252955450794,
+      "ece": 0.05579302139654569,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 439,
+          "predicted": 0.010223973795551865,
+          "actual": 0.009111617312072893
+        },
+        {
+          "lower": 0.1,
+          "count": 52,
+          "predicted": 0.15469239810911026,
+          "actual": 0.21153846153846154
+        },
+        {
+          "lower": 0.2,
+          "count": 102,
+          "predicted": 0.2578020413162902,
+          "actual": 0.39215686274509803
+        },
+        {
+          "lower": 0.3,
+          "count": 140,
+          "predicted": 0.3578946949348543,
+          "actual": 0.42857142857142855
+        },
+        {
+          "lower": 0.4,
+          "count": 123,
+          "predicted": 0.4464834219897799,
+          "actual": 0.5121951219512195
+        },
+        {
+          "lower": 0.5,
+          "count": 241,
+          "predicted": 0.5372061728754925,
+          "actual": 0.4730290456431535
+        },
+        {
+          "lower": 0.6,
+          "count": 136,
+          "predicted": 0.6379842953247636,
+          "actual": 0.5367647058823529
+        },
+        {
+          "lower": 0.7,
+          "count": 169,
+          "predicted": 0.7263486644733287,
+          "actual": 0.4378698224852071
+        },
+        {
+          "lower": 0.8,
+          "count": 319,
+          "predicted": 0.8628104713083606,
+          "actual": 0.8746081504702194
+        },
+        {
+          "lower": 0.9,
+          "count": 1045,
+          "predicted": 0.9641638583518001,
+          "actual": 1.0
+        }
+      ]
+    }
+  },
+  "constantPriorBrier": 0.2311964432590813,
+  "selectedPenalty": 1.0,
+  "heldoutCoverage": 0.9996384671005062,
+  "supportedHeldout": {
+    "count": 2765,
+    "hits": 1762,
+    "observedRate": 0.637251356238698,
+    "brier": 0.10533019044820859,
+    "ece": 0.05580088104294411,
+    "bins": [
+      {
+        "lower": 0.0,
+        "count": 439,
+        "predicted": 0.010223973795551865,
+        "actual": 0.009111617312072893
+      },
+      {
+        "lower": 0.1,
+        "count": 52,
+        "predicted": 0.15469239810911026,
+        "actual": 0.21153846153846154
+      },
+      {
+        "lower": 0.2,
+        "count": 102,
+        "predicted": 0.2578020413162902,
+        "actual": 0.39215686274509803
+      },
+      {
+        "lower": 0.3,
+        "count": 140,
+        "predicted": 0.3578946949348543,
+        "actual": 0.42857142857142855
+      },
+      {
+        "lower": 0.4,
+        "count": 123,
+        "predicted": 0.4464834219897799,
+        "actual": 0.5121951219512195
+      },
+      {
+        "lower": 0.5,
+        "count": 241,
+        "predicted": 0.5372061728754925,
+        "actual": 0.4730290456431535
+      },
+      {
+        "lower": 0.6,
+        "count": 136,
+        "predicted": 0.6379842953247636,
+        "actual": 0.5367647058823529
+      },
+      {
+        "lower": 0.7,
+        "count": 169,
+        "predicted": 0.7263486644733287,
+        "actual": 0.4378698224852071
+      },
+      {
+        "lower": 0.8,
+        "count": 319,
+        "predicted": 0.8628104713083606,
+        "actual": 0.8746081504702194
+      },
+      {
+        "lower": 0.9,
+        "count": 1044,
+        "predicted": 0.9641621581194789,
+        "actual": 1.0
+      }
+    ]
+  }
+}

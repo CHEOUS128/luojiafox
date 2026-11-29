@@ -51,6 +51,9 @@ public sealed partial class Game
         // X/Z and Dx/Dz use board units; Y/Dy are metres, Vy is metres/second.
         public double X, Y, Z, Dx, Dy, Dz, Vy;
         public int Team, TicksLeft, Owner, Value;
+        public long ShotId;
+        public int ShotTick;
+        public object ShotDiagnostic;
     }
 
     private readonly object gate = new object();
@@ -246,6 +249,7 @@ public sealed partial class Game
                     contactSeq = p.ContactSeq, contactKind = p.ContactKind, landSeq = p.LandSeq, spaceBlocked = p.SpaceBlocked,
                     hp = p.Hp, maxHp = MaxHp(p), respawn = SecondsToRevive(p), team = p.Team,
                     ammo = p.Ammo, heat = p.HeatTenths / 10.0, heatLimit = HeatLimit(p), cooling = Cooling(p),
+                    shotHeat = ShotHeat(p), heatProtection = true, canFireNext = CanFireNext(p), fireWaitReason = FireWaitReason(p),
                     heatProfile = p.Infantry ? InfantryHeat(p.Burst).code : null,
                     chassisProfile = p.Infantry && mode=="league" ? (p.PowerChassis?"power":"hp") : null,
                     level = p.Infantry && mode!="league" ? (int?)10 : null,
@@ -364,14 +368,18 @@ public sealed partial class Game
                 p.FireHeld = p.FireTap = false;
             }
         }
-        MoveVehicles();
+        CaptureShotPoses();
         foreach (Player p in players) {
             if (p.Hp == 0) continue;
-            if (p.BlockedStand && CanRise(p)) p.BlockedStand=false;
             AdvancePlayer(p);
             if ((p.FireHeld || p.FireTap) && p.NextBall <= tick) EmitToken(p);
             p.FireTap = false;
         }
+        // All new projectiles start at this interval's initial camera pose.
+        // Players and balls then advance over the same (tick-1,tick] interval.
+        MoveVehicles();
+        foreach (Player p in players)
+            if(p.Hp>0 && p.BlockedStand && CanRise(p)) p.BlockedStand=false;
         MoveBalls();
         if (phase=="ended") return;
         if (IsSeason) { AdvanceSeason(); return; }
@@ -394,6 +402,7 @@ public sealed partial class Game
             Ball b = balls[i];
             if (b.TicksLeft-- <= 0)
             {
+                ResolveShot(b,false,"expired",null,"");
                 balls.RemoveAt(i);
                 continue;
             }
@@ -408,12 +417,9 @@ public sealed partial class Game
             foreach (Player p in players)
             {
                 if(p.Slot==b.Owner || p.Hp==0 || p.Token==null) continue;
-                double x=(b.X-p.X)*terrain.MetresX, z=(b.Z-p.Z)*terrain.MetresZ, y=b.Y-p.Y;
                 string face;
                 double contact;
-                if(ArcadeBody.Trace(p.Role,p.Height,p.BodyScale,p.BodyYaw,x/p.BodyScale,y,z/p.BodyScale,
-                    (x+b.Dx*terrain.MetresX)/p.BodyScale,y+b.Dy,(z+b.Dz*terrain.MetresZ)/p.BodyScale,
-                    out contact,out face) && contact<nearest) {
+                if(TraceShotAgainstPlayer(b,p,out contact,out face) && contact<nearest) {
                     nearest=contact;target=p;panel=face;structure=-1;
                 }
             }
@@ -421,13 +427,14 @@ public sealed partial class Game
                 bool scored=target!=null && target.Team!=b.Team && tick>=target.ProtectionUntil && !String.IsNullOrEmpty(panel);
                 if(scored) ApplyHit(target,b,panel);
                 if(structure>=0) scored=HitCupBuilding(structure,b);
+                ResolveShot(b,scored,scored?"armor":target!=null?(target.Team==b.Team?"friendly":"body_or_protected"):structure>=0?"structure":"terrain",target,panel);
                 impacts.Add(new Impact{X=b.X+nearest*b.Dx,Y=b.Y+nearest*b.Dy,Z=b.Z+nearest*b.Dz,
                     Scored=scored,Until=tick+Hz/3});
                 balls.RemoveAt(i);
                 if(phase=="ended")return;
             } else {
                 b.X+=b.Dx;b.Y+=b.Dy;b.Z+=b.Dz;
-                if(b.TicksLeft==0)balls.RemoveAt(i);
+                if(b.TicksLeft==0) { ResolveShot(b,false,"expired",null,"");balls.RemoveAt(i); }
             }
         }
     }

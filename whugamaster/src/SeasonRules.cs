@@ -195,47 +195,65 @@ public sealed partial class Game
     }
     private int HeatLimit(Player p)
     {
-        if (!IsSeason && !p.Infantry) return 0;
         if (p.Role==7) return 260;
         if (p.Role==1) return mode=="league" ? 250 : 300;
         return InfantryHeat(p.Burst).limit;
     }
     private int Cooling(Player p)
     {
-        if (!IsSeason && !p.Infantry) return 0;
         if (p.Role==7) return 30;
         if (p.Role==1) return mode=="league" ? 66 : 100;
         return InfantryHeat(p.Burst).cooling;
     }
 
+    private static int ShotHeat(Player p) { return p.Role==1 ? 100 : 10; }
+
+    // This is evaluated by the room that actually creates the projectile. A
+    // held mouse button remains an intent, including while thermal headroom
+    // is insufficient; cooling can therefore resume firing without a new tap.
+    private string FireWaitReason(Player p)
+    {
+        if(phase!="playing" || p.Token==null) return "inactive";
+        if(p.Hp<=0) return "dead";
+        if(p.HeatLocked) return "overheated";
+        if(IsSeason && p.Weak) return "weak";
+        if(IsSeason && p.Ammo<=0) return "empty";
+        if(p.HeatTenths+ShotHeat(p)*10>HeatLimit(p)*10) return "heat";
+        if(p.NextBall>tick) return "cadence";
+        return "ready";
+    }
+    private bool CanFireNext(Player p) { return FireWaitReason(p)=="ready"; }
+
     private void EmitToken(Player p)
     {
-        if(p.HeatLocked || IsSeason && (p.Weak || p.Ammo==0)) return;
+        if(!CanFireNext(p)) return;
         bool heavy=p.Role==1;
         // Input repeat intervals and scoring stay independent of flight physics.
-        p.NextBall=tick+(!IsSeason && !p.Infantry ? Hz/3 : heavy ? Hz*3/4 : Hz/8);
+        p.NextBall=tick+(heavy ? Hz*3/4 : Hz/8);
         if(IsSeason) {
             p.Ammo--;
             p.LastCombat=tick;
         }
-        if(IsSeason || p.Infantry) {
-            p.HeatTenths+=heavy ? 1000 : 100;
-            p.HeatLocked=p.HeatTenths>10*HeatLimit(p);
-        }
+        p.HeatTenths+=ShotHeat(p)*10;
         // The projectile begins on the current camera and its actual optical axis.
         // Speed comes from this role's public rules, in metres/second on either map.
         double pitch=p.Pitch-5*Math.PI/180;
         double speed=simulation.ForRole(p.Role).speedMetresPerSecond;
         double dt=1.0/simulation.tickHz,planar=speed*Math.Cos(pitch)*dt;
-        balls.Add(new Ball{X=p.X,Y=p.Y+p.Eye,Z=p.Z,
+        var ball=new Ball{X=p.X,Y=p.Y+p.Eye,Z=p.Z,
             Dx=planar*Math.Cos(p.Yaw)/terrain.MetresX,Dz=planar*Math.Sin(p.Yaw)/terrain.MetresZ,
             Vy=speed*Math.Sin(pitch),
             Owner=p.Slot,Team=p.Team,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*simulation.tickHz),
-            Value=IsSeason ? (heavy ? 200 : 20) : 25});
+            Value=IsSeason ? (heavy ? 200 : 20) : 25};
+        balls.Add(ball);
+        RegisterShot(p,ball);
     }
 
     private void AdvancePlayer(Player p)
     {
+        // An exceptional externally supplied heat state still enters the old
+        // full-cool lock. The normal protected emission path cannot reach it.
+        if(p.HeatTenths>10*HeatLimit(p))p.HeatLocked=true;
         if(p.HeatTenths>0 && tick%(Hz/10)==0) {
             p.HeatTenths=Math.Max(0,p.HeatTenths-Cooling(p));
             if(p.HeatTenths==0) p.HeatLocked=false;

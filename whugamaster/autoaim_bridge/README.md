@@ -4,9 +4,9 @@
 
 ## 实际复用与适配
 
-复用 `../../autoaim/my_lf_INF_20261025` 中的算法。2026-11-29 已按用户授权修复原目录的 Target 观测时间、单板速度覆盖和 EKF 三维诊断越界；原观测噪声和比赛运行参数保留。游戏继续使用单独生成的适配副本。直接编译 `armor.cpp`、`extended_kalman_filter.cpp`、`math_tools.cpp`、`trajectory.cpp` 及 TinyMPC 的 `admm.cpp/tiny_api.cpp/rho_benchmark.cpp`；未引入原任务整体的 CUDA/IO 依赖。
+游戏持有 `vendor/luojiafox_autoaim` 的独立算法副本，来自仓库提交 `bf4094f1752e6aafc74a0a758bdb6f07a9be7ff7` 的 `autoaim/my_lf_INF_20261025`。32 个必要源码、头、配置和 LICENSE 的复制时 SHA256 记录在 `vendor/source-manifest.json`；本轮不修改外层原参赛目录，构建也不再读取它。先前时间修复已包含在此基线里。游戏几何、噪声和时间适配继续显式生成，不写进上游快照。未引入原任务整体的 CUDA/IO 依赖。
 
-原 Solver 通过 CMake 生成游戏副本：按每块实际板的 `width/height` 解算，板面倾角为游戏直立板的 0。姿态拟合保留原 PnP 候选，比较观测射线周围可见的整个半球。IPPE 在特定正面视角产生非有限结果时，改用 ITERATIVE 备用解并校验，避免合法板污染跟踪。生成文件在 `build-utf8/generated/game_solver.cpp`。站姿与低姿尺寸由同一个模型 Catalog 导出，刚性板的物理尺寸不会随车身高度压缩。
+原 Solver 通过 CMake 生成游戏副本：按每块实际板的 `width/height` 解算，板面倾角为游戏直立板的 0。姿态拟合保留原 PnP 候选，比较观测射线周围可见的整个半球。IPPE 在特定正面视角产生非有限结果时，改用 ITERATIVE 备用解并校验，避免合法板污染跟踪。生成文件在 `build-stage/generated/game_solver.cpp`。站姿与低姿尺寸由同一个模型 Catalog 导出，刚性板的物理尺寸不会随车身高度压缩。
 
 `game_tracking.cmake` 生成 Tracker/Target 与对应头文件。辅助单板 KF 按相邻成功观测的实际时间更新，切板或长间隔时重置；它仅作诊断，不覆盖整车中心速度。整车 11 维 EKF 保留，游戏观测改为笛卡尔板位置和法向角，关联也使用位置及法向误差，消除围绕地图原点计算球坐标的依赖。针对当前理想四角采用 5 mm 位置标准差、1°法向标准差；这些数值不能用于评价图像识别误差。
 
@@ -14,7 +14,7 @@
 
 浏览器 `web/aim-control.js` 在动画帧里驱动镜头：只有确认后的可靠输出能首次接管，短失减弱并在 180 ms 内退出，重新捕获平稳衔接。正常结果之间最多等待 400 ms，解决低帧率时尚未收到下一次结果就频繁退出的问题；这与已确认的观测丢失分开处理。采用最短转角、180°/s 转速和 900°/s² 加速度上限，异常大跳需要后续一致观测；用原 Planner 的 `yawRate/pitchRate` 做前馈。Host 已补偿的延迟从结果年龄中扣除，避免重复计龄。失锁时 R 保持开启，玩家可手动找目标；再次 R 完全关闭。
 
-原 Planner 生成 `build-utf8/generated/game_planner.cpp/.hpp`：保留原运动预测、候选板选择、重力轨迹和 TinyMPC 计算；只在候选板取位置时减去规划起点，使位置相对当前弹丸起点而速度仍是固定世界速度。另加原首次飞行时间计算缺少的无解/零距离守卫，以及 TinySolver 资源析构。CMake 对每一处替换检查匹配数量，原文件漂移时停止构建。
+原 Planner 生成 `build-stage/generated/game_planner.cpp/.hpp`：保留原运动预测、候选板选择、重力轨迹和 TinyMPC 计算；只在候选板取位置时减去规划起点，使位置相对当前弹丸起点而速度仍是固定世界速度。另加原首次飞行时间计算缺少的无解/零距离守卫，以及 TinySolver 资源析构。CMake 对每一处替换检查匹配数量，原文件漂移时停止构建。
 
 Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；`shims/tasks/omniperception/perceptron.hpp` 只转发原 `DetectionResult` 定义，避免这些无关依赖。MSVC 额外预包含原代码实际使用的标准库 `numeric/tuple`。日志实现改为 stderr，保持 stdout 为 JSON。
 
@@ -24,9 +24,27 @@ Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；
 
 本机复用 `C:/Users/CH/Downloads/opencv/build` 的 OpenCV 4.12 Windows x64 和仓库中已有 spdlog 1.17.0。Eigen 3.4.0、yaml-cpp 0.8.0、nlohmann/json 3.11.3 只下载到本目录 `_deps`，不会安装系统包。
 
-先运行 `prepare-dependencies.ps1`，再运行 `build.cmd`。后者使用 VS2022 Community x64、CMake 和 Ninja，只构建这个进程。可传入独立输出目录，不影响正在使用的 `bin`。构建用 UTF-8 控制台和 `build-utf8` 目录重新探测 MSVC 的依赖输出前缀，并显式跟踪生成头文件，避免类布局改变后复用旧对象。异地 OpenCV/spdlog 路径可用 `OPENCV_ROOT/SPDLOG_ROOT` 指定。
+先运行 `prepare-dependencies.ps1`，再运行 `build.cmd`。后者使用 VS2022 Community x64、CMake 和 Ninja，只构建这个进程。可传入独立输出目录，不影响正在使用的 `bin`。构建使用 UTF-8 控制台、独立 `build-stage` 目录，并显式跟踪生成头文件，避免类布局改变后复用旧对象。Eigen/OpenCV/yaml-cpp/spdlog 仍按构建依赖准备；原算法目录已经独立，未额外复制第三方依赖。异地 OpenCV/spdlog 路径可用 `OPENCV_ROOT/SPDLOG_ROOT` 指定。
 
-新产物是 `bin/whuga-autoaim-game.exe`、`planner-standard3.yaml` 和同目录 OpenCV DLL。`--help`/`--version` 显示 `whuga-game-rigid-armor-20261129-v4`。`record-build.ps1` 把来源、适配、生成文件和二进制 SHA256 写入 `game-source-manifest.json`；旧 `source-manifest.json` 保留。运行时临时配置在本进程 `runtime/PID` 下，退出时清理。
+新产物是 `bin/whuga-autoaim-game.exe`、`planner-standard3.yaml` 和同目录 OpenCV DLL。`--help`/`--version` 显示 `whuga-game-hit-quality-20261129-v5a`。`record-build.ps1` 把快照来源、适配、生成文件、运行配置和二进制 SHA256 写入 `game-source-manifest.json`；旧 `source-manifest.json` 保留。运行时临时配置在本进程 `runtime/PID` 下，退出时清理。
+
+## 本轮实验开关与可靠率依据
+
+进程默认维持基线；若同目录存在 `game-tracking.json` 则读取 `mode`（baseline/adaptive）、`motionGate`、`qMax`、`gain`、`attackSeconds`、`recoverySeconds`。命令行 `--tracking=baseline|adaptive`、`--motion-gate|--no-motion-gate` 可明确覆盖模式；`--q-max/--q-gain/--q-attack/--q-recovery` 使用等号传值，供独立基准扫参。新模式是否用于正常房间，由逐发命中验收决定，不能仅凭加入开关宣称有提升。
+
+自适应仅在成功匹配观测后依据正确的更新前创新调整平动过程噪声，换板/相位跳变重置；规划或质量评估预测按值副本时不再次适应。旧后验 `last_nis` 仅保留原行为，新增 `innovation.kind=prior_innovation` 区分。机动关联门独立启用，以自身估计速度、角速度及观测间隔给空间门有限增量，空间上限 0.6 米；角度门不变，不接收目标脚本或真值。
+
+预测结果增加 `quality`：有效标志、固定顺序特征、采集/评估时间、帧号、上下文、板宽高、参考角和概率模型。`referenceYaw/Pitch` 是光轴参考角；当前 `rateSource=held-reference`，没有冒充参考导数。浏览器与逐发命中基准必须用真正当前光轴重算 yaw/pitch 误差特征，不能把采图前的镜头误差当发弹时误差。
+
+固定特征顺序：`uncertaintyNorm, aimYawNorm, aimPitchNorm, observationAge, innovationNorm, switchRecency, speedFlightNorm, turnRateAbs`。它们来自估计未来板平面不确定性、实际视线偏差、观测年龄、先验创新、换板与运动估计。`estimatedImpactArmorsGame` 仅为估计诊断；`predictedImpactPosition` 对应当前观测选中板，并非保证 Planner 最终选板，不能直接当命中。
+
+同目录可放 `hit-calibration.json`（`whuga-hit-calibration-v1`）：`profileId/featureNames/mean/scale/coefficients/intercept/bounds/sampleCount/validated/conditions`。`bounds` 是与特征同顺序的 `[min,max]` 数组；`conditions` 至少限定 domain、targetNumbers、speed、gravity，另可限定 trackingMode、motionGate、workerBuild。模型未验证、上下文不匹配、失锁、观测超 200ms 或超出标定范围时，`probability=null`。未经校准的质量等级不是百分比，游戏标定也不能直接声称是比赛命中率。
+
+可选 `calibrationPoints:[[rawProbability, calibratedProbability],...]` 在 sigmoid 后作单调分段线性校准，两端取端点值。至少两点，X 必须严格升序且在 0..1，Y 必须单调不减且在 0..1；任何非法点会使完整模型拒绝输出百分比，不能仅跳过坏点。插值和概率合法性由 `tests/probability_mapping_test.cpp` 检查，浏览器和逐发基准使用相同语义。
+
+可选 `supportedProbabilityBins:[[lo,hi],...]` 进一步限制可显示百分比的区间，边界均包含。区间由校准数据的样本支持量确定；校准后的概率未落入任何支持区间时保留模型及 rawProbability，返回 `probability=null`、`calibrated=false`、`reason=insufficient_calibration_support`。空数组意味着没有可显示区间；缺省字段兼容旧模型。非法区间会拒绝模型。
+
+本轮自适应 Q 的训练没有显示收益，因此正式选型不启用它。迁回补丁仍仅为默认关闭的实验候选；机动空间门主要修复游戏适配，不把其收益直接当作原比赛收益。
 
 `planner-standard3.yaml` 是原配置的只读拷贝。进程仅从中读取 `max_yaw_acc/Q_yaw/R_yaw/max_pitch_acc/Q_pitch/R_pitch/fire_thresh/decision_speed`，分别保持原标准配置的 MPC 数值。理想游戏的 yaw/pitch 标定偏置明确设为 0，原高低速附加延迟设为 0；本次请求的延迟由 Host 以模拟秒显式提供。Planner 实例在进程内持久复用，跟踪 reset 不会反复创建两套 TinySolver；退出析构释放。
 
@@ -52,6 +70,10 @@ stdin 每行一个 JSON，stdout 对应返回一行 JSON，UTF-8。协议 `schem
 `detecting/temp_lost` 也可能 `valid:true`；前端同时检查状态、匹配年龄及 `controlEligible`。游戏时间推进估计，电脑实际耗时只进入 `processingMs`；镜头控制使用浏览器单调时钟，避免混用两种时钟。
 
 ## 验证
+
+本轮独立副本基线与旧 v4 在姿态、跟踪和预测测试中逐一比较了 92207 个既有输出字段，完全一致；新增诊断及墙钟耗时不参与等价判断。`tests/source-parity.cjs` 接收旧、新两个 EXE 路径，防止将同一文件误作两份比较。
+
+`tests/check-core.cmd` 验证先验创新、基线状态不变、有界适应及帧元数据槽契约；包含上一图结果故意绑定当前时间/姿态的负对照和重复延迟补偿负对照。该 CPU 检查没有修复或替代原 YOLO 完整入口。`tests/motion-gate.cjs` 用真实 worker 验证全速反向新旧门的区别，以及错相位和远离群仍被拒绝。迁回候选与范围说明见 `migration/README.txt`，没有自动应用到原参赛源码。
 
 运行本目录 `tests/verify.cmd` 可复查游戏姿态、采样率、旋转、观测时间、预测和镜头闭环。`game-pose.cjs` 覆盖 1921 种站立/低姿、四兵种板面和相机姿态（含精确正面退化回归），`game-tracking.cjs` 覆盖 542 条断言（含整体平移和穿过地图原点），`AimControlTest.cjs` 覆盖镜头接管与转动边界。几何读取实际 C# 模型 Catalog，不另写一套尺寸。
 

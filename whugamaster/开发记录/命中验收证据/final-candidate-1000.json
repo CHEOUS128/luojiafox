@@ -1,0 +1,1026 @@
+{
+  "schema": "whuga-real-projectile-suite-v1",
+  "runs": [
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r01",
+      "scene": "fullspeed-reversal",
+      "seed": 4001,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 808,
+      "trackingFraction": 0.9793939393939394,
+      "maxVisibleUntrackedSeconds": 0.3333333333333333,
+      "processingP50": 0.4843,
+      "processingP95": 0.5833,
+      "layers": {
+        "mpcAngle": {
+          "shots": 99,
+          "hits": 55,
+          "reasons": {
+            "terrain": 26,
+            "armor": 55,
+            "body_or_protected": 18
+          },
+          "hitRate": 0.5555555555555556,
+          "wilson95": [
+            0.4574214280657185,
+            0.6495393261489675
+          ],
+          "hitsPerSecond": 1.1
+        },
+        "referenceAngle": {
+          "shots": 99,
+          "hits": 55,
+          "reasons": {
+            "terrain": 26,
+            "armor": 55,
+            "body_or_protected": 18
+          },
+          "hitRate": 0.5555555555555556,
+          "wilson95": [
+            0.4574214280657185,
+            0.6495393261489675
+          ],
+          "hitsPerSecond": 1.1
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 50,
+          "reasons": {
+            "terrain": 48,
+            "armor": 50,
+            "body_or_protected": 2
+          },
+          "hitRate": 0.5,
+          "wilson95": [
+            0.4038315303659956,
+            0.5961684696340044
+          ],
+          "hitsPerSecond": 1
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 36,
+          "actualOnlyHit": 14,
+          "diagnosticOnlyHit": 19,
+          "bothMiss": 30,
+          "missing": 1
+        },
+        "mpcAngle": {
+          "bothHit": 36,
+          "actualOnlyHit": 14,
+          "diagnosticOnlyHit": 19,
+          "bothMiss": 30,
+          "missing": 1
+        }
+      },
+      "futureBoardCenterErrorP50": 0.003882375113994143,
+      "futureBoardCenterErrorP90": 0.5803113936255554,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r02",
+      "scene": "fullspeed-reversal",
+      "seed": 4002,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 823,
+      "trackingFraction": 0.9975757575757576,
+      "maxVisibleUntrackedSeconds": 0.13333333333333333,
+      "processingP50": 0.4765,
+      "processingP95": 0.5938,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 64,
+          "reasons": {
+            "terrain": 18,
+            "armor": 64,
+            "body_or_protected": 18
+          },
+          "hitRate": 0.64,
+          "wilson95": [
+            0.5423540245160874,
+            0.7272877959859567
+          ],
+          "hitsPerSecond": 1.28
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 64,
+          "reasons": {
+            "terrain": 18,
+            "armor": 64,
+            "body_or_protected": 18
+          },
+          "hitRate": 0.64,
+          "wilson95": [
+            0.5423540245160874,
+            0.7272877959859567
+          ],
+          "hitsPerSecond": 1.28
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 53,
+          "reasons": {
+            "terrain": 47,
+            "armor": 53
+          },
+          "hitRate": 0.53,
+          "wilson95": [
+            0.4328885697009936,
+            0.6248918204065872
+          ],
+          "hitsPerSecond": 1.06
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 23,
+          "bothMiss": 24,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 23,
+          "bothMiss": 24,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.0008287500904739837,
+      "futureBoardCenterErrorP90": 0.5786543580874074,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r03",
+      "scene": "fullspeed-reversal",
+      "seed": 4003,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 583,
+      "trackingFraction": 0.7066666666666667,
+      "maxVisibleUntrackedSeconds": 0.3333333333333333,
+      "processingP50": 0.4535,
+      "processingP95": 0.5742,
+      "layers": {
+        "mpcAngle": {
+          "shots": 94,
+          "hits": 32,
+          "reasons": {
+            "terrain": 53,
+            "armor": 32,
+            "body_or_protected": 9
+          },
+          "hitRate": 0.3404255319148936,
+          "wilson95": [
+            0.2525897357172143,
+            0.4407917779928532
+          ],
+          "hitsPerSecond": 0.64
+        },
+        "referenceAngle": {
+          "shots": 94,
+          "hits": 32,
+          "reasons": {
+            "terrain": 53,
+            "armor": 32,
+            "body_or_protected": 9
+          },
+          "hitRate": 0.3404255319148936,
+          "wilson95": [
+            0.2525897357172143,
+            0.4407917779928532
+          ],
+          "hitsPerSecond": 0.64
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 15,
+          "reasons": {
+            "terrain": 82,
+            "armor": 15,
+            "body_or_protected": 3
+          },
+          "hitRate": 0.15,
+          "wilson95": [
+            0.0930598528365663,
+            0.23283559590832364
+          ],
+          "hitsPerSecond": 0.3
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 9,
+          "actualOnlyHit": 6,
+          "diagnosticOnlyHit": 23,
+          "bothMiss": 56,
+          "missing": 6
+        },
+        "mpcAngle": {
+          "bothHit": 9,
+          "actualOnlyHit": 6,
+          "diagnosticOnlyHit": 23,
+          "bothMiss": 56,
+          "missing": 6
+        }
+      },
+      "futureBoardCenterErrorP50": 0.0008702536987361683,
+      "futureBoardCenterErrorP90": 0.7485854858637552,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r04",
+      "scene": "fullspeed-reversal",
+      "seed": 4004,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 823,
+      "trackingFraction": 0.9975757575757576,
+      "maxVisibleUntrackedSeconds": 0.13333333333333333,
+      "processingP50": 0.4966,
+      "processingP95": 0.6046,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 63,
+          "reasons": {
+            "armor": 63,
+            "body_or_protected": 20,
+            "terrain": 17
+          },
+          "hitRate": 0.63,
+          "wilson95": [
+            0.5322052958094291,
+            0.7181763946567546
+          ],
+          "hitsPerSecond": 1.26
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 63,
+          "reasons": {
+            "armor": 63,
+            "body_or_protected": 20,
+            "terrain": 17
+          },
+          "hitRate": 0.63,
+          "wilson95": [
+            0.5322052958094291,
+            0.7181763946567546
+          ],
+          "hitsPerSecond": 1.26
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 53,
+          "reasons": {
+            "armor": 53,
+            "terrain": 47
+          },
+          "hitRate": 0.53,
+          "wilson95": [
+            0.4328885697009936,
+            0.6248918204065872
+          ],
+          "hitsPerSecond": 1.06
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 22,
+          "bothMiss": 25,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 22,
+          "bothMiss": 25,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.0016880398735457094,
+      "futureBoardCenterErrorP90": 0.5791149275538832,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r05",
+      "scene": "fullspeed-reversal",
+      "seed": 4005,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 583,
+      "trackingFraction": 0.7066666666666667,
+      "maxVisibleUntrackedSeconds": 0.3333333333333333,
+      "processingP50": 0.454,
+      "processingP95": 0.5928,
+      "layers": {
+        "mpcAngle": {
+          "shots": 94,
+          "hits": 31,
+          "reasons": {
+            "terrain": 53,
+            "armor": 31,
+            "body_or_protected": 10
+          },
+          "hitRate": 0.32978723404255317,
+          "wilson95": [
+            0.2430749357574976,
+            0.42986534553324096
+          ],
+          "hitsPerSecond": 0.62
+        },
+        "referenceAngle": {
+          "shots": 94,
+          "hits": 31,
+          "reasons": {
+            "terrain": 53,
+            "armor": 31,
+            "body_or_protected": 10
+          },
+          "hitRate": 0.32978723404255317,
+          "wilson95": [
+            0.2430749357574976,
+            0.42986534553324096
+          ],
+          "hitsPerSecond": 0.62
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 15,
+          "reasons": {
+            "terrain": 82,
+            "armor": 15,
+            "body_or_protected": 3
+          },
+          "hitRate": 0.15,
+          "wilson95": [
+            0.0930598528365663,
+            0.23283559590832364
+          ],
+          "hitsPerSecond": 0.3
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 9,
+          "actualOnlyHit": 6,
+          "diagnosticOnlyHit": 22,
+          "bothMiss": 57,
+          "missing": 6
+        },
+        "mpcAngle": {
+          "bothHit": 9,
+          "actualOnlyHit": 6,
+          "diagnosticOnlyHit": 22,
+          "bothMiss": 57,
+          "missing": 6
+        }
+      },
+      "futureBoardCenterErrorP50": 0.00028174748150445187,
+      "futureBoardCenterErrorP90": 0.7489616167614385,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r06",
+      "scene": "fullspeed-reversal",
+      "seed": 4006,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 818,
+      "trackingFraction": 0.9915151515151515,
+      "maxVisibleUntrackedSeconds": 0.3333333333333333,
+      "processingP50": 0.4816,
+      "processingP95": 0.5769,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 59,
+          "reasons": {
+            "body_or_protected": 21,
+            "armor": 59,
+            "terrain": 20
+          },
+          "hitRate": 0.59,
+          "wilson95": [
+            0.4920143005341078,
+            0.6813268697886348
+          ],
+          "hitsPerSecond": 1.18
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 59,
+          "reasons": {
+            "body_or_protected": 21,
+            "armor": 59,
+            "terrain": 20
+          },
+          "hitRate": 0.59,
+          "wilson95": [
+            0.4920143005341078,
+            0.6813268697886348
+          ],
+          "hitsPerSecond": 1.18
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 52,
+          "reasons": {
+            "terrain": 42,
+            "armor": 52,
+            "body_or_protected": 6
+          },
+          "hitRate": 0.52,
+          "wilson95": [
+            0.4231657776522397,
+            0.615354482419481
+          ],
+          "hitsPerSecond": 1.04
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 30,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 30,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.004402123213105078,
+      "futureBoardCenterErrorP90": 0.5002161185907538,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r07",
+      "scene": "fullspeed-reversal",
+      "seed": 4007,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 823,
+      "trackingFraction": 0.9975757575757576,
+      "maxVisibleUntrackedSeconds": 0.13333333333333333,
+      "processingP50": 0.4943,
+      "processingP95": 0.61,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 60,
+          "reasons": {
+            "armor": 60,
+            "body_or_protected": 13,
+            "terrain": 27
+          },
+          "hitRate": 0.6,
+          "wilson95": [
+            0.5020025867910618,
+            0.6905987135675411
+          ],
+          "hitsPerSecond": 1.2
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 60,
+          "reasons": {
+            "armor": 60,
+            "body_or_protected": 13,
+            "terrain": 27
+          },
+          "hitRate": 0.6,
+          "wilson95": [
+            0.5020025867910618,
+            0.6905987135675411
+          ],
+          "hitsPerSecond": 1.2
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 53,
+          "reasons": {
+            "terrain": 44,
+            "armor": 53,
+            "body_or_protected": 3
+          },
+          "hitRate": 0.53,
+          "wilson95": [
+            0.4328885697009936,
+            0.6248918204065872
+          ],
+          "hitsPerSecond": 1.06
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 42,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 29,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 42,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 29,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.00833445327041303,
+      "futureBoardCenterErrorP90": 0.4998614129914512,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r08",
+      "scene": "fullspeed-reversal",
+      "seed": 4008,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 823,
+      "trackingFraction": 0.9975757575757576,
+      "maxVisibleUntrackedSeconds": 0.13333333333333333,
+      "processingP50": 0.4777,
+      "processingP95": 0.5885,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 62,
+          "reasons": {
+            "armor": 62,
+            "terrain": 25,
+            "body_or_protected": 13
+          },
+          "hitRate": 0.62,
+          "wilson95": [
+            0.5220975529551107,
+            0.7090240074752127
+          ],
+          "hitsPerSecond": 1.24
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 62,
+          "reasons": {
+            "armor": 62,
+            "terrain": 25,
+            "body_or_protected": 13
+          },
+          "hitRate": 0.62,
+          "wilson95": [
+            0.5220975529551107,
+            0.7090240074752127
+          ],
+          "hitsPerSecond": 1.24
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 53,
+          "reasons": {
+            "armor": 53,
+            "terrain": 42,
+            "body_or_protected": 5
+          },
+          "hitRate": 0.53,
+          "wilson95": [
+            0.4328885697009936,
+            0.6248918204065872
+          ],
+          "hitsPerSecond": 1.06
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 42,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 20,
+          "bothMiss": 27,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 42,
+          "actualOnlyHit": 11,
+          "diagnosticOnlyHit": 20,
+          "bothMiss": 27,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.00826631113661334,
+      "futureBoardCenterErrorP90": 0.4994881347181989,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r09",
+      "scene": "fullspeed-reversal",
+      "seed": 4009,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 823,
+      "trackingFraction": 0.9975757575757576,
+      "maxVisibleUntrackedSeconds": 0.13333333333333333,
+      "processingP50": 0.4864,
+      "processingP95": 0.5968,
+      "layers": {
+        "mpcAngle": {
+          "shots": 100,
+          "hits": 59,
+          "reasons": {
+            "armor": 59,
+            "terrain": 24,
+            "body_or_protected": 17
+          },
+          "hitRate": 0.59,
+          "wilson95": [
+            0.4920143005341078,
+            0.6813268697886348
+          ],
+          "hitsPerSecond": 1.18
+        },
+        "referenceAngle": {
+          "shots": 100,
+          "hits": 59,
+          "reasons": {
+            "armor": 59,
+            "terrain": 24,
+            "body_or_protected": 17
+          },
+          "hitRate": 0.59,
+          "wilson95": [
+            0.4920143005341078,
+            0.6813268697886348
+          ],
+          "hitsPerSecond": 1.18
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 53,
+          "reasons": {
+            "armor": 53,
+            "terrain": 41,
+            "body_or_protected": 6
+          },
+          "hitRate": 0.53,
+          "wilson95": [
+            0.4328885697009936,
+            0.6248918204065872
+          ],
+          "hitsPerSecond": 1.06
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 29,
+          "missing": 0
+        },
+        "mpcAngle": {
+          "bothHit": 41,
+          "actualOnlyHit": 12,
+          "diagnosticOnlyHit": 18,
+          "bothMiss": 29,
+          "missing": 0
+        }
+      },
+      "futureBoardCenterErrorP50": 0.000713272781015534,
+      "futureBoardCenterErrorP90": 0.49839000885390755,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    },
+    {
+      "schema": "whuga-real-projectile-benchmark-v1",
+      "runId": "baseline-fullspeed-reversal-5-3-4001-r10",
+      "scene": "fullspeed-reversal",
+      "seed": 4010,
+      "split": "test",
+      "tracking": "baseline",
+      "motionGate": true,
+      "workerArgs": [
+        "--tracking=baseline",
+        "--motion-gate"
+      ],
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "fixtureSourceSha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "distance": 5,
+      "targetRole": 3,
+      "fullSpeedMetresPerSecond": 2.6666666666666665,
+      "driverSourceSha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "scheduledShots": 100,
+      "actualEmitted": 100,
+      "durationSeconds": 50,
+      "uniformFrequencyHz": 2,
+      "observationTicks": 4,
+      "delayTicks": 0,
+      "noisePixels": 0,
+      "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+      "assumptions": "analytic visible-corner observations, no GPU occlusion or network; target truth is confined to driver and evaluation",
+      "visibleFrames": 825,
+      "trackedFrames": 583,
+      "trackingFraction": 0.7066666666666667,
+      "maxVisibleUntrackedSeconds": 0.3333333333333333,
+      "processingP50": 0.4504,
+      "processingP95": 0.5691,
+      "layers": {
+        "mpcAngle": {
+          "shots": 94,
+          "hits": 30,
+          "reasons": {
+            "body_or_protected": 26,
+            "armor": 30,
+            "terrain": 38
+          },
+          "hitRate": 0.3191489361702128,
+          "wilson95": [
+            0.23361158142653254,
+            0.4188874674448773
+          ],
+          "hitsPerSecond": 0.6
+        },
+        "referenceAngle": {
+          "shots": 94,
+          "hits": 30,
+          "reasons": {
+            "body_or_protected": 26,
+            "armor": 30,
+            "terrain": 38
+          },
+          "hitRate": 0.3191489361702128,
+          "wilson95": [
+            0.23361158142653254,
+            0.4188874674448773
+          ],
+          "hitsPerSecond": 0.6
+        },
+        "actual": {
+          "shots": 100,
+          "hits": 11,
+          "reasons": {
+            "terrain": 83,
+            "armor": 11,
+            "body_or_protected": 6
+          },
+          "hitRate": 0.11,
+          "wilson95": [
+            0.06254196357064568,
+            0.18631296503080313
+          ],
+          "hitsPerSecond": 0.22
+        }
+      },
+      "paired": {
+        "referenceAngle": {
+          "bothHit": 6,
+          "actualOnlyHit": 5,
+          "diagnosticOnlyHit": 24,
+          "bothMiss": 59,
+          "missing": 6
+        },
+        "mpcAngle": {
+          "bothHit": 6,
+          "actualOnlyHit": 5,
+          "diagnosticOnlyHit": 24,
+          "bothMiss": 59,
+          "missing": 6
+        }
+      },
+      "futureBoardCenterErrorP50": 0.0008700793245644111,
+      "futureBoardCenterErrorP90": 0.5427587247845447,
+      "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+      "errors": []
+    }
+  ],
+  "totalShots": 1000,
+  "hits": 408,
+  "hitRate": 0.408
+}

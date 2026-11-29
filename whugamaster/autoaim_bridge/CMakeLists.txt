@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 get_filename_component(REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-set(AUTOAIM_ROOT "${REPOSITORY_ROOT}/autoaim/my_lf_INF_20261025" CACHE PATH "Read-only original algorithm source")
+set(AUTOAIM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/vendor/luojiafox_autoaim" CACHE PATH "Pinned independent game algorithm snapshot")
 set(OPENCV_ROOT "C:/Users/CH/Downloads/opencv/build" CACHE PATH "Existing local OpenCV package")
 set(SPDLOG_ROOT "${REPOSITORY_ROOT}/luojiamaster/源码/3rdparty_downloads/spdlog" CACHE PATH "Existing local spdlog source")
 set(GAME_RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin" CACHE PATH "Game worker output directory")
@@ -46,6 +46,7 @@ function(guarded_replace VARIABLE ORIGINAL REPLACEMENT EXPECTED)
   set(${VARIABLE} "${UPDATED}" PARENT_SCOPE)
 endfunction()
 include("${CMAKE_CURRENT_SOURCE_DIR}/game_tracking.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/game_innovation.cmake")
 file(READ "${AUTOAIM_ROOT}/tasks/auto_aim/solver.cpp" GAME_SOLVER)
 string(REPLACE "\r\n" "\n" GAME_SOLVER "${GAME_SOLVER}")
 guarded_replace(GAME_SOLVER "#include \"solver.hpp\"" "#include \"tasks/auto_aim/solver.hpp\"\n#include \"game_geometry.hpp\"" 1)
@@ -129,7 +130,7 @@ add_executable(whuga-autoaim-game
   "${AUTOAIM_ROOT}/tasks/auto_aim/armor.cpp"
   "${CMAKE_CURRENT_BINARY_DIR}/generated/game_tracker.cpp"
   "${CMAKE_CURRENT_BINARY_DIR}/generated/game_target.cpp"
-  "${AUTOAIM_ROOT}/tools/extended_kalman_filter.cpp"
+  "${CMAKE_CURRENT_BINARY_DIR}/generated/game_extended_kalman_filter.cpp"
   "${AUTOAIM_ROOT}/tools/math_tools.cpp")
 target_include_directories(whuga-autoaim-game PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/shims" "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -142,7 +143,7 @@ target_link_libraries(whuga-autoaim-game PRIVATE ${OpenCV_LIBS} yaml-cpp::yaml-c
 # Track them explicitly in addition to compiler include scanning.
 get_target_property(GAME_COMPILED_SOURCES whuga-autoaim-game SOURCES)
 set_source_files_properties(${GAME_COMPILED_SOURCES} PROPERTIES OBJECT_DEPENDS
-  "${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/target.hpp;${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/tracker.hpp;${CMAKE_CURRENT_BINARY_DIR}/generated/game_planner.hpp;${CMAKE_CURRENT_SOURCE_DIR}/game_geometry.hpp")
+  "${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/target.hpp;${CMAKE_CURRENT_BINARY_DIR}/generated/tasks/auto_aim/tracker.hpp;${CMAKE_CURRENT_BINARY_DIR}/generated/tools/extended_kalman_filter.hpp;${CMAKE_CURRENT_BINARY_DIR}/generated/game_planner.hpp;${CMAKE_CURRENT_SOURCE_DIR}/game_geometry.hpp;${CMAKE_CURRENT_SOURCE_DIR}/game_adaptive.hpp;${CMAKE_CURRENT_SOURCE_DIR}/game_quality.hpp")
 target_compile_definitions(whuga-autoaim-game PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 if(MSVC)
   target_compile_options(whuga-autoaim-game PRIVATE /utf-8 /EHsc /bigobj /W3 /FInumeric /FItuple)
@@ -153,9 +154,33 @@ set_target_properties(whuga-autoaim-game PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY_DEBUG "${GAME_RUNTIME_DIR}")
 add_custom_command(TARGET whuga-autoaim-game POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
   "${AUTOAIM_ROOT}/configs/standard3.yaml" "$<TARGET_FILE_DIR:whuga-autoaim-game>/planner-standard3.yaml")
+foreach(PROFILE hit-calibration.json game-tracking.json)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${PROFILE}")
+    add_custom_command(TARGET whuga-autoaim-game POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "${CMAKE_CURRENT_SOURCE_DIR}/${PROFILE}" "$<TARGET_FILE_DIR:whuga-autoaim-game>/${PROFILE}")
+  endif()
+endforeach()
 if(WIN32)
   file(GLOB OPENCV_RUNTIME "${OPENCV_ROOT}/x64/vc16/bin/opencv_world[0-9][0-9][0-9][0-9].dll")
   foreach(DLL IN LISTS OPENCV_RUNTIME)
     add_custom_command(TARGET whuga-autoaim-game POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DLL}" "$<TARGET_FILE_DIR:whuga-autoaim-game>")
   endforeach()
+endif()
+
+add_executable(whuga-core-quality-test EXCLUDE_FROM_ALL
+  tests/core_quality_test.cpp "${CMAKE_CURRENT_BINARY_DIR}/generated/game_extended_kalman_filter.cpp")
+set_target_properties(whuga-core-quality-test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_include_directories(whuga-core-quality-test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_SOURCE_DIR}/_deps/eigen-3.4.0")
+if(MSVC)
+  target_compile_options(whuga-core-quality-test PRIVATE /utf-8 /EHsc /bigobj)
+endif()
+add_executable(whuga-probability-mapping-test EXCLUDE_FROM_ALL tests/probability_mapping_test.cpp)
+set_target_properties(whuga-probability-mapping-test PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_include_directories(whuga-probability-mapping-test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/_deps/json" "${CMAKE_CURRENT_SOURCE_DIR}/_deps/eigen-3.4.0"
+  "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_SOURCE_DIR}/vendor/luojiafox_autoaim"
+  "${OPENCV_ROOT}/include")
+if(MSVC)
+  target_compile_options(whuga-probability-mapping-test PRIVATE /utf-8 /EHsc)
 endif()
