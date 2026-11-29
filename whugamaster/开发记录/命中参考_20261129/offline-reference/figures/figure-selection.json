@@ -1,0 +1,76 @@
+{
+  "selectionRule": "first sorted seed/run in every one of the ten main conditions; no cherry-picking",
+  "runs": [
+    {
+      "condition": "目标静止 / 自己静止 / 3m",
+      "seed": 62001,
+      "runId": "static-3m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标静止 / 自己静止 / 5m",
+      "seed": 63001,
+      "runId": "static-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标静止 / 自己静止 / 8m",
+      "seed": 64001,
+      "runId": "static-8m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标往返 / 自己静止 / 5m",
+      "seed": 65001,
+      "runId": "target-reversal-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标往返 / 自己静止 / 8m",
+      "seed": 66001,
+      "runId": "target-reversal-8m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标旋转 / 自己静止 / 5m",
+      "seed": 67001,
+      "runId": "target-spin-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标静止 / 自己横移 / 5m",
+      "seed": 68001,
+      "runId": "self-lateral-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标静止 / 自己前后 / 5m",
+      "seed": 69001,
+      "runId": "self-fore-aft-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标静止 / 自己斜向 / 5m",
+      "seed": 70001,
+      "runId": "self-diagonal-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    },
+    {
+      "condition": "目标往返 / 自己横移 / 5m",
+      "seed": 71001,
+      "runId": "both-moving-5m-r01",
+      "shots": 100,
+      "selection": "first sorted seed/run; not selected by score or hits"
+    }
+  ],
+  "newProjectilesEmitted": 0
+}

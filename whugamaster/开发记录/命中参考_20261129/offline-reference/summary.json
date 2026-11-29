@@ -1,0 +1,157 @@
+{
+  "schema": "whuga-offline-reference-replay-v1",
+  "date": "2026-11-29",
+  "scoreKind": "aim-reference-v1",
+  "qualitySourceSha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833",
+  "formula": "e=max(0,hypot(aimYawNorm,aimPitchNorm)-0.05)/0.95; m=speedFlightNorm; phi=abs(turnRateAbs)*(flightTime+saved observationAge); reference=1/(1+0.5*e^2+0.02*m^2+0.4*phi^2)",
+  "semantics": "Offline derived display reference. Not calibrated probability, not an original online display, not new hit-rate evidence. No smoothing reconstructed from 2Hz shot samples.",
+  "accounting": {
+    "replayedExistingRows": 24700,
+    "newProjectilesEmitted": 0,
+    "trainingRuns": 0,
+    "originalRecordedProbabilityChanges": 0,
+    "mainShotsReused": 10000,
+    "existingCalibrationShotsReused": 14700
+  },
+  "checks": {
+    "independentFormulaRows": 22793,
+    "maxFormulaDifference": 0,
+    "onlineOfflineEquivalenceCases": 101,
+    "inputMutations": 0
+  },
+  "datasets": [
+    {
+      "id": "main-10000",
+      "shots": 10000,
+      "hits": 6819,
+      "actualHitRate": 0.6819,
+      "validReferenceRows": 9352,
+      "unknownReferenceRows": 648,
+      "validReferenceHits": 6813,
+      "actualHitRateAmongValid": 0.7285072711719418,
+      "meanReference": 0.7024610504426418,
+      "medianReference": 0.7682600436222985,
+      "p10Reference": 0.01048286921284524,
+      "p90Reference": 0.99999999997384,
+      "middleFiveToNinetyFiveFraction": 0.5051325919589392,
+      "roundedDisplayEndpointFraction": 0.4175577416595381,
+      "unknownReasons": {
+        "original_quality_not_tracking": 648
+      }
+    },
+    {
+      "id": "calibration-train",
+      "shots": 6300,
+      "hits": 3347,
+      "actualHitRate": 0.5312698412698412,
+      "validReferenceRows": 5774,
+      "unknownReferenceRows": 526,
+      "validReferenceHits": 3347,
+      "actualHitRateAmongValid": 0.5796674748874264,
+      "meanReference": 0.5840116470479092,
+      "medianReference": 0.741448084142525,
+      "p10Reference": 0.004441878266118633,
+      "p90Reference": 0.9999999982110773,
+      "middleFiveToNinetyFiveFraction": 0.6146518877727745,
+      "roundedDisplayEndpointFraction": 0.272081745756841,
+      "unknownReasons": {
+        "original_quality_not_tracking": 496,
+        "original_quality_stale": 30
+      }
+    },
+    {
+      "id": "calibration-validation",
+      "shots": 4200,
+      "hits": 2163,
+      "actualHitRate": 0.515,
+      "validReferenceRows": 3800,
+      "unknownReferenceRows": 400,
+      "validReferenceHits": 2163,
+      "actualHitRateAmongValid": 0.5692105263157895,
+      "meanReference": 0.5823341528558325,
+      "medianReference": 0.7402496004965718,
+      "p10Reference": 0.004133970294595278,
+      "p90Reference": 0.9999999980486316,
+      "middleFiveToNinetyFiveFraction": 0.5947368421052631,
+      "roundedDisplayEndpointFraction": 0.2786842105263158,
+      "unknownReasons": {
+        "original_quality_not_tracking": 381,
+        "original_quality_stale": 19
+      }
+    },
+    {
+      "id": "calibration-test",
+      "shots": 4200,
+      "hits": 2228,
+      "actualHitRate": 0.5304761904761904,
+      "validReferenceRows": 3867,
+      "unknownReferenceRows": 333,
+      "validReferenceHits": 2228,
+      "actualHitRateAmongValid": 0.5761572278251875,
+      "meanReference": 0.586338918548776,
+      "medianReference": 0.7330975883157884,
+      "p10Reference": 0.00456356235611242,
+      "p90Reference": 0.9999999982503116,
+      "middleFiveToNinetyFiveFraction": 0.6048616498577709,
+      "roundedDisplayEndpointFraction": 0.2735971036979571,
+      "unknownReasons": {
+        "original_quality_not_tracking": 307,
+        "original_quality_stale": 26
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "main-10000",
+      "folder": "04_原输入_继承规则_20000发",
+      "file": "baseline.jsonl.gz",
+      "expected": 10000,
+      "role": "Existing final main shots; baseline only, not doubled with identical candidate",
+      "source": "../../里程碑02_实验数据/04_原输入_继承规则_20000发/baseline.jsonl.gz",
+      "compressedSha256": "aca22a75f2a05eac6eafc0b050f391e06ba08defcd6882bb08f026ca91c2c8a8",
+      "uncompressedSha256": "c562eda29dd2821fd3180fbadf02f517ff86ce58a7b7fbad496edf0335ed9046",
+      "rawRows": 10000
+    },
+    {
+      "id": "calibration-train",
+      "folder": "05_继承规则校准_14700发",
+      "file": "train.jsonl.gz",
+      "expected": 6300,
+      "role": "Existing independent train records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/train.jsonl.gz",
+      "compressedSha256": "aa6f7aa514bc6d4dcafc79e1da4533f15cf6a34874291fc8bc1748f3606b4df2",
+      "uncompressedSha256": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a",
+      "rawRows": 6300
+    },
+    {
+      "id": "calibration-validation",
+      "folder": "05_继承规则校准_14700发",
+      "file": "validation.jsonl.gz",
+      "expected": 4200,
+      "role": "Existing independent validation records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/validation.jsonl.gz",
+      "compressedSha256": "c1837691f87a3991c9a5b426d994ddfb12b0d8885661439b35f071431cc9950e",
+      "uncompressedSha256": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737",
+      "rawRows": 4200
+    },
+    {
+      "id": "calibration-test",
+      "folder": "05_继承规则校准_14700发",
+      "file": "test.jsonl.gz",
+      "expected": 4200,
+      "role": "Existing independent test records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/test.jsonl.gz",
+      "compressedSha256": "b89ed5ed9e0faa1dd17bcdc11f1b17f2e2df7ba5ea6e76e1c158397e98284b30",
+      "uncompressedSha256": "430f86bb1bca030d003086ed9166a19962874fe9079534c7fee1cf61767496a6",
+      "rawRows": 4200
+    }
+  ],
+  "denominators": "actualHitRate includes every original emitted row. Reference means/quantiles and actualHitRateAmongValid use only rows with a defined new reference; unknown rows and original reasons remain in all outputs.",
+  "timeEquivalence": "Online futureSeconds=original flight+original age, plus extra display age once. Offline saved features already include total age, so call referenceScore(saved features, flightTime+saved features[3], 0).",
+  "originalInputBoundary": "Only the eight already evaluated legal features and original Planner flight time enter referenceScore; scene, own motion label and actual hit are offline grouping/evaluation fields.",
+  "limitations": [
+    "Raw score only; 2Hz shot records cannot reconstruct the real continuous HUD smoothing or actual rendered camera comfort.",
+    "Fixed global coefficients were selected for a continuous display reference; group means are not required to match actual hit rates.",
+    "Missing or stale original observations remain unknown. No historical probability fields are filled retroactively."
+  ]
+}

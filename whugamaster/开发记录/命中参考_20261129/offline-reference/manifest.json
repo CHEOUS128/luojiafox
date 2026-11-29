@@ -1,0 +1,107 @@
+{
+  "schema": "whuga-offline-derived-files-v1",
+  "scoreKind": "aim-reference-v1",
+  "rawSourcesUnchanged": true,
+  "newProjectilesEmitted": 0,
+  "sources": [
+    {
+      "id": "main-10000",
+      "folder": "04_原输入_继承规则_20000发",
+      "file": "baseline.jsonl.gz",
+      "expected": 10000,
+      "role": "Existing final main shots; baseline only, not doubled with identical candidate",
+      "source": "../../里程碑02_实验数据/04_原输入_继承规则_20000发/baseline.jsonl.gz",
+      "compressedSha256": "aca22a75f2a05eac6eafc0b050f391e06ba08defcd6882bb08f026ca91c2c8a8",
+      "uncompressedSha256": "c562eda29dd2821fd3180fbadf02f517ff86ce58a7b7fbad496edf0335ed9046",
+      "rawRows": 10000
+    },
+    {
+      "id": "calibration-train",
+      "folder": "05_继承规则校准_14700发",
+      "file": "train.jsonl.gz",
+      "expected": 6300,
+      "role": "Existing independent train records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/train.jsonl.gz",
+      "compressedSha256": "aa6f7aa514bc6d4dcafc79e1da4533f15cf6a34874291fc8bc1748f3606b4df2",
+      "uncompressedSha256": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a",
+      "rawRows": 6300
+    },
+    {
+      "id": "calibration-validation",
+      "folder": "05_继承规则校准_14700发",
+      "file": "validation.jsonl.gz",
+      "expected": 4200,
+      "role": "Existing independent validation records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/validation.jsonl.gz",
+      "compressedSha256": "c1837691f87a3991c9a5b426d994ddfb12b0d8885661439b35f071431cc9950e",
+      "uncompressedSha256": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737",
+      "rawRows": 4200
+    },
+    {
+      "id": "calibration-test",
+      "folder": "05_继承规则校准_14700发",
+      "file": "test.jsonl.gz",
+      "expected": 4200,
+      "role": "Existing independent test records; no fitting or parameter selection in this replay",
+      "source": "../../里程碑02_实验数据/05_继承规则校准_14700发/test.jsonl.gz",
+      "compressedSha256": "b89ed5ed9e0faa1dd17bcdc11f1b17f2e2df7ba5ea6e76e1c158397e98284b30",
+      "uncompressedSha256": "430f86bb1bca030d003086ed9166a19962874fe9079534c7fee1cf61767496a6",
+      "rawRows": 4200
+    }
+  ],
+  "files": [
+    {
+      "file": "reference-shots.csv",
+      "bytes": 16168427,
+      "sha256": "6787d7ecbc3ba8a2a6592c34a5122a7c9e83a1210bc5b0ec03e052a4967d812f"
+    },
+    {
+      "file": "reference-motion-summary.csv",
+      "bytes": 7777,
+      "sha256": "a4693cf70d3fb3382a5467e66bcbe7f20ade612f5afc3bcea092815c4dd5b838"
+    },
+    {
+      "file": "reference-conditions.csv",
+      "bytes": 15589,
+      "sha256": "0d33f5d70f2c8c3dbadea958974a1a8b55b528eb2c94c696372a5261a85ba694"
+    },
+    {
+      "file": "reference-shots.jsonl.gz",
+      "bytes": 4268030,
+      "sha256": "b2c0ae3bd9993c8bc3d6a1e7f0c28554a1ae2a96c63674522f5112b5ddfa73aa"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 7063,
+      "sha256": "95ecbcb03698148d3e9819f8124cecf2506472e29deb9121f0cadd28f2d9fe73"
+    },
+    {
+      "file": "motion-summary.json",
+      "bytes": 23194,
+      "sha256": "a620855b13560326e7f91b95d7858245db96ab3d0ab5cd751f076f9255cf214c"
+    },
+    {
+      "file": "condition-summary.json",
+      "bytes": 48923,
+      "sha256": "d757a2689442e78c92788642d8f2a72b94e679ec079b23c57a9b69e657808caa"
+    },
+    {
+      "file": "逐发参考曲线.html",
+      "bytes": 4752297,
+      "sha256": "500e9a827e3a1513eef7c45f20c95704445b011e0276f211d0346108dd4578a8"
+    },
+    {
+      "file": "source/aim-quality.js",
+      "bytes": 8131,
+      "sha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833"
+    }
+  ],
+  "generator": {
+    "file": "../../../tests/ReplayReferenceScore.cjs",
+    "sha256": "28c30e314fb390c5d4e66a15eccf6ec562049ae4c2a41a8cfd50e783c8c9e7a1"
+  },
+  "template": {
+    "file": "../../../tests/reference-score-viewer.html",
+    "sha256": "4389314deaeee25890f73ed4d9d67f13a5ef19c4c569250b3126787d25ecd8e3"
+  }
+}

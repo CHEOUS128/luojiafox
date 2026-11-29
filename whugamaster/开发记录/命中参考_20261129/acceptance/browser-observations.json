@@ -1,0 +1,27 @@
+{
+  "schema": "whuga-reference-browser-observations-v1",
+  "date": "2026-11-29",
+  "assemblySha256": "2b0097cdaca69654fd9a688a5ae3124035d69db6a6c8a0ef081072e6e01fe8b2",
+  "entry": "Full production frontend and Game/RoomServer in isolated IntegrationRoom fixture on localhost:47929",
+  "scope": "Actual visible DOM and screenshots; controlled flat floor and target, no accuracy or match-performance measurement",
+  "samples": [
+    {"scene": "stationary-4m", "caption": "命中参考", "text": "100%", "bar": "100%", "tracking": true, "resultAgeMs": 7},
+    {"scene": "R-disabled", "caption": "自瞄关闭", "text": "--", "bar": "0%", "immediate": true},
+    {"scene": "R-reacquired", "caption": "命中参考", "text": "100%", "bar": "100%", "tracking": true, "resultAgeMs": 27.8},
+    {"scene": "spinning-4m", "caption": "命中参考", "text": "77%", "bar": "76.5253%", "tracking": true, "resultAgeMs": 10.2},
+    {"scene": "spinning-4m-second-sample", "caption": "命中参考", "text": "80%", "bar": "79.6289%"},
+    {"scene": "round-ended", "caption": "自瞄关闭", "text": "--", "bar": "0%"},
+    {"scene": "moving-4m", "motion": "fixture sine amplitude .5m, period 6s; not full-speed acceptance", "caption": "命中参考", "text": "90%", "bar": "90.2117%", "tracking": true, "resultAgeMs": 7.7}
+  ],
+  "layout": {
+    "gameViewport": [1920,1080], "gameOverlaps": [], "heatBottom": 582, "statusTop": 594,
+    "fixtureViewport": [1280,720], "fixtureHeat": "120 / 120", "fixtureStatus": "three wrapped lines",
+    "fixtureReferenceSamples": [85,100], "fixtureOverlaps": [], "centerBlockedBy": [], "pointerEvents": "none",
+    "fixturePauseExpired": {"text":"--","caption":"数据过期","bar":"0%"}
+  },
+  "nativeF11": {"completed":false,"reason":"Native Edge input reported foreground window without process id; refresh no longer returned the target window. No F11 verification claimed."},
+  "actualCKeyTest": false,
+  "noNewControlledAccuracyShots": true,
+  "temporaryTabsClosed": true,
+  "viewportOverrideReset": true
+}

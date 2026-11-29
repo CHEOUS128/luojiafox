@@ -9,7 +9,27 @@
   const names=['uncertaintyNorm','aimYawNorm','aimPitchNorm','observationAge','innovationNorm','switchRecency','speedFlightNorm','turnRateAbs'];
   const finite=n=>typeof n==='number'&&Number.isFinite(n);
   const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
-  const empty=reason=>({valid:false,calibrated:false,probability:null,level:'unknown',reason,featureNames:names.slice(),features:null,profileId:null});
+  const scoreKind='aim-reference-v1';
+  const noReference=referenceReason=>({referenceScore:null,scoreKind,referenceComponents:null,referenceReason});
+  // A display reference, not a calibrated hit probability. Features[1/2] must
+  // describe the evaluated view. Features[3] and futureSeconds precede the
+  // additional display age; saved evaluated features can instead pass age=0
+  // with futureSeconds=flightTime+features[3]. Neither path adds age twice.
+  function referenceScore(features,futureSeconds,ageSeconds=0){
+    if(!Array.isArray(features)||features.length!==names.length||!features.every(finite))
+      return noReference('invalid_features');
+    if(!finite(futureSeconds)||futureSeconds<0||!finite(ageSeconds)||ageSeconds<0||features[3]<0)
+      return noReference('invalid_time');
+    if(features[3]+ageSeconds>.2)return noReference('stale');
+    if(features[1]<0||features[2]<0||features[6]<0)return noReference('invalid_features');
+    const e=Math.max(0,Math.hypot(features[1],features[2])-.05)/.95;
+    const m=features[6],phi=Math.abs(features[7])*(futureSeconds+ageSeconds);
+    if(![e,m,phi].every(finite))return noReference('non_finite');
+    return {referenceScore:1/(1+.5*e*e+.02*m*m+.4*phi*phi),scoreKind,
+      referenceComponents:{e,m,phi},referenceReason:'ready'};
+  }
+  const empty=reason=>({valid:false,calibrated:false,probability:null,level:'unknown',reason,
+    featureNames:names.slice(),features:null,profileId:null,...noReference(reason)});
   function evaluate(basis,view){
     if(!basis||basis.valid!==true)return empty(basis?.reason||'unavailable');
     const originalInputs=basis.domain==='whugamaster-original-input-v2';
@@ -23,8 +43,8 @@
       if(!finite(basis[key]))return empty('invalid_geometry');
     if(basis.distance<=0||basis.panelWidth<=0||basis.panelHeight<=0)return empty('invalid_geometry');
     const age=view.ageSeconds??0,features=basis.features.slice();
-    features[3]+=age;
-    if(features[3]>.2)return empty('stale');
+    if(features[3]<0)return empty('invalid_time');
+    if(features[3]+age>.2)return empty('stale');
     const extra=Math.min(age,.12);
     const yaw=basis.referenceYaw+(finite(basis.referenceYawRate)?basis.referenceYawRate*extra:0);
     const pitch=basis.referencePitch+(finite(basis.referencePitchRate)?basis.referencePitchRate*extra:0);
@@ -33,9 +53,11 @@
     features[1]=Math.abs(Math.tan(dyaw))*basis.distance/(basis.panelWidth/2);
     features[2]=Math.abs(Math.tan(dpitch))*basis.distance/(basis.panelHeight/2);
     if(!features.every(finite))return empty('non_finite');
+    const reference=referenceScore(features,basis.futureSeconds,age);
+    features[3]+=age;
     const margin=Math.max(features[1],features[2])+Math.max(0,features[0]);
     const result={valid:true,calibrated:false,probability:null,level:margin<.35?'high':margin<1?'medium':'low',
-      reason:'uncalibrated',featureNames:names.slice(),features,profileId:null,
+      reason:'uncalibrated',featureNames:names.slice(),features,profileId:null,...reference,
       domain:basis.domain,targetNumber:basis.targetNumber,projectileSpeed:basis.projectileSpeed,gravity:basis.gravity,
       trackingMode:basis.trackingMode,workerBuild:basis.workerBuild,motionGate:basis.motionGate,inputProfile:basis.inputProfile,
       projectileRule:view.projectileRule};
@@ -88,5 +110,5 @@
     return {...result,calibrated:true,probability,level:probability>=.8?'high':probability>=.5?'medium':'low',
       reason:'calibrated',profileId:model.profileId||null};
   }
-  return {evaluate,featureNames:names.slice()};
+  return {evaluate,referenceScore,scoreKind,featureNames:names.slice()};
 });

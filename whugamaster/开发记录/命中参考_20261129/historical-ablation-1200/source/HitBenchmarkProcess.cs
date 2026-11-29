@@ -1,0 +1,122 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Text;
+using System.Web.Script.Serialization;
+
+// Test-only driver. Target truth is exported exclusively to the observation
+// fixture/scorer; the production worker only receives projected four corners.
+public sealed partial class Game
+{
+    private string benchmarkMotion;
+    private Random benchmarkRandom;
+    private int benchmarkDirection=1,benchmarkNextReverse;
+    private double benchmarkDistance;
+    internal void BenchmarkConfigure(double distance,int targetRole,string motion,int seed)
+    {
+        benchmarkDistance=distance;benchmarkMotion=motion;benchmarkRandom=new Random(seed);
+        benchmarkDirection=seed%2==0?1:-1;benchmarkNextReverse=benchmarkRandom.Next(15,91);
+        foreach(Player p in players) {
+            p.X=50+(p.Slot==0?0:distance)/terrain.MetresX;p.Z=30;p.Y=0;
+            p.Yaw=p.BodyYaw=p.Slot==0?0:Math.PI;p.Pitch=5*Math.PI/180;
+            p.Hp=100000000;p.Ammo=100000000;p.ProtectionUntil=0;
+            p.Low=p.Air=p.Spinning=p.Realigning=p.HeatLocked=false;p.Keys=0;p.Lift=0;
+        }
+        players[1].Role=targetRole;phase="playing";
+        if(motion!="stationary"&&motion!="spin") players[1].Z=30+(benchmarkRandom.NextDouble()*2.4-1.2)/terrain.MetresZ;
+        if(motion=="spin")players[1].BodyYaw=benchmarkRandom.NextDouble()*Math.PI*2-Math.PI;
+    }
+    internal void BenchmarkAdvance(double yaw,double opticalPitch,bool fire,object diagnostic)
+    {
+        Player shooter=players[0],target=players[1];
+        phase="playing"; // The fixture owns an unlimited duration/HP practice round.
+        shooter.Yaw=yaw;shooter.Pitch=opticalPitch+5*Math.PI/180;
+        shooter.Keys=0;shooter.FireHeld=fire;shooter.FireTap=false;
+        foreach(Player p in players)p.LastInput=(tick+1)/(double)Hz;
+        double offset=(target.Z-30)*terrain.MetresZ;
+        if(offset>=1.5)benchmarkDirection=-1;
+        if(offset<=-1.5)benchmarkDirection=1;
+        if(benchmarkMotion=="random-reversal" && tick>=benchmarkNextReverse) {
+            benchmarkDirection=-benchmarkDirection;benchmarkNextReverse=tick+benchmarkRandom.Next(15,91);
+        }
+        bool moving=benchmarkMotion=="fullspeed-reversal" || benchmarkMotion=="random-reversal" || benchmarkMotion=="moving-jump";
+        target.Yaw=Math.PI;target.Keys=moving?(benchmarkDirection>0?4:8):0;
+        target.Spinning=benchmarkMotion=="spin";
+        if(benchmarkMotion=="moving-jump" && !target.Air && tick%103==0 && (target.Role==1||target.Role==3)) {
+            target.Air=true;target.Lift=2.28;
+        }
+        ShotDiagnostic=diagnostic;
+        Step();
+    }
+    internal object BenchmarkSnapshot()
+    {
+        Player shooter=players[0],target=players[1];
+        return new {tick,time=tick/(double)Hz,simulation,observer=new {position=new[]{(shooter.X-50)*terrain.MetresX,shooter.Y+shooter.Eye,(shooter.Z-30)*terrain.MetresZ},yaw=shooter.Yaw,pitch=shooter.Pitch-5*Math.PI/180},
+            target=new {position=new[]{(target.X-50)*terrain.MetresX,target.Y,(target.Z-30)*terrain.MetresZ},yaw=target.BodyYaw,role=target.Role,height=target.Height,scale=target.BodyScale},
+            motion=benchmarkMotion,distance=benchmarkDistance,fullSpeedMetresPerSecond=RunSpeed*terrain.MetresZ};
+    }
+    internal void BenchmarkShadow(double yaw,double pitch,string layer,object diagnostic,long actualShotId)
+    {
+        Player p=players[0];double speed=simulation.ForRole(p.Role).speedMetresPerSecond,dt=1.0/Hz;
+        var b=new Ball {X=p.X,Y=p.Y+p.Eye,Z=p.Z,Dx=speed*Math.Cos(pitch)*Math.Cos(yaw)*dt/terrain.MetresX,
+            Dz=speed*Math.Cos(pitch)*Math.Sin(yaw)*dt/terrain.MetresZ,Vy=speed*Math.Sin(pitch),
+            Owner=p.Slot,Team=p.Team,Value=0,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*Hz)};
+        object previous=ShotDiagnostic;ShotDiagnostic=new {layer,actualShotId,basis=diagnostic};
+        balls.Add(b);RegisterShot(p,b);ShotDiagnostic=previous;
+    }
+}
+
+internal static class HitBenchmarkProcess
+{
+    private static readonly JavaScriptSerializer Json=new JavaScriptSerializer {MaxJsonLength=16000000};
+    private static Game game;
+    private static readonly List<Game.ShotEvent> events=new List<Game.ShotEvent>();
+    private static Dictionary<string,object> Obj(object value) {return (Dictionary<string,object>)value;}
+    private static string Text(Dictionary<string,object> o,string key,string fallback) {return o.ContainsKey(key)?Convert.ToString(o[key]):fallback;}
+    private static double Number(Dictionary<string,object> o,string key,double fallback) {return o.ContainsKey(key)?Convert.ToDouble(o[key]):fallback;}
+    private static string Floor(string root)
+    {
+        string file=Path.Combine(root,"hit-benchmark-flat.mesh");
+        double[][] vertices={new[]{-14.5,0.0,-8.5},new[]{14.5,0.0,-8.5},new[]{14.5,0.0,8.5},new[]{-14.5,0.0,8.5}};
+        using(var w=new BinaryWriter(File.Create(file))) {
+            w.Write(Encoding.ASCII.GetBytes("RMUF27V1"));w.Write(4);w.Write(6);w.Write(1);w.Write(1);
+            foreach(var p in vertices){foreach(double n in p)w.Write((short)Math.Round(n*1024));w.Write((short)0);w.Write(0L);}
+            foreach(int n in new[]{0,2,1,0,3,2})w.Write(n);w.Write(0);
+        }
+        return file;
+    }
+    private static object Handle(Dictionary<string,object> o)
+    {
+        if(Text(o,"command","")=="init") {
+            string root=Text(o,"directory",AppDomain.CurrentDomain.BaseDirectory);Directory.CreateDirectory(root);
+            game=new Game("duel",()=>0,new ArenaTerrain(Floor(root)));
+            game.Join(3,0);game.Join(3,1);
+            game.BenchmarkConfigure(Number(o,"distance",5),(int)Number(o,"role",3),Text(o,"motion","stationary"),(int)Number(o,"seed",1));
+            events.Clear();game.ShotEventSink=e=> {
+                events.Add(e);
+                if(e.kind!="fired" || e.diagnostic==null)return;
+                var d=e.diagnostic as Dictionary<string,object>;
+                if(d==null || d.ContainsKey("layer"))return;
+                foreach(string name in new[]{"referenceAngle","mpcAngle"}) {
+                    object value;if(!d.TryGetValue(name,out value)||value==null)continue;
+                    var angle=Obj(value);game.BenchmarkShadow(Number(angle,"yaw",0),Number(angle,"pitch",0),name,d,e.shotId);
+                }
+            };
+        } else if(game==null)throw new InvalidOperationException("init required");
+        else if(Text(o,"command","")=="step") {
+            int count=(int)Number(o,"ticks",1);if(count<1||count>600)throw new ArgumentOutOfRangeException("ticks");
+            for(int i=0;i<count;i++)game.BenchmarkAdvance(Number(o,"yaw",0),Number(o,"pitch",0),o.ContainsKey("fire")&&(bool)o["fire"],o.ContainsKey("diagnostic")?o["diagnostic"]:null);
+        }
+        var result=new {state=game.BenchmarkSnapshot(),events=events.ToArray()};events.Clear();return result;
+    }
+    private static int Main()
+    {
+        Console.InputEncoding=new UTF8Encoding(false);Console.OutputEncoding=new UTF8Encoding(false);
+        string line;
+        while((line=Console.ReadLine())!=null) {
+            try{Console.WriteLine(Json.Serialize(Handle(Obj(Json.DeserializeObject(line)))));}
+            catch(Exception e){Console.WriteLine(Json.Serialize(new {error=e.ToString()}));}
+        }
+        return 0;
+    }
+}

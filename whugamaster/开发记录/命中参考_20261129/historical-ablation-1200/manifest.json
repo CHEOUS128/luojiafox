@@ -1,0 +1,98 @@
+{
+  "schema": "whuga-archive-files-v1",
+  "files": [
+    {
+      "file": "original/validation-base-old-400.json",
+      "bytes": 13532,
+      "sha256": "f9b291bc386bfac6d930c623850d3e7b8dfdac2179d5e1a911b1750fb97cb542",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-old-400.json"
+    },
+    {
+      "file": "original/validation-base-old-400.jsonl",
+      "bytes": 636163,
+      "sha256": "edc91022e6d3d523b0c6ffe2015f4c68386fa4d7a99ba58c3dc484e28ca91b1a",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-old-400.jsonl"
+    },
+    {
+      "file": "original/validation-base-old-400.log",
+      "bytes": 9295,
+      "sha256": "0c7a7ab4033055268323b9fa4c57aa16dc5e0efdb8989e58dcbc786a255ae61b",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-old-400.log"
+    },
+    {
+      "file": "original/validation-base-new-400.json",
+      "bytes": 13387,
+      "sha256": "3ced1bb602da855943e9ecea4c2f5278ccf2a1f68ed0ac3b8f2a747ef252117c",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-new-400.json"
+    },
+    {
+      "file": "original/validation-base-new-400.jsonl",
+      "bytes": 633342,
+      "sha256": "99d0b58ca74a5741276f8b4941d02d713af9ac96041acdc9f979f594fa380fdd",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-new-400.jsonl"
+    },
+    {
+      "file": "original/validation-base-new-400.log",
+      "bytes": 9191,
+      "sha256": "a3e0502b2f1f971335d28d6cbfdfb776f0d37e0d110860aa52f0532bfe9f3f5a",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-base-new-400.log"
+    },
+    {
+      "file": "original/validation-gate-new-400.json",
+      "bytes": 13430,
+      "sha256": "739b61da760df86c1248ba1243f54efac859dad5b95f4a86f3f5d1234c09f749",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-gate-new-400.json"
+    },
+    {
+      "file": "original/validation-gate-new-400.jsonl",
+      "bytes": 654164,
+      "sha256": "7b6f8c783850832919c131114abbec71afdfa6ffc68f32fd1593f2c7b6ab6e11",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-gate-new-400.jsonl"
+    },
+    {
+      "file": "original/validation-gate-new-400.log",
+      "bytes": 9206,
+      "sha256": "89857c24acf256e6922edfaf896ee9764fc52e050166f8c5b0381da5dd3b7276",
+      "source": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\validation-gate-new-400.log"
+    },
+    {
+      "file": "source/HitBenchmarkProcess.cs",
+      "bytes": 7341,
+      "sha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "source": "Git d3cb606 exact blob; matches report driverSourceSha256"
+    },
+    {
+      "file": "source/Game.cs",
+      "bytes": 19663,
+      "sha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "source": "Git d3cb606 exact blob; matches report fixtureSourceSha256"
+    },
+    {
+      "file": "source/HitRateBenchmark.cjs",
+      "bytes": 15505,
+      "sha256": "80ef363572540a3fec43f201bb40cd0d852618068cf1869a4e4d0850bfe5ad06",
+      "source": "Git d3cb606 exact blob; collection script was not fingerprinted separately in original reports"
+    },
+    {
+      "file": "source/aim-control-before.cjs",
+      "bytes": 8220,
+      "sha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1",
+      "source": "Original frozen stage baseline"
+    },
+    {
+      "file": "source/aim-control-midpoint.cjs",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "source": "Git d3cb606 exact blob"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 4613,
+      "sha256": "52567885bfda391a54e0e532973bcfbc4871769f063f0723f3afec401a2ea649",
+      "source": "Derived from original archived reports and rows"
+    }
+  ],
+  "summary": "summary.json",
+  "rawBytesPreserved": true,
+  "newProjectilesEmitted": 0
+}

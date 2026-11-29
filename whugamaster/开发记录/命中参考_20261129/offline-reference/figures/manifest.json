@@ -1,0 +1,29 @@
+{
+  "schema": "whuga-offline-reference-figures-v1",
+  "kind": "offline derived; no new shots",
+  "sourceRecords": {
+    "file": "../reference-shots.jsonl.gz",
+    "sha256": "b2c0ae3bd9993c8bc3d6a1e7f0c28554a1ae2a96c63674522f5112b5ddfa73aa"
+  },
+  "generator": {
+    "file": "../../../../tests/PlotReferenceEvidence.py",
+    "sha256": "8a024b45aa6190a55dee26e65c37751e6a2d2e58b9997d754aff6fbea4f59c45"
+  },
+  "files": [
+    {
+      "file": "逐发曲线_每工况首个种子.png",
+      "bytes": 701824,
+      "sha256": "5d632e4805bdeb0bcbb0f36396f67ebff0c4449b871cf6dd76ad5fa002dd2920"
+    },
+    {
+      "file": "参考与实际_全工况分母.png",
+      "bytes": 152042,
+      "sha256": "dd43136c5977bd6e5e670bab4f7747ce3e7c6e6ea67bcaeef3e9934941b26b67"
+    },
+    {
+      "file": "figure-selection.json",
+      "bytes": 2426,
+      "sha256": "b548efe4c6e858e0d6397e1d56bbab4c4a9d4a04b799c9f671576e50dcfd6d91"
+    }
+  ]
+}

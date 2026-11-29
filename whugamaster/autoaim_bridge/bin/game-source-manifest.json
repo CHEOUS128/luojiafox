@@ -106,11 +106,11 @@
     },
     {
       "path": "../web/aim-quality.js",
-      "sha256": "0678d92d6b43974933e5d492aa72bacdfb8641bce5fc4ad137b1993eb486c381"
+      "sha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833"
     },
     {
       "path": "../web/reticle-hud.js",
-      "sha256": "43bea5a9c4df5f0a62f286764b22b1210d16dc2058c7216e59e1e4516cee61b8"
+      "sha256": "3bed4d085967c0a9cfea083a19648aa18afda65ddb4bdd36301cbf9eb8ad16bc"
     },
     {
       "path": "../web/autoaim-client.js",
@@ -118,7 +118,7 @@
     },
     {
       "path": "../web/game.js",
-      "sha256": "07d3e69469238c69ab8281e8cd7bf2ea73db7f32740eb70f5955d043de27e262"
+      "sha256": "233673d39648c78d305a37ed3431ab818db49d3afe243f6e62a76f54be3c854b"
     },
     {
       "path": "../src/ArcadeBody.cs",

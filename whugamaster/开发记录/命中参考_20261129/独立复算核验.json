@@ -1,0 +1,36 @@
+{
+  "schema": "whuga-reference-independent-audit-v1",
+  "allRows": 24700,
+  "finiteReferenceRows": 22793,
+  "unknownRows": 1907,
+  "independentPythonFormulaMaxDifference": 2.220446049250313e-16,
+  "originalProbabilityRowsChecked": 24700,
+  "originalNonNullProbabilityRows": 0,
+  "derivedRecordedNonNullProbabilityRows": 0,
+  "probabilityFieldsChanged": 0,
+  "sourceCompressedAndUncompressedHashesChecked": 4,
+  "generatedAndArchivedFilesHashChecked": 27,
+  "figureFilesHashChecked": 3,
+  "historicalAblationRows": 1200,
+  "historicalAblationPriorRecordComparison": {
+    "existingMilestoneRowsChecked": 88540,
+    "existingMilestoneDistinctFullRecordHashes": 88540,
+    "newlyArchivedHistoricalRows": 1200,
+    "overlapFullRecordHashes": 0,
+    "uniqueAdditionalHistoricalRows": 1200,
+    "newProjectilesEmitted": 0,
+    "previous88540Unchanged": true
+  },
+  "historicalZip": {
+    "file": "historical-ablation-originals.zip",
+    "bytes": 341233,
+    "sha256": "08f5c71f75f806a2d63845ef9bd17501c67189b9fbf3a41f84c357199835d326",
+    "crcPassed": true
+  },
+  "verifier": {
+    "file": "../../tests/VerifyReferenceEvidence.py",
+    "sha256": "99b821a35b6fc6e4d03efd61ba21d2e48eaab4513cf00ca64cb7d67a1914d19b"
+  },
+  "newProjectilesEmitted": 0,
+  "trainingRuns": 0
+}

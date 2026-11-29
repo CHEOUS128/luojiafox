@@ -1,0 +1,156 @@
+{
+  "schema": "whuga-historical-ablation-archive-v1",
+  "date": "2026-11-29",
+  "kind": "existing historical evidence newly archived; no new projectile emission",
+  "inputBoundary": "Historical engine-self-position adapter, not the current original-input-only system",
+  "conditions": {
+    "scene": "fullspeed-reversal",
+    "distance": 5,
+    "targetRole": 3,
+    "speed": 22,
+    "gravity": 9.7833,
+    "seeds": [
+      620,
+      621,
+      622,
+      623
+    ],
+    "split": "validation",
+    "uniformFrequencyHz": 2,
+    "observationTicks": 4
+  },
+  "variants": [
+    {
+      "id": "old-control-gate-off",
+      "rows": 400,
+      "hits": 142,
+      "hitRate": 0.355,
+      "motionGate": false,
+      "controllerSha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1",
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "raw": "original/validation-base-old-400.jsonl",
+      "report": "original/validation-base-old-400.json"
+    },
+    {
+      "id": "midpoint-control-gate-off",
+      "rows": 400,
+      "hits": 169,
+      "hitRate": 0.4225,
+      "motionGate": false,
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "raw": "original/validation-base-new-400.jsonl",
+      "report": "original/validation-base-new-400.json"
+    },
+    {
+      "id": "midpoint-control-gate-on",
+      "rows": 400,
+      "hits": 205,
+      "hitRate": 0.5125,
+      "motionGate": true,
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "workerSha256": "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e",
+      "raw": "original/validation-gate-new-400.jsonl",
+      "report": "original/validation-gate-new-400.json"
+    }
+  ],
+  "pairings": [
+    {
+      "before": "old-control-gate-off",
+      "after": "midpoint-control-gate-off",
+      "pairKey": "seed + actual shotTime (not internal shotId)",
+      "shots": 400,
+      "beforeHits": 142,
+      "afterHits": 169,
+      "differencePercentagePoints": 6.75,
+      "paired": {
+        "bothHit": 134,
+        "beforeOnlyHit": 8,
+        "afterOnlyHit": 35,
+        "bothMiss": 223
+      },
+      "runs": [
+        {
+          "seed": 620,
+          "shots": 100,
+          "beforeHits": 44,
+          "afterHits": 53
+        },
+        {
+          "seed": 621,
+          "shots": 100,
+          "beforeHits": 33,
+          "afterHits": 35
+        },
+        {
+          "seed": 622,
+          "shots": 100,
+          "beforeHits": 33,
+          "afterHits": 42
+        },
+        {
+          "seed": 623,
+          "shots": 100,
+          "beforeHits": 32,
+          "afterHits": 39
+        }
+      ]
+    },
+    {
+      "before": "midpoint-control-gate-off",
+      "after": "midpoint-control-gate-on",
+      "pairKey": "seed + actual shotTime (not internal shotId)",
+      "shots": 400,
+      "beforeHits": 169,
+      "afterHits": 205,
+      "differencePercentagePoints": 9,
+      "paired": {
+        "bothHit": 168,
+        "beforeOnlyHit": 1,
+        "afterOnlyHit": 37,
+        "bothMiss": 194
+      },
+      "runs": [
+        {
+          "seed": 620,
+          "shots": 100,
+          "beforeHits": 53,
+          "afterHits": 53
+        },
+        {
+          "seed": 621,
+          "shots": 100,
+          "beforeHits": 35,
+          "afterHits": 51
+        },
+        {
+          "seed": 622,
+          "shots": 100,
+          "beforeHits": 42,
+          "afterHits": 49
+        },
+        {
+          "seed": 623,
+          "shots": 100,
+          "beforeHits": 39,
+          "afterHits": 52
+        }
+      ]
+    }
+  ],
+  "accounting": {
+    "existingMilestoneRowsChecked": 88540,
+    "existingMilestoneDistinctFullRecordHashes": 88540,
+    "newlyArchivedHistoricalRows": 1200,
+    "overlapFullRecordHashes": 0,
+    "uniqueAdditionalHistoricalRows": 1200,
+    "newProjectilesEmitted": 0,
+    "previous88540Unchanged": true
+  },
+  "duplicateRows": [],
+  "limitations": [
+    "These validation seeds are separate from formal seeds 4001–4010. The increments cannot partition the formal 309-to-408 gain.",
+    "Exact full-record canonical JSON hashes are compared against all 88540 previously archived records. Identical outcomes with different controller/observation records are separate existing experiments.",
+    "Reports fingerprint the B41 worker. Source snapshots cover verified driver, scoring fixture and controllers, not a complete byte-for-byte source snapshot of that older worker."
+  ]
+}

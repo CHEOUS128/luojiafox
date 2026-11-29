@@ -1,0 +1,396 @@
+{
+  "schema": "whuga-reference-stage-delivery-v1",
+  "date": "2026-11-29",
+  "baseCommit": "e58f6b0",
+  "branch": "whugamaster",
+  "status": "implemented-awaiting-player-acceptance",
+  "milestone02Closed": false,
+  "statusExplanation": "当前阶段暂缓收口，参考百分率完成并经玩家试玩认可后再正式结成里程碑。旧成果与旧封存结论保留。",
+  "release": {
+    "file": "whugamaster/whugamaster.exe",
+    "sha256": "2b0097cdaca69654fd9a688a5ae3124035d69db6a6c8a0ef081072e6e01fe8b2",
+    "candidateBytesMatch": true,
+    "worker": "whuga-game-original-input-20261129-v6",
+    "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+    "workerUnchanged": true,
+    "restart": "退出旧正常房间后重新建房，浏览器Ctrl+F5刷新。旧lab入口保持原样。"
+  },
+  "reference": {
+    "scoreKind": "aim-reference-v1",
+    "apiRange": [
+      0,
+      1
+    ],
+    "displayRangePercent": [
+      0,
+      100
+    ],
+    "formula": "e=max(0,hypot(ex,ey)-0.05)/0.95; m=speedFlightNorm; phi=abs(turnRate)*(basis.futureSeconds+view.ageSeconds); referenceScore=1/(1+0.5*e*e+0.02*m*m+0.4*phi*phi)",
+    "sameFormulaForAllTargets": true,
+    "noLabelsOrTruthInputs": true,
+    "additionalAgeCountedOnce": true,
+    "riseTimeConstantMs": 200,
+    "fallTimeConstantMs": 80,
+    "firstValidSampleImmediate": true,
+    "staleAfterMs": 200,
+    "invalidResetImmediate": true,
+    "originalProbabilityAndCalibrationPreserved": true,
+    "formalModelValidated": false,
+    "affectsTurning": false,
+    "affectsFiring": false
+  },
+  "scope": {
+    "protectedChecks": 15,
+    "aimControlPredictionTrackingPhysicsUnchanged": true,
+    "originalCompetitionDirectoryUnchanged": true,
+    "formalTerminalProgramUnchanged": true,
+    "gameJsChanges": "HUD score clearing/session wiring only; frame/followGamePanel/sendInput blocks unchanged."
+  },
+  "verification": {
+    "formula": "endpoint, monotonicity, continuity, finite range, age-once, hidden-input negative controls passed",
+    "hudChecks": 62,
+    "postureLifecycleChecks": 27,
+    "aimControlChecks": 344,
+    "candidateHttpChecks": 293,
+    "publishedHttpChecks": 293,
+    "publishedAssetsMatching": 7,
+    "realProductionFrontendObserved": true,
+    "staticReferenceObserved": 100,
+    "spinReferenceObserved": [
+      77,
+      80
+    ],
+    "slowMovingReferenceObserved": 90,
+    "rOffRoundEndAndExpiredClearObserved": true,
+    "responsiveLayoutOverlapCount": 0,
+    "nativeF11Completed": false,
+    "actualCKeyCompleted": false,
+    "crossComputerWifiCompleted": false,
+    "wholeMatchPlayerAccepted": false,
+    "pending": "玩家正常入口F11试玩、实际C切姿、跨电脑与完整对局；不以网页尺寸测试替代原生F11。"
+  },
+  "historicalComparisons": [
+    {
+      "id": "afternoon-1000",
+      "shotsPerVersion": 1000,
+      "beforeHits": 309,
+      "afterHits": 408,
+      "percentagePointChange": 9.9,
+      "attribution": "机动关联门与镜头子步时刻对齐的联合收益；不能拆分99发增量。"
+    },
+    {
+      "id": "historical-ablation-400",
+      "shotsPerConfiguration": 400,
+      "hits": [
+        142,
+        169,
+        205
+      ],
+      "configurations": [
+        "旧镜头/关联关",
+        "中点镜头/关联关",
+        "中点镜头/关联开"
+      ],
+      "attribution": "独立验证支持镜头修正与关联门，不用于拆分上一批99发增量。"
+    },
+    {
+      "id": "projectile-physics-10000",
+      "shotsPerRule": 10000,
+      "beforeHits": 5592,
+      "afterHits": 6819,
+      "percentagePointChange": 12.27,
+      "attribution": "同算法与输入、仅换游戏弹丸规则；前后移动970降至800/1000亦保留。"
+    }
+  ],
+  "accounting": {
+    "existingPreviouslyArchivedRows": 88540,
+    "newlyArchivedExistingHistoricalRows": 1200,
+    "overlapRows": 0,
+    "existingHistoricalRowsNowCovered": 89740,
+    "replayedRowsReusedFromPreviousData": 24700,
+    "newProjectileEmissions": 0,
+    "trainingRuns": 0,
+    "validRecomputedReferenceRows": 22793,
+    "unknownRecomputedReferenceRows": 1907,
+    "oldRecordedProbabilitiesChanged": 0,
+    "recomputedValuesWereOriginalHudValues": false
+  },
+  "evidenceIndex": "data-delivery.json",
+  "offlineViewer": "offline-reference/逐发参考曲线.html",
+  "documents": [
+    {
+      "file": "whugamaster/开发记录/20261129_自瞄提升与命中参考阶段汇报.txt",
+      "bytes": 15675,
+      "sha256": "c592e4c115d5f19474c5348d607d408f3d88a826071a91558f18ef2f74713346"
+    },
+    {
+      "file": "whugamaster/开发记录/20261129_自瞄提升与命中参考阶段汇报.pdf",
+      "bytes": 1603051,
+      "sha256": "a9414afbb5ca4c1d79c2f0eedc6866e0138cc80a793aff8587724dadb7295fa8"
+    },
+    {
+      "file": "whugamaster/开发记录/自瞄开发历史.txt",
+      "bytes": 61590,
+      "sha256": "6d7317e1f119654b33b5fc4fcbadb84619c4511d680f3197680bfefbd309c0cd"
+    },
+    {
+      "file": "whugamaster/开发记录/自瞄开发历史.pdf",
+      "bytes": 886553,
+      "sha256": "c0c80e825ded245db33f3c69f35f44bded7b0160cd1f589811b31e5b34e1eea9"
+    },
+    {
+      "file": "luojiamaster/开发记录/终端优化历史.txt",
+      "bytes": 19759,
+      "sha256": "cfb8f5ce5a5e99f929190e115d8246536d41badc7665c2e2c206fd55b0a54df2"
+    },
+    {
+      "file": "luojiamaster/开发记录/终端优化历史.pdf",
+      "bytes": 576551,
+      "sha256": "04c8a72fb6fa6438b86b7ccbd1864b3c8251ccf8d8bf17ee4a7c72bb61fc0348"
+    }
+  ],
+  "previousMilestoneSnapshotsPreserved": {
+    "里程碑02_简短汇报.txt": "3a1b3898de26488b72045476d0e14bc0e97c3115605cd378e23c60409bcce4f4",
+    "里程碑02_简短汇报.pdf": "f0f77af5995cc42f9d41d46791e5e8393879f429bcf0af80b0a9da0263e59afc",
+    "里程碑02_最终交付.json": "75df9936d1a6e18a93e6ca10d689871dbabd0c0871e800f1670d0ed99d0fa5c3"
+  },
+  "assistantCommitted": false,
+  "assistantPushed": false,
+  "caveats": [
+    "命中参考是统一近似分数，均值不能直接当作实际命中率。",
+    "参考计算不解决追踪失效或提升实际发弹命中，本轮不重跑万发实验。",
+    "历史含己方位置的适配与当前无位置输入分开，不能宣称原完整参赛入口已经同构或联调通过。"
+  ],
+  "payloadFiles": [
+    {
+      "file": ".gitattributes",
+      "bytes": 167,
+      "sha256": "5ec7d283dca15235bf5612bc29eaade82d25dca4ce55eed1ad7624bbb918d389"
+    },
+    {
+      "file": "acceptance/browser-observations.json",
+      "bytes": 2031,
+      "sha256": "ed67cd13c876dac57792cc1579e8c57a053b16c8e959a43c2a3a45593a5c4f17"
+    },
+    {
+      "file": "acceptance/candidate-http.log",
+      "bytes": 475,
+      "sha256": "c455873e2ef22e434151f03498853619bee9fc8d1beadd61d229a6f5e3778560"
+    },
+    {
+      "file": "acceptance/core-quality.log",
+      "bytes": 155,
+      "sha256": "2d94f88d8bdef1ad6f1029b49d7d08c285ceeea63689425edfa2b447b30102d8"
+    },
+    {
+      "file": "acceptance/documents-baseline-qa.json",
+      "bytes": 854,
+      "sha256": "8471758fdc88337410d7319ff7fce39159eef60684080b168d0e47c367138c87"
+    },
+    {
+      "file": "acceptance/documents-documents-qa.json",
+      "bytes": 4616,
+      "sha256": "c8147a0db47fd151c0eb717a3401856a39af2695c6b58ac98b660e9dafa78f27"
+    },
+    {
+      "file": "acceptance/documents-manual-qa.txt",
+      "bytes": 1073,
+      "sha256": "6d2104ff442f812e6dfe6db54587d25acbe3660a534fefbbe52fe50e9c4fb66d"
+    },
+    {
+      "file": "acceptance/normal-asset-audit.json",
+      "bytes": 1566,
+      "sha256": "8d358f5239b609ef0b542a779a1fc2d628b0d982b449bcefb4f5d5cd6d595198"
+    },
+    {
+      "file": "acceptance/normal-http.log",
+      "bytes": 476,
+      "sha256": "3e51e8223bfa2d2f4e07230720a4c8b30c19f5ff673f8f24f72e5b09622d9455"
+    },
+    {
+      "file": "acceptance/offline-independent-audit.log",
+      "bytes": 5119,
+      "sha256": "b40f6efc045446a9f51a79519dbeb4ddb162d9e825320b2c3d4faf7a5bbe6dc1"
+    },
+    {
+      "file": "acceptance/offline-viewer-observations.json",
+      "bytes": 1278,
+      "sha256": "38d2a640127c50cd7f2d4fdfa45aaa5aa43d430633aea40cd9f28151f0c8179c"
+    },
+    {
+      "file": "acceptance/targeted-tests.log",
+      "bytes": 1438,
+      "sha256": "5d68c8aa83f474cee63755be570ffe6f72e543dabf156aacda03005c59e679ee"
+    },
+    {
+      "file": "acceptance/unchanged-aim-audit.json",
+      "bytes": 2759,
+      "sha256": "9375d57b3d328b546f5dce3b4d39c803bec5c5c4d1a62bd9a7216e6d1dab0a7c"
+    },
+    {
+      "file": "data-delivery.json",
+      "bytes": 6590,
+      "sha256": "89bdff049849d7bbf808e745469aa0d8b631255466da5c06d6d27fe112399ee6"
+    },
+    {
+      "file": "historical-ablation-1200/manifest.json",
+      "bytes": 4390,
+      "sha256": "a1574ef45ada3cecdfa86bf50d77332925f52dc91dc54c6eb070819eb3a23dc7"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-new-400.json",
+      "bytes": 13387,
+      "sha256": "3ced1bb602da855943e9ecea4c2f5278ccf2a1f68ed0ac3b8f2a747ef252117c"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-new-400.jsonl",
+      "bytes": 633342,
+      "sha256": "99d0b58ca74a5741276f8b4941d02d713af9ac96041acdc9f979f594fa380fdd"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-new-400.log",
+      "bytes": 9191,
+      "sha256": "a3e0502b2f1f971335d28d6cbfdfb776f0d37e0d110860aa52f0532bfe9f3f5a"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-old-400.json",
+      "bytes": 13532,
+      "sha256": "f9b291bc386bfac6d930c623850d3e7b8dfdac2179d5e1a911b1750fb97cb542"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-old-400.jsonl",
+      "bytes": 636163,
+      "sha256": "edc91022e6d3d523b0c6ffe2015f4c68386fa4d7a99ba58c3dc484e28ca91b1a"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-base-old-400.log",
+      "bytes": 9295,
+      "sha256": "0c7a7ab4033055268323b9fa4c57aa16dc5e0efdb8989e58dcbc786a255ae61b"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-gate-new-400.json",
+      "bytes": 13430,
+      "sha256": "739b61da760df86c1248ba1243f54efac859dad5b95f4a86f3f5d1234c09f749"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-gate-new-400.jsonl",
+      "bytes": 654164,
+      "sha256": "7b6f8c783850832919c131114abbec71afdfa6ffc68f32fd1593f2c7b6ab6e11"
+    },
+    {
+      "file": "historical-ablation-1200/original/validation-gate-new-400.log",
+      "bytes": 9206,
+      "sha256": "89857c24acf256e6922edfaf896ee9764fc52e050166f8c5b0381da5dd3b7276"
+    },
+    {
+      "file": "historical-ablation-1200/source/aim-control-before.cjs",
+      "bytes": 8220,
+      "sha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1"
+    },
+    {
+      "file": "historical-ablation-1200/source/aim-control-midpoint.cjs",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+    },
+    {
+      "file": "historical-ablation-1200/source/Game.cs",
+      "bytes": 19663,
+      "sha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855"
+    },
+    {
+      "file": "historical-ablation-1200/source/HitBenchmarkProcess.cs",
+      "bytes": 7341,
+      "sha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3"
+    },
+    {
+      "file": "historical-ablation-1200/source/HitRateBenchmark.cjs",
+      "bytes": 15505,
+      "sha256": "80ef363572540a3fec43f201bb40cd0d852618068cf1869a4e4d0850bfe5ad06"
+    },
+    {
+      "file": "historical-ablation-1200/summary.json",
+      "bytes": 4613,
+      "sha256": "52567885bfda391a54e0e532973bcfbc4871769f063f0723f3afec401a2ea649"
+    },
+    {
+      "file": "historical-ablation-originals.zip",
+      "bytes": 341233,
+      "sha256": "08f5c71f75f806a2d63845ef9bd17501c67189b9fbf3a41f84c357199835d326"
+    },
+    {
+      "file": "offline-reference/condition-summary.json",
+      "bytes": 48923,
+      "sha256": "d757a2689442e78c92788642d8f2a72b94e679ec079b23c57a9b69e657808caa"
+    },
+    {
+      "file": "offline-reference/figures/figure-selection.json",
+      "bytes": 2426,
+      "sha256": "b548efe4c6e858e0d6397e1d56bbab4c4a9d4a04b799c9f671576e50dcfd6d91"
+    },
+    {
+      "file": "offline-reference/figures/manifest.json",
+      "bytes": 956,
+      "sha256": "2b6908d836064ad21c4576c0242a471f0892bac69aa159fb96a25a96c8aa3104"
+    },
+    {
+      "file": "offline-reference/figures/参考与实际_全工况分母.png",
+      "bytes": 152042,
+      "sha256": "dd43136c5977bd6e5e670bab4f7747ce3e7c6e6ea67bcaeef3e9934941b26b67"
+    },
+    {
+      "file": "offline-reference/figures/逐发曲线_每工况首个种子.png",
+      "bytes": 701824,
+      "sha256": "5d632e4805bdeb0bcbb0f36396f67ebff0c4449b871cf6dd76ad5fa002dd2920"
+    },
+    {
+      "file": "offline-reference/manifest.json",
+      "bytes": 4186,
+      "sha256": "23d9fd4441b0bf24ccfc0ace1830cd96b60ab4b47ab20a31294144ea772a7487"
+    },
+    {
+      "file": "offline-reference/motion-summary.json",
+      "bytes": 23194,
+      "sha256": "a620855b13560326e7f91b95d7858245db96ab3d0ab5cd751f076f9255cf214c"
+    },
+    {
+      "file": "offline-reference/reference-conditions.csv",
+      "bytes": 15589,
+      "sha256": "0d33f5d70f2c8c3dbadea958974a1a8b55b528eb2c94c696372a5261a85ba694"
+    },
+    {
+      "file": "offline-reference/reference-motion-summary.csv",
+      "bytes": 7777,
+      "sha256": "a4693cf70d3fb3382a5467e66bcbe7f20ade612f5afc3bcea092815c4dd5b838"
+    },
+    {
+      "file": "offline-reference/reference-shots.csv",
+      "bytes": 16168427,
+      "sha256": "6787d7ecbc3ba8a2a6592c34a5122a7c9e83a1210bc5b0ec03e052a4967d812f"
+    },
+    {
+      "file": "offline-reference/reference-shots.jsonl.gz",
+      "bytes": 4268030,
+      "sha256": "b2c0ae3bd9993c8bc3d6a1e7f0c28554a1ae2a96c63674522f5112b5ddfa73aa"
+    },
+    {
+      "file": "offline-reference/source/aim-quality.js",
+      "bytes": 8131,
+      "sha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833"
+    },
+    {
+      "file": "offline-reference/summary.json",
+      "bytes": 7063,
+      "sha256": "95ecbcb03698148d3e9819f8124cecf2506472e29deb9121f0cadd28f2d9fe73"
+    },
+    {
+      "file": "offline-reference/逐发参考曲线.html",
+      "bytes": 4752297,
+      "sha256": "500e9a827e3a1513eef7c45f20c95704445b011e0276f211d0346108dd4578a8"
+    },
+    {
+      "file": "独立复算核验.json",
+      "bytes": 1301,
+      "sha256": "3975b2278269de0ea7be3b9cbefabe2d432830409c9262fc5dedbc4c35fd46b4"
+    }
+  ]
+}

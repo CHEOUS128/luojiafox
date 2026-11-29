@@ -1,0 +1,92 @@
+{
+  "report": {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\20261129_自瞄提升与命中参考阶段汇报.txt",
+    "pages": 7,
+    "pdfTextEqualsTxt": true,
+    "txtSha256": "c592e4c115d5f19474c5348d607d408f3d88a826071a91558f18ef2f74713346",
+    "pdfSha256": "a9414afbb5ca4c1d79c2f0eedc6866e0138cc80a793aff8587724dadb7295fa8",
+    "rendered": [
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-1.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-2.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-3.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-4.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-5.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-6.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\report-7.png"
+    ],
+    "manualVisualReviewPassed": true,
+    "reviewedPages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "renderedPixelFilesSha256": {
+      "report-1.png": "169dd471033a765dfbf82e04d2af4115600a3e5bddaee6d32c7b4678bda0b215",
+      "report-2.png": "c3313ff7c0c6c9f425704e7b6de642bdd4811a58cb9931243eab8eb36a791e92",
+      "report-3.png": "95a9623af61704b542bd4a5f1b91071cb6766b0087d1c998ec3f42d0df5bd2c4",
+      "report-4.png": "a7dbb2844b7fd4de3f4ce79bbe8059caea1d3082fea01be6a7ed6ab3a63a6c28",
+      "report-5.png": "a450746401194a078d4e3c402feb9b93cd026d709d780dd9a9ff4e0b7edfa030",
+      "report-6.png": "9560950e1ea394192598a48b5b20d4cb4732a1a9e490ca177ee4d51e2ba13658",
+      "report-7.png": "504f8e1f25e7ef66bb343e067664642b4fc9d6e9426f6cf87d8141ffa4dd533f"
+    }
+  },
+  "aim": {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄开发历史.txt",
+    "oldPages": 19,
+    "pages": 21,
+    "oldTxtExactBytePrefix": true,
+    "oldPdfPageContentsUnchanged": true,
+    "pdfTextEqualsTxt": true,
+    "txtSha256": "6d7317e1f119654b33b5fc4fcbadb84619c4511d680f3197680bfefbd309c0cd",
+    "pdfSha256": "c0c80e825ded245db33f3c69f35f44bded7b0160cd1f589811b31e5b34e1eea9",
+    "newPages": [
+      20,
+      21
+    ],
+    "rendered": [
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\aim-20.png",
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\aim-21.png"
+    ],
+    "manualVisualReviewPassed": true,
+    "reviewedPages": [
+      20,
+      21
+    ],
+    "renderedPixelFilesSha256": {
+      "aim-20.png": "8926fc79e2c75099044216d0fb094cc885884b3b0fa6f6ff2a38daa14a3313b3",
+      "aim-21.png": "021cccea5cc7ece882658956adc866e8d91541916262f3db38312e501b0dc8c8"
+    }
+  },
+  "terminal": {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\luojiamaster\\开发记录\\终端优化历史.txt",
+    "oldPages": 5,
+    "pages": 6,
+    "oldTxtExactBytePrefix": true,
+    "oldPdfPageContentsUnchanged": true,
+    "pdfTextEqualsTxt": true,
+    "txtSha256": "cfb8f5ce5a5e99f929190e115d8246536d41badc7665c2e2c206fd55b0a54df2",
+    "pdfSha256": "04c8a72fb6fa6438b86b7ccbd1864b3c8251ccf8d8bf17ee4a7c72bb61fc0348",
+    "newPages": [
+      6
+    ],
+    "rendered": [
+      "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-reference-score-20261129\\documents\\render\\terminal-6.png"
+    ],
+    "manualVisualReviewPassed": true,
+    "reviewedPages": [
+      6
+    ],
+    "renderedPixelFilesSha256": {
+      "terminal-6.png": "e54a29d1ed42855e4f45532a6f74ab5cb965ffa46f5c7a6da1280a62167578e3"
+    }
+  },
+  "protectedOldMilestoneFilesUnchanged": {
+    "里程碑02_简短汇报.txt": "3a1b3898de26488b72045476d0e14bc0e97c3115605cd378e23c60409bcce4f4",
+    "里程碑02_简短汇报.pdf": "f0f77af5995cc42f9d41d46791e5e8393879f429bcf0af80b0a9da0263e59afc",
+    "里程碑02_最终交付.json": "75df9936d1a6e18a93e6ca10d689871dbabd0c0871e800f1670d0ed99d0fa5c3"
+  }
+}

@@ -26,7 +26,7 @@ function harness(){
   };
   class TestClient extends Client {constructor(options){super({...options,fetch,clock:()=>now,makeSession:()=>(++serial).toString(16).padStart(32,'0'),setTimeout:()=>1,clearTimeout(){}});}}
   class TestControl extends Controller {reset(...args){resets++;return super.reset(...args);}}
-  const window={WhugaAimControl:TestControl,WhugaAutoAimClient:TestClient,WhugaReticleHud:{create:()=>({update(){}})},
+  const window={WhugaAimControl:TestControl,WhugaAutoAimClient:TestClient,WhugaReticleHud:{create:()=>({update(){},resetReference(){}})},
     whugaKeys:{cancelCapture(){},code:x=>x,label:x=>x},fieldPings:{bind(){},snapshot(){},reset(){}},
     whugaDriving:{accept(){},clear(){}},matchHud:{reset(){}},addEventListener(){},
     whugaArena:{observeMain:()=>({schema:'whuga-observation-v1',camera,yaw:0,pitch:0,armors:[armor],

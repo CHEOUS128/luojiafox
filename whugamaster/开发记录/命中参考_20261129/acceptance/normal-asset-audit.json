@@ -1,0 +1,51 @@
+{
+  "schema": "whuga-published-assets-v1",
+  "assemblySha256": "2b0097cdaca69654fd9a688a5ae3124035d69db6a6c8a0ef081072e6e01fe8b2",
+  "candidateAndPublishedBytesEqual": true,
+  "port": 47928,
+  "assets": [
+    {
+      "file": "web/game.js",
+      "bytes": 37688,
+      "sha256": "233673d39648c78d305a37ed3431ab818db49d3afe243f6e62a76f54be3c854b",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/aim-quality.js",
+      "bytes": 8131,
+      "sha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/reticle-hud.js",
+      "bytes": 6390,
+      "sha256": "3bed4d085967c0a9cfea083a19648aa18afda65ddb4bdd36301cbf9eb8ad16bc",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/aim-control.js",
+      "bytes": 10467,
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/autoaim-client.js",
+      "bytes": 10021,
+      "sha256": "9d43b27fab1b5ad303b45ef30a97b3a79a385b913ea29213f01734f96df5d632",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/style.css",
+      "bytes": 19207,
+      "sha256": "5d2a1b6c53c3cbeb398a320b4c78d77f5bd31a002d8ae7ac65030edd85536414",
+      "httpBytesMatch": true
+    },
+    {
+      "file": "web/index.html",
+      "bytes": 12190,
+      "sha256": "c1d590e8b11915239a0119569662c1c57373963055de7141356d18068d2ecd61",
+      "httpBytesMatch": true
+    }
+  ],
+  "requestsWereReadOnly": true
+}

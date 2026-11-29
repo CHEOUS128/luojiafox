@@ -1,0 +1,40 @@
+{
+  "schema": "whuga-offline-viewer-browser-observations-v1",
+  "date": "2026-11-29",
+  "method": "Real browser DOM, filter controls and rendered chart inspection",
+  "title": "命中参考逐发离线复算",
+  "htmlSha256": "500e9a827e3a1513eef7c45f20c95704445b011e0276f211d0346108dd4578a8",
+  "datasetOptions": 4,
+  "mainConditionOptions": 10,
+  "samples": [
+    {
+      "condition": "stationary|stationary|3|3",
+      "run": "static-3m-r01",
+      "rows": 100,
+      "unknown": 0,
+      "meanReferencePercent": 100,
+      "actualPercent": 100
+    },
+    {
+      "condition": "spin|stationary|5|3",
+      "run": "target-spin-5m-r01",
+      "rows": 100,
+      "unknown": 0,
+      "meanReferencePercent": 85.8,
+      "medianReferencePercent": 88.8,
+      "actualPercent": 100
+    },
+    {
+      "condition": "stationary|lateral|5|3",
+      "rows": 100,
+      "unknown": 29,
+      "meanReferencePercent": 35.6,
+      "medianReferencePercent": 8.1,
+      "actualPercent": 32
+    }
+  ],
+  "chartVisuallyChecked": true,
+  "tableAndCardsUpdatedAfterSelection": true,
+  "tabClosed": true,
+  "limits": "Existing 2Hz emitted-shot samples, offline recomputation; not original displayed values or new firing. No online smoothing reconstructed."
+}

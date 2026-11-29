@@ -1,0 +1,6 @@
+# Preserve generator/template bytes recorded in the derived-evidence manifests.
+ArchiveHistoricalAblation.cjs -text
+ReplayReferenceScore.cjs -text
+VerifyReferenceEvidence.py -text
+PlotReferenceEvidence.py -text
+reference-score-viewer.html -text

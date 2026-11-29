@@ -17,8 +17,8 @@
   const aimOwnsView=()=>assistEnabled && aimControl.active;
   const reticle=$('reticle');
   const reticleHud=window.WhugaReticleHud.create($('reticle-telemetry'));
-  let aimQuality=null,aimQualityReceivedAt=-Infinity,aimQualityInitialAgeMs=Infinity,qualityTracking=false;
-  function clearAimQuality(){aimQuality=null;aimQualityReceivedAt=-Infinity;aimQualityInitialAgeMs=Infinity;qualityTracking=false;}
+  let aimQuality=null,aimQualityReceivedAt=-Infinity,aimQualityInitialAgeMs=Infinity,qualityTracking=false,aimReferenceSession=null;
+  function clearAimQuality(){aimQuality=null;aimQualityReceivedAt=-Infinity;aimQualityInitialAgeMs=Infinity;qualityTracking=false;aimReferenceSession=null;reticleHud.resetReference();}
   const keybinds=window.whugaKeys, assistStatus=$('assist-status');
   const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
   let assistEnabled=false, lastPick=-Infinity, lastAimTick=-1, assistClient, aimPendingAt=-Infinity;
@@ -103,17 +103,20 @@
     onStatus:status=>{
       if(!assistEnabled)return;
       reticle.dataset.aimClient=JSON.stringify({status:status.status,ageMs:status.ageMs,message:status.message});
+      if(['stale','detecting','temp_lost','lost','suspended','closed'].includes(status.status))reticleHud.resetReference();
       if(status.status==='processing')aimPendingAt=performance.now();
       if(status.status==='error') {setAssist(false);message(status.message+' 已恢复手动转头。',5);}
       else if(status.status==='stale')showAssistState(false,'处理稍慢，等待新帧');
     },
     onResult:(output,meta)=>{
       if(!assistEnabled || !isPlaying())return;
+      if(meta.session!==aimReferenceSession){reticleHud.resetReference();aimReferenceSession=meta.session;}
       aimQuality=output.quality||null;
       aimQualityReceivedAt=performance.now();
       aimQualityInitialAgeMs=Number.isFinite(meta.ageMs)?Math.max(0,meta.ageMs-(Number.isFinite(output.predictionDelaySeconds)?output.predictionDelaySeconds*1000:0)):Infinity;
       qualityTracking=output.status==='tracking'&&output.matchedThisFrame!==false&&output.controlEligible!==false;
       aimControl.accept(output,performance.now(),meta);
+      if(!qualityTracking||!aimControl.active)reticleHud.resetReference();
       reticle.dataset.aimResult=JSON.stringify({status:output.status,valid:output.valid,
         time:output.time,count:output.observationCount,matched:output.matchedThisFrame,lastMatchAge:output.lastMatchAge,
         controlEligible:output.controlEligible,ageMs:meta.ageMs,reason:aimControl.state.reason});
@@ -569,6 +572,7 @@
       projectileRule:state.simulation?.inheritShooterMotion===true?'muzzle-relative-with-motion':'world-fixed-no-motion'});
     reticleHud.update({player:player(state,state.me),quality:evaluatedQuality,
       qualityAgeMs:aimQualityInitialAgeMs+Math.max(0,now-aimQualityReceivedAt),
+      referenceSession:aimReferenceSession,
       assist:assistEnabled,tracking:qualityTracking&&aimControl.active,offline:now-lastNetwork>1400});
     window.fieldPings.controls(view,now-lastNetwork>1400);
     window.matchHud.update({

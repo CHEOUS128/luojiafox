@@ -1,0 +1,182 @@
+{
+  "schema": "whuga-reference-data-delivery-v1",
+  "date": "2026-11-29",
+  "kind": "offline derivation and supplementary historical archive",
+  "referenceVersion": "aim-reference-v1",
+  "accounting": {
+    "existingPreviouslyArchivedRows": 88540,
+    "newlyArchivedExistingHistoricalRows": 1200,
+    "overlapRows": 0,
+    "existingHistoricalRowsNowCovered": 89740,
+    "replayedRowsReusedFromPreviousData": 24700,
+    "newProjectileEmissions": 0,
+    "trainingRuns": 0
+  },
+  "replayDatasets": [
+    {
+      "id": "main-10000",
+      "shots": 10000,
+      "hits": 6819,
+      "actualHitRate": 0.6819,
+      "validReferenceRows": 9352,
+      "unknownReferenceRows": 648,
+      "validReferenceHits": 6813,
+      "actualHitRateAmongValid": 0.7285072711719418,
+      "meanReference": 0.7024610504426418,
+      "medianReference": 0.7682600436222985,
+      "p10Reference": 0.01048286921284524,
+      "p90Reference": 0.99999999997384,
+      "middleFiveToNinetyFiveFraction": 0.5051325919589392,
+      "roundedDisplayEndpointFraction": 0.4175577416595381,
+      "unknownReasons": {
+        "original_quality_not_tracking": 648
+      }
+    },
+    {
+      "id": "calibration-train",
+      "shots": 6300,
+      "hits": 3347,
+      "actualHitRate": 0.5312698412698412,
+      "validReferenceRows": 5774,
+      "unknownReferenceRows": 526,
+      "validReferenceHits": 3347,
+      "actualHitRateAmongValid": 0.5796674748874264,
+      "meanReference": 0.5840116470479092,
+      "medianReference": 0.741448084142525,
+      "p10Reference": 0.004441878266118633,
+      "p90Reference": 0.9999999982110773,
+      "middleFiveToNinetyFiveFraction": 0.6146518877727745,
+      "roundedDisplayEndpointFraction": 0.272081745756841,
+      "unknownReasons": {
+        "original_quality_not_tracking": 496,
+        "original_quality_stale": 30
+      }
+    },
+    {
+      "id": "calibration-validation",
+      "shots": 4200,
+      "hits": 2163,
+      "actualHitRate": 0.515,
+      "validReferenceRows": 3800,
+      "unknownReferenceRows": 400,
+      "validReferenceHits": 2163,
+      "actualHitRateAmongValid": 0.5692105263157895,
+      "meanReference": 0.5823341528558325,
+      "medianReference": 0.7402496004965718,
+      "p10Reference": 0.004133970294595278,
+      "p90Reference": 0.9999999980486316,
+      "middleFiveToNinetyFiveFraction": 0.5947368421052631,
+      "roundedDisplayEndpointFraction": 0.2786842105263158,
+      "unknownReasons": {
+        "original_quality_not_tracking": 381,
+        "original_quality_stale": 19
+      }
+    },
+    {
+      "id": "calibration-test",
+      "shots": 4200,
+      "hits": 2228,
+      "actualHitRate": 0.5304761904761904,
+      "validReferenceRows": 3867,
+      "unknownReferenceRows": 333,
+      "validReferenceHits": 2228,
+      "actualHitRateAmongValid": 0.5761572278251875,
+      "meanReference": 0.586338918548776,
+      "medianReference": 0.7330975883157884,
+      "p10Reference": 0.00456356235611242,
+      "p90Reference": 0.9999999982503116,
+      "middleFiveToNinetyFiveFraction": 0.6048616498577709,
+      "roundedDisplayEndpointFraction": 0.2735971036979571,
+      "unknownReasons": {
+        "original_quality_not_tracking": 307,
+        "original_quality_stale": 26
+      }
+    }
+  ],
+  "checks": {
+    "independentMathMaxDifference": 2.220446049250313e-16,
+    "recordedProbabilityChanges": 0,
+    "onlineOfflineAgeEquivalenceCases": 101,
+    "staticFigureVisualQA": true,
+    "htmlScriptSyntaxPassed": true,
+    "realBrowserVisualQAInDataAgent": "not run: no browser provider available"
+  },
+  "files": [
+    {
+      "file": "offline-reference/summary.json",
+      "bytes": 7063,
+      "sha256": "95ecbcb03698148d3e9819f8124cecf2506472e29deb9121f0cadd28f2d9fe73"
+    },
+    {
+      "file": "offline-reference/manifest.json",
+      "bytes": 4186,
+      "sha256": "23d9fd4441b0bf24ccfc0ace1830cd96b60ab4b47ab20a31294144ea772a7487"
+    },
+    {
+      "file": "offline-reference/逐发参考曲线.html",
+      "bytes": 4752297,
+      "sha256": "500e9a827e3a1513eef7c45f20c95704445b011e0276f211d0346108dd4578a8"
+    },
+    {
+      "file": "offline-reference/reference-shots.csv",
+      "bytes": 16168427,
+      "sha256": "6787d7ecbc3ba8a2a6592c34a5122a7c9e83a1210bc5b0ec03e052a4967d812f"
+    },
+    {
+      "file": "offline-reference/reference-shots.jsonl.gz",
+      "bytes": 4268030,
+      "sha256": "b2c0ae3bd9993c8bc3d6a1e7f0c28554a1ae2a96c63674522f5112b5ddfa73aa"
+    },
+    {
+      "file": "offline-reference/reference-motion-summary.csv",
+      "bytes": 7777,
+      "sha256": "a4693cf70d3fb3382a5467e66bcbe7f20ade612f5afc3bcea092815c4dd5b838"
+    },
+    {
+      "file": "offline-reference/reference-conditions.csv",
+      "bytes": 15589,
+      "sha256": "0d33f5d70f2c8c3dbadea958974a1a8b55b528eb2c94c696372a5261a85ba694"
+    },
+    {
+      "file": "offline-reference/figures/manifest.json",
+      "bytes": 956,
+      "sha256": "2b6908d836064ad21c4576c0242a471f0892bac69aa159fb96a25a96c8aa3104"
+    },
+    {
+      "file": "offline-reference/figures/逐发曲线_每工况首个种子.png",
+      "bytes": 701824,
+      "sha256": "5d632e4805bdeb0bcbb0f36396f67ebff0c4449b871cf6dd76ad5fa002dd2920"
+    },
+    {
+      "file": "offline-reference/figures/参考与实际_全工况分母.png",
+      "bytes": 152042,
+      "sha256": "dd43136c5977bd6e5e670bab4f7747ce3e7c6e6ea67bcaeef3e9934941b26b67"
+    },
+    {
+      "file": "historical-ablation-1200/summary.json",
+      "bytes": 4613,
+      "sha256": "52567885bfda391a54e0e532973bcfbc4871769f063f0723f3afec401a2ea649"
+    },
+    {
+      "file": "historical-ablation-1200/manifest.json",
+      "bytes": 4390,
+      "sha256": "a1574ef45ada3cecdfa86bf50d77332925f52dc91dc54c6eb070819eb3a23dc7"
+    },
+    {
+      "file": "historical-ablation-originals.zip",
+      "bytes": 341233,
+      "sha256": "08f5c71f75f806a2d63845ef9bd17501c67189b9fbf3a41f84c357199835d326"
+    },
+    {
+      "file": "独立复算核验.json",
+      "bytes": 1301,
+      "sha256": "3975b2278269de0ea7be3b9cbefabe2d432830409c9262fc5dedbc4c35fd46b4"
+    }
+  ],
+  "limitations": [
+    "All reference scores are offline derived, not values displayed during the original shots.",
+    "No 2Hz data interpolation is presented as actual online UI smoothing.",
+    "Score means and actual hit rates have different valid/all denominators; both are preserved.",
+    "The historical 400-shot increments do not partition the formal 309-to-408 combined effect."
+  ]
+}

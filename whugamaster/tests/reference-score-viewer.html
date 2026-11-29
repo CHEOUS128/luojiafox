@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>命中参考逐发离线复算</title>
+<style>
+:root{color-scheme:light;font-family:"Microsoft YaHei",sans-serif;color:#183042;background:#edf3f7}body{max-width:1460px;margin:24px auto;padding:0 22px}h1{font-size:27px;margin-bottom:8px}p{line-height:1.7}.note{padding:14px 18px;border-left:5px solid #137c93;background:#fff;border-radius:6px}.controls{display:flex;gap:15px;flex-wrap:wrap;margin:22px 0}label{display:grid;gap:7px;font-size:14px}select{max-width:470px;font:inherit;border:1px solid #99b2c2;border-radius:5px;padding:8px;background:#fff}.cards{display:flex;gap:14px;flex-wrap:wrap;margin:15px 0}.card{background:#fff;padding:14px 18px;min-width:190px;border-radius:8px}.card strong{font-size:24px;display:block;margin-top:6px}.plot{background:white;padding:15px;border-radius:8px}canvas{width:100%;height:360px;display:block}.legend{font-size:13px;line-height:1.8}.blue{color:#007fbb}.green{color:#198967}.red{color:#bb4b5d}table{border-collapse:collapse;background:white;width:100%;font-size:13px;margin:18px 0}th,td{border-bottom:1px solid #d9e4ec;padding:8px 9px;text-align:right;white-space:nowrap}th{background:#e1edf3;position:sticky;top:0}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto;max-height:530px}summary{cursor:pointer;padding:12px;background:#dce9f0}a{color:#006b91}small{color:#536c7d}.mono{font-family:Consolas,monospace}
+</style>
+<body><h1>每一发的命中参考：离线复算</h1>
+<p class="note">这页复用已有 <b>24,700</b> 条发弹记录，没有新增发弹。蓝线是本轮公式事后算出的参考值，<b>不是当时界面显示，也不是新的命中率提升</b>。旧概率字段原样保留。未知行没有删除；本页不从每秒两条记录猜测连续界面动画。</p>
+<p id="formula" class="mono"></p>
+<div class="controls"><label>数据组<select id="dataset"></select></label><label>工况（仅供离线筛选）<select id="condition"></select></label><label>一轮实验<select id="run"></select></label></div>
+<div class="cards" id="cards"></div>
+<div class="plot"><canvas id="plot"></canvas><div class="legend"><span class="blue">━━ 原始参考值</span>　<span class="green">● 实际命中</span>　<span class="red">● 实际未命中</span>　━ 最近10发实际命中率　◇ 无法给参考值<br>横轴是本轮实际发弹时刻，纵轴0–100%。命中点放在100%、未命中点放在0%，它们是单次结果；滚动命中率只作直观对照。</div></div>
+<p><a href="reference-shots.csv" download>下载全部24,700行CSV</a>　<a href="reference-motion-summary.csv" download>下载各运动工况汇总</a>　<a href="reference-conditions.csv" download>下载尺寸、距离细分汇总</a>　<a href="summary.json">查看条件、口径和独立公式核验</a></p>
+<details open><summary>当前数据组：各工况平均数、中位数和实际结果</summary><div class="scroll"><table id="groups"></table></div><small>实际命中率使用所有发弹行；参考均值和中位数使用可计算行。“有效行实际率”使用同一可计算分母，避免把未知行藏起来。</small></details>
+<details open><summary>当前一轮：完整逐发数据</summary><div class="scroll"><table id="shots"></table></div><small>“旧概率”是原始 recordedProbability；“事后参考”是本轮新增的离线派生列，两个字段不混写。</small></details>
+<p><small id="hash"></small></p>
+<script>
+const evidence=__REFERENCE_DATA__;
+evidence.rows=evidence.values.map(v=>Object.fromEntries(evidence.columns.map((k,i)=>[k,v[i]])));delete evidence.values;
+const $=id=>document.getElementById(id),pct=v=>v===null||v===undefined?'--':(100*v).toFixed(1)+'%',num=v=>v===null||v===undefined?'--':Number(v).toFixed(3),conditionKey=r=>[r.scene,r.shooterMotion,r.distance,r.targetRole].join('|');
+const sceneNames={'stationary':'目标静止','fullspeed-reversal':'目标高速往返','random-reversal':'目标随机往返','spin':'目标旋转','moving-jump':'目标移动跳跃'};
+const ownNames={'stationary':'自己静止','lateral':'自己横移','fore-aft':'自己前后','diagonal':'自己斜向'};
+const caseName=r=>(sceneNames[r.scene]||r.scene)+' / '+(ownNames[r.shooterMotion]||r.shooterMotion),conditionName=r=>caseName(r)+' / '+r.distance+'m / 兵种'+r.targetRole;
+function options(el,values){el.replaceChildren(...values.map(([value,label])=>new Option(label,value)));}
+options($('dataset'),[['main-10000','原有主对照基线 · 10,000发'],['calibration-train','原有训练记录 · 6,300发'],['calibration-validation','原有验证记录 · 4,200发'],['calibration-test','原有测试记录 · 4,200发']]);
+$('formula').textContent='参考 = 100 / (1 + 0.5 e² + 0.02 m² + 0.4 φ²)；全局共用一式，不读取工况标签。';
+$('hash').textContent='公式版本 '+evidence.summary.scoreKind+'；在线公式源 SHA256 '+evidence.summary.qualitySourceSha256;
+function table(el,headers,body){el.replaceChildren();const head=el.createTHead().insertRow();for(const h of headers){const th=document.createElement('th');th.textContent=h;head.appendChild(th);}const tb=el.createTBody();for(const row of body){const tr=tb.insertRow();for(const v of row)tr.insertCell().textContent=v;}}
+function datasetChanged(){const rs=evidence.rows.filter(r=>r.dataset===$('dataset').value),map=new Map(rs.map(r=>[conditionKey(r),conditionName(r)]));options($('condition'),[...map]);conditionChanged();}
+function conditionChanged(){const rs=evidence.rows.filter(r=>r.dataset===$('dataset').value&&conditionKey(r)===$('condition').value),map=new Map(rs.map(r=>[r.runId,'种子 '+r.seed+' · '+r.runId]));options($('run'),[...map]);render();}
+function render(){
+const ds=$('dataset').value,rs=evidence.rows.filter(r=>r.dataset===ds&&r.runId===$('run').value).sort((a,b)=>a.shotTime-b.shotTime),valid=rs.filter(r=>r.rawReferenceScore!==null),ps=valid.map(r=>r.rawReferenceScore).sort((a,b)=>a-b),mean=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null,median=ps.length?(ps[(ps.length-1)>>1]+ps[ps.length>>1])/2:null;
+$('cards').replaceChildren();for(const [a,b]of [['本轮完整分母',rs.length+' 发 / 未知 '+(rs.length-valid.length)],['参考均值 / 中位数',pct(mean)+' / '+pct(median)],['实际命中（全部行）',rs.length?pct(rs.filter(r=>r.hit).length/rs.length):'--']]){const div=document.createElement('div');div.className='card';div.append(a);const s=document.createElement('strong');s.textContent=b;div.append(s);$('cards').append(div);}
+const groups=evidence.motions.filter(g=>g.dataset===ds);table($('groups'),['工况','全部发数','未知','参考均值','参考中位数','实际率（全部）','有效行实际率','5–95%占比'],groups.map(g=>[caseName(g),g.shots,g.unknownReferenceRows,pct(g.meanReference),pct(g.medianReference),pct(g.actualHitRate),pct(g.actualHitRateAmongValid),pct(g.middleFiveToNinetyFiveFraction)]));
+table($('shots'),['发弹时刻/s','原发弹ID','实际结果','旧概率','事后参考','e','m','φ','未知原因'],rs.map(r=>[num(r.shotTime),r.shotId,r.hit?'命中':'未命中',pct(r.recordedProbability),pct(r.rawReferenceScore),num(r.referenceE),num(r.referenceM),num(r.referencePhi),r.rawReferenceScore===null?r.referenceReason:'--']));
+draw(rs);
+}
+function draw(rs){const canvas=$('plot'),dpr=devicePixelRatio||1,w=canvas.clientWidth,h=360;canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);const margin={l:45,r:20,t:17,b:35},left=margin.l,right=w-margin.r,top=margin.t,bottom=h-margin.b;
+if(!rs.length)return;const min=rs[0].shotTime,max=rs[rs.length-1].shotTime,x=t=>left+(t-min)/(max-min||1)*(right-left),y=v=>bottom-v/100*(bottom-top);
+c.font='12px Microsoft YaHei';c.lineWidth=1;for(let v=0;v<=100;v+=20){c.strokeStyle='#d9e4eb';c.beginPath();c.moveTo(left,y(v));c.lineTo(right,y(v));c.stroke();c.fillStyle='#415d70';c.fillText(v+'%',4,y(v)+4);}for(let n=0;n<=5;n++){const t=min+(max-min)*n/5;c.fillText(t.toFixed(1)+'s',x(t)-10,h-10);}
+function line(values,color,width){c.strokeStyle=color;c.lineWidth=width;c.beginPath();let started=false;for(let i=0;i<rs.length;i++){const v=values[i];if(v===null){started=false;continue;}if(started)c.lineTo(x(rs[i].shotTime),y(v));else c.moveTo(x(rs[i].shotTime),y(v));started=true;}c.stroke();}
+line(rs.map(r=>r.referencePercent),'#007fbb',2);line(rs.map((r,i)=>{const window=rs.slice(Math.max(0,i-9),i+1);return 100*window.filter(x=>x.hit).length/window.length;}),'#607384',1.4);
+for(const r of rs){c.fillStyle=r.hit?'#198967':'#bb4b5d';c.beginPath();c.arc(x(r.shotTime),y(r.hit?100:0),2.3,0,2*Math.PI);c.fill();if(r.rawReferenceScore===null){c.strokeStyle='#9363a7';const xx=x(r.shotTime),yy=y(50);c.beginPath();c.moveTo(xx,yy-4);c.lineTo(xx+4,yy);c.lineTo(xx,yy+4);c.lineTo(xx-4,yy);c.closePath();c.stroke();}}
+}
+$('dataset').addEventListener('change',datasetChanged);$('condition').addEventListener('change',conditionChanged);$('run').addEventListener('change',render);addEventListener('resize',render);datasetChanged();
+</script></body></html>

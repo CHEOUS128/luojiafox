@@ -1,0 +1,83 @@
+{
+  "schema": "whuga-reference-aim-unchanged-audit-v1",
+  "baseCommit": "e58f6b0",
+  "checks": [
+    {
+      "file": "web/aim-control.js",
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+      "unchanged": true
+    },
+    {
+      "file": "web/autoaim-client.js",
+      "sha256": "9d43b27fab1b5ad303b45ef30a97b3a79a385b913ea29213f01734f96df5d632",
+      "unchanged": true
+    },
+    {
+      "file": "src/Game.cs",
+      "sha256": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be",
+      "unchanged": true
+    },
+    {
+      "file": "src/GameSimulation.cs",
+      "sha256": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153",
+      "unchanged": true
+    },
+    {
+      "file": "src/GameShotTelemetry.cs",
+      "sha256": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b",
+      "unchanged": true
+    },
+    {
+      "file": "src/SeasonRules.cs",
+      "sha256": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d",
+      "unchanged": true
+    },
+    {
+      "file": "src/ArcadeBody.cs",
+      "sha256": "b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06",
+      "unchanged": true
+    },
+    {
+      "file": "simulation-profile.json",
+      "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a",
+      "unchanged": true
+    },
+    {
+      "file": "autoaim_bridge/bin/whuga-autoaim-game.exe",
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+      "unchanged": true
+    },
+    {
+      "file": "autoaim_bridge/bin/hit-calibration.json",
+      "sha256": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf",
+      "unchanged": true
+    },
+    {
+      "file": "autoaim_bridge/bin/game-tracking.json",
+      "sha256": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19",
+      "unchanged": true
+    },
+    {
+      "file": "autoaim_bridge/bin/planner-standard3.yaml",
+      "sha256": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01",
+      "unchanged": true
+    },
+    {
+      "block": "frame",
+      "sha256": "c3feb3238dfe28cff681cb2f29fd950a487be0960d21e25681a88e759e458b91",
+      "unchanged": true
+    },
+    {
+      "block": "followGamePanel",
+      "sha256": "8145d9292bdbccd7856cef92dda3eb3be7b4bc5c33a54bdaa0420a832e19e958",
+      "unchanged": true
+    },
+    {
+      "block": "sendInput",
+      "sha256": "f7e20cb4ba585df57f7442ac5c98b271e3813538f354a8c08ca76edf19b8f310",
+      "unchanged": true
+    }
+  ],
+  "originalAndVendorUnchanged": true,
+  "scope": "Display score/HUD changes only; original control, tracking, prediction and physics preserved."
+}
