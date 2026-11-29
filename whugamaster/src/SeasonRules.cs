@@ -9,13 +9,19 @@ public sealed partial class Game
     private sealed class Marker
     {
         internal readonly double X, Z;
+        internal string Name;
+        internal Marker[] Outline,Hole;
+        internal int LastTeam;
+        internal readonly int[] Seen=new int[2];
         internal Marker(double x, double z) { X = x; Z = z; }
     }
 
     private sealed class Zone
     {
         internal string Name;
-        internal int Home, Owner;
+        internal int Home, Owner, FullOwner, BuildingHp;
+        internal bool IsBase, DestroyedOnce;
+        internal object[] PadViews;
         internal Marker[] Pads;
         internal double Radius;
         internal bool Contested;
@@ -45,17 +51,18 @@ public sealed partial class Game
     private readonly Marker[] supplies;
     private bool IsSeason { get { return mode == "league" || mode == "outpost"; } }
 
-    private static Zone[] CreateZones(string mode)
+    private Zone[] CreateZones(string mode)
     {
-        if (mode == "league") return new[] {
-            new Zone{Name="红方高地",Home=-1,Pads=new[]{new Marker(30.2,24.36)}, Radius=1.5},
-            new Zone{Name="中央控制区",Home=-1,Pads=new[]{new Marker(50,30)}, Radius=1.5},
-            new Zone{Name="蓝方高地",Home=-1,Pads=new[]{new Marker(69.8,35.52)}, Radius=1.5}
-        };
-        if (mode == "outpost") return new[] {
-            new Zone{Name="R 前哨阵地",Home=0,Pads=new[]{new Marker(39,44.5),new Marker(46.4,27.7)},Radius=.85},
-            new Zone{Name="B 前哨阵地",Home=1,Pads=new[]{new Marker(61,15.5),new Marker(53.6,32.3)},Radius=.85}
-        };
+        if (mode == "league") {
+            // RMUL 2027 field drawings 3-5, 3-8 and 3-10. Radius is half the square's side in metres.
+            double dx = 2.5 / terrain.MetresX, dz = .8 / terrain.MetresZ;
+            return new[] {
+                new Zone{Name="红方高地",Home=-1,Pads=new[]{new Marker(50-dx,30-dz)},Radius=.6},
+                new Zone{Name="中央控制区",Home=-1,Pads=new[]{new Marker(50,30)},Radius=1.5},
+                new Zone{Name="蓝方高地",Home=-1,Pads=new[]{new Marker(50+dx,30+dz)},Radius=.6}
+            };
+        }
+        if (mode == "outpost") return CupZones();
         return new Zone[0];
     }
 
@@ -63,7 +70,10 @@ public sealed partial class Game
     {
         lock(gate) {
             Advance();
-            return new {mode,seats=players.Length,phase,roles=roles.ToArray(),players=players.Select(p =>
+            return new {mode,seats=players.Length,phase,roles=roles.ToArray(),simulation,
+                heatOptions=new[]{InfantryHeat(false),InfantryHeat(true)},
+                chassisOptions=mode=="league"?new[]{new {code="hp",hp=LeagueHp}, new {code="power",hp=LeaguePowerHp}}:null,
+                players=players.Select(p =>
                 new {slot=p.Slot,team=p.Team,role=p.Role,online=p.Token!=null}).ToArray()};
         }
     }
@@ -76,15 +86,11 @@ public sealed partial class Game
 
     private object ZoneView(Zone z)
     {
-        bool cup = mode == "outpost";
+        if(mode=="outpost")return CupZoneView(z);
         double[] progress = { z.Charge[0]/(double)Hz, z.Charge[1]/(double)Hz };
-        if (cup) {
-            progress[1-z.Home] = z.Charge[1-z.Home]/(double)Hz;
-            progress[z.Home] = 5 - progress[1-z.Home];
-        }
         return new { name=z.Name,x=z.Pads[0].X,z=z.Pads[0].Z,r=z.Radius/terrain.MetresX,
-            rx=z.Radius/terrain.MetresX,rz=z.Radius/terrain.MetresZ,shape=cup ? "ellipse" : "rect",
-            points=z.Pads.Select(m=>new {x=m.X,z=m.Z,y=Surface(m.X,m.Z)}).ToArray(),
+            rx=z.Radius/terrain.MetresX,rz=z.Radius/terrain.MetresZ,shape="rect",
+            points=z.Pads.Select(m=>new {x=m.X,z=m.Z,y=TopSupport(m.X,m.Z)}).ToArray(),
             owner=z.Owner,progress,contested=z.Contested };
     }
 
@@ -108,6 +114,31 @@ public sealed partial class Game
         double dx=(p.X-m.X)*terrain.MetresX, dz=(p.Z-m.Z)*terrain.MetresZ;
         if (rect) return Math.Abs(dx)<=radius && Math.Abs(dz)<=radius;
         return dx*dx+dz*dz<=radius*radius;
+    }
+
+    private double TopSupport(double x,double z)
+    {
+        return terrain.Landing(x,z,double.PositiveInfinity);
+    }
+
+    private bool ReadsZone(Player p,Zone zone)
+    {
+        if(p.Hp==0 || p.Weak) return false;
+        if(mode=="league") {
+            if(p.Token==null || p.Air || p.OnRoof || !ContainsPad(p,zone.Pads[0],zone.Radius,true)) return false;
+            // Ground motion and landing assign Y from this same terrain support grid.
+            return p.Y==TopSupport(p.X,p.Z);
+        }
+        foreach(Marker pad in zone.Pads)
+            if(ContainsPad(p,pad,zone.Radius)) return true;
+        return false;
+    }
+
+    private int LeaguePad(Player p)
+    {
+        if(mode=="league")
+            for(int i=0;i<zones.Length;i++) if(ReadsZone(p,zones[i])) return i;
+        return -1;
     }
 
     private bool AtSupply(Player p) { return IsSeason && ContainsPad(p,supplies[p.Team],SupplyRadius); }
@@ -136,59 +167,84 @@ public sealed partial class Game
         throw new InvalidOperationException("场馆补给区没有可通行的出生位置。");
     }
 
+    private const int LeagueHp=350, LeaguePowerHp=300;
+
+    // RMUL 2027 table 3-4 fixes both profiles. RMUC table 5-18 uses the
+    // level-10 row. Practice borrows those two profiles and keeps unlimited ammo.
+    private sealed class HeatProfile
+    {
+        public readonly string code;
+        public readonly int limit, cooling;
+        public HeatProfile(string code,int limit,int cooling)
+        { this.code=code; this.limit=limit; this.cooling=cooling; }
+    }
+    private static readonly HeatProfile LeagueCooling=new HeatProfile("cooling",88,24),
+        LeagueBurst=new HeatProfile("burst",230,14), CupCooling=new HeatProfile("cooling",120,30),
+        CupBurst=new HeatProfile("burst",260,20);
+    private HeatProfile InfantryHeat(bool burst)
+    {
+        return mode=="league" ? (burst?LeagueBurst:LeagueCooling) : (burst?CupBurst:CupCooling);
+    }
+
     private int MaxHp(Player p)
     {
         if (!IsSeason) return 100;
         if (p.Role==1) return mode=="league" ? 450 : 600;
         if (p.Role==7) return 400;
-        return mode=="league" ? 350 : 200;
+        return mode=="league" ? (p.PowerChassis?LeaguePowerHp:LeagueHp) : 400;
     }
     private int HeatLimit(Player p)
     {
+        if (!IsSeason && !p.Infantry) return 0;
         if (p.Role==7) return 260;
         if (p.Role==1) return mode=="league" ? 250 : 300;
-        return mode=="league" ? 88 : 40;
+        return InfantryHeat(p.Burst).limit;
     }
     private int Cooling(Player p)
     {
+        if (!IsSeason && !p.Infantry) return 0;
         if (p.Role==7) return 30;
         if (p.Role==1) return mode=="league" ? 66 : 100;
-        return mode=="league" ? 24 : 12;
+        return InfantryHeat(p.Burst).cooling;
     }
 
     private void EmitToken(Player p)
     {
-        if(IsSeason && (p.HeatLocked || p.Weak || p.Ammo==0)) return;
+        if(p.HeatLocked || IsSeason && (p.Weak || p.Ammo==0)) return;
         bool heavy=p.Role==1;
-        // These are arcade input repeat intervals. All colour tokens follow the
-        // same straight game-space path. They have no physical model.
-        p.NextBall=tick+(!IsSeason ? Hz/3 : heavy ? Hz*3/4 : Hz/8);
+        // Input repeat intervals and scoring stay independent of flight physics.
+        p.NextBall=tick+(!IsSeason && !p.Infantry ? Hz/3 : heavy ? Hz*3/4 : Hz/8);
         if(IsSeason) {
             p.Ammo--;
             p.LastCombat=tick;
+        }
+        if(IsSeason || p.Infantry) {
             p.HeatTenths+=heavy ? 1000 : 100;
             p.HeatLocked=p.HeatTenths>10*HeatLimit(p);
         }
-        // The same camera offset and board-relative animation apply to every room.
+        // The projectile begins on the current camera and its actual optical axis.
+        // Speed comes from this role's public rules, in metres/second on either map.
         double pitch=p.Pitch-5*Math.PI/180;
-        const double speed=96.0/Hz;
-        double planar=speed*Math.Cos(pitch);
+        double speed=simulation.ForRole(p.Role).speedMetresPerSecond;
+        double dt=1.0/simulation.tickHz,planar=speed*Math.Cos(pitch)*dt;
         balls.Add(new Ball{X=p.X,Y=p.Y+p.Eye,Z=p.Z,
-            Dx=planar*Math.Cos(p.Yaw),Dz=planar*Math.Sin(p.Yaw)*terrain.MetresX/terrain.MetresZ,
-            Dy=speed*terrain.MetresX*Math.Sin(pitch),
-            Owner=p.Slot,Team=p.Team,TicksLeft=3*Hz,Value=IsSeason ? (heavy ? 200 : 20) : 25});
+            Dx=planar*Math.Cos(p.Yaw)/terrain.MetresX,Dz=planar*Math.Sin(p.Yaw)/terrain.MetresZ,
+            Vy=speed*Math.Sin(pitch),
+            Owner=p.Slot,Team=p.Team,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*simulation.tickHz),
+            Value=IsSeason ? (heavy ? 200 : 20) : 25});
     }
 
     private void AdvancePlayer(Player p)
     {
-        if(tick%(Hz/10)==0) {
+        if(p.HeatTenths>0 && tick%(Hz/10)==0) {
             p.HeatTenths=Math.Max(0,p.HeatTenths-Cooling(p));
             if(p.HeatTenths==0) p.HeatLocked=false;
         }
+        if(!IsSeason) return;
         if(p.PaidWeakUntil>0 && tick>=p.PaidWeakUntil) { p.Weak=false;p.PaidWeakUntil=0; }
         bool supply=AtSupply(p);
         if(p.Weak && p.PaidWeakUntil==0 && (supply || mode=="outpost" &&
-            zones.Any(z=>z.Owner==p.Team && ContainsPad(p,z.Pads[0],z.Radius)))) {
+            zones.Take(2).Any(z=>z.FullOwner==p.Team && z.Owner==p.Team && z.BuildingHp>0 && OnCupFloor(p,z.Pads[0])))) {
             p.Weak=false;
             p.ProtectionUntil=mode=="league" ? tick : Math.Min(p.ProtectionUntil,Math.Max(tick,p.RevivedAt+10*Hz));
         }
@@ -214,6 +270,7 @@ public sealed partial class Game
         target.LastCombat=tick;
         damage[b.Team]+=lost;
         if(target.Hp!=0) return;
+        target.Spinning=false;
         target.Keys=0;target.FireHeld=target.FireTap=false;
         target.HeatTenths=0;target.HeatLocked=false;
         target.Deaths++;target.ReviveProgress=0;
@@ -247,8 +304,11 @@ public sealed partial class Game
         p.ReviveProgress+=mode=="outpost" && AtSupply(p) ? 4 : 1;
         if(p.ReviveProgress>=ReviveTarget(p)) Revive(p,false);
     }
-    private void Revive(Player p,bool bought)
+    private bool Revive(Player p,bool bought)
     {
+        if (!FindClearSpace(p, false, true)) { p.SpaceBlocked=true; return false; }
+        p.Low=p.Air=p.BlockedStand=false; p.Lift=0;
+        ResetContact(p);
         p.Hp=bought ? MaxHp(p) : MaxHp(p)/(mode=="league" ? 5 : 10);
         p.ProtectionUntil=tick+(bought ? 3 : 30)*Hz;
         p.RevivedAt=tick;
@@ -256,6 +316,7 @@ public sealed partial class Game
         p.LastCombat=tick;p.HeatTenths=0;p.HeatLocked=false;
         p.Keys=0;p.FireHeld=p.FireTap=false;
         if(bought) p.Buybacks++;
+        return true;
     }
 
     private const int PackPrice = 10;
@@ -308,8 +369,12 @@ public sealed partial class Game
                 throw new InvalidOperationException("所选弹量超过本队本局剩余的兑换额度。");
         } else throw new ArgumentException("没有这个兑换项目。");
         if(coins[p.Team]<price) throw new InvalidOperationException("团队金币不足。");
+        if(item=="revive") {
+            if (!Revive(p,true)) throw new InvalidOperationException("复活位置被占，稍后再试。");
+            coins[p.Team]-=price;
+            return;
+        }
         coins[p.Team]-=price;
-        if(item=="revive") {Revive(p,true); return;}
         int count=p.Role==1 ? packs : packs*10;
         p.Ammo+=count;
         if(p.Role==1) boughtHeavy[p.Team]+=count;else boughtLight[p.Team]+=count;
@@ -327,7 +392,10 @@ public sealed partial class Game
             }
             if(mode=="league") {
                 foreach(Zone z in zones) if(z.Owner>=0) controls[1-z.Owner]=Math.Max(0,controls[1-z.Owner]-1);
-            } else if(zones[0].Owner==zones[1].Owner) controls[zones[0].Owner]++;
+            } else {
+                if(zones[0].Owner==zones[1].Owner)controls[zones[0].Owner]++;
+                if(zones[2].Owner==zones[3].Owner)controls[zones[2].Owner]+=3;
+            }
         }
         if(mode=="league") {
             for(int i=0;i<2;i++) {
@@ -343,29 +411,18 @@ public sealed partial class Game
 
     private void TickZone(Zone zone)
     {
+        if(mode=="outpost"){TickCupZone(zone);return;}
         int active=0;
         foreach(Player p in players) {
-            if(p.Hp==0 || p.Weak) continue;
-            foreach(Marker m in zone.Pads) {
-                if(!ContainsPad(p,m,zone.Radius,mode=="league")) continue;
-                active|=1<<p.Team;
-                zone.LastSeen[p.Team]=tick;
-                break;
-            }
+            if(!ReadsZone(p,zone)) continue;
+            active|=1<<p.Team;
+            zone.LastSeen[p.Team]=tick;
         }
         if(mode=="league") {
             for(int i=0;i<2;i++) if(tick-zone.LastSeen[i]<2*Hz) active|=1<<i;
         }
         zone.Contested=active==3;
         if(zone.Contested) return;
-        if(mode=="outpost") {
-            int other=1-zone.Home;
-            int direction=active==(1<<other) ? 1 : -1;
-            zone.Charge[other]=Math.Max(0,Math.Min(5*Hz,zone.Charge[other]+direction));
-            if(zone.Charge[other]==5*Hz) zone.Owner=other;
-            else if(zone.Charge[other]==0) zone.Owner=zone.Home;
-            return;
-        }
         int team=active==1 ? 0 : active==2 ? 1 : -1;
         if (team>=0 && zone.Charge[1-team]>0) zone.Charge[1-team]--;
         else if(team>=0) zone.Charge[team]=Math.Min(5*Hz,zone.Charge[team]+1);
@@ -377,6 +434,10 @@ public sealed partial class Game
     private void EndSeason()
     {
         phase="ended";
+        if(mode=="outpost" && (zones[2].BuildingHp==0 || zones[3].BuildingHp==0) && zones[2].BuildingHp!=zones[3].BuildingHp) {
+            result=(zones[2].BuildingHp>zones[3].BuildingHp?"红方":"蓝方")+"获胜 · 对方基地被摧毁";
+            return;
+        }
         int[] hp={0,0};
         foreach(Player p in players) hp[p.Team]+=p.Hp;
         int index=0;

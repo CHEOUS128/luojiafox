@@ -1,6 +1,7 @@
 #include "target.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <numeric>
 #include <set>
@@ -19,23 +20,17 @@ constexpr double R_MIN = 0.12;
 constexpr double R_MAX = 0.40;
 constexpr double FREEZE_W_THRESHOLD = 0.7;
 // =====================================================================
-// ===== 双模型可调参数 (换车 / 重新安装后, 需上车实测再填) =====
+// ===== 辅助装甲板模型：仅用于观测与诊断 =====
 // =====================================================================
-// [ARMOR_KF_DT] 装甲板KF的观测周期(秒) = 1 / 实际帧率
-//   怎么测: 上车跑, 看日志 "Current FPS: XX" → 填 1.0/XX
-//   例: 83FPS -> 0.0120 ; 100FPS -> 0.0100 ; 50FPS -> 0.0200
-constexpr double ARMOR_KF_DT = 0.012;
+// 与原 Tracker 的单次预测间隔上限一致；长断档后重新建立单板速度。
+// 正常更新使用相邻成功观测的时间差，不以帧率常数代替时间戳。
+constexpr double ARMOR_KF_MAX_OBSERVATION_GAP = 0.1;
 
 // [ARMOR_KF_Q] 过程噪声: 越大越信观测(跟得紧, 但可能抖一点)
 // [ARMOR_KF_R] 观测噪声: 越大越平滑(但迟钝)
 //   先按默认; 若平动速度估计"跟得太慢"→ 调大Q或调小R; 若抖 → 反过来
 constexpr double ARMOR_KF_Q = 0.01;
 constexpr double ARMOR_KF_R = 0.01;
-
-// [DUAL_MODEL_W_THRESHOLD] 平动/旋转分界(rad/s)
-//   |omega| 小于它 → 视为平动, 用装甲板KF的速度; 大于它 → 用整车EKF
-//   怎么定: 看日志 "[DualModel] ... w=XX", 挑一个"平动时明显小、自转时明显大"的数
-constexpr double DUAL_MODEL_W_THRESHOLD = 0.7;
 
 // 可调 EKF 参数 (默认 = 生产值, 供离线仿真扫描)
 double ekf_r_pos = 2e-2;
@@ -325,10 +320,15 @@ void Target::update_ypda(const Armor & armor, int id, bool phase_jump)
 
   ekf_.update(z, H, R, h, z_subtract);
 
-  // ===== 双模型(阶段1): 并列运行装甲板模型 (线性KF, 不改行为) =====
+  // 辅助模型只连接同一块板的连续成功观测。t_ 是当前观测时间，
+  // armor_kf_time_ 只在成功更新时推进，不受中间漏检的 predict() 影响。
   {
-    const double dt = ARMOR_KF_DT;  // 观测周期(见上方参数块)
-    if (!armor_kf_inited_) {
+    const double dt = tools::delta_time(t_, armor_kf_time_);
+    const bool reset_armor_kf = !armor_kf_inited_ || id != armor_kf_id_ || phase_jump ||
+      !std::isfinite(dt) || dt <= 0 || dt > ARMOR_KF_MAX_OBSERVATION_GAP;
+    armor_kf_time_ = t_;
+    armor_kf_id_ = id;
+    if (reset_armor_kf) {
       Eigen::VectorXd ax0{{armor.xyz_in_world[0], 0, armor.xyz_in_world[1], 0, armor.xyz_in_world[2], 0}};
       Eigen::VectorXd aP0{{1, 64, 1, 64, 1, 64}};
       armor_kf_ = tools::ExtendedKalmanFilter(ax0, aP0.asDiagonal());
@@ -351,12 +351,9 @@ void Target::update_ypda(const Armor & armor, int id, bool phase_jump)
       Eigen::VectorXd z6{{armor.xyz_in_world[0], armor.xyz_in_world[1], armor.xyz_in_world[2]}};
       armor_kf_.update(z6, H6, R6.asDiagonal());
     }
-    // ===== 双模型核心: 平动时用装甲板KF的干净速度 =====
-    if (std::abs(ekf_.x[7]) < DUAL_MODEL_W_THRESHOLD && armor_kf_inited_) {
-      ekf_.x[1] = armor_kf_.x[1];   // vx
-      ekf_.x[3] = armor_kf_.x[3];   // vy
-    }
-    // 每 0.5s 打印两套模型的速度估计, 供真车对比
+    // 单板速度含绕车心转动分量，且重置后的零速度尚未被观测确认。
+    // 不将它硬写进车心状态：整车 EKF 继续维护自己的速度与协方差。
+    // 每 0.5s 打印两套不同物理含义的速度估计，供诊断对比。
     static auto last_dm_log = std::chrono::steady_clock::now();
     if (tools::delta_time(std::chrono::steady_clock::now(), last_dm_log) >= 0.5) {
       last_dm_log = std::chrono::steady_clock::now();

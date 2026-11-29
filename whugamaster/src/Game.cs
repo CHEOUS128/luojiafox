@@ -28,25 +28,35 @@ public sealed partial class Game
         public int Ammo, Deaths, Buybacks, ReviveNeeded, ReviveProgress, ProtectionUntil, PaidWeakUntil;
         public int LastShop, LastCombat, FlashUntil, RevivedAt, SupplyAllowance;
         public int HeatTenths;
+        public bool Burst, PowerChassis;
+        public bool Infantry { get { return Role==3 || Role==4; } }
         public bool HeatLocked, Weak;
         public string FlashPanel = "";
         public string LastShopError;
         public bool FireHeld, FireTap, Low, Air, BlockedStand;
+        public bool SpaceBlocked, OnRoof, Spinning, Realigning;
+        public int SpinSequence;
+        public int ContactSeq, LandSeq, LifeId, LastTouch = -60;
+        public string ContactKind = "";
+        public double BodyYaw;
         public double StandingHeight { get { return ArenaTerrain.StandingHeight * BodyScale; } }
-        public double Height { get { return Low ? ArenaTerrain.LowHeight * BodyScale : StandingHeight; } }
+        public double LowHeight { get { return ArenaTerrain.LowHeight * BodyScale; } }
+        public double Height { get { return Low ? LowHeight : StandingHeight; } }
         public double Eye { get { return (Low ? .14 : .72) * BodyScale; } }
         public Player(int slot, int team, double bodyScale) { Slot = slot; Team = team; BodyScale = bodyScale; }
     }
 
     private sealed class Ball
     {
-        public double X, Y, Z, Dx, Dy, Dz;
+        // X/Z and Dx/Dz use board units; Y/Dy are metres, Vy is metres/second.
+        public double X, Y, Z, Dx, Dy, Dz, Vy;
         public int Team, TicksLeft, Owner, Value;
     }
 
     private readonly object gate = new object();
     private readonly string mode;
     private readonly ArenaTerrain terrain;
+    private readonly GameSimulationProfile simulation=GameSimulation.Current;
     private readonly Func<double> clock;
     private readonly Player[] players;
     private readonly List<Ball> balls = new List<Ball>();
@@ -71,6 +81,7 @@ public sealed partial class Game
         clock = seconds;
         matchSeconds = mode == "league" ? 300 : mode == "outpost" ? 420 : 240;
         players = Enumerable.Range(0, seats).Select(i => new Player(i, mode == "coop" ? 0 : i % 2, ArenaTerrain.BodyScale)).ToArray();
+        motions = new Motion[seats];
         roles = mode == "league" ? (seats == 4 ? new[]{1,3} : new[]{1,3,7}) : new[]{3,4,1,7};
         zones = CreateZones(mode);
         supplies = CreateSupplies(mode);
@@ -95,13 +106,15 @@ public sealed partial class Game
         return Join(role, -1);
     }
 
-    public string Join(int role, int team)
+    public string Join(int role, int team, string heatProfile="cooling", string chassisProfile="hp")
     {
         lock (gate)
         {
             double now = Advance();
             if (team < -1 || team > 1 || role != 0 && !roles.Contains(role))
                 throw new ArgumentException("这个房间没有所选的阵营或岗位。");
+            if (heatProfile!="cooling" && heatProfile!="burst" || chassisProfile!="hp" && chassisProfile!="power")
+                throw new ArgumentException("请选择房间提供的步兵档位。");
             foreach (Player p in players)
             {
                 if (p.Token != null || team >= 0 && team != p.Team) continue;
@@ -109,6 +122,8 @@ public sealed partial class Game
                     !players.Any(other => other.Token != null && other.Team == p.Team && other.Role == r));
                 if (assigned == 0) continue;
                 p.Role = assigned;
+                p.Burst = p.Infantry && heatProfile=="burst";
+                p.PowerChassis = p.Infantry && mode=="league" && chassisProfile=="power";
                 p.Token = Guid.NewGuid().ToString("N");
                 p.LastSeen = now;
                 p.Sequence = -1;
@@ -144,6 +159,16 @@ public sealed partial class Game
         }
     }
 
+    internal GameAimContext AimContext(string token)
+    {
+        lock(gate) {
+            Player p=Touch(token,Advance());
+            return new GameAimContext(phase,round,p.LifeId,p.Role,tick/(double)simulation.tickHz,
+                new[]{(p.X-50)*terrain.MetresX,p.Y+p.Eye,(p.Z-30)*terrain.MetresZ},
+                phase=="playing" && p.Hp>0 && !p.HeatLocked,simulation);
+        }
+    }
+
     public void Restart(string token)
     {
         lock (gate)
@@ -155,7 +180,8 @@ public sealed partial class Game
         }
     }
 
-    public void Input(string token, int seq, int keys, double turn, bool fire, bool jump = false, bool crouch = false, double pitch = 0)
+    public void Input(string token, int seq, int keys, double turn, bool fire, bool jump = false, bool crouch = false,
+                      double pitch = 0, int spinSeq = -1, bool spinEnabled = false, int spinRound = -1, int spinLife = -1)
     {
         if (Double.IsNaN(turn) || Double.IsInfinity(turn) || Double.IsNaN(pitch) || Double.IsInfinity(pitch) ||
             seq < 0 || keys < 0 || keys > 15)
@@ -167,12 +193,23 @@ public sealed partial class Game
             if (seq <= p.Sequence) return;
             p.Sequence = seq;
             if (phase != "playing" || p.Hp == 0) return;
-            p.Keys = keys;
+            // Only the current life may accept a mode change. Repeated packets carry the same intent.
+            bool changedSpin = false;
+            if (spinSeq > p.SpinSequence && spinRound == round && spinLife == p.LifeId) {
+                p.SpinSequence = spinSeq;
+                if (!spinEnabled || (!p.Low && !p.Air)) {
+                    changedSpin = p.Spinning != spinEnabled;
+                    if (changedSpin) p.Realigning = !spinEnabled;
+                    p.Spinning = spinEnabled;
+                }
+            }
+            p.Keys = p.Spinning || changedSpin ? 0 : keys;
             p.Yaw = Math.IEEERemainder(turn, Math.PI * 2);
             p.Pitch = Math.Max(-MaxPitch, Math.Min(MaxPitch, pitch));
             p.LastInput = now;
             p.FireTap |= fire && !p.FireHeld;
             p.FireHeld = fire;
+            if (p.Spinning || changedSpin) return;
             if (jump && (p.Role == 1 || p.Role == 3) && !p.Air)
             {
                 p.Air = true;
@@ -182,8 +219,9 @@ public sealed partial class Game
             }
             if (crouch && (p.Role == 4 || p.Role == 7) && !p.Air)
             {
-                p.BlockedStand = p.Low && !terrain.HasRoom(p.X,p.Z,p.Y,p.StandingHeight);
-                if (!p.BlockedStand) p.Low = !p.Low;
+                p.BlockedStand = p.Low && !CanRise(p);
+                if (p.Low) { if (!p.BlockedStand) p.Low=false; }
+                else if (CanLower(p)) p.Low=true;
             }
         }
     }
@@ -194,17 +232,25 @@ public sealed partial class Game
         {
             Player me = Touch(token, Advance());
             return new {
-                me = me.Slot, mode, phase, round,
+                me = me.Slot, mode, phase, round, tick, simulation,
+                teamPings = TeamPingState(me),
                 remaining = matchSeconds - tick / Hz, duration = matchSeconds, seats = players.Length,
+                structures = mode=="outpost" ? CupStructureView() : new object[0],
                 coins = coins.ToArray(), damage = damage.ToArray(), zones = zones.Select(ZoneView).ToArray(),
                 supplies = IsSeason ? Enumerable.Range(0,2).Select(SupplyView).ToArray() : new object[0],
                 scores = IsSeason ? controls.ToArray() : new[] { scoreTicks[0] / Hz, scoreTicks[1] / Hz }, goal = mode == "coop" ? Goal : 0,
                 players = Array.ConvertAll(players, p => new {
                     slot = p.Slot, online = p.Token != null, x = p.X, y = p.Y, z = p.Z, yaw = p.Yaw, pitch = p.Pitch,
+                    bodyYaw = p.BodyYaw, spinning = p.Spinning, spinSeq = p.SpinSequence,
+                    lifeId = p.LifeId, groundY = ShadowFloor(p),
+                    contactSeq = p.ContactSeq, contactKind = p.ContactKind, landSeq = p.LandSeq, spaceBlocked = p.SpaceBlocked,
                     hp = p.Hp, maxHp = MaxHp(p), respawn = SecondsToRevive(p), team = p.Team,
                     ammo = p.Ammo, heat = p.HeatTenths / 10.0, heatLimit = HeatLimit(p), cooling = Cooling(p),
+                    heatProfile = p.Infantry ? InfantryHeat(p.Burst).code : null,
+                    chassisProfile = p.Infantry && mode=="league" ? (p.PowerChassis?"power":"hp") : null,
+                    level = p.Infantry && mode!="league" ? (int?)10 : null,
                     heatLocked = p.HeatLocked, weak = p.Weak, invincible = tick < p.ProtectionUntil,
-                    atSupply = AtSupply(p), maxAmmoPacks = MaxAmmoPacks(p,AtSupply(p)),
+                    leaguePad = LeaguePad(p), cupPad = CupPad(p), atSupply = AtSupply(p), maxAmmoPacks = MaxAmmoPacks(p,AtSupply(p)),
                     buybackCost = BuybackCost(), flashPanel = tick < p.FlashUntil ? p.FlashPanel : "",
                     role = p.Role, stance = p.Air ? "air" : p.Low ? "low" : "standing",
                     eyeHeight = p.Eye, bodyHeight = p.Height, bodyScale = p.BodyScale, blockedStand = p.BlockedStand
@@ -231,6 +277,7 @@ public sealed partial class Game
 
     private void ResetBoard()
     {
+        ResetPings();
         phase = "waiting";
         result = "";
         tick = 0;
@@ -241,7 +288,8 @@ public sealed partial class Game
             controls[team] = mode == "league" ? 600 : 0;
             damage[team] = coins[team] = catchupTiers[team] = boughtLight[team] = boughtHeavy[team] = 0;
         }
-        foreach (Zone z in zones) z.Reset();
+        foreach (Zone z in zones) { z.Reset(); if(mode=="outpost") ResetCup(z); }
+        foreach (Player p in players) p.Hp = 0;
         foreach (Player p in players) {
             p.Ammo = p.Role == 7 ? (mode == "league" ? 750 : 300) : 0;
             p.Deaths = p.Buybacks = p.SupplyAllowance = 0;
@@ -251,11 +299,19 @@ public sealed partial class Game
 
     private void Spawn(Player p)
     {
+        p.Spinning=false;
+        double oldX=p.X, oldY=p.Y, oldZ=p.Z;
+        p.BodyYaw = p.Team == 0 ? 0 : Math.PI;
         p.X = p.Team == 0 ? 20 : Width - 20;
         p.Z = mode == "duel" ? Depth / 2 : Depth / 2 + (p.Slot == 0 ? -3 : 3);
         if (IsSeason) PlaceAtStart(p);
         p.Y = Surface(p.X, p.Z);
-        p.Yaw = p.Team == 0 ? 0 : Math.PI;
+        if (p.Token != null && !FindClearSpace(p, IsSeason, false)) {
+            p.X=oldX; p.Y=oldY; p.Z=oldZ; p.Hp=0; p.SpaceBlocked=true;
+            return;
+        }
+        ResetContact(p);
+        p.Yaw = p.BodyYaw;
         p.Pitch = 0;
         p.Hp = MaxHp(p);
         p.Weak = p.HeatLocked = false;
@@ -307,14 +363,17 @@ public sealed partial class Game
                 p.Keys = 0;
                 p.FireHeld = p.FireTap = false;
             }
-            if (p.Air) Vertical(p);
-            Move(p);
-            if (p.BlockedStand && terrain.HasRoom(p.X,p.Z,p.Y,p.StandingHeight)) p.BlockedStand=false;
-            if (IsSeason) AdvancePlayer(p);
+        }
+        MoveVehicles();
+        foreach (Player p in players) {
+            if (p.Hp == 0) continue;
+            if (p.BlockedStand && CanRise(p)) p.BlockedStand=false;
+            AdvancePlayer(p);
             if ((p.FireHeld || p.FireTap) && p.NextBall <= tick) EmitToken(p);
             p.FireTap = false;
         }
         MoveBalls();
+        if (phase=="ended") return;
         if (IsSeason) { AdvanceSeason(); return; }
         CountRing();
         if (tick == matchSeconds * Hz || (mode == "coop" && scoreTicks[0] >= Goal * Hz))
@@ -326,55 +385,24 @@ public sealed partial class Game
         }
     }
 
-    private void Move(Player p)
-    {
-        int forward = ((p.Keys & 1) != 0 ? 1 : 0) - ((p.Keys & 2) != 0 ? 1 : 0);
-        int side = ((p.Keys & 8) != 0 ? 1 : 0) - ((p.Keys & 4) != 0 ? 1 : 0);
-        if (forward == 0 && side == 0) return;
-        double step = RunSpeed / Hz / Math.Sqrt(forward * forward + side * side);
-        double dx = (Math.Cos(p.Yaw) * forward - Math.Sin(p.Yaw) * side) * step;
-        double dz = (Math.Sin(p.Yaw) * forward + Math.Cos(p.Yaw) * side) * step;
-        double y;
-        if (p.Air) {
-            if (terrain.HasRoom(p.X+dx,p.Z,p.Y,p.Height)) p.X+=dx;
-            if (terrain.HasRoom(p.X,p.Z+dz,p.Y,p.Height)) p.Z+=dz;
-            return;
-        }
-        if (terrain.CanStand(p.X + dx, p.Z, p.Y, p.Height, out y)) { p.X += dx; p.Y = y; }
-        if (terrain.CanStand(p.X, p.Z + dz, p.Y, p.Height, out y)) { p.Z += dz; p.Y = y; }
-    }
-
-    private void Vertical(Player p)
-    {
-        p.Lift -= 10.0/Hz;
-        double next = p.Y + p.Lift/Hz;
-        if (p.Lift > 0)
-        {
-            if (terrain.HasRoom(p.X,p.Z,next,p.Height)) p.Y=next;
-            else p.Lift=0;
-            return;
-        }
-        double support = terrain.Landing(p.X,p.Z,p.Y+.025);
-        if (next <= support)
-        {
-            p.Y=support; p.Air=false; p.Lift=0;
-        }
-        else if (terrain.HasRoom(p.X,p.Z,next,p.Height)) p.Y=next;
-        else { p.Air=false; p.Lift=0; }
-    }
-
     private void MoveBalls()
     {
+        double dt=1.0/simulation.tickHz;
         impacts.RemoveAll(effect => tick >= effect.Until);
         for (int i = balls.Count - 1; i >= 0; i--)
         {
             Ball b = balls[i];
-            if (--b.TicksLeft <= 0)
+            if (b.TicksLeft-- <= 0)
             {
                 balls.RemoveAt(i);
                 continue;
             }
+            // Exact displacement over this fixed step under constant gravity.
+            // All three contact paths below consume this same curved-path chord.
+            b.Dy=b.Vy*dt-.5*simulation.gravity*dt*dt;
+            b.Vy-=simulation.gravity*dt;
             double nearest=terrain.FirstTokenContact(b.X,b.Y,b.Z,b.Dx,b.Dy,b.Dz);
+            int structure=mode=="outpost" ? CupTokenContact(b,ref nearest) : -1;
             Player target=null;
             string panel="";
             foreach (Player p in players)
@@ -383,20 +411,23 @@ public sealed partial class Game
                 double x=(b.X-p.X)*terrain.MetresX, z=(b.Z-p.Z)*terrain.MetresZ, y=b.Y-p.Y;
                 string face;
                 double contact;
-                if(ArcadeBody.Trace(p.Role,p.Height,p.Yaw,x/p.BodyScale,y,z/p.BodyScale,
+                if(ArcadeBody.Trace(p.Role,p.Height,p.BodyScale,p.BodyYaw,x/p.BodyScale,y,z/p.BodyScale,
                     (x+b.Dx*terrain.MetresX)/p.BodyScale,y+b.Dy,(z+b.Dz*terrain.MetresZ)/p.BodyScale,
                     out contact,out face) && contact<nearest) {
-                    nearest=contact;target=p;panel=face;
+                    nearest=contact;target=p;panel=face;structure=-1;
                 }
             }
             if(nearest<=1) {
                 bool scored=target!=null && target.Team!=b.Team && tick>=target.ProtectionUntil && !String.IsNullOrEmpty(panel);
                 if(scored) ApplyHit(target,b,panel);
+                if(structure>=0) scored=HitCupBuilding(structure,b);
                 impacts.Add(new Impact{X=b.X+nearest*b.Dx,Y=b.Y+nearest*b.Dy,Z=b.Z+nearest*b.Dz,
                     Scored=scored,Until=tick+Hz/3});
                 balls.RemoveAt(i);
+                if(phase=="ended")return;
             } else {
                 b.X+=b.Dx;b.Y+=b.Dy;b.Z+=b.Dz;
+                if(b.TicksLeft==0)balls.RemoveAt(i);
             }
         }
     }

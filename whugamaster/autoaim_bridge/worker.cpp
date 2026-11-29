@@ -1,0 +1,395 @@
+// Game-only, line-delimited JSON observation worker. No image inference, camera,
+// network, serial, hardware controller or firing output. Optional prediction is
+// solely for whugamaster's virtual projectile and optical camera angles.
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <list>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <windows.h>
+#include <nlohmann/json.hpp>
+#include <yaml-cpp/yaml.h>
+#include "game_geometry.hpp"
+#include "game_planner.hpp"
+#include "tasks/auto_aim/solver.hpp"
+#include "tasks/auto_aim/tracker.hpp"
+
+using Json = nlohmann::json;
+namespace fs = std::filesystem;
+namespace {
+constexpr const char* kSchema = "whuga-observation-v1";
+constexpr const char* kBuild = "whuga-game-rigid-armor-20261129-v4";
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kWidth = 1280, kHeight = 1024;
+
+double number(const Json& node, const char* key, double low, double high) {
+  if (!node.contains(key) || !node.at(key).is_number()) throw std::runtime_error(std::string("missing numeric ") + key);
+  const double value = node.at(key).get<double>();
+  if (!std::isfinite(value) || value < low || value > high) throw std::runtime_error(std::string("out of range ") + key);
+  return value;
+}
+double scalar(const Json& node, double low, double high) {
+  if (!node.is_number()) throw std::runtime_error("non-numeric coordinate");
+  const double value = node.get<double>();
+  if (!std::isfinite(value) || value < low || value > high) throw std::runtime_error("out of range coordinate");
+  return value;
+}
+Eigen::Vector3d game_position(const Json& value) {
+  if (!value.is_array() || value.size() != 3) throw std::runtime_error("position must contain three game coordinates");
+  return {scalar(value[0], -10000, 10000), -scalar(value[2], -10000, 10000), scalar(value[1], -10000, 10000)};
+}
+// TinyMPC's original error/verbose streams must not enter the JSON channel.
+struct PlannerStderr {
+  std::streambuf* previous = std::cout.rdbuf(std::cerr.rdbuf());
+  ~PlannerStderr() {std::cout.rdbuf(previous);}
+};
+std::string session_id(const Json& frame) {
+  const auto session = frame.at("session").get<std::string>();
+  if (session.size() != 32 || !std::all_of(session.begin(), session.end(), [](unsigned char c) {
+    return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F';
+  })) throw std::runtime_error("session must contain 32 hexadecimal characters");
+  return session;
+}
+auto_aim::ArmorName armor_name(int value) {
+  switch (value) {
+    case 1: return auto_aim::one;
+    case 2: return auto_aim::two;
+    case 3: return auto_aim::three;
+    case 4: return auto_aim::four;
+    case 5: return auto_aim::five;
+    case 7: return auto_aim::sentry;
+    case 8: return auto_aim::outpost;
+    case 9: return auto_aim::base;
+    default: throw std::runtime_error("unsupported game armor number");
+  }
+}
+int game_number(auto_aim::ArmorName name) {
+  switch (name) {
+    case auto_aim::one: return 1;
+    case auto_aim::two: return 2;
+    case auto_aim::three: return 3;
+    case auto_aim::four: return 4;
+    case auto_aim::five: return 5;
+    case auto_aim::sentry: return 7;
+    case auto_aim::outpost: return 8;
+    case auto_aim::base: return 9;
+    default: return 0;
+  }
+}
+Json vec3(const Eigen::Vector3d& value) {
+  if (!value.allFinite()) throw std::runtime_error("non-finite estimate");
+  return {value.x(), value.y(), value.z()};
+}
+
+struct Camera {
+  double width, height, fx, fy, cx, cy;
+  bool operator==(const Camera& other) const {
+    return width == other.width && height == other.height && fx == other.fx && fy == other.fy && cx == other.cx && cy == other.cy;
+  }
+};
+struct Observation {
+  std::vector<cv::Point2f> points;
+  auto_aim::Color color;
+  auto_aim::ArmorName name;
+  auto_aim::ArmorType type;
+  double width, height;
+};
+struct Frame {
+  struct Prediction {double speed, gravity, delay; Eigen::Vector3d origin;};
+  std::string session;
+  int seq;
+  double time, yaw, pitch;
+  bool reset;
+  Camera camera;
+  std::optional<Eigen::Vector3d> observer;
+  std::optional<Prediction> prediction;
+  std::vector<Observation> observations;
+};
+Frame parse_frame(const Json& node) {
+  if (!node.is_object() || node.value("schema", "") != kSchema) throw std::runtime_error("unsupported schema");
+  Frame frame{};
+  frame.session = session_id(node);
+  if (!node.at("seq").is_number_integer()) throw std::runtime_error("seq must be an integer");
+  const auto seq = node.at("seq").get<int64_t>();
+  if (seq < 0 || seq > 2147483647) throw std::runtime_error("seq out of range");
+  frame.seq = static_cast<int>(seq);
+  frame.time = number(node, "time", 0, 86400);
+  frame.yaw = number(node, "yaw", -1000 * kPi, 1000 * kPi);
+  frame.pitch = number(node, "pitch", -kPi / 2, kPi / 2);
+  frame.reset = node.value("reset", false);
+  if (node.contains("observer")) frame.observer = game_position(node.at("observer").at("position"));
+  if (node.contains("prediction")) {
+    if (!frame.observer) throw std::runtime_error("prediction requires observer.position");
+    const auto& p = node.at("prediction");
+    Frame::Prediction value{number(p, "speed", 22, 22), number(p, "gravity", 9.7833, 9.7833),
+      number(p, "delaySeconds", 0, .5), game_position(p.at("origin"))};
+    frame.prediction = value;
+  }
+  const auto& camera = node.at("camera");
+  frame.camera = {number(camera, "width", 1, 16384), number(camera, "height", 1, 16384),
+    number(camera, "fx", .001, 10000000), number(camera, "fy", .001, 10000000),
+    number(camera, "cx", -32768, 32768), number(camera, "cy", -32768, 32768)};
+  const auto& armors = node.at("armors");
+  if (!armors.is_array() || armors.size() > 64) throw std::runtime_error("armors must be an array of at most 64 observations");
+  for (const auto& armor : armors) {
+    Observation value{};
+    const auto color = armor.at("color").get<std::string>();
+    if (color != "blue" && color != "red") throw std::runtime_error("invalid armor color");
+    value.color = color == "red" ? auto_aim::red : auto_aim::blue;
+    value.name = armor_name(armor.at("number").get<int>());
+    const auto type = armor.at("type").get<std::string>();
+    if (type != "small" && type != "big") throw std::runtime_error("invalid armor type");
+    value.type = type == "big" ? auto_aim::big : auto_aim::small;
+    value.width = number(armor, "width", .0001, 10);
+    value.height = number(armor, "height", .0001, 10);
+    const auto& points = armor.at("points");
+    if (!points.is_array() || points.size() != 4) throw std::runtime_error("exactly four points are required");
+    for (const auto& point : points) {
+      if (!point.is_array() || point.size() != 2) throw std::runtime_error("point must contain [u,v]");
+      value.points.emplace_back(
+        static_cast<float>(scalar(point[0], -100000, 100000) * kWidth / frame.camera.width),
+        static_cast<float>(scalar(point[1], -100000, 100000) * kHeight / frame.camera.height));
+    }
+    // Four points are an ordered quadrilateral, never its axis-aligned box.
+    double sign = 0;
+    for (int i = 0; i < 4; ++i) {
+      const auto a = value.points[(i + 1) % 4] - value.points[i];
+      const auto b = value.points[(i + 2) % 4] - value.points[(i + 1) % 4];
+      const double cross = a.x * b.y - a.y * b.x;
+      if (std::abs(cross) < 1e-5 || sign * cross < 0) throw std::runtime_error("degenerate or unordered four points");
+      sign = cross;
+    }
+    frame.observations.push_back(std::move(value));
+  }
+  return frame;
+}
+
+struct RuntimeDirectory {
+  fs::path previous, folder;
+  RuntimeDirectory() {
+    std::vector<wchar_t> module(32768);
+    const auto length = GetModuleFileNameW(nullptr, module.data(), static_cast<DWORD>(module.size()));
+    if (!length || length >= module.size()) throw std::runtime_error("cannot locate worker executable");
+    previous = fs::current_path();
+    folder = fs::path(std::wstring(module.data(), length)).parent_path() / "runtime" / std::to_string(GetCurrentProcessId());
+    fs::create_directories(folder);
+    // The original yaml-cpp callers use narrow file names. An ASCII relative
+    // name from a Unicode-aware working directory also works on Chinese paths.
+    fs::current_path(folder);
+  }
+  ~RuntimeDirectory() {
+    std::error_code ignored;
+    fs::current_path(previous, ignored);
+    fs::remove_all(folder, ignored);
+  }
+};
+
+class Worker {
+  std::string session_;
+  Camera camera_{};
+  auto_aim::Color color_ = auto_aim::red;
+  std::unique_ptr<auto_aim::Solver> solver_;
+  std::unique_ptr<auto_aim::Tracker> tracker_;
+  std::unique_ptr<auto_aim::Planner> planner_;
+  bool world_mode_ = false;
+  int last_seq_ = -1;
+  double last_time_ = -1;
+  void ensure_planner() {
+    if (planner_) return;
+    // Read the source configuration copied by CMake, via a Unicode-aware stream.
+    // Only numerical MPC costs/limits and its unused fire threshold are reused;
+    // ideal game angles have no old calibration offset or hidden extra delay.
+    std::ifstream original(fs::path("..") / ".." / "planner-standard3.yaml", std::ios::binary);
+    if (!original) throw std::runtime_error("missing copied original Planner configuration");
+    const auto source = YAML::Load(original);
+    YAML::Node config;
+    for (const auto* key : {"max_yaw_acc", "Q_yaw", "R_yaw", "max_pitch_acc", "Q_pitch", "R_pitch", "fire_thresh", "decision_speed"}) {
+      if (!source[key].IsDefined()) throw std::runtime_error(std::string("missing original Planner setting ") + key);
+      config[key] = YAML::Clone(source[key]);
+    }
+    config["yaw_offset"] = 0;
+    config["pitch_offset"] = 0;
+    config["high_speed_delay_time"] = 0;
+    config["low_speed_delay_time"] = 0;
+    config["use_ultra_spin_fire_gate"] = false;
+    {
+      std::ofstream out("game-planner.yaml", std::ios::binary | std::ios::trunc);
+      if (!out) throw std::runtime_error("cannot create local game Planner configuration");
+      out << config << '\n';
+    }
+    PlannerStderr stderr_scope;
+    planner_ = std::make_unique<auto_aim::Planner>("game-planner.yaml");
+  }
+  void configure(const Frame& frame, auto_aim::Color color) {
+    tracker_.reset();
+    solver_.reset();
+    YAML::Node config;
+    config["enemy_color"] = color == auto_aim::red ? "red" : "blue";
+    config["min_detect_count"] = 5;
+    config["max_temp_lost_count"] = 15;
+    config["outpost_max_temp_lost_count"] = 75;
+    config["game_confirm_seconds"] = .12;
+    config["game_loss_grace_seconds"] = .18;
+    config["game_reset_gap_seconds"] = .35;
+    config["R_gimbal2imubody"] = std::vector<double>{1,0,0,0,1,0,0,0,1};
+    config["R_camera2gimbal"] = std::vector<double>{0,0,1,-1,0,0,0,-1,0};
+    config["t_camera2gimbal"] = std::vector<double>{0,0,0};
+    config["camera_matrix"] = std::vector<double>{
+      frame.camera.fx * kWidth / frame.camera.width, 0, frame.camera.cx * kWidth / frame.camera.width,
+      0, frame.camera.fy * kHeight / frame.camera.height, frame.camera.cy * kHeight / frame.camera.height,
+      0,0,1};
+    config["distort_coeffs"] = std::vector<double>{0,0,0,0,0};
+    {
+      std::ofstream out("game-camera.yaml", std::ios::binary | std::ios::trunc);
+      if (!out) throw std::runtime_error("cannot create local game camera configuration");
+      out << config << '\n';
+    }
+    solver_ = std::make_unique<auto_aim::Solver>("game-camera.yaml");
+    tracker_ = std::make_unique<auto_aim::Tracker>("game-camera.yaml", *solver_);
+    camera_ = frame.camera;
+    color_ = color;
+    world_mode_ = frame.observer.has_value();
+    session_ = frame.session;
+  }
+public:
+  Json process(const Frame& frame) {
+    const auto start = std::chrono::steady_clock::now();
+    if (!session_.empty() && session_ != frame.session && !frame.reset) throw std::runtime_error("session change requires reset");
+    if (session_ == frame.session && !frame.reset && (frame.seq <= last_seq_ || frame.time <= last_time_)) throw std::runtime_error("seq and simulated time must increase");
+    const auto color = frame.observations.empty() ? color_ : frame.observations.front().color;
+    if (std::any_of(frame.observations.begin(), frame.observations.end(), [&](const Observation& value) {return value.color != color;})) throw std::runtime_error("send only one enemy color per frame");
+    if (!tracker_ || frame.reset || session_ != frame.session || !(camera_ == frame.camera) || color_ != color || world_mode_ != frame.observer.has_value()) configure(frame, color);
+    whuga::set_observer_position(frame.observer.value_or(Eigen::Vector3d::Zero()));
+    solver_->set_R_gimbal2world(Eigen::AngleAxisd(-frame.yaw, Eigen::Vector3d::UnitZ()) * Eigen::AngleAxisd(-frame.pitch, Eigen::Vector3d::UnitY()));
+    std::list<auto_aim::Armor> armors;
+    whuga::clear_geometry();
+    for (const auto& observation : frame.observations) {
+      float left = observation.points[0].x, right = left, top = observation.points[0].y, bottom = top;
+      for (const auto& point : observation.points) {left = std::min(left, point.x); right = std::max(right, point.x); top = std::min(top, point.y); bottom = std::max(bottom, point.y);}
+      armors.emplace_back(observation.color == auto_aim::blue ? 0 : 1, 3, 1.f,
+        cv::Rect(static_cast<int>(left), static_cast<int>(top), std::max(1, static_cast<int>(right-left)), std::max(1, static_cast<int>(bottom-top))), observation.points);
+      auto& armor = armors.back();
+      armor.color = observation.color;
+      armor.name = observation.name;
+      armor.type = observation.type;
+      whuga::register_geometry(armor, observation.width, observation.height);
+    }
+    // Only simulated frame time advances tracking; wall time is diagnostics.
+    const auto time = std::chrono::steady_clock::time_point{} + std::chrono::microseconds(static_cast<int64_t>(frame.time * 1000000));
+    const auto targets = tracker_->track(armors, time);
+    last_seq_ = frame.seq;
+    last_time_ = frame.time;
+    Json result = {{"schema", kSchema}, {"build", kBuild}, {"source", "luojiafox-cpp-game-geometry"}, {"seq", frame.seq}, {"time", frame.time},
+      {"status", tracker_->state()}, {"valid", false}, {"observationCount", frame.observations.size()}};
+    result["coordinateFrame"] = world_mode_ ? "fixed-auto-world" : "camera-origin-auto-world";
+    result["predictionApplied"] = false;
+    result["matchedThisFrame"] = tracker_->matched_this_frame();
+    const double match_age = tracker_->last_match_age();
+    result["lastMatchAge"] = std::isfinite(match_age) ? Json(match_age) : Json(nullptr);
+    result["controlEligible"] = false;
+    if (!targets.empty()) {
+      const auto& target = targets.front();
+      const auto state = target.ekf_x();
+      const auto positions = target.armor_xyza_list();
+      if (!state.allFinite() || positions.empty()) throw std::runtime_error("non-finite or empty target estimate");
+      const int selected = std::clamp(target.last_id, 0, static_cast<int>(positions.size()) - 1);
+      const Eigen::Vector3d position = positions[selected].head<3>();
+      const Eigen::Vector3d relative = whuga::camera_relative_position(position);
+      if (!position.allFinite() || relative.norm() < 1e-6) throw std::runtime_error("invalid estimated game position");
+      result["valid"] = true;
+      result["yaw"] = -std::atan2(relative.y(), relative.x());
+      result["pitch"] = std::atan2(relative.z(), std::hypot(relative.x(), relative.y()));
+      result["position"] = vec3(position);
+      result["center"] = {state[0], state[2], state[4]};
+      result["velocity"] = {state[1], state[3], state[5]};
+      result["number"] = game_number(target.name);
+      result["selectedArmor"] = selected;
+      result["armors"] = Json::array();
+      for (const auto& xyza : positions) result["armors"].push_back(vec3(xyza.head<3>()));
+      if (frame.prediction) {
+        ensure_planner();
+        auto planning_target = target;
+        planning_target.predict(frame.prediction->delay);
+        whuga::begin_planning(frame.prediction->origin);
+        auto_aim::Plan plan{};
+        {
+          PlannerStderr stderr_scope;
+          // Use the by-value overload: optional<Target> would read wall time.
+          plan = planner_->plan(planning_target, frame.prediction->speed);
+        }
+        result["source"] = "luojiafox-cpp-game-geometry-planner";
+        result["predictionApplied"] = true;
+        result["predictionDelaySeconds"] = frame.prediction->delay;
+        result["projectileSpeed"] = frame.prediction->speed;
+        result["gravity"] = frame.prediction->gravity;
+        result["plannerConfigSource"] = "autoaim/my_lf_INF_20261025/configs/standard3.yaml; game offsets=0; delay supplied in simulated seconds";
+        result["planControl"] = plan.control;
+        result["valid"] = plan.control;
+        if (plan.control) {
+          if (!std::isfinite(plan.yaw) || !std::isfinite(plan.pitch) || !std::isfinite(plan.target_yaw) || !std::isfinite(plan.target_pitch)) throw std::runtime_error("non-finite game Planner output");
+          result["yaw"] = -plan.yaw;
+          result["pitch"] = -plan.pitch;
+           result["yawRate"] = -plan.yaw_vel;
+           result["pitchRate"] = -plan.pitch_vel;
+          result["predictedTargetYaw"] = -plan.target_yaw;
+          result["predictedTargetPitch"] = -plan.target_pitch;
+          result["predictionStatus"] = "ready";
+          result["flightTime"] = whuga::planning_flight_time();
+          result["flightTimeSource"] = "game wrapper records original Planner initial Trajectory estimate; not a Plan field";
+        } else {
+          result.erase("yaw"); result.erase("pitch");
+          result["predictionStatus"] = "unsolvable";
+        }
+      }
+    }
+    result["controlEligible"] = result["valid"].get<bool>() &&
+      (tracker_->state() == "tracking" || (tracker_->state() == "temp_lost" && match_age <= .18));
+    result["processingMs"] = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    return result;
+  }
+  void discard() {tracker_.reset(); solver_.reset();}
+};
+}
+
+int main(int argc, char** argv) {
+  if (argc > 1 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "--version")) {
+    std::cout << kBuild << "\nGame-only JSON-lines stdin/stdout: " << kSchema
+      << "\nOriginal Tracker/Target/EKF; game Solver geometry/observer-origin adaptation; optional original Planner/TinyMPC/Trajectory."
+      << "\nOnly virtual camera angles; no cameras, networking, serial ports or firing output.\n";
+    return 0;
+  }
+  try {
+    RuntimeDirectory runtime;
+    Worker worker;
+    std::string line;
+    while (std::getline(std::cin, line)) {
+      if (line.empty()) continue;
+      Json input;
+      try {
+        if (line.size() > 262144) throw std::runtime_error("observation frame too large");
+        input = Json::parse(line);
+        std::cout << worker.process(parse_frame(input)).dump() << '\n' << std::flush;
+      } catch (const std::exception& error) {
+        worker.discard();
+        Json response = {{"schema", kSchema}, {"build", kBuild}, {"status", "error"}, {"valid", false},
+          {"error", error.what()}, {"processingMs", 0}};
+        if (input.is_object()) {
+          if (input.contains("seq")) response["seq"] = input["seq"];
+          if (input.contains("time")) response["time"] = input["time"];
+        }
+        std::cout << response.dump() << '\n' << std::flush;
+      }
+    }
+    return 0;
+  } catch (const std::exception& error) {
+    std::cerr << "Game observation worker: " << error.what() << '\n';
+    return 2;
+  }
+}

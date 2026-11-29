@@ -1,0 +1,282 @@
+{
+  "schema": "whuga-game-worker-build-v4",
+  "source": "luojiafox-cpp-game-geometry-planner",
+  "originalProject": "autoaim/my_lf_INF_20261025",
+  "executable": "whuga-autoaim-game.exe",
+  "preservedLegacyExecutable": "whuga-autoaim-worker.exe",
+  "gameOnly": true,
+  "omitted": [
+    "YOLO inference",
+    "Shooter",
+    "camera SDK",
+    "serial IO",
+    "CUDA",
+    "TensorRT",
+    "automatic firing output"
+  ],
+  "adaptations": [
+    "per-observation game panel width and height",
+    "upright panel pitch zero",
+    "optional observer translation with inverse reprojection",
+    "Planner positions relative to explicit game emission origin; fixed world velocities retained",
+    "Planner numerical guard before first flight-time prediction",
+    "generated Planner ownership destructor",
+    "pixel/intrinsics mapping to 1280x1024",
+    "header-only omission of unused omniperception dependencies",
+    "stderr logger/TinyMPC streams",
+    "explicit simulated delay; no Planner optional wall-clock overload"
+  ],
+  "stabilityAdaptations": [
+    "actual elapsed observation time for diagnostic plate KF; reset on plate switch",
+    "vehicle EKF owns center velocity; no single-plate velocity overwrite",
+    "confirmation/loss/reset policies in seconds",
+    "match freshness and control eligibility separate from numerical validity",
+    "visible-hemisphere upright yaw fit retaining the PnP candidate",
+    "view controller uses bounded rate/acceleration and original Planner angular-rate feedforward"
+  ],
+  "gameAdaptationSources": [
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "a8f9988ad694804e979dada2923015deb30759acb1c252a92f72345042c0cbc0"
+    },
+    {
+      "path": "game_tracking.cmake",
+      "sha256": "e6301429aab94779993075bc21ef9a48d866b1f865b55ac4e8116ccc6f90d6a6"
+    },
+    {
+      "path": "game_tracking_state.inc",
+      "sha256": "dcde2bbe1a982e92d74344cdf432606d28930d88c24a73a5cb22226b51525ccd"
+    },
+    {
+      "path": "game_yaw.inc",
+      "sha256": "4e2d7649d3b4ecdd1d75db3c67fd9b9d2c3253c8c1d45bd5b6c023c50af06f6e"
+    },
+    {
+      "path": "game_pnp.inc",
+      "sha256": "4dc32e67099d7630076fea4e5417a1d7d57a41a53fcf35973000519f9820447e"
+    },
+    {
+      "path": "worker.cpp",
+      "sha256": "f2ddc65664abcf6b0d7268f21af2624c1232ee68b52af4389e2ace2024c99160"
+    },
+    {
+      "path": "game_geometry.cpp",
+      "sha256": "de4fae25883343baf4bb849d0c84ecfeb12ceff59dcd4d85aa4c529b6206be94"
+    },
+    {
+      "path": "game_geometry.hpp",
+      "sha256": "bbdc2de77de2afebf72cee4abd2383bcbbe674b1cc0025d9edb99ec1fcf606af"
+    },
+    {
+      "path": "../web/aim-control.js",
+      "sha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1"
+    },
+    {
+      "path": "../web/autoaim-client.js",
+      "sha256": "f9c947abdd634184419e201d3cbe6c7cd4c6301cec77f4720fd8d339e9892190"
+    },
+    {
+      "path": "../web/game.js",
+      "sha256": "2384084ecfab9e976828dbe19a5a704dbced6c1eb508eb23da40b4d90e5e3eb7"
+    },
+    {
+      "path": "../src/ArcadeBody.cs",
+      "sha256": "b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06"
+    }
+  ],
+  "profile": {
+    "speed": 22,
+    "gravity": 9.7833,
+    "drag": 0,
+    "angleOffsetsDegrees": [
+      0,
+      0
+    ],
+    "parameterSource": "configs/standard3.yaml",
+    "delaySource": "host prediction.delaySeconds"
+  },
+  "originalSources": [
+    {
+      "path": "tasks/auto_aim/armor.cpp",
+      "sha256": "12d0a16090dafd08dcc55dbcb453c49810816a81d919912d1f91c27444f12ff2",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tools/extended_kalman_filter.cpp",
+      "sha256": "c81c8f842e26573c523ae2daacb208f915cfe600a1a8dfad65cc7e2ae62007a7",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tools/math_tools.cpp",
+      "sha256": "84c7c8bf436d44a28edb3cc1c1b4ba34602869a70fda7e5ce0ed4a4f7c0df3b6",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tools/trajectory.cpp",
+      "sha256": "15d70ca80bd7ebe5f25252ec47ca521b71c455b97e1dc32c0b293ba6d5377359",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/admm.cpp",
+      "sha256": "7084ba615e0da3e58b0c65d1c7abd958032d0fc1387466985d93ab7b731c61af",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/tiny_api.cpp",
+      "sha256": "7094e666d2c458fd4256cf4828b44b3d0fac5baf7e1cdca3cadad77602331ca1",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/rho_benchmark.cpp",
+      "sha256": "ed781545384c3d2be49fd08580e9cd3031d281c3302641e2d93fa56a01ef073a",
+      "usage": "compiled repository source without game transformations"
+    },
+    {
+      "path": "tasks/auto_aim/armor.hpp",
+      "sha256": "bec7b07efd337c7f9888ddccc9b1c21ad94abe31a28a17e487187ff973fbd43e",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/tracker.hpp",
+      "sha256": "65e1ceaad1a115a86e5b9f35b26ff1e6bf126b897efdfca5e94d18270f3812c0",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/target.hpp",
+      "sha256": "80329b1ad1e3b0a2418bbda28c0cf5156d307bcd5ebd0ed3ff5e1b5d8bd38ba5",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/solver.hpp",
+      "sha256": "ffa4d481c05ea12ea8bf75abe7fc9cecc53bf6e0b4f876f8112fbcd39f2e506c",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tools/extended_kalman_filter.hpp",
+      "sha256": "f77603cfe239db8967d3b97706ec121f93e8700a77c05bc8811f277cc84b1c8a",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tools/math_tools.hpp",
+      "sha256": "ae6f1547040144dde4efe45724cef446532139d4bc7fcf6dd3fcd206ca4272dd",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tools/trajectory.hpp",
+      "sha256": "7b7bc62fea446f2edbfe2d6bc25d7bed087e7978a6b248135ab7eb600100bf8b",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/omniperception/detection.hpp",
+      "sha256": "ddd80ef6e698ee715493e43a9e9ac77c18e2a6f89d3e0abc25b64cc3e223b98f",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/solver.cpp",
+      "sha256": "d84dadb23c9d07eee8b00be4c9e8ac8962b0be054ba64ad7e1a7bbf418850196",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/planner/planner.cpp",
+      "sha256": "9a6f1dae6649ee513c3b2a8b1e9eb8fa714368631a73f26b0dae359aad0d4e5f",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/planner/planner.hpp",
+      "sha256": "5080097b4fc5be9dd29c941da6c2ea0e61602373aa8e2585c41071ce7cc00492",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/tracker.cpp",
+      "sha256": "a568cc443b320a543086d6d695b59d5bd387d1c92b2c0ad53d27c66f28f71498",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/target.cpp",
+      "sha256": "f4fcdcadb1f1208cc60eba689c7c2804aa0dea3bbeeb231f0d24eeb278cccf64",
+      "usage": "guarded generated game adaptation of the hashed repository source"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/admm.hpp",
+      "sha256": "1d202ee47b40dbd6c816de632a33863481f49e04d0a07d083e08b7a91d42f7fe",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/codegen.hpp",
+      "sha256": "9081d598735576c29467fd606d1d85299ed2bd5dd8e8716f227cc7ae923250a0",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/error.hpp",
+      "sha256": "62c60a1baa5b5fb9662e6f373594204cd53c7ede9e7581e24ad44c3352c4fb8d",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/rho_benchmark.hpp",
+      "sha256": "d2e62fcfb242d78e09f18cbcba64bde9155e69b10937e2b93e05c7f6cd0c19f0",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/tiny_api_constants.hpp",
+      "sha256": "757db06631a272fdd3290186566eb8558de4af0f6cb0216c21c23a4f71e72e4e",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/tiny_api.hpp",
+      "sha256": "b1137a3348e923016e503b2050d19d13393eaf103622b2ab42583a829f93a073",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "tasks/auto_aim/planner/tinympc/types.hpp",
+      "sha256": "447e921ea20623b81ce95f06f28402a8e3fcee044967eaefd06770ed29220625",
+      "usage": "included hashed repository header"
+    },
+    {
+      "path": "configs/standard3.yaml",
+      "sha256": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01",
+      "usage": "MPC costs/limits source; game offsets zero and simulated delay explicit"
+    }
+  ],
+  "generatedSources": [
+    {
+      "file": "game_solver.cpp",
+      "sha256": "e3c057c79d212eb0a1b787dbf05035293a989330bec20c42254326a6d69953ac"
+    },
+    {
+      "file": "game_planner.cpp",
+      "sha256": "43277d0acd08c3350c0fa13732602a8512e84b77bcba57e478b2e4d411d99143"
+    },
+    {
+      "file": "game_planner.hpp",
+      "sha256": "ac5a1689ffb223e21d8282d1f8e37b43ebcf8a8762465585e36647c6119f7421"
+    },
+    {
+      "file": "game_target.cpp",
+      "sha256": "ad952bdc8e32505d088e54a529922aa6fbe2d50a9547fe4e9886cc8dfd17caaf"
+    },
+    {
+      "file": "game_tracker.cpp",
+      "sha256": "9ac58058399c857150a465cc9eb9daf446e3d77ae3d00078349baf790f7f07c2"
+    },
+    {
+      "file": "tasks/auto_aim/target.hpp",
+      "sha256": "9b1e30bf85abc4491fcb1660136721d044c8fcad2ce2612ce3221185c09ae017"
+    },
+    {
+      "file": "tasks/auto_aim/tracker.hpp",
+      "sha256": "e9dad6be0a051e768d264bdc1b3fe1bc596dca5708e5e2992231da4da6a26b6e"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "opencv_world4120.dll",
+      "bytes": 64217088,
+      "sha256": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781"
+    },
+    {
+      "file": "whuga-autoaim-game.exe",
+      "bytes": 925184,
+      "sha256": "cfd16f6b6bb86f8a6e9cf46a5f0ffac576d8d8f5438f82124d59784709332478"
+    }
+  ]
+}

@@ -3,10 +3,19 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace RoboGo::arena {
 
 struct ReplayPoint { float x, y; };
+
+// Shared with the operator's map: these coordinates describe the playing
+// surface, not the white border of the printed map or the current window.
+inline std::optional<ReplayPoint> FieldUV(NavWorld p) {
+    const float u=.5f+p.x/28.f, v=.5f+p.z/15.f;
+    if (!(u>=0.f && u<=1.f && v>=0.f && v<=1.f && std::isfinite(p.y))) return {};
+    return ReplayPoint{u,v};
+}
 
 // Three map landmarks tie the local sample plane to the *image*, excluding
 // its border. Coordinates are pixels in the embedded 903 x 499 rule figure.

@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 
 // The house game's miniature tokens. Both WebGL and the room use these same
-// convex pieces. The second coordinate is a fraction of the current animation height.
+// convex pieces. Body Y follows the current animation height; rigid board Y uses
+// its catalogued reference height and the same lowered mounting transform everywhere.
 internal static class ArcadeBody
 {
     public sealed class Part
@@ -12,6 +13,10 @@ internal static class ArcadeBody
         public string material { get; set; }
         public string panel { get; set; }
         public int face { get; set; }
+        public double rigidMountY { get; set; }
+        public double rigidHalfHeight { get; set; }
+        public double rigidReferenceHeight { get; set; }
+        public double rigidGroundClearance { get; set; }
         internal double[][] Planes;
     }
 
@@ -73,14 +78,75 @@ internal static class ArcadeBody
         return points;
     }
 
+    internal static double HalfWidth(int role) { return role==1 ? .32 : role==4 ? .255 : .285; }
+    internal static double HalfLength(int role) { return role==1 ? .39 : .35; }
+    internal const double HubExtent=.012+.073+.005;
+    internal const double PlateExtent=.012+.022;
+    internal const double ReferenceHeight=.93;
+    internal const double ChassisBottom=.18, ChassisTop=.62;
+
+    private static void RigidBoard(Part part, string name, int face, double halfHeight)
+    {
+        part.panel=name; part.face=face;
+        part.rigidMountY=.485; part.rigidHalfHeight=halfHeight;
+        part.rigidReferenceHeight=ReferenceHeight; part.rigidGroundClearance=.009;
+    }
+
+    // These catalog fields also travel in bodies.json and are applied by the GPU
+    // and the ideal-corner observer. All returned heights are physical metres.
+    internal static double PartY(Part part, double y, double height, double bodyScale)
+    {
+        if(part.rigidReferenceHeight<=0) return y*height;
+        double reference=part.rigidReferenceHeight*bodyScale;
+        double center=Math.Max(part.rigidMountY*height,
+            part.rigidHalfHeight*reference+part.rigidGroundClearance*bodyScale);
+        return center+(y-part.rigidMountY)*reference;
+    }
+
+    internal struct Bounds
+    {
+        internal double MinX, MaxX, MinY, MaxY, MinZ, MaxZ;
+    }
+
+    // Local X/Z axes match the catalog, before the vehicle's body-yaw rotation.
+    // The bounds include the whole solid frame, not just its dark inset.
+    internal static Bounds[] RigidBounds(int role, double height, double bodyScale)
+    {
+        List<Part> parts;
+        if(!Models.TryGetValue(role.ToString(System.Globalization.CultureInfo.InvariantCulture),out parts)) return new Bounds[0];
+        var result=new List<Bounds>();
+        foreach(Part part in parts)
+        {
+            if(part.rigidReferenceHeight<=0) continue;
+            var b=new Bounds {MinX=double.MaxValue, MinY=double.MaxValue, MinZ=double.MaxValue,
+                MaxX=double.MinValue, MaxY=double.MinValue, MaxZ=double.MinValue};
+            foreach(double[] vertex in part.vertices)
+            {
+                double x=vertex[0]*bodyScale, y=PartY(part,vertex[1],height,bodyScale), z=vertex[2]*bodyScale;
+                b.MinX=Math.Min(b.MinX,x); b.MaxX=Math.Max(b.MaxX,x);
+                b.MinY=Math.Min(b.MinY,y); b.MaxY=Math.Max(b.MaxY,y);
+                b.MinZ=Math.Min(b.MinZ,z); b.MaxZ=Math.Max(b.MaxZ,z);
+            }
+            result.Add(b);
+        }
+        return result.ToArray();
+    }
+
+    internal static double CollisionHeight(int role, double height, double bodyScale)
+    {
+        double top=height;
+        foreach(Bounds b in RigidBounds(role,height,bodyScale)) top=Math.Max(top,b.MaxY);
+        return top;
+    }
+
     private static Dictionary<string, List<Part>> MakeCatalog()
     {
         var result = new Dictionary<string,List<Part>>();
         foreach (int role in new[]{1,3,4,7})
         {
             var parts = new List<Part>();
-            double width = role == 1 ? .32 : role == 4 ? .255 : .285;
-            double length = role == 1 ? .39 : .35;
+            double width = HalfWidth(role);
+            double length = HalfLength(role);
             parts.Add(Prism(new[]{0,.33,0},1,.15,Rounded(length,width,.11),"underbody"));
             parts.Add(Prism(new[]{0,.54,0},1,.08,Rounded(length-.035,width-.015,.10),"shell"));
 
@@ -93,10 +159,16 @@ internal static class ArcadeBody
                     parts.Add(Prism(new[]{side+sign*.056,.19,along},0,.013,Disc(.093,.067,8),"rim"));
                     parts.Add(Prism(new[]{side+sign*.073,.19,along},0,.005,Disc(.043,.032,6),"hub"));
                 }
-                var nose = Prism(new[]{0,.485,sign*(length+.012)},2,.022,Rounded(width*.65,.14,.045),"frame");
-                nose.panel = sign>0?"front":"back"; nose.face=sign>0?1:0; parts.Add(nose);
-                var flank = Prism(new[]{sign*(width+.034),.485,0},0,.022,Rounded(.14,length*.54,.044),"frame");
-                flank.panel = sign>0?"right":"left"; flank.face=sign>0?1:0; parts.Add(flank);
+                // A small board spans half the matching main-chassis face in
+                // both directions. Turret and wheels are not the chassis face.
+                // Keep every heavy-board dimension and bevel exactly as before.
+                double boardHalfHeight=role==1 ? .14 : (ChassisTop-ChassisBottom)/4;
+                var nose = Prism(new[]{0,.485,sign*(length+.012)},2,.022,
+                    Rounded(width*(role==1?.65:.5),boardHalfHeight,.045),"frame");
+                RigidBoard(nose,sign>0?"front":"back",sign>0?1:0,boardHalfHeight); parts.Add(nose);
+                var flank = Prism(new[]{sign*(width+.034),.485,0},0,.022,
+                    Rounded(boardHalfHeight,length*(role==1?.54:.5),.044),"frame");
+                RigidBoard(flank,sign>0?"right":"left",sign>0?1:0,boardHalfHeight); parts.Add(flank);
             }
             parts.Add(Prism(new[]{0,.665,-.018},1,.053,Disc(.16,.16,12),"rim"));
             if(role==1)
@@ -130,21 +202,24 @@ internal static class ArcadeBody
 
     // Return the first visible solid along one game-token step. The lit outside
     // face scores. Backs and rims of the same board are plain solid surfaces.
-    internal static bool Trace(int role, double height, double yaw, double fromX, double fromY,
+    internal static bool Trace(int role, double height, double bodyScale, double yaw, double fromX, double fromY,
         double fromZ, double toX, double toY, double toZ, out double fraction, out string panel)
     {
         fraction = 1; panel = "";
-        if (height<=0 || Math.Min(fromY,toY)>height || Math.Max(fromY,toY)<0 ||
+        if (height<=0 || bodyScale<=0 || Math.Min(fromY,toY)>CollisionHeight(role,height,bodyScale) || Math.Max(fromY,toY)<0 ||
             Math.Min(fromX,toX)>.65 || Math.Max(fromX,toX)<-.65 ||
             Math.Min(fromZ,toZ)>.65 || Math.Max(fromZ,toZ)<-.65) return false;
         double c=Math.Cos(yaw), s=Math.Sin(yaw);
-        double x=-fromX*s+fromZ*c, y=fromY/height, z=fromX*c+fromZ*s;
-        double dx=(-toX*s+toZ*c)-x, dy=toY/height-y, dz=(toX*c+toZ*s)-z;
+        double x=-fromX*s+fromZ*c, z=fromX*c+fromZ*s;
+        double dx=(-toX*s+toZ*c)-x, dz=(toX*c+toZ*s)-z;
         List<Part> parts;
         if(!Models.TryGetValue(role.ToString(System.Globalization.CultureInfo.InvariantCulture),out parts)) return false;
         bool hit=false;
         foreach(Part part in parts)
         {
+            double verticalScale=part.rigidReferenceHeight>0 ? part.rigidReferenceHeight*bodyScale : height;
+            double offset=PartY(part,0,height,bodyScale);
+            double y=(fromY-offset)/verticalScale, dy=(toY-fromY)/verticalScale;
             double near=0, far=fraction;
             int entry=-1;
             bool intersects=true;

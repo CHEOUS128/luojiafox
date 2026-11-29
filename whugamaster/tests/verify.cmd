@@ -10,13 +10,21 @@ set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if not exist "%CSC%" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 set "TESTOUT=%TEMP%\whuga-game-tests-%RANDOM%-%RANDOM%"
 mkdir "%TESTOUT%" || goto failed
-for %%T in (BodyTest GameTest SeasonTest) do (
-  "%CSC%" /nologo /optimize+ /codepage:65001 /r:System.Core.dll /r:System.Web.Extensions.dll "/out:%TESTOUT%\%%T.exe" src\ArcadeBody.cs src\ArenaTerrain.cs src\Game.cs src\SeasonRules.cs tests\%%T.cs || goto failed
+for %%T in (BodyTest GameTest SeasonTest ContactTest PingTest SpinTest CupBattleTest ProjectileTest) do (
+  "%CSC%" /nologo /optimize+ /codepage:65001 /r:System.Core.dll /r:System.Web.Extensions.dll /resource:simulation-profile.json,simulation-profile.json "/out:%TESTOUT%\%%T.exe" src\ArcadeBody.cs src\ArenaTerrain.cs src\Game.cs src\GameSimulation.cs src\SeasonRules.cs src\VehicleContact.cs src\GamePings.cs src\CupProps.cs src\CupBattle.cs tests\%%T.cs || goto failed
 )
 "%TESTOUT%\BodyTest.exe" || goto failed
 "%TESTOUT%\GameTest.exe" "%CUP%" || goto failed
 "%TESTOUT%\SeasonTest.exe" "%LEAGUE%" "%CUP%" || goto failed
-del /q "%TESTOUT%\BodyTest.exe" "%TESTOUT%\GameTest.exe" "%TESTOUT%\SeasonTest.exe"
+"%TESTOUT%\ContactTest.exe" "%LEAGUE%" "%CUP%" || goto failed
+"%TESTOUT%\PingTest.exe" "%LEAGUE%" "%CUP%" || goto failed
+"%TESTOUT%\SpinTest.exe" "%LEAGUE%" "%CUP%" || goto failed
+"%TESTOUT%\CupBattleTest.exe" "%CUP%" || goto failed
+"%TESTOUT%\ProjectileTest.exe" || goto failed
+where node >nul 2>nul && (node tests\DrivingEffectsTest.js || goto failed)
+where node >nul 2>nul && (node tests\AutoAimClientTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\AimControlTest.cjs || goto failed)
+del /q "%TESTOUT%\ProjectileTest.exe" "%TESTOUT%\CupBattleTest.exe" "%TESTOUT%\SpinTest.exe" "%TESTOUT%\ContactTest.exe" "%TESTOUT%\PingTest.exe" "%TESTOUT%\BodyTest.exe" "%TESTOUT%\GameTest.exe" "%TESTOUT%\SeasonTest.exe"
 rmdir "%TESTOUT%"
 popd
 exit /b 0

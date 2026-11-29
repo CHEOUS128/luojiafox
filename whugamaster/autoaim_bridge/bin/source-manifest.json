@@ -1,0 +1,101 @@
+{
+  "schema": "whuga-game-worker-build-v1",
+  "source": "luojiafox-cpp-game-geometry",
+  "originalProject": "autoaim/my_lf_INF_20261025",
+  "gameOnly": true,
+  "omitted": [
+    "YOLO inference",
+    "Planner",
+    "Shooter",
+    "camera SDK",
+    "serial IO",
+    "CUDA",
+    "TensorRT"
+  ],
+  "adaptations": [
+    "per-observation game panel width and height",
+    "upright panel pitch zero",
+    "pixel/intrinsics mapping to 1280x1024",
+    "header-only omission of unused omniperception dependencies",
+    "stderr logger"
+  ],
+  "originalSources": [
+    {
+      "path": "tasks/auto_aim/armor.cpp",
+      "sha256": "12d0a16090dafd08dcc55dbcb453c49810816a81d919912d1f91c27444f12ff2",
+      "usage": "compiled original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/tracker.cpp",
+      "sha256": "a568cc443b320a543086d6d695b59d5bd387d1c92b2c0ad53d27c66f28f71498",
+      "usage": "compiled original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/target.cpp",
+      "sha256": "e7279bfa583cd3b2a4b77e3539b79e6e07a293e44cf500258f72b31434a759c6",
+      "usage": "compiled original without edits"
+    },
+    {
+      "path": "tools/extended_kalman_filter.cpp",
+      "sha256": "b6811087ce10d3d5d8d99c03f5b4ccfb3184dee6b4d35fb5158c6248637b2918",
+      "usage": "compiled original without edits"
+    },
+    {
+      "path": "tools/math_tools.cpp",
+      "sha256": "84c7c8bf436d44a28edb3cc1c1b4ba34602869a70fda7e5ce0ed4a4f7c0df3b6",
+      "usage": "compiled original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/armor.hpp",
+      "sha256": "bec7b07efd337c7f9888ddccc9b1c21ad94abe31a28a17e487187ff973fbd43e",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/tracker.hpp",
+      "sha256": "65e1ceaad1a115a86e5b9f35b26ff1e6bf126b897efdfca5e94d18270f3812c0",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/target.hpp",
+      "sha256": "0882e5a84bbb375fd6cda01db0f8ff111c9a19d172c21731689ff622641672a6",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/solver.hpp",
+      "sha256": "ffa4d481c05ea12ea8bf75abe7fc9cecc53bf6e0b4f876f8112fbcd39f2e506c",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tools/extended_kalman_filter.hpp",
+      "sha256": "f77603cfe239db8967d3b97706ec121f93e8700a77c05bc8811f277cc84b1c8a",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tools/math_tools.hpp",
+      "sha256": "ae6f1547040144dde4efe45724cef446532139d4bc7fcf6dd3fcd206ca4272dd",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tasks/omniperception/detection.hpp",
+      "sha256": "ddd80ef6e698ee715493e43a9e9ac77c18e2a6f89d3e0abc25b64cc3e223b98f",
+      "usage": "included original without edits"
+    },
+    {
+      "path": "tasks/auto_aim/solver.cpp",
+      "sha256": "d84dadb23c9d07eee8b00be4c9e8ac8962b0be054ba64ad7e1a7bbf418850196",
+      "usage": "geometry-only generated game adaptation"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "opencv_world4120.dll",
+      "bytes": 64217088,
+      "sha256": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781"
+    },
+    {
+      "file": "whuga-autoaim-worker.exe",
+      "bytes": 757760,
+      "sha256": "84aa827407d3bf682aec63d341507a6b1e9e591a8cf65d99e16cd48e126ec248"
+    }
+  ]
+}

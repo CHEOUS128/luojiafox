@@ -13,6 +13,13 @@
     layout(location=0) in vec3 pos;
     layout(location=1) in vec4 color;
     layout(location=2) in vec2 uv;
+    layout(location=3) in vec4 wheel;
+    layout(location=4) in vec2 surface;
+    layout(location=5) in vec4 rigidMount;
+    uniform bool vehiclePass;
+    uniform vec3 carOrigin;
+    uniform vec4 carShape, rollCos, rollSin;
+    out vec2 material;
     uniform vec3 eye;
     uniform vec2 heading, tilt, lens;
     uniform float unitScale;
@@ -21,6 +28,24 @@
     out vec3 world;
     void main() {
       world=pos*unitScale;
+      material=surface;
+      if(vehiclePass) {
+        vec3 v=pos;
+        if(wheel.x>=0.) {
+          int i=int(wheel.x);
+          vec2 offset=(v.yz-wheel.yz)*vec2(wheel.w,1.);
+          v.yz=wheel.yz+vec2(rollCos[i]*offset.x-rollSin[i]*offset.y,
+                                rollSin[i]*offset.x+rollCos[i]*offset.y)/vec2(wheel.w,1.);
+        }
+        float y=v.y*carShape.w;
+        if(rigidMount.z>0.) {
+          float reference=rigidMount.z*carShape.z;
+          float center=max(rigidMount.x*carShape.w,rigidMount.y*reference+rigidMount.w*carShape.z);
+          y=center+(v.y-rigidMount.x)*reference;
+        }
+        world=carOrigin+vec3((v.z*carShape.x-v.x*carShape.y)*carShape.z,y,
+                              (v.z*carShape.y+v.x*carShape.x)*carShape.z);
+      }
       vec3 delta=world-eye;
       float forward=dot(delta.xz,heading);
       float right=dot(delta.xz,vec2(-heading.y,heading.x));
@@ -38,7 +63,17 @@
     in vec2 texCoord;
     in vec3 world;
     uniform sampler2D atlas;
+    uniform sampler2D cupPads;
+    uniform bool useCupPads;
+    uniform bool vehiclePass;
+    uniform vec3 eye;
+    uniform float flashing;
+    in vec2 material;
+    uniform int shadowCount;
+    uniform vec4 shadows[8];
+    uniform vec4 shadowShape[8];
     uniform vec4 zones[8], zoneInks[8];
+    uniform float zoneSurface[8];
     uniform int zoneCount;
     uniform vec2 fieldScale;
     uniform bool terrainPass;
@@ -46,6 +81,14 @@
     out vec4 outputColor;
     void main() {
       vec3 rgb=ink.rgb;
+      if(vehiclePass) {
+        vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+        vec3 sun=vec3(-.34,.83,.44);
+        float diffuse=.70+.30*max(dot(n,sun),0.);
+        float glint=pow(max(dot(n,normalize(normalize(eye-world)+sun)),0.),18.);
+        rgb=ink.rgb*diffuse+material.x*glint;
+        if(material.y>0.) rgb=material.y==flashing ? vec3(1.,.95,.76):ink.rgb;
+      }
       if(hallPass) rgb*=texture(atlas,texCoord).rgb;
       if(terrainPass && ink.a>.5) rgb*=texture(atlas,texCoord).rgb;
       if(terrainPass) {
@@ -53,8 +96,14 @@
         vec2 field=world.xz/fieldScale+vec2(50.,30.);
         vec3 n=cross(dFdx(world),dFdy(world));
         float top=step(.55*length(n),abs(n.y));
-        for(int i=0;i<8;i++) {
+        if(useCupPads){
+          vec3 pad=texture(cupPads,field/vec2(100.,60.)).rgb;
+          int id=int(round(pad.r*255.))-1;
+          if(pad.b>.99 && id>=0 && id<zoneCount)rgb=mix(rgb,zoneInks[id].rgb,top*(.20+.54*pad.g));
+        }else for(int i=0;i<8;i++) {
           if(i>=zoneCount)break;
+          // A highland pad sits on the upper floor. Leave the tunnel floor unpainted.
+          if(zoneInks[i].a>.5 && abs(world.y-zoneSurface[i])>.02) continue;
           vec2 local=abs((field-zones[i].xy)/zones[i].zw);
           float r=zoneInks[i].a>.5 ? max(local.x,local.y) : length(local);
           float w=max(fwidth(r),.015);
@@ -62,8 +111,38 @@
           float fill=1.-smoothstep(1.-w,1.+w,r);
           rgb=mix(rgb,zoneInks[i].rgb,top*(.16*fill+.72*ring));
         }
+        float contact=0.;
+        for(int i=0;i<8;i++) {
+          if(i>=shadowCount)break;
+          vec2 d=world.xz-shadows[i].xy;
+          if(abs(d.x)>.7 || abs(d.y)>.7 || abs(world.y-shadows[i].z)>.16)continue;
+          vec4 shape=shadowShape[i];
+          vec2 local=vec2(dot(d,shape.xy),dot(d,vec2(-shape.y,shape.x)))*shape.zw;
+          float radius2=dot(local,local);
+          // Restrict shading to the supporting surface, including slopes, not bridges above it.
+          float heightMask=1.-smoothstep(.06,.16,abs(world.y-shadows[i].z));
+          contact=max(contact,(1.-smoothstep(.09,1.,radius2))*heightMask*shadows[i].w);
+        }
+        rgb*=1.-top*contact;
       }
       outputColor=vec4(rgb,1);
+    }`;
+
+  // Game-object picking uses exact panel IDs from our own miniature models.
+  // Terrain, player shells and friendly pieces still write depth and occlude panels.
+  const panelFragment = `#version 300 es
+    precision highp float;
+    uniform bool vehiclePass;
+    uniform float seatBase;
+    uniform vec3 eye;
+    in vec2 material;
+    in vec3 world;
+    out vec4 outputColor;
+    void main() {
+      float panel=abs(material.y);
+      float id=vehiclePass && seatBase>=0. && panel>0. ? seatBase+panel : 0.;
+      float distanceCode=round(min(length(world-eye)*512.,65535.));
+      outputColor=vec4(id,floor(distanceCode/256.),mod(distanceCode,256.),255.)/255.;
     }`;
 
   function makeShader(type, sourceCode) {
@@ -80,10 +159,10 @@
 
   // Keep all source triangles. Cells reduce draw work without reducing detail.
   function spatialIndex(indices,packed,nv) {
-    const nx=8,nz=5,bins=Array.from({length:nx*nz},()=>({
+    const dense=indices.length>100000, nx=dense?16:8, nz=dense?10:5, bins=Array.from({length:nx*nz},()=>({
       count:0,offset:0,cursor:0,minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity
     }));
-    const ids=new Uint8Array(indices.length/3);
+    const ids=new Uint16Array(indices.length/3);
     for (let i=0;i<indices.length;i+=3) {
       const a=indices[i]*8,b=indices[i+1]*8,c=indices[i+2]*8;
       if (Math.max(a,b,c)>=nv*8) throw Error('场馆有无效的顶点索引，请重新复制模型。');
@@ -104,7 +183,7 @@
       bin.offset=bin.cursor=start;
       start+=bin.count;
       bin.x=(bin.minX+bin.maxX)/2;bin.y=(bin.minY+bin.maxY)/2;bin.z=(bin.minZ+bin.maxZ)/2;
-      bin.radius=Math.hypot(bin.maxX-bin.minX,bin.maxY-bin.minY,bin.maxZ-bin.minZ)/2;
+      bin.ex=(bin.maxX-bin.minX)/2; bin.ey=(bin.maxY-bin.minY)/2; bin.ez=(bin.maxZ-bin.minZ)/2;
     }
     const sorted=new Uint32Array(indices.length);
     for (let i=0;i<indices.length;i+=3) {
@@ -127,14 +206,20 @@
         tw>gl.getParameter(gl.MAX_TEXTURE_SIZE) || th>gl.getParameter(gl.MAX_TEXTURE_SIZE))
       throw Error('场馆几何或贴图不完整，请重新复制场馆文件。');
     const tree=spatialIndex(new Uint32Array(data,indexOffset,ni),new Int16Array(data,24,nv*8),nv);
+    const {prog,uniforms}=program(fragmentShader);
+    gl.useProgram(prog);
+    function program(fragment) {
     const prog=gl.createProgram();
-    const vs=makeShader(gl.VERTEX_SHADER,vertexShader),fs=makeShader(gl.FRAGMENT_SHADER,fragmentShader);
+    const vs=makeShader(gl.VERTEX_SHADER,vertexShader),fs=makeShader(gl.FRAGMENT_SHADER,fragment);
     gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
     gl.deleteShader(vs);gl.deleteShader(fs);
     if (!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw Error('显卡无法打开场馆。'+gl.getProgramInfoLog(prog));
-    gl.useProgram(prog);
     const uniforms={};
-    for (const s of ['eye','heading','tilt','lens','unitScale','atlas','zoneCount','zones[0]','zoneInks[0]','fieldScale','terrainPass','hallPass']) uniforms[s]=gl.getUniformLocation(prog,s);
+    for (const s of ['eye','heading','tilt','lens','unitScale','atlas','zoneCount','zones[0]','zoneInks[0]','zoneSurface[0]','fieldScale','terrainPass','hallPass','vehiclePass','carOrigin','carShape','rollCos','rollSin','flashing','shadowCount','shadows[0]','shadowShape[0]','seatBase']) uniforms[s]=gl.getUniformLocation(prog,s);
+    uniforms.cupPads=gl.getUniformLocation(prog,'cupPads');
+    uniforms.useCupPads=gl.getUniformLocation(prog,'useCupPads');
+    return {prog,uniforms};
+    }
 
     const terrain=gl.createVertexArray();
     gl.bindVertexArray(terrain);
@@ -155,6 +240,12 @@
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.uniform1i(uniforms.atlas,0);
+    const cupTexture=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,cupTexture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uniforms.cupPads,1);gl.activeTexture(gl.TEXTURE0);
 
     const props=gl.createVertexArray(),moving=gl.createBuffer();
     gl.bindVertexArray(props);gl.bindBuffer(gl.ARRAY_BUFFER,moving);
@@ -166,17 +257,17 @@
     if(gl.getError()!==gl.NO_ERROR)throw Error('显卡未能完整加载场馆几何或贴图。');
     generation++;
     const hall=window.whugaHall.build(gl,50*scaleX,30*scaleZ);
-    return {terrain, tex, hall, props, moving, uniforms, bins:tree.bins,
+    return {terrain, tex, hall, props, moving, prog, uniforms, cupTexture, makePicker:()=>program(panelFragment), models:new Map(), bins:tree.bins,
       info:{vertices:nv,triangles:ni/3,atlas:[tw,th]}};
   }
 
-  function load(league=false) {
+  function load(league=false,meshUrl) {
     if(activeLoad)return activeLoad;
     activeLoad=(async()=>{
       gl=gpuCanvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
       if(!gl)throw Error('无法启动三维场馆。请在 Edge 或 Chrome 打开图形加速，然后重新打开游戏。');
       scaleX=league ? .126 : .28; scaleZ=(league ? 8.6 : 16)/60;
-      const [response,catalog]=await Promise.all([fetch(league ? "/arena/league.mesh" : "/arena/light.mesh"),fetch("/bodies.json")]);
+      const [response,catalog]=await Promise.all([fetch(meshUrl || (league ? "/arena/league.mesh" : "/arena/light.mesh")),fetch("/bodies.json")]);
       if(!catalog.ok)throw Error("车辆模型读取失败，请重新打开房间。");
       setBodyCatalog(await catalog.json());
       if(!response.ok)throw Error('房主缺少本场赛事的三维模型，请按部署说明复制模型后重新建房。');
@@ -214,65 +305,107 @@
     d:[[-.31,-.85],[.31,-.85]],g:[[-.31,0],[.31,0]],f:[[-.42,.76],[-.42,.14]]
   };
   const numbers={1:'bc',3:'abgcd',4:'fgbc',7:'abc'};
+  const panelIds={front:1,back:2,left:3,right:4};
+  const paints={underbody:[.22,.25,.27],shell:[.64,.68,.68],tire:[.095,.108,.12],
+    rim:[.65,.69,.70],hub:[.31,.35,.37],glass:[.13,.29,.34],vents:[.19,.23,.24],frame:[.18,.21,.23]};
+  const gloss={rim:.18,hub:.13,glass:.19,shell:.043,underbody:.023,tire:.006};
+  // Build once in vehicle coordinates. Each camera reuses these buffers. Chassis
+  // motion and wheel rotation are model transforms executed by the GPU.
+  function vehicleModel(role,team) {
+    const key=role+'-'+team;
+    if(arena.models.has(key))return arena.models.get(key);
+    const verts=[], light=team?[.40,.78,.98]:[.99,.41,.31], accent=team?[.16,.53,.77]:[.76,.26,.19];
+    for(const part of bodyCatalog[role]) {
+      const pv=part.vertices, center=[0,0,0];
+      for(const v of pv)for(let i=0;i<3;i++)center[i]+=v[i]/pv.length;
+      const wheelPart=['rim','hub','tire'].includes(part.material) && center[1]<.35;
+      const rollIndex=(center[0]>0?2:0)+(center[2]>0?1:0);
+      const span=(i)=>Math.max(...pv.map(v=>v[i]))-Math.min(...pv.map(v=>v[i]));
+      const ratio=wheelPart?span(2)/span(1):1;
+      const wheel=[wheelPart?rollIndex:-1,center[1],center[2],ratio];
+      const mount=[part.rigidMountY||0,part.rigidHalfHeight||0,part.rigidReferenceHeight||0,part.rigidGroundClearance||0];
+      function vertex(pos,col,panel=0) {verts.push(...pos,...col,...wheel,gloss[part.material]||0,panel,...mount);}
+      for(let i=0;i<part.faces.length;i++) {
+        const face=part.faces[i],lit=part.panel && part.face===i;
+        const ink=lit?light:part.material==='accent'?accent:paints[part.material];
+        const panel=lit?panelIds[part.panel]:0;
+        for(let j=1;j<face.length-1;j++)for(const n of [face[0],face[j],face[j+1]])vertex(pv[n],ink,panel);
+        if(!lit)continue;
+        const xFace=part.panel==='left'||part.panel==='right';
+        const normal=part.panel==='front'||part.panel==='right'?1:-1;
+        const along=xFace?2:0, fixed=xFace?0:2, poly=face.map(n=>pv[n]);
+        const level=poly[0][fixed]+normal*.0009, values=k=>poly.map(v=>v[k]);
+        const mid=(Math.max(...values(1))+Math.min(...values(1)))/2;
+        const hw=(Math.max(...values(along))-Math.min(...values(along)))/2;
+        const hh=(Math.max(...values(1))-Math.min(...values(1)))/2;
+        const quad=(u1,v1,u2,v2,color,layer=0)=>{
+          const corners=[[u1,v1],[u2,v1],[u2,v2],[u1,v2]].map(([u,v])=>{
+            const point=[0,mid+v*hh,0]; point[fixed]=level+layer*normal*.001; point[along]=(xFace?1:-1)*normal*u*hw;return point;
+          });
+          for(const n of [0,1,2,0,2,3])vertex(corners[n],color,-panel);
+        };
+        quad(-.77,-.76,.77,.76,paints.frame);
+        const numeral=[.95,.95,.89];
+        if(role===1)quad(-.09,-.61,.09,.61,numeral,1);
+        else for(const seg of numbers[role]){
+          const [[x1,y1],[x2,y2]]=markSegments[seg];
+          quad(Math.min(x1,x2)*.63-.039,Math.min(y1,y2)*.71-.067,Math.max(x1,x2)*.63+.039,Math.max(y1,y2)*.71+.067,numeral,1);
+        }
+      }
+      // A single inset witness mark makes a slowly turning silver wheel legible.
+      if(part.material==='rim' && wheelPart) {
+        const x=center[0]+Math.sign(center[0])*(span(0)/2+.0007), h=span(1)/2, f=span(2)/2;
+        for(const [dy,dz] of [[.35,-.13],[.86,-.09],[.86,.09],[.35,-.13],[.86,.09],[.35,.13]])
+          vertex([x,center[1]+dy*h,center[2]+dz*f],[.20,.24,.25]);
+      }
+    }
+    const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+    for(const [idx,n,off] of [[0,3,0],[1,3,12],[3,4,24],[4,2,40],[5,4,48]]) {
+      gl.enableVertexAttribArray(idx);gl.vertexAttribPointer(idx,n,gl.FLOAT,false,64,off);
+    }
+    const model={vao,count:verts.length/16};arena.models.set(key,model);return model;
+  }
+  // The static mask stores the official-shaped game pad and its edge. Ownership
+  // changes just update the existing tint uniforms. An empty base centre stays clear.
+  function prepareCupPads(zones) {
+    if(arena.cupPadsReady)return;
+    const map=document.createElement('canvas');map.width=1024;map.height=600;
+    const g=map.getContext('2d',{alpha:false});
+    let id=0;
+    for(const zone of zones)for(const site of zone.points){
+      id++;g.beginPath();
+      for(const ring of [site.outline,site.hole||[]]){
+        ring.forEach((p,i)=>g[i?'lineTo':'moveTo'](p.x*map.width/100,p.z*map.height/60));
+        if(ring.length)g.closePath();
+      }
+      g.fillStyle='rgb('+id+',0,255)';g.fill('evenodd');
+      g.save();g.clip('evenodd');g.lineWidth=4;g.strokeStyle='rgb('+id+',255,255)';g.stroke();g.restore();
+    }
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D,arena.cupTexture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
+    gl.activeTexture(gl.TEXTURE0);arena.cupPadsReady=true;
+  }
+  function buildingLights(structures) {
+    const verts=[];
+    for(const building of structures) {
+      if(!building.alive)continue;
+      const ink=building.protected?[.60,.82,.85]:building.team===0?[1,.28,.16]:[.19,.75,1];
+      for(const b of building.boxes){
+        const cx=fieldX(b.x),cz=fieldZ(b.z);
+        const vertex=(mask,shade)=>verts.push(cx+((mask&1)?b.hx:-b.hx),b.y+((mask&2)?b.hy:-b.hy),
+          cz+((mask&4)?b.hz:-b.hz),ink[0]*shade,ink[1]*shade,ink[2]*shade);
+        const faces=[[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]];
+        for(const [i,f] of faces.entries())for(const k of [0,1,2,0,2,3])vertex(f[k],[.78,.84,.50,1,.90,.95][i]);
+      }
+    }
+    return new Float32Array(verts);
+  }
   function sceneryProps(state,slot) {
     const verts=[];
     function vertex(point,color,shade) {
       verts.push(point[0],point[1],point[2],color[0]*shade,color[1]*shade,color[2]*shade);
-    }
-    for(const player of state.players) {
-      if(player.slot===slot || !player.online || player.hp===0 || player.respawn>0)continue;
-      const sideColor=player.team ? [.20,.67,.99] : [.98,.32,.24];
-      const lightColor=player.team ? [.43,.83,1] : [1,.47,.34];
-      const paint={underbody:[.20,.24,.27],shell:[.62,.67,.68],tire:[.11,.13,.14],
-        rim:[.56,.63,.65],hub:[.27,.32,.34],glass:[.14,.30,.35],vents:[.23,.26,.27],
-        frame:[.16,.19,.22],accent:sideColor};
-      const height=player.bodyHeight, cos=Math.cos(player.yaw), sin=Math.sin(player.yaw);
-      const scale=player.bodyScale ?? 1;
-      const cx=fieldX(player.x), cz=fieldZ(player.z);
-      const world=([right,h,fwd]) => [cx+(fwd*cos-right*sin)*scale,player.y+h*height,cz+(fwd*sin+right*cos)*scale];
-      for (const part of bodyCatalog[player.role]) {
-        const pts=part.vertices.map(world);
-        for(let i=0;i<part.faces.length;i++) {
-          const face=part.faces[i],a=pts[face[0]],b=pts[face[1]],c=pts[face[2]];
-          const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
-          const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
-          const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
-          const shade=.68+.32*Math.max(0,(-.34*nx+.83*ny+.44*nz)/Math.hypot(nx,ny,nz));
-          const isPanel=part.panel && i===part.face;
-          const flash=isPanel && player.flashPanel===part.panel;
-          const ink=flash ? [1,.99,.81] : isPanel ? lightColor : paint[part.material];
-          for(let j=1;j<face.length-1;j++) {
-            vertex(a,ink,isPanel?1:shade);
-            vertex(pts[face[j]],ink,isPanel?1:shade);
-            vertex(pts[face[j+1]],ink,isPanel?1:shade);
-          }
-          if(!isPanel)continue;
-          // Light bars and the painted number stay on the very same panel face.
-          const xFace=part.panel==='left'||part.panel==='right';
-          const normal=part.panel==='front'||part.panel==='right'?1:-1;
-          const along=xFace?2:0, fixed=xFace?0:2, poly=face.map(n=>part.vertices[n]);
-          const level=poly[0][fixed]+normal*.0009, span=k=>poly.map(v=>v[k]);
-          const mid=(Math.max(...span(1))+Math.min(...span(1)))/2;
-          const hw=(Math.max(...span(along))-Math.min(...span(along)))/2;
-          const hh=(Math.max(...span(1))-Math.min(...span(1)))/2;
-          const point=(u,v,layer)=> {
-            const xyz=[0,mid+v*hh,0]; xyz[fixed]=level+layer*normal*.001; xyz[along]=(xFace?1:-1)*normal*u*hw;
-            return world(xyz);
-          };
-          const quad=(u1,v1,u2,v2,color,layer=0)=> {
-            const p=[point(u1,v1,layer),point(u2,v1,layer),point(u2,v2,layer),point(u1,v2,layer)];
-            for(const n of [0,1,2,0,2,3])vertex(p[n],color,1);
-          };
-          quad(-.77,-.76,.77,.76,flash?[.89,.78,.54]:paint.frame);
-          const numColor=flash?[.18,.17,.13]:[.96,.96,.89];
-          if(player.role===1)quad(-.09,-.61,.09,.61,numColor,1);
-          else for(const segment of numbers[player.role]) {
-            const [[x1,y1],[x2,y2]]=markSegments[segment];
-            quad(Math.min(x1,x2)*.63-.039,Math.min(y1,y2)*.71-.067,
-              Math.max(x1,x2)*.63+.039,Math.max(y1,y2)*.71+.067,numColor,1);
-          }
-        }
-      }
     }
     for(const impact of state.impacts || []) {
       const cx=fieldX(impact.x), cz=fieldZ(impact.z), y=impact.y;
@@ -295,15 +428,198 @@
     return new Float32Array(verts);
   }
 
-  function draw(canvas,s,slot,look,maxWidth,narrow=false,lookPitch) {
+  function pickerBuffer(w,h) {
+    if(!arena.picker) {
+      const program=arena.makePicker();
+      arena.picker={...program,target:gl.createFramebuffer(),color:gl.createRenderbuffer(),depth:gl.createRenderbuffer(),
+        backdrop:gl.createFramebuffer(),backColor:gl.createRenderbuffer(),backDepth:gl.createRenderbuffer()};
+    }
+    const pick=arena.picker;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,pick.target);
+    if(w!==pick.w || h!==pick.h) {
+      for(const [fbo,color,depth] of [[pick.backdrop,pick.backColor,pick.backDepth],[pick.target,pick.color,pick.depth]]) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+        for(const [buffer,format,attachment] of [[color,gl.RGBA8,gl.COLOR_ATTACHMENT0],[depth,gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]) {
+          gl.bindRenderbuffer(gl.RENDERBUFFER,buffer);
+          gl.renderbufferStorage(gl.RENDERBUFFER,format,w,h);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER,attachment,gl.RENDERBUFFER,buffer);
+        }
+      }
+      pick.w=w;pick.h=h;pick.pixels=new Uint8Array(w*h*4);pick.cover=new Uint8Array(w*h*4);pick.camera='';
+    }
+    return pick;
+  }
+
+  function selectedPanel(pick,look,pitch,vertical,aspect) {
+    const {w,h,pixels}=pick;
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    const panels=new Map();
+    for(let i=0;i<pixels.length;i+=4) {
+      const id=pixels[i];
+      if(!id)continue;
+      const n=i/4, x=n%w, y=Math.floor(n/w), distance=pixels[i+1]*256+pixels[i+2];
+      let panel=panels.get(id);
+      if(!panel){panel={id,distance,x:0,y:0,count:0,left:x,right:x,bottom:y,top:y};panels.set(id,panel);}
+      panel.distance=Math.min(panel.distance,distance);
+      panel.x+=x;panel.y+=y;panel.count++;
+      panel.left=Math.min(panel.left,x);panel.right=Math.max(panel.right,x);
+      panel.bottom=Math.min(panel.bottom,y);panel.top=Math.max(panel.top,y);
+    }
+    let panel;
+    for(const candidate of panels.values()) {
+      if(!panel || candidate.distance<panel.distance || candidate.distance===panel.distance && candidate.id<panel.id)panel=candidate;
+    }
+    if(!panel)return null;
+    // A railing can cover the middle of an otherwise visible panel. Pick a visible pixel.
+    let bx=0,by=0,score=Infinity;
+    const cx=panel.x/panel.count,cy=panel.y/panel.count;
+    for(let y=panel.bottom;y<=panel.top;y++)for(let x=panel.left;x<=panel.right;x++) {
+      if(pixels[(y*w+x)*4]!==panel.id)continue;
+      const d=(x-cx)**2+(y-cy)**2;
+      if(d<score){score=d;bx=x;by=y;}
+    }
+    const right=(2*(bx+.5)/w-1)*aspect*vertical, up=(2*(by+.5)/h-1)*vertical;
+    const forward=Math.cos(pitch)-up*Math.sin(pitch);
+    return {id:panel.id,yaw:look+Math.atan2(right,forward),
+      pitch:Math.atan2(Math.sin(pitch)+up*Math.cos(pitch),Math.hypot(right,forward))+5*radians,
+      width:(panel.right-panel.left+1)/w,height:(panel.top-panel.bottom+1)/h};
+  }
+
+  // Ideal game-camera observations. These are the four real corners of the dark
+  // rectangular inset drawn by vehicleModel, not corners of its octagonal shell
+  // or an axis-aligned image bounding box. No target position, velocity, seat ID
+  // or hidden panel ID is sent in the armor records.
+  function observedPanels(pick,s,slot,look,pitch,vertical,eye) {
+    const {w,h,pixels}=pick, me=s.players.find(v=>v.slot===slot);
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    const counts=new Map();
+    for(let i=0;i<pixels.length;i+=4)if(pixels[i])counts.set(pixels[i],(counts.get(pixels[i])||0)+1);
+    const cs=Math.cos(look),sn=Math.sin(look),ct=Math.cos(pitch),st=Math.sin(pitch);
+    const focal=h/(2*vertical),cx=(w-1)/2,cy=(h-1)/2;
+    const diagnostics={candidates:0,visible:0,rejected:{hidden:0,backFacing:0,clipped:0,partial:0,tooSmall:0}};
+    const armors=[];
+    function project(world) {
+      const dx=world[0]-eye[0],dy=world[1]-eye[1],dz=world[2]-eye[2];
+      const forward=dx*cs+dz*sn,depth=forward*ct+dy*st;
+      if(depth<=.035 || depth>=50)return null;
+      return [cx+focal*(dz*cs-dx*sn)/depth,cy-focal*(dy*ct-forward*st)/depth];
+    }
+    function cornerSample(points,corner,id) {
+      const rounded=[Math.round(corner[0]),Math.round(corner[1])];
+      if(pixels[4*((h-1-rounded[1])*w+rounded[0])]===id)return rounded;
+      // A continuous corner can round onto the frame/background even though the
+      // entire inset is visible. Use the nearest pixel centre INSIDE its quad,
+      // restricted to the four centres bracketing this corner (<=1 px per axis).
+      // Choose geometrically before reading IDs: never search past an occluder
+      // for a favourable ID. Occlusion smaller than this footprint is unresolved.
+      let sample=null,best=Infinity;
+      for(const x of [Math.floor(corner[0]),Math.ceil(corner[0])])
+        for(const y of [Math.floor(corner[1]),Math.ceil(corner[1])]) {
+          let positive=false,negative=false;
+          for(let k=0;k<4;k++) {
+            const a=points[k],b=points[(k+1)%4];
+            const cross=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+            if(cross>1e-7)positive=true;
+            if(cross<-1e-7)negative=true;
+          }
+          if(positive&&negative)continue;
+          const distance=(x-corner[0])**2+(y-corner[1])**2;
+          if(distance<best){sample=[x,y];best=distance;}
+        }
+      return sample;
+    }
+    for(const v of s.players) {
+      if(v.slot===slot || v.team===me.team || !v.online || v.hp<=0 || v.respawn)continue;
+      const bodyCos=Math.cos(v.bodyYaw),bodySin=Math.sin(v.bodyYaw);
+      for(const part of bodyCatalog[v.role]) {
+        if(!part.panel)continue;
+        const reference=(part.rigidReferenceHeight||0)*v.bodyScale;
+        const center=reference?Math.max(part.rigidMountY*v.bodyHeight,
+          part.rigidHalfHeight*reference+part.rigidGroundClearance*v.bodyScale):0;
+        const worldOf=point=>[fieldX(v.x)+(point[2]*bodyCos-point[0]*bodySin)*v.bodyScale,
+          v.y+(reference?center+(point[1]-part.rigidMountY)*reference:point[1]*v.bodyHeight),
+          fieldZ(v.z)+(point[2]*bodySin+point[0]*bodyCos)*v.bodyScale];
+        diagnostics.candidates++;
+        const id=4*v.slot+panelIds[part.panel],count=counts.get(id)||0;
+        if(!count){diagnostics.rejected.hidden++;continue;}
+        const xFace=part.panel==='left'||part.panel==='right';
+        const normal=part.panel==='front'||part.panel==='right'?1:-1;
+        const along=xFace?2:0,fixed=xFace?0:2,poly=part.faces[part.face].map(i=>part.vertices[i]);
+        const min=k=>Math.min(...poly.map(p=>p[k])),max=k=>Math.max(...poly.map(p=>p[k]));
+        const mid=(min(1)+max(1))/2,hw=(max(along)-min(along))/2,hh=(max(1)-min(1))/2;
+        const level=poly[0][fixed]+normal*.0009;
+        const localCenter=[0,mid,0];localCenter[fixed]=level;
+        const worldCenter=worldOf(localCenter);
+        const worldNormal=xFace?[-normal*bodySin,0,normal*bodyCos]:[normal*bodyCos,0,normal*bodySin];
+        if(worldNormal.reduce((sum,n,k)=>sum+n*(eye[k]-worldCenter[k]),0)<=0){
+          diagnostics.rejected.backFacing++;continue;
+        }
+        const points=[[-.77,.76],[.77,.76],[.77,-.76],[-.77,-.76]].map(([u,v])=>{
+          const local=[0,mid+v*hh,0];local[fixed]=level;local[along]=(xFace?1:-1)*normal*u*hw;
+          return project(worldOf(local));
+        });
+        if(points.some(p=>!p || p[0]<0 || p[1]<0 || p[0]>w-1 || p[1]>h-1)){
+          diagnostics.rejected.clipped++;continue;
+        }
+        // All four corner footprints must be visible at this image resolution.
+        // Keep the continuous physical keypoints unchanged. readPixels is
+        // bottom-up; points use a top-left pixel-centre origin (0,0).
+        const samples=points.map(p=>cornerSample(points,p,id));
+        if(samples.some(p=>!p)){diagnostics.rejected.tooSmall++;continue;}
+        if(samples.some(p=>pixels[4*((h-1-p[1])*w+p[0])]!==id)){
+          diagnostics.rejected.partial++;continue;
+        }
+        if(count<9 || points.some((p,i)=>Math.hypot(p[0]-points[(i+1)%4][0],p[1]-points[(i+1)%4][1])<2)){
+          diagnostics.rejected.tooSmall++;continue;
+        }
+        armors.push({points,color:v.team===0?'red':'blue',number:v.role,type:v.role===1?'big':'small',
+          width:2*.77*hw*v.bodyScale,height:2*.76*hh*(reference||v.bodyHeight)});
+      }
+    }
+    diagnostics.visible=armors.length;
+    return {armors,diagnostics};
+  }
+
+  // The box encloses the entire miniature even when crouched or turning. Expand to full
+  // screen if it crosses the camera; only reject a car when its WHOLE box is out of sight.
+  function screenBounds(v,ux,uy,uz,cs,sn,ct,st,vertical,aspect,w,h) {
+    const dx=fieldX(v.x)-ux,dy=v.y+v.bodyHeight/2-uy,dz=fieldZ(v.z)-uz;
+    const forward=dx*cs+dz*sn,side=dz*cs-dx*sn,up=dy*ct-forward*st,depth=forward*ct+dy*st;
+    const radius=Math.hypot(.68*v.bodyScale,.6*v.bodyHeight);
+    if(depth+radius<.035)return null;
+    let left=0,right=w-1,top=h-1,bottom=0;
+    if(depth>radius+.035) {
+      const min=(a)=> (a-radius)/(a-radius<0?depth-radius:depth+radius);
+      const max=(a)=> (a+radius)/(a+radius>0?depth-radius:depth+radius);
+      left=Math.max(0,Math.floor((min(side)/(vertical*aspect)+1)*w/2)-1);
+      right=Math.min(w-1,Math.ceil((max(side)/(vertical*aspect)+1)*w/2)+1);
+      bottom=Math.max(0,Math.floor((min(up)/vertical+1)*h/2)-1);
+      top=Math.min(h-1,Math.ceil((max(up)/vertical+1)*h/2)+1);
+      if(left>right||bottom>top)return null;
+    }
+    return {left,right,bottom,top,near:(Math.hypot(dx,dy,dz)-radius)*512-2};
+  }
+  function coveredByVenue(boxes,pick) {
+    for(const b of boxes)for(let y=b.bottom;y<=b.top;y++){
+      let i=4*(y*pick.w+b.left);
+      for(let x=b.left;x<=b.right;x++,i+=4){
+        const range=pick.cover[i+1]*256+pick.cover[i+2];
+        if(!range||range>=b.near)return false;
+      }
+    }
+    return true;
+  }
+
+  function draw(canvas,s,slot,look,maxWidth,narrow=false,lookPitch,picking=false) {
     const box=canvas.getBoundingClientRect();
     if(!box.width||!box.height)return;
     const w=Math.max(1,Math.min(maxWidth,Math.round(box.width*Math.min(devicePixelRatio,1.5))));
     const h=Math.max(1,Math.round(w*box.height/box.width));
-    if(canvas.width!==w)canvas.width=w;
-    if(canvas.height!==h)canvas.height=h;
-    const ctx=canvas.getContext('2d',{alpha:false});
+    if(!picking && canvas.width!==w)canvas.width=w;
+    if(!picking && canvas.height!==h)canvas.height=h;
+    const ctx=picking?null:canvas.getContext('2d',{alpha:false});
     if(!arena){
+      if(picking)return null;
       ctx.fillStyle='#172127';ctx.fillRect(0,0,w,h);ctx.fillStyle='#eceded';
       ctx.textAlign='center';ctx.font='17px Microsoft YaHei, sans-serif';
       ctx.fillText(errorText||'正在加载三维场馆…',w/2,h/2);
@@ -313,46 +629,149 @@
     if(!p || !p.online)return;
     // A centered control has the same five-degree downward bias as the venue replay.
     const pitch=(lookPitch ?? p.pitch ?? 0)-5*radians;
+    if(!picking) {
     const signature=[w,h,slot,look,pitch,narrow,generation,s.mode,s.center.x,s.center.y,s.center.z,s.center.r,...(s.zones || []).flatMap(z=>[z.owner,z.contested]),
-      ...s.players.flatMap(v=>[v.slot,v.team,v.role,v.stance,v.x,v.y,v.z,v.yaw,v.eyeHeight,v.bodyHeight,v.bodyScale,v.online,v.respawn>0,v.hp===0,v.flashPanel]),
-      ...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team])].join('/');
+      ...s.players.flatMap(v=>[v.slot,v.team,v.role,v.stance,v.x,v.y,v.z,v.yaw,v.bodyYaw,v.groundY,v.roll,v.eyeHeight,v.bodyHeight,v.bodyScale,v.online,v.respawn>0,v.hp===0,v.flashPanel]),
+      ...(s.structures||[]).flatMap(b=>[b.team,b.protected,b.alive]),...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team])].join('/');
     if(cache.get(canvas)===signature)return;
     cache.set(canvas,signature);
     if(gpuCanvas.width<w)gpuCanvas.width=w;
     if(gpuCanvas.height<h)gpuCanvas.height=h;
-    gl.viewport(0,0,w,h);gl.scissor(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    }
     const ux=fieldX(p.x),uz=fieldZ(p.z),cs=Math.cos(look),sn=Math.sin(look);
     const aspect=w/h,vertical=Math.tan((narrow?38:62)*radians/2);
-    const u=arena.uniforms;
     const eyeHeight=p.eyeHeight ?? ((p.role ?? (s.mode==='coop' && p.slot===0 ? 1 : 3))===1 ? .64 : .56);
     const uy=p.y+eyeHeight,ct=Math.cos(pitch),st=Math.sin(pitch);
+    const driving=s.players.filter(v=>v.online && v.hp>0 && !v.respawn);
+    let pass=arena,backdropHit=false,boxes;
+    if(picking) {
+      boxes=[];
+      for(const v of driving)if(v.team!==p.team) {
+        const b=screenBounds(v,ux,uy,uz,cs,sn,ct,st,vertical,aspect,w,h);
+        if(b)boxes.push(b);
+      }
+      if(!boxes.length)return null;
+      pass=pickerBuffer(w,h);
+      const camera=[ux,uy,uz,look,pitch,narrow,w,h].join('/');
+      backdropHit=pass.camera===camera;
+      if(backdropHit && coveredByVenue(boxes,pass)){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return null;}
+      pass.camera=camera;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,backdropHit?pass.target:pass.backdrop);
+      gl.useProgram(pass.prog);gl.clearColor(0,0,0,1);gl.disable(gl.DITHER);
+    }
+    const u=pass.uniforms;
+    gl.viewport(0,0,w,h);gl.scissor(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform3f(u.eye,ux,uy,uz);
     gl.uniform2f(u.heading,cs,sn);gl.uniform2f(u.tilt,ct,st);gl.uniform2f(u.lens,1/(vertical*aspect),1/vertical);
     const zones=s.zones && s.zones.length ? s.zones : [s.center];
-    const footprints=[],inks=[];
+    const cupPads=!picking && s.mode==='outpost' && zones.every(z=>z.points?.every(p=>p.outline?.length>=3));
+    if(cupPads)prepareCupPads(zones);
+    gl.uniform1i(u.useCupPads,cupPads?1:0);
+    const footprints=[],inks=[],surfaces=[];
     for(const zone of zones)for(const site of (zone.points || [zone])){
-      footprints.push(site.x,site.z,zone.rx || zone.r,zone.rz || zone.r);
+      footprints.push(site.x,site.z,site.rx||zone.rx||zone.r||1,site.rz||zone.rz||zone.r||1);
+      surfaces.push(site.y ?? 0);
       const tint=zone.contested ? [1,.85,.4] : zone.owner===0 ? [.86,.18,.16] : zone.owner===1 ? [.12,.56,.84] : [.99,.70,.22];
       inks.push(...tint,zone.shape==='rect'?1:0);
     }
     gl.uniform2f(u.fieldScale,scaleX,scaleZ);
     gl.uniform1i(u.zoneCount,footprints.length/4);
     gl.uniform4fv(u['zones[0]'],footprints);gl.uniform4fv(u['zoneInks[0]'],inks);
+    gl.uniform1fv(u['zoneSurface[0]'],surfaces);
+    const shadows=[],shapes=[];
+    for(const v of driving) {
+      const ground=v.groundY, rise=Math.max(0,v.y-ground);
+      if(!Number.isFinite(ground)||rise>.9)continue;
+      const size=v.bodyScale*(1+rise*.16);
+      shadows.push(fieldX(v.x),fieldZ(v.z),ground,.35/(1+rise*5));
+      shapes.push(Math.cos(v.bodyYaw),Math.sin(v.bodyYaw),1/(size*(v.role===1?.60:.54)),1/(size*(v.role===1?.49:.43)));
+    }
+    // Each submitted terrain bin receives only nearby wheels' shadows.
+    let previousMask=-1;
+    const nearby=[],nearShapes=[];
+    gl.uniform1i(u.vehiclePass,0);
     gl.uniform1f(u.unitScale,1);gl.uniform1i(u.terrainPass,0);gl.uniform1i(u.hallPass,1);
+    if(!backdropHit){
     gl.bindVertexArray(arena.hall.vao);gl.bindTexture(gl.TEXTURE_2D,arena.hall.texture);
     gl.drawArrays(gl.TRIANGLES,0,arena.hall.count);
     gl.uniform1i(u.hallPass,0);gl.bindTexture(gl.TEXTURE_2D,arena.tex);
     gl.uniform1f(u.unitScale,1/1024);gl.uniform1i(u.terrainPass,1);
     gl.bindVertexArray(arena.terrain);
-    // Test complete 3D bounding spheres in the same pitched basis as the shader.
-    const slope=vertical*aspect, margin=Math.hypot(1,slope), topMargin=Math.hypot(1,vertical);
+    // Keep every triangle in every box touching the camera frustum, including at steep pitch.
+    const slope=vertical*aspect, fx=cs*ct, fy=st, fz=sn*ct;
+    const left=[slope*fx-sn,slope*fy,slope*fz+cs], right=[slope*fx+sn,slope*fy,slope*fz-cs];
+    const top=[vertical*fx+cs*st,vertical*fy-ct,vertical*fz+sn*st];
+    const bottom=[vertical*fx-cs*st,vertical*fy+ct,vertical*fz-sn*st];
+    const planes=[[fx,fy,fz,.035],left,right,top,bottom];
+    for(const plane of planes){
+      plane[3]=(plane[3]||0)+plane[0]*ux+plane[1]*uy+plane[2]*uz-.001;
+      plane.push(Math.abs(plane[0]),Math.abs(plane[1]),Math.abs(plane[2]));
+    }
+    // Adjacent index ranges with the same shadow uniforms are already ordered.
+    // Submit those triangles together, keeping every triangle in its original order.
+    let startIndex=0,drawCount=0;
+    function submitRange(){
+      if(drawCount)gl.drawElements(gl.TRIANGLES,drawCount,gl.UNSIGNED_INT,startIndex*4);
+      drawCount=0;
+    }
     for(const b of arena.bins){
-      const dx=b.x-ux,dy=b.y-uy,dz=b.z-uz;
-      const forward=dx*cs+dz*sn,side=dz*cs-dx*sn;
-      const depth=forward*ct+dy*st,up=dy*ct-forward*st;
-      if(depth+b.radius<.034 || Math.abs(side)-slope*depth>b.radius*margin+.001 ||
-         Math.abs(up)-vertical*depth>b.radius*topMargin+.001)continue;
-      gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,b.offset*4);
+      if(planes.some(p=>b.x*p[0]+b.y*p[1]+b.z*p[2]+b.ex*p[4]+b.ey*p[5]+b.ez*p[6]<p[3]))continue;
+      let mask=0;
+      for(let i=0;!picking && i<shadows.length;i+=4) {
+        const x=shadows[i],z=shadows[i+1],y=shadows[i+2];
+        if(x>=b.minX-.7 && x<=b.maxX+.7 && z>=b.minZ-.7 && z<=b.maxZ+.7 &&
+            y>=b.minY-.16 && y<=b.maxY+.16)mask|=1<<(i/4);
+      }
+      if(mask!==previousMask || startIndex+drawCount!==b.offset)submitRange();
+      if(mask!==previousMask) {
+        nearby.length=nearShapes.length=0;
+        for(let i=0;i<shadows.length;i+=4)if(mask & (1<<(i/4))) {
+          nearby.push(shadows[i],shadows[i+1],shadows[i+2],shadows[i+3]);
+          nearShapes.push(shapes[i],shapes[i+1],shapes[i+2],shapes[i+3]);
+        }
+        gl.uniform1i(u.shadowCount,nearby.length/4);
+        if(mask){gl.uniform4fv(u['shadows[0]'],nearby);gl.uniform4fv(u['shadowShape[0]'],nearShapes);}
+        previousMask=mask;
+      }
+      if(!drawCount)startIndex=b.offset;
+      drawCount+=b.count;
+    }
+    submitRange();
+    }
+    if(picking) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,pass.backdrop);
+      if(!backdropHit)gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pass.cover);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,pass.target);
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,pass.target);gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.uniform1i(u.hallPass,0);
+    gl.uniform1i(u.terrainPass,0);gl.uniform1i(u.vehiclePass,1);
+    for(const v of driving) {
+      if(v.slot===slot)continue;
+      const model=vehicleModel(v.role,v.team);
+      if(picking)gl.uniform1f(u.seatBase,v.team===p.team?-1:4*v.slot);
+      gl.uniform3f(u.carOrigin,fieldX(v.x),v.y,fieldZ(v.z));
+      gl.uniform4f(u.carShape,Math.cos(v.bodyYaw),Math.sin(v.bodyYaw),v.bodyScale,v.bodyHeight);
+      gl.uniform4fv(u.rollCos,v.roll.map(Math.cos));gl.uniform4fv(u.rollSin,v.roll.map(Math.sin));
+      gl.uniform1f(u.flashing,panelIds[v.flashPanel]||0);
+      gl.bindVertexArray(model.vao);gl.drawArrays(gl.TRIANGLES,0,model.count);
+    }
+    gl.uniform1i(u.vehiclePass,0);
+    // Separate non-selectable geometry uses exactly the boxes the game host sends.
+    if(s.structures?.length){
+      const key=s.structures.map(b=>[b.home,b.kind,b.team,b.protected,b.alive].join('.')).join('/');
+      if(arena.lightKey!==key){
+        arena.lightKey=key;const vertices=buildingLights(s.structures);
+        if(!arena.lightBuffer){
+          arena.lightBuffer=gl.createBuffer();arena.lightVao=gl.createVertexArray();
+          gl.bindVertexArray(arena.lightVao);gl.bindBuffer(gl.ARRAY_BUFFER,arena.lightBuffer);
+          gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER,arena.lightBuffer);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);arena.lightCount=vertices.length/6;
+      }
+      gl.uniform1f(u.unitScale,1);gl.bindVertexArray(arena.lightVao);gl.drawArrays(gl.TRIANGLES,0,arena.lightCount);
     }
     const props=sceneryProps(s,slot);
     if(props.length){
@@ -361,7 +780,37 @@
       gl.uniform1f(u.unitScale,1);gl.uniform1i(u.terrainPass,0);
       gl.drawArrays(gl.TRIANGLES,0,props.length/6);
     }
+    if(picking) {
+      try {return picking==='observe' ? observedPanels(pass,s,slot,look,pitch,vertical,[ux,uy,uz]) : selectedPanel(pass,look,pitch,vertical,aspect);}
+      finally {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(arena.prog);
+        gl.clearColor(.33,.40,.46,1);gl.enable(gl.DITHER);
+      }
+    }
     ctx.drawImage(gpuCanvas,0,gpuCanvas.height-h,w,h,0,0,w,h);
   }
-  window.whugaArena={load,draw,get info(){return arena && arena.info;}};
+  function pickMain(canvas,state,look,pitch,narrow) {
+    return draw(canvas,state,state.me,look,384,narrow,pitch,true);
+  }
+  function observeMain(canvas,state,look,lookPitch,narrow=false) {
+    const box=canvas.getBoundingClientRect(),p=state.players.find(v=>v.slot===state.me);
+    if(!box.width || !box.height || !p || !p.online || !arena)return null;
+    const width=Math.max(1,Math.min(640,Math.round(box.width*Math.min(devicePixelRatio,1.5))));
+    const height=Math.max(1,Math.round(width*box.height/box.width));
+    const pitch=(lookPitch ?? p.pitch ?? 0)-5*radians,vertical=Math.tan((narrow?38:62)*radians/2);
+    const eyeHeight=p.eyeHeight ?? ((p.role ?? (state.mode==='coop' && p.slot===0 ? 1 : 3))===1 ? .64 : .56);
+    const cs=Math.cos(look),sn=Math.sin(look),ct=Math.cos(pitch),st=Math.sin(pitch);
+    const result=draw(canvas,state,state.me,look,640,narrow,lookPitch,'observe');
+    const diagnostics=result?.diagnostics || {candidates:0,visible:0,rejected:{hidden:0,backFacing:0,clipped:0,partial:0,tooSmall:0}};
+    diagnostics.keypoints='dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints';
+    diagnostics.cornerVisibility={method:'corner pixel or nearest interior pixel centre',maxOffsetPerAxisPixels:1,
+      limitation:'subpixel corner occlusion is unresolved; clipped keypoints are always rejected'};
+    diagnostics.pixelOrigin='top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height';
+    diagnostics.cameraPosition=[fieldX(p.x),p.y+eyeHeight,fieldZ(p.z)];
+    // Row-major rotation from camera (right, down, forward) to game (X,Y-up,Z).
+    diagnostics.cameraToWorld=[-sn,cs*st,cs*ct,0,-ct,st,cs,sn*st,sn*ct];
+    return {schema:'whuga-observation-v1',camera:{width,height,fx:height/(2*vertical),fy:height/(2*vertical),cx:(width-1)/2,cy:(height-1)/2},
+      yaw:look,pitch,armors:result?.armors || [],diagnostics};
+  }
+  window.whugaArena={load,draw,pickMain,observeMain,get info(){return arena && arena.info;}};
 })();

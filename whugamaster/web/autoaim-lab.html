@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>whugamaster · 自瞄试验</title><link rel="stylesheet" href="/autoaim-lab.css"></head>
+<body>
+<header><a href="/">← 返回房间</a><div><strong>whugamaster</strong><span>自瞄试验</span></div><span id="connection" role="status">正在检查算法…</span></header>
+<main>
+  <div class="controls">
+    <label>观察方式<select id="mode"><option value="cpp">仓库自瞄</option><option value="builtin">原游戏辅助</option><option value="manual">手动转头</option></select></label>
+    <label>目标动作<select id="scenario"><option value="static">静止</option><option value="move" selected>左右往返</option><option value="spin">原地转动</option><option value="occlusion">经过遮挡</option></select></label>
+    <button id="start" disabled>开始试验</button><button id="reset">重新开始</button><button id="export">保存本轮记录</button>
+  </div>
+  <div class="viewport"><canvas id="scene" aria-label="自瞄试验场，手动模式下按住鼠标拖动转头"></canvas><canvas id="overlay" aria-hidden="true"></canvas><div class="crosshair" aria-hidden="true">＋</div><div id="caption">原有车模与装甲 · 固定底盘 · 仅镜头跟随</div><div id="error" role="alert" hidden></div></div>
+  <div class="metrics"><div><span>跟踪状态</span><strong id="tracking">等待开始</strong></div><div><span>可见板面角差</span><strong id="error-value">—</strong></div><div><span>有方向结果 / 观测帧</span><strong id="frames">0 / 0</strong></div><div><span>模拟时间 / 20 秒</span><strong id="time">0.00 秒</strong></div></div>
+  <p class="note">每轮 20 秒，暂停后时间也暂停；换一种观察方式可重跑相同路线。绿色框是可见板面，墙后、背面和四角不完整的板不提供给算法。F11 全屏。</p>
+  <p class="note" id="scope">本轮比较镜头跟随，尚未评价游戏光球命中。仓库自瞄使用现有位置解算与追踪代码；识别输入由游戏生成。</p>
+  <p class="note">角差以观测四角的平均中心作参考，只统计有可见板面且有方向输出的帧，不代表实车精度。算法较慢时场景也会放慢，当前不测实际延迟。</p>
+</main>
+<script src="/venue-hall.js"></script><script src="/arena-render.js"></script><script src="/autoaim-lab.js"></script>
+</body></html>

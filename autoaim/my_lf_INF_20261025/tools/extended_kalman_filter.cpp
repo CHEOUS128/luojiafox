@@ -83,7 +83,8 @@ Eigen::VectorXd ExtendedKalmanFilter::update(
   data["residual_yaw"] = residual[0];
   data["residual_pitch"] = residual[1];
   data["residual_distance"] = residual[2];
-  data["residual_angle"] = residual[3];
+  // The auxiliary plate filter observes XYZ only; it has no fourth angle.
+  data["residual_angle"] = residual.size() > 3 ? residual[3] : 0.0;
   data["nis"] = nis;
   data["nees"] = nees;
   data["recent_nis_failures"] = recent_rate;

@@ -36,7 +36,9 @@
   function teamHeader(team,mode) {
     const side=team===0?'red':'blue',season=mode==='league'||mode==='outpost';
     const activeRoles=mode==='league'?[1,3,7]:roles;
-    const bars=season?
+    const bars=mode==='outpost'?
+      '<div class="health-meter season-meter"><i id="'+side+'-base-fill"></i><span>'+sideName[team]+'基地 <small id="'+side+'-base-state"></small></span><strong id="'+side+'-base-hp">等待</strong></div>'+
+      '<div class="station-line"><div class="health-meter season-meter"><i id="'+side+'-outpost-fill"></i><span>'+(team?'B':'R')+' 前哨 <small id="'+side+'-outpost-state"></small></span><strong id="'+side+'-outpost-hp">等待</strong></div><span class="control">累计控制度　<b id="'+side+'-control">0</b></span></div>':season?
       '<div class="health-meter season-meter"><i id="'+side+'-control-fill"></i><span>'+sideName[team]+(mode==='league'?'控制度':'累计控制度')+'</span><strong id="'+side+'-control">等待</strong></div>':
       '<div class="health-meter"><span>'+sideName[team]+'基地</span><span>等待</span></div><div class="station-line"><div class="health-meter"><span>'+(team?'B':'R')+' 前哨站</span><span>等待</span></div><span class="control">累计控制度　等待</span></div>';
     el(side+'-team').innerHTML=bars+'<div class="roster" style="grid-template-columns:repeat('+activeRoles.length+',1fr)">'+activeRoles.map(role=>'<span><small>'+names[role]+'</small><span id="'+side+'-hp-'+role+'">等待</span></span>').join('')+'</div><div class="zone-status" id="'+side+'-zones"></div>';
@@ -47,21 +49,37 @@
     for(let team=0;team<2;team++){
       const side=team?'blue':'red',league=s.mode==='league';
       text(side+'-control',s.scores[team]+(league?' / 600':' 点'));
-      el(side+'-control-fill').style.width=(league?Math.min(100,s.scores[team]/6):0)+'%';
-      const held=s.zones.filter(z=>z.owner===team).map(z=>z.name);
-      text(side+'-zones',held.length?'控制　'+held.join(' · '):'尚未控制阵地');
+      if(league){
+        el(side+'-control-fill').style.width=Math.min(100,s.scores[team]/6)+'%';
+        const held=s.zones.filter(z=>z.owner===team).map(z=>z.name);
+        text(side+'-zones',held.length?'控制　'+held.join(' · '):'尚未控制阵地');
+      }else{
+        for(const kind of ['base','outpost']){
+          const b=(s.structures||[]).find(v=>v.home===team && v.kind===kind);
+          const prefix=side+'-'+kind;
+          text(prefix+'-hp',b?b.hp+' / '+b.maxHp:'等待');
+          text(prefix+'-state',!b?'':!b.alive?'已毁':kind==='base'?(b.protected?'保护中':'可受损'):sideName[b.team]+'持有');
+          const fill=el(prefix+'-fill');
+          fill.style.width=(b&&b.maxHp>0?Math.max(0,Math.min(100,100*b.hp/b.maxHp)):0)+'%';
+          fill.style.backgroundColor=b?(b.team?'#159dc9':'#c94044'):'';
+        }
+        const held=s.zones.filter(z=>z.owner===team).map(z=>z.name+(z.contested?'（争夺）':z.full?'（完全）':'（临时）'));
+        text(side+'-zones',held.length?held.join('　'):'当前未控制阵地');
+      }
     }
   }
   const seatRole=p=>roles.includes(p.role)?p.role:0;
   const jumps=role=>role===1 || role===3;
   const stanceText={standing:'站立',low:'低姿',air:'腾空'};
-  const moveHelp=role=>jumps(role)?'空格跳跃，落地后可以再跳。':'按 C 降低姿态，穿过低矮区域后再按 C 起身。';
+  const keyLabel=action=>window.whugaKeys.label(action);
+  const moveHelp=role=>jumps(role)?'按 '+keyLabel('jump')+' 跳跃，落地后可以再跳。':'按 '+keyLabel('crouch')+' 降低姿态，穿过后再按一次起身。';
   const selector=el('role-select');
   function explainSelection() {
     const role=Number(selector.value);
-    text('role-help',role?names[role]+' 号　'+moveHelp(role):'重装 1、步兵 3 按空格跳跃；步兵 4、哨兵 7 按 C 切换低姿。');
+    text('role-help',role?names[role]+' 号　'+moveHelp(role):'重装 1、步兵 3 按 '+keyLabel('jump')+' 跳跃；步兵 4、哨兵 7 按 '+keyLabel('crouch')+' 切换低姿。');
   }
   selector.addEventListener('change',explainSelection);
+  window.addEventListener('whuga-keybindings-change',explainSelection);
   explainSelection();
   const phaseLabel = {waiting:'等待入场',playing:'比赛中',ended:'比赛结算'};
   function mmss(seconds) {
@@ -85,26 +103,27 @@
     text('map-title','场馆 · '+sideName[p.team]+'　[M]');
     text('large-map-title',(s.mode==='league'?'2027 高校联盟赛':'2027 超级对抗赛')+' · '+sideName[p.team]);
     smallTiles.hidden=!peerVisible || !!view;
-    const rect=el('large-map').getBoundingClientRect();
-    const mapCanvas=el('large-map'),factor=Math.min(rect.width/mapCanvas.width,rect.height/mapCanvas.height);
-    const w=mapCanvas.width*factor,h=mapCanvas.height*factor,left=rect.left+(rect.width-w)/2,top=rect.top+(rect.height-h)/2;
+    const rect=view==='map'?window.fieldPings.mapRect(el('large-map')):null;
     for(const [index,q] of others.entries()){
       let pair=peerTiles.get(q.slot);
       if(!pair){pair={small:makeTile(q.slot,false),map:makeTile(q.slot,true)};peerTiles.set(q.slot,pair);}
       const active=q.online && !offline && q.hp>0 && !q.heatLocked;
       const status=!q.online?'待入座':offline?'掉线':q.hp===0?'复活中':q.heatLocked?'超热':'在线';
-      for(const node of [pair.small,pair.map]){
+      const labelKey=q.role+'|'+status;
+      if(labelKey!==pair.labelKey)for(const node of [pair.small,pair.map]){
         const [label,screen,wait]=node.children;
         label.firstChild.textContent=(names[q.role]||'队友')+(q.role?' 号':'');
         label.lastChild.textContent=status;label.lastChild.className=active?'online':'';
         screen.hidden=!active;wait.hidden=active;wait.textContent=status==='超热'?'等待冷却':'等待队友视角';
       }
+      pair.labelKey=labelKey;
       pair.small.style.order=index;
       pair.small.classList.toggle('large',!!peerLarge && q.slot===(selectedPeer??others[0].slot));
       pair.map.hidden=view!=='map';pair.map.classList.toggle('expanded',expandedMapSlot===q.slot);
-      if(view!=='map'||!w)continue;
-      const x=left+(p.team===1?1-q.x/s.world.width:q.x/s.world.width)*w;
-      const y=top+(p.team===1?1-q.z/s.world.depth:q.z/s.world.depth)*h;
+      if(!rect?.width)continue;
+      const {left,top,width:w,height:h}=rect;
+      const uv=window.fieldPings.project(q,s.world,p.team);
+      const x=left+uv.u*w,y=top+uv.v*h;
       const bw=pair.map.offsetWidth,bh=pair.map.offsetHeight;
       if(!pair.map.matches(':hover') || !pair.map.style.left) {
         const tx=q.online?(index%2===1?x-bw-16:x+16):left+bw*index;
@@ -137,18 +156,24 @@
     const list=el('log-lines');list.replaceChildren();
     for(const line of logs){const li=document.createElement('li');li.textContent=line;list.appendChild(li);}
   }
-  function showSeatMenu(role,season) {
+  const heatName = profile => profile==='burst'?'爆发优先':'冷却优先';
+  function showSeatMenu(role,season,p) {
     const box=el('menu-role');
-    const key=role+':'+season;
+    const key=[role,season,p.heatProfile,p.chassisProfile].join(':');
     if(box.dataset.role===key)return;
     box.dataset.role=key;
+    if(p.heatProfile){
+      const chassis=p.chassisProfile ? (p.chassisProfile==='power'?'功率优先':'血量优先')+'底盘' : '';
+      box.textContent=[chassis,heatName(p.heatProfile),'本局已锁定'].filter(Boolean).join(' · ');
+      el('seat-extra').textContent=chassis;
+      return;
+    }
     if(season){
       const caption=role===1?'重装 · 已完成装配':role===7?'哨兵 · 手动操作':'步兵 · 默认配置';
       box.textContent=caption;el('seat-extra').textContent=caption;
       return;
     }
     if(role===1)box.innerHTML='<h4>科技核心 · 能量单元装配</h4><div class="menu-muted">核心位置、最高难度　等待裁判数据</div><button disabled>申请装配</button>';
-    else if(role===3 || role===4)box.innerHTML='<h4>步兵底盘性能</h4><div class="menu-muted">当前底盘　等待裁判数据</div><button disabled>近战优先</button> <button disabled>远程优先</button>';
     else box.replaceChildren();
     el('seat-extra').innerHTML=role===1?'<div>己方科技等级　等待</div><div>最近装配通报　等待</div>':role===3||role===4?'<div>本车底盘　等待</div>':'';
   }
@@ -157,21 +182,21 @@
     const season=s.mode==='league'||s.mode==='outpost', coop=s.mode==='coop',role=seatRole(p),stage=offline?'赛况待更新':phaseLabel[s.phase];
     const identity=sideName[p.team]+(names[role]||'身份待确认'),score='第 '+(s.round||1)+' 局 · '+(coop?'占点 '+s.scores[0]+' / '+s.goal:'比分 '+s.scores[0]+' : '+s.scores[1]);
     text('clock',mmss(s.remaining));text('stage',stage);text('round-score',score);text('identity',s.seats+' 人房 · '+identity);syncHeader(s);
-    setRoster(s,offline);updateLog(s,p,other,offline);showSeatMenu(role,season);
+    setRoster(s,offline);updateLog(s,p,other,offline);showSeatMenu(role,season,p);
     if(season){
       text('vehicle-buff',offline?'等待状态':p.weak?(p.invincible?'虚弱 · 复活保护':'虚弱 · 返回补给区'):p.invincible?'复活保护中':'正常');
-      text('vehicle-level',s.mode==='outpost'?'等级 1 · 前哨练习':'');
-    }else {text('vehicle-buff','等待增益数据');text('vehicle-level','等级 等待　经验 等待');}
-    el('xp-wait').hidden=season;
+    }else {text('vehicle-buff','等待增益数据');}
+    text('vehicle-level',p.level?(season?'步兵满级 · '+p.level+' 级':'步兵热量 · '+p.level+' 级试玩'):s.mode==='outpost' && role===1?'重装 · 等级 1':'');
+    el('xp-wait').hidden=true;
     text('hp',offline?'等待':p.hp+' / '+(p.maxHp||100));
     el('hp-bar').style.width=(offline?0:Math.max(0,Math.min(100,p.hp/(p.maxHp||100)*100)))+'%';
     text('menu-seat',identity+' 号　/　'+stage);
     const blocked=!offline && s.phase==='playing' && p.respawn<=0 && p.blockedStand;
     const posture=offline?'等待':stanceText[p.stance]||'等待';
-    text('stance-row','姿态　'+(p.respawn>0?'等待回场':posture)+(blocked?' · 头顶空间不足':''));
+    text('stance-row','姿态　'+(p.respawn>0?'等待回场':posture)+(blocked?' · 头顶空间不足':'')+(p.spinning && !offline?' · 小陀螺已开':''));
     el('stance-row').classList.toggle('blocked',!!blocked);
-    text('move-help',role?'本车姿态　'+posture+'　　'+moveHelp(role):'等待房间确认岗位');
-    text('terrain-help',season ? moveHelp(role) : !role?'等待入座':jumps(role)?'按 M 找「跳跃」练习点。走到台阶前，向前移动时按空格；视角会抬升，左下显示「腾空」，落地后可再跳。':'按 M 找「通洞」练习点。在入口按 C，左下显示「低姿」。在顶棚下试着起身，检查提示，再走出洞口按 C 起身。');
+    text('move-help',role?'本车姿态　'+posture+'　　'+moveHelp(role)+'　Q 开关原地小陀螺':'等待房间确认岗位');
+    text('terrain-help',season ? moveHelp(role) : !role?'等待入座':jumps(role)?'按 M 找「跳跃」练习点。走到台阶前，向前移动时按 '+keyLabel('jump')+'；左下会显示「腾空」。':'按 M 找「通洞」练习点。在入口按 '+keyLabel('crouch')+'，左下显示「低姿」。出洞后再按一次起身。');
     text('room-recap','房间地址　'+((info && info.addresses && info.addresses[0]) || location.origin));
     text('connection-status','房间赛况　'+(offline?'等待恢复':'已连接')+'　　本车画面　'+(narrowMain?'窄视野':'全幅'));
     el('menu-layer').hidden=view!=='menu';el('map-layer').hidden=view!=='map';el('finish-layer').hidden=s.phase!=='ended';
@@ -182,14 +207,15 @@
     el('secondary-canvas').hidden=!secondaryAvailable || offline || p.heatLocked;
     el('secondary-wait').hidden=secondaryAvailable && !offline && !p.heatLocked;
     peers(args);
-    const heatReady=season && !offline && Number.isFinite(p.heat) && p.heatLimit>0;
-    text('heat-caption','枪口热量　'+(!season?'试玩不限热量':heatReady?Math.ceil(p.heat)+' / '+p.heatLimit:'等待'));
-    el('heat-fill').parentElement.hidden=!season;
+    const heatReady=!offline && Number.isFinite(p.heat) && p.heatLimit>0;
+    const heatLabel=p.heatProfile?heatName(p.heatProfile)+'　热量':'枪口热量';
+    text('heat-caption',heatLabel+'　'+(offline?'等待':heatReady?Math.ceil(p.heat)+' / '+p.heatLimit+'　每秒冷却 '+p.cooling:'试玩不限热量'));
+    el('heat-fill').parentElement.hidden=!p.heatLimit;
     const ratio=heatReady?p.heat/p.heatLimit:0;
     el('heat-fill').style.width=Math.min(100,ratio*100)+'%';el('heat-fill').style.background=p.heatLocked?'#ff635d':ratio>.8?'#ffce6b':'#85dace';
     el('view-loss').hidden=!p.heatLocked || s.phase!=='playing';
     text('ammo','允许发弹量　'+(!season?'试玩不限弹量':offline?'等待':p.ammo));
-    text('menu-title',(s.mode==='league'?'高校联盟赛':s.mode==='outpost'?'双前哨争夺':'双人试玩')+'　/　岗位菜单');
+    text('menu-title',(s.mode==='league'?'高校联盟赛':s.mode==='outpost'?'超级对抗赛 · 阵地争夺':'双人试玩')+'　/　岗位菜单');
     el('shop').hidden=!season;
     if(season && view==='menu'){
       const preallocated=s.mode==='league' && p.role===7;
@@ -220,15 +246,12 @@
       el('buy-revive').disabled=args.shopBusy || offline || s.phase!=='playing' || p.hp>0 || s.coins[p.team]<p.buybackCost;
     }
     const address=info && info.addresses && info.addresses[0];
-    text('notice',offline?'房间连接中断 · 正在重连':s.phase==='waiting'?'等待玩家 · '+s.players.filter(q=>q.online).length+' / '+s.seats+(address?'\n'+address:''):p.respawn>0?'退场 · '+Math.ceil(p.respawn)+' 秒后回场':p.heatLocked?'过热 · 第一视角和光球暂停':blocked?'头顶空间不足 · 走到空地后再按 C 起身':p.weak?'虚弱 · 请回己方补给区':hint||'');
+    text('notice',offline?'房间连接中断 · 正在重连':s.phase==='waiting'?'等待玩家 · '+s.players.filter(q=>q.online).length+' / '+s.seats+(address?'\n'+address:''):p.spaceBlocked?'回场位置被占 · 等待空位':p.respawn>0?'退场 · '+Math.ceil(p.respawn)+' 秒后回场':p.spinning && hint?hint:p.heatLocked?'过热 · 第一视角和光球暂停':blocked?'头顶空间不足 · 走到空地后再按 '+keyLabel('crouch')+' 起身':p.weak?'虚弱 · 请回己方补给区':hint||'');
     const inside=q=>q.online && q.respawn<=0 && Math.hypot(q.x-s.center.x,q.z-s.center.z)<=s.center.r;
     let objective;
     if(season){
-      const here=s.zones.find(zone=>zone.points.some(point=>{
-        const dx=Math.abs(p.x-point.x)/zone.rx,dz=Math.abs(p.z-point.z)/zone.rz;
-        return (zone.shape==='rect'?Math.max(dx,dz):Math.hypot(dx,dz))<=1;
-      }));
-      objective=here?here.name+' · '+(here.contested?'双方争夺':here.owner===p.team?'己方控制':'占领进度 '+Number(here.progress[p.team]).toFixed(1)+' / 5'):(p.atSupply?'己方补给区 · Esc 兑换弹量':'M 查看阵地与补给区');
+      const here=s.zones[s.mode==='league'?p.leaguePad:p.cupPad];
+      objective=here?here.name+' · '+(here.contested?'双方争夺':here.owner===p.team?s.mode==='outpost'?(here.full?'己方完全控制':'己方临时控制'):'己方控制':'占领进度 '+Number(here.progress[p.team]).toFixed(1)+' / 5'):(p.atSupply?'己方补给区 · Esc 兑换弹量':'M 查看阵地与补给区');
     } else objective=inside(p)?(inside(other)&&other.team!==p.team?'中央区 · 双方争夺中':'中央区 · 正在占领'):'进入中央圈占点';
     text('objective',!offline&&s.phase==='playing'&&p.respawn<=0?objective:'');
     if(s.phase==='ended') {

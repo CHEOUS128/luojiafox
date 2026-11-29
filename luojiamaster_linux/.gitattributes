@@ -1,0 +1,4 @@
+*.sh text eol=lf
+*.desktop text eol=lf
+*.deb binary
+SHA256SUMS text eol=lf

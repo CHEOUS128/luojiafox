@@ -1,5 +1,6 @@
 #include "arena/arena_view.h"
 #include "panel/cup_zone_marks.h"
+#include "panel/ping_ui.h"
 #include "arena/replay_badges.h"
 #include "arena/replay_role_ink.h"
 #include "platform/platform_util.h"
@@ -19,6 +20,8 @@
 #include <wrl/client.h>
 #include "backends/imgui_impl_dx12.h"
 #pragma comment(lib, "d3dcompiler")
+#else
+#include "arena/arena_gl.h"
 #endif
 
 namespace RoboGo::arena {
@@ -42,6 +45,9 @@ PendingFocus pending_focus{};
 struct SurfaceHit { std::optional<NavWorld> point; bool pending{}; };
 Mode last_drawn = Mode::Unavailable;
 std::string status;
+#ifndef _WIN32
+GlArena gl_arena;
+#endif
 #ifdef _WIN32
 using Microsoft::WRL::ComPtr;
 struct Mesh {
@@ -303,6 +309,12 @@ SurfaceHit PickSurface(Mode shown,const NavCamera& nav,float w,float h,NavPoint 
 #ifdef _WIN32
     if(shown==Mode::Light || shown==Mode::Detailed)
         return surface_depth.Pick(shown,nav,w,h,cursor);
+#else
+    if (shown==Mode::Light || shown==Mode::Detailed) {
+        bool pending{};
+        auto point=gl_arena.Pick(shown,nav,w,h,cursor,pending);
+        return {point,pending};
+    }
 #endif
     return {};
 }
@@ -313,7 +325,7 @@ void SetOrbitCentre(NavCamera& pose,float w, float h, bool flat, NavWorld world)
     pose.anchor={screen.x/w,screen.y/h};
 }
 
-void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card) {
+void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card, bool placing) {
     const auto& io=ImGui::GetIO();
     if (shown==Mode::Unavailable || !ImGui::IsMousePosValid(&io.MousePos) || io.AppFocusLost) {
         drag={}; pending_focus={}; return;
@@ -346,8 +358,8 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
         (drag.button!=-1 && !io.MouseDown[drag.button] &&
          !ImGui::IsMouseReleased(drag.button))) drag={};
     if (drag.button==-1 && hovered &&
-        (left_pressed || (right_pressed && !flat))) {
-        const auto button=left_pressed ? ImGuiMouseButton_Left : ImGuiMouseButton_Right;
+        ((left_pressed && !placing) || (right_pressed && !flat))) {
+        const auto button=(left_pressed && !placing) ? ImGuiMouseButton_Left : ImGuiMouseButton_Right;
         drag={button,io.MouseClickedPos[button],size,shown,camera};
     }
     if (drag.button!=-1) {
@@ -382,16 +394,25 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
 
 void ResetCamera() { camera={}; drag={}; pending_focus={}; }
 const char* Status() { return status.c_str(); }
+#ifndef _WIN32
+void ReleaseLinuxArena() {
+    gl_arena.Release();
+    last_drawn=Mode::Unavailable;
+    status.clear();
+}
+#endif
 Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark_seconds,
-          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue, const app::CupZones* zones) {
+          const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue,
+          const app::CupZones* zones, luojiamaster::PingUi* pings) {
     if (canvas) *canvas={};
     if (size.x<1 || size.y<1) return Mode::Unavailable;
     const auto pos=ImGui::GetCursorScreenPos();
     // A card under the pointer owns a new press. A drag that began on the
     // arena keeps its original ImGui item until the release is delivered.
     const bool was_dragging=drag.button!=-1;
+    bool clicked=false;
     if (pointer_on_card && !was_dragging) ImGui::Dummy(size);
-    else ImGui::InvisibleButton("##arena-surface",size,ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
+    else clicked=ImGui::InvisibleButton("##arena-surface",size,ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
     Mode shown=flat ? Mode::Flat : Mode::Unavailable;
 #ifdef _WIN32
     bool use_mesh=requested==Mode::Light || requested==Mode::Detailed;
@@ -400,8 +421,32 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
         if(m.failed) { status=m.error; use_mesh=false; }
         else if(m.resident) shown=requested;
     } else status.clear();
+#else
+    const bool use_mesh=requested==Mode::Light || requested==Mode::Detailed;
+    if (use_mesh && gl_arena.Available(requested,status)) shown=requested;
+    if (!use_mesh) status.clear();
 #endif
-    if (benchmark_seconds<0) HandleMapGestures(shown,pos,size,pointer_on_card);
+    const bool placing=pings && pings->armed.has_value();
+    if (benchmark_seconds<0) HandleMapGestures(shown,pos,size,pointer_on_card,placing);
+    if (placing && !pointer_on_card && !was_dragging && ImGui::IsItemHovered() && shown!=Mode::Unavailable) {
+        const auto& io=ImGui::GetIO();
+        const NavPoint pointer{io.MousePos.x-pos.x,io.MousePos.y-pos.y};
+        // In 3D use the depth of the visible platform. Empty space (and an
+        // unfinished GPU readback) must not silently become a ground point.
+        const auto hit=shown==Mode::Flat
+            ? SurfaceHit{camera.PickAtHeight(size.x,size.y,true,pointer),false}
+            : PickSurface(shown,camera,size.x,size.y,pointer);
+        const auto uv=hit.point ? FieldUV(*hit.point) : std::nullopt;
+        if (uv) {
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            if (clicked && ImGui::IsMouseReleased(ImGuiMouseButton_Left) && !io.AppFocusLost &&
+                io.MouseDragMaxDistanceSqr[ImGuiMouseButton_Left]<=io.MouseDragThreshold*io.MouseDragThreshold)
+                pings->Place(uv->x,uv->y,hit.point->y);
+        } else {
+            ImGui::SetMouseCursor(ImGuiMouseCursor_NotAllowed);
+            ImGui::SetTooltip("%s",hit.pending ? "正在读取场地表面" : "请点场地内的位置");
+        }
+    }
     auto* list=ImGui::GetWindowDrawList();
     const ImVec2 end(pos.x+size.x,pos.y+size.y);
     if (canvas) {
@@ -432,6 +477,18 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
             list->AddRectFilled(at, ImVec2(at.x + text_size.x, at.y + text_size.y), IM_COL32(18,20,23,210), 2.f);
             list->AddText(at, gold, cue->label);
         }
+        if (pings) {
+            for (const auto& ping:pings->active) {
+                const ImVec2 pt=project(ping.u,ping.v,ping.height);
+                if (pt.x<pos.x || pt.y<pos.y || pt.x>=end.x || pt.y>=end.y) continue;
+                luojiamaster::ping_ui::DrawPin(list,pt,ping,false);
+                if (canvas && canvas->label_count<static_cast<int>(canvas->labels.size())) {
+                    const float font=ImGui::GetFontSize();
+                    const ImVec2 lo{pt.x-font,pt.y-font},hi{pt.x+font,pt.y+font};
+                    canvas->labels[canvas->label_count++]={lo,hi,lo,hi};
+                }
+            }
+        }
         if (!canvas) return;
         constexpr std::array<int,3> seats{1,3,4};
         for (const auto& marker:markers) {
@@ -443,6 +500,23 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
             canvas->pins[seat-seats.begin()]={pt,true,inside,marker.age_seconds};
         }
     };
+#ifndef _WIN32
+    NavCamera nav=camera;
+    if (benchmark_seconds>=0) {
+        nav=NavCamera{};
+        nav.yaw=float(std::sin(benchmark_seconds*.22)*.46);
+        nav.tilt=float(.58+.16*std::sin(benchmark_seconds*.31));
+    }
+    GLuint rendered{};
+    if (use_mesh && shown==requested) {
+        try { rendered=gl_arena.Render(shown,nav,size.x,size.y,markers); }
+        catch (const std::exception& e) {
+            status=e.what();
+            gl_arena.Discard(shown,status);
+            shown=flat ? Mode::Flat : Mode::Unavailable;
+        }
+    }
+#endif
     list->PushClipRect(pos,end,true);
     list->AddRectFilled(pos,end,IM_COL32(23,27,33,255));
     if(shown==Mode::Flat) {
@@ -469,7 +543,7 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
         std::copy_n(markers.begin(),view.num_pieces,view.pieces.begin());
         list->AddCallback(Render,nullptr);
         list->AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState,nullptr);
-        if (shown==requested && (!markers.empty() || cue || zones)) {
+        if (shown==requested && (!markers.empty() || cue || zones || (pings && !pings->active.empty()))) {
             draw_badges([&](float u,float v,float y) {
                 const auto p=nav.Project(size.x,size.y,false,{(u-.5f)*28.f,y,(v-.5f)*15.f});
                 return ImVec2(pos.x+p.x,pos.y+p.y);
@@ -477,7 +551,14 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
         }
     } else last_drawn=shown;
 #else
-    if(requested!=Mode::Flat) status="当前平台显示二维场地图";
+    if (rendered) {
+        list->AddImage(static_cast<ImTextureID>(rendered),pos,end,{0,1},{1,0});
+        draw_badges([&](float u,float v,float y) {
+            const auto p=nav.Project(size.x,size.y,false,{(u-.5f)*28.f,y,(v-.5f)*15.f});
+            return ImVec2(pos.x+p.x,pos.y+p.y);
+        },false);
+    }
+    last_drawn=shown;
 #endif
     list->PopClipRect();
     return shown;

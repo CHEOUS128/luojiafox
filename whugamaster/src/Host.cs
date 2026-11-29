@@ -18,10 +18,11 @@ internal sealed class RoomServer : IDisposable
 {
     internal const int DefaultPort = 47826;
     private const int MaxHeaders = 8192;
-    private const int MaxBody = 4096;
+    private const int MaxBody = 32768;
     private readonly Dictionary<string, byte[]> files = new Dictionary<string, byte[]>();
     private readonly object gameLock = new object();
     private readonly Game game;
+    private readonly AutoAimBridge autoAim = new AutoAimBridge();
     private readonly TcpListener listener;
     private readonly Dictionary<string, string> acceptedHosts;
     private volatile bool stopping;
@@ -48,8 +49,9 @@ internal sealed class RoomServer : IDisposable
         }
         files.Add("/arena/" + meshFile, geometry);
         files.Add("/bodies.json", Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(ArcadeBody.Graphics())));
+        files.Add("/autoaim-court.mesh", AutoAimLabAssets.Court());
         game = new Game(mode, meshPath, seats == 0 ? (league ? 4 : 2) : seats);
-        foreach (string name in new[] { "index.html", "style.css", "game.js", "venue-hall.js", "arena-render.js", "match-hud.js", "field.png", "league-field.png", "match-font.ttf" })
+        foreach (string name in new[] { "index.html", "style.css", "game.js", "autoaim-client.js", "aim-control.js", "venue-hall.js", "arena-render.js", "driving-effects.js", "field-pings.js", "key-bindings.js", "match-hud.js", "autoaim-lab.html", "autoaim-lab.css", "autoaim-lab.js", "field.png", "league-field.png", "match-font.ttf" })
         {
             using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
             {
@@ -186,6 +188,27 @@ internal sealed class RoomServer : IDisposable
 
     private object Api(string method, string path, string query, byte[] body)
     {
+        if (method == "GET" && path == "/api/aim/status") return autoAim.Status();
+        if (method == "POST" && path == "/api/aim/game")
+        {
+            var aimData=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(Encoding.UTF8.GetString(body));
+            if(aimData==null || aimData.Keys.Any(k=>k!="token" && k!="round" && k!="lifeId" && k!="observation"))throw new ArgumentException("观测请求不正确。");
+            object token,raw;
+            if(!aimData.TryGetValue("token",out token) || !(token is string))throw new UnauthorizedAccessException("请先加入房间。");
+            GameAimContext context;
+            lock(gameLock)context=game.AimContext((string)token);
+            if(OptionalInt(aimData,"round",-1)!=context.round || OptionalInt(aimData,"lifeId",-1)!=context.lifeId)
+                throw new RequestError(409,"比赛或本次生命已经改变。");
+            if(!aimData.TryGetValue("observation",out raw) || !(raw is Dictionary<string,object>))throw new ArgumentException("缺少观测。");
+            return autoAim.Step((Dictionary<string,object>)raw,context);
+        }
+        if (method == "POST" && path == "/api/aim/close")
+            return autoAim.Close(new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(body)));
+        if (method == "POST" && path == "/api/aim/step")
+        {
+            var observation = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(body));
+            return autoAim.Step(observation);
+        }
         if (method == "GET" && path == "/api/info") return new { mode = Mode, addresses = Addresses, port = Port, room = game.Info() };
         if (method == "GET" && path == "/api/state")
         {
@@ -199,13 +222,23 @@ internal sealed class RoomServer : IDisposable
         {
             if (path == "/api/join") {
                 int role = OptionalInt(data, "role", 0), team = OptionalInt(data, "team", -1);
-                return new { token = game.Join(role, team) };
+                return new { token = game.Join(role, team, OptionalChoice(data,"heatProfile","cooling"),
+                    OptionalChoice(data,"chassisProfile","hp")) };
             }
             object supplied;
             if (!data.TryGetValue("token", out supplied) || !(supplied is string)) throw new UnauthorizedAccessException("请重新加入房间。");
             string token = (string)supplied;
             if (path == "/api/leave") game.Leave(token);
             else if (path == "/api/restart") game.Restart(token);
+            else if (path == "/api/ping")
+            {
+                object action;
+                if (!data.TryGetValue("action", out action) || !(action is string)) throw new RequestError(400, "请选择标点操作。");
+                bool placing = (string)action == "place";
+                game.MapAction(token, OptionalInt(data,"round",-1), OptionalInt(data,"seq",-1), (string)action,
+                    OptionalInt(data,"slot",-1), OptionalInt(data,"id",-1),
+                    placing ? Coordinate(data,"x") : 0, placing ? Coordinate(data,"z") : 0);
+            }
             else if (path == "/api/shop")
             {
                 object item;
@@ -226,7 +259,9 @@ internal sealed class RoomServer : IDisposable
                 if (hasPitch && !(pitch is int || pitch is long || pitch is decimal || pitch is double))
                     throw new RequestError(400, "上下视角格式有误。");
                 game.Input(token, (int)seq, (int)keys, Convert.ToDouble(yaw), (bool)fire,
-                    OptionalFlag(data, "jump"), OptionalFlag(data, "crouch"), hasPitch ? Convert.ToDouble(pitch) : 0);
+                    OptionalFlag(data, "jump"), OptionalFlag(data, "crouch"), hasPitch ? Convert.ToDouble(pitch) : 0,
+                    OptionalInt(data,"spinSeq",-1), OptionalFlag(data,"spinEnabled"),
+                    OptionalInt(data,"round",-1), OptionalInt(data,"lifeId",-1));
             }
             else throw new RequestError(404, "没有这个入口。");
             return new Dictionary<string, object>();
@@ -239,6 +274,22 @@ internal sealed class RoomServer : IDisposable
         if (!data.TryGetValue(key, out value)) return fallback;
         if (!(value is int)) throw new RequestError(400, "房间选择有误。");
         return (int)value;
+    }
+
+    private static string OptionalChoice(Dictionary<string, object> data, string key, string fallback)
+    {
+        object value;
+        if (!data.TryGetValue(key,out value)) return fallback;
+        if (!(value is string)) throw new RequestError(400,"步兵档位格式有误。");
+        return (string)value;
+    }
+
+    private static double Coordinate(Dictionary<string, object> data, string key)
+    {
+        object value;
+        if (!data.TryGetValue(key, out value) || !(value is int || value is long || value is decimal || value is double))
+            throw new RequestError(400, "请选择场地内的位置。");
+        return Convert.ToDouble(value);
     }
 
     private static bool OptionalFlag(Dictionary<string, object> data, string key)
@@ -286,7 +337,8 @@ internal sealed class RoomServer : IDisposable
                 try { Dispatch(stream); }
                 catch (RequestError ex) { Json(stream, ex.Status, new { error = ex.Message }); }
                 catch (UnauthorizedAccessException ex) { Json(stream, 401, new { error = ex.Message }); }
-                catch (InvalidOperationException ex) { Json(stream, 409, new { error = ex.Message }); }
+                catch (InvalidOperationException ex) { Json(stream, 409, new { error = ex.Message,
+                    code = ex.Data.Contains("aimObservationExpired") ? "stale_observation" : null }); }
                 catch (ArgumentException) { Json(stream, 400, new { error = "游戏请求格式有误。" }); }
                 catch (FormatException) { Json(stream, 400, new { error = "数字格式有误。" }); }
                 catch (OverflowException) { Json(stream, 400, new { error = "数字太大。" }); }
@@ -302,6 +354,7 @@ internal sealed class RoomServer : IDisposable
     {
         stopping = true;
         listener.Stop();
+        autoAim.Dispose();
     }
 }
 
@@ -337,7 +390,7 @@ internal sealed class RoomWindow : Form
         AddSpan(grid, new Label { Text = "whugamaster  /  局域网房间", Font = new Font(Font.FontFamily, 17, FontStyle.Bold), Dock = DockStyle.Fill }, 0);
         AddSpan(grid, new Label { Text = "大家先连同一个 WiFi，房主在这里建房。队友用浏览器打开下面的地址。", Dock = DockStyle.Fill }, 1);
         mode.DropDownStyle = ComboBoxStyle.DropDownList;
-        mode.Items.AddRange(new object[] { "高校联盟赛 · 4 人", "高校联盟赛 · 6 人（含手动哨兵）", "双前哨争夺 · 2 人", "双前哨争夺 · 4 人", "双前哨争夺 · 6 人", "双前哨争夺 · 8 人", "双人试玩 · 红蓝对抗", "双人试玩 · 同队合作" });
+        mode.Items.AddRange(new object[] { "高校联盟赛 · 4 人", "高校联盟赛 · 6 人（含手动哨兵）", "超级对抗赛 · 阵地争夺 · 2 人", "超级对抗赛 · 阵地争夺 · 4 人", "超级对抗赛 · 阵地争夺 · 6 人", "超级对抗赛 · 阵地争夺 · 8 人", "双人试玩 · 红蓝对抗", "双人试玩 · 同队合作" });
         mode.SelectedIndex = 0;
         mode.Dock = DockStyle.Fill;
         grid.Controls.Add(mode, 0, 2);
@@ -431,11 +484,12 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length == 0)
+        if (args.Length == 0 || (args.Length == 1 && args[0] == "--lab"))
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new RoomWindow());
+            if (args.Length == 1) Application.Run(new AutoAimLabWindow());
+            else Application.Run(new RoomWindow());
             return 0;
         }
         if (args[0] != "--serve") return 2;

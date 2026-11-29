@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.24)
 project(luojiamaster)
 
 # set options
@@ -10,6 +10,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # fix issues in MSVC
 if(MSVC)
     add_compile_options("/utf-8")
+    set(SPDLOG_WCHAR_FILENAMES ON CACHE BOOL "Use native Windows paths for logs" FORCE)
+    # Match the application and prebuilt dependencies' DLL runtime (/MD).
+    set(protobuf_MSVC_STATIC_RUNTIME OFF CACHE BOOL "Use the shared MSVC runtime" FORCE)
 endif()
 
 # third party
@@ -31,6 +34,12 @@ set(protobuf_WITH_ZLIB OFF)
 set(GLFW_BUILD_DOCS OFF)
 set(GLFW_INSTALL OFF)
 set(GLFW_LIBRARY_TYPE STATIC)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # Use the same monitor/window backend under Xorg and XWayland.
+    set(GLFW_BUILD_X11 ON)
+    set(GLFW_BUILD_WAYLAND OFF)
+    find_package(OpenGL REQUIRED)
+endif()
 
 if(WIN32)
     FetchContent_Declare(
@@ -129,7 +138,7 @@ if(WIN32)
     )
 else()
     target_sources(imgui PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty_downloads/imgui/backends/imgui_impl_vulkan.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty_downloads/imgui/backends/imgui_impl_opengl3.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty_downloads/imgui/backends/imgui_impl_glfw.cpp
     )
 endif()
@@ -147,13 +156,24 @@ if(WIN32)
 else()
     target_link_libraries(imgui PUBLIC
         glfw
-        vulkan
+        OpenGL::GL
+        ${CMAKE_DL_LIBS}
     )
 endif()
 add_subdirectory(3rdparty/ffmpeg)
 
 set(GENERATED_RESOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/resource")
 file(MAKE_DIRECTORY "${GENERATED_RESOURCE_DIR}")
+set(version_file "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${version_file}")
+file(READ "${version_file}" client_version)
+string(STRIP "${client_version}" client_version)
+if(NOT client_version MATCHES "^([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
+    message(FATAL_ERROR "Invalid three-part product version: ${client_version}")
+endif()
+set(file_version "${CMAKE_MATCH_1},${CMAKE_MATCH_2},${CMAKE_MATCH_3},0")
+file(GENERATE OUTPUT "${GENERATED_RESOURCE_DIR}/luojiamaster_version.h" CONTENT
+    "#pragma once\n#define LUOJIAMASTER_FILE_VERSION ${file_version}\n#define LUOJIAMASTER_VERSION_STRING \"${client_version}\"\n")
 
 function(write_file_if_different output_path content)
     set(temp_file "${output_path}.tmp")
@@ -256,7 +276,6 @@ add_executable(luojiamaster WIN32
     src/resource/resources.cpp
     gen/messages.pb.cc
     ${EMBEDDED_RESOURCE_SOURCES}
-    resources/resources.rc
 )
 if(WIN32)
     target_sources(luojiamaster PRIVATE resources/resources.rc)
@@ -305,6 +324,11 @@ elseif(MSVC)
 endif()
 
 include(CTest)
+if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(platform_paths_test tests/platform_paths_test.cpp)
+    target_include_directories(platform_paths_test PRIVATE src)
+    add_test(NAME platform_paths_test COMMAND platform_paths_test)
+endif()
 if(BUILD_TESTING)
     add_executable(trial_room_test tests/trial_room_test.cpp src/app/trial_room.cpp)
     target_include_directories(trial_room_test PRIVATE src)
@@ -433,5 +457,6 @@ if(BUILD_TESTING)
         target_compile_options(local_input_probe_test PRIVATE /utf-8 /bigobj /W4)
     endif()
     add_test(NAME local_input_probe_test COMMAND local_input_probe_test)
+    set_tests_properties(local_input_probe_test PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources")
     set_tests_properties(local_input_probe_test PROPERTIES TIMEOUT 15)
 endif()

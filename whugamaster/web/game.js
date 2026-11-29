@@ -13,12 +13,70 @@
   let token = '', state = null, info = null, polling = false, sending = false;
   let yaw = 0, pitch = 0, seq = 0, view = '', peerVisible = true, peerLarge = false, fireTap = false, holdingFire = false;
   const pitchLimit = 75*Math.PI/180;
+  const aimControl=new window.WhugaAimControl({pitchOffset:5*Math.PI/180,pitchLimit});
+  const aimOwnsView=()=>assistEnabled && aimControl.active;
+  const reticle=$('reticle');
+  const keybinds=window.whugaKeys, assistStatus=$('assist-status');
+  const lookKeys = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+  let assistEnabled=false, lastPick=-Infinity, lastAimTick=-1, assistClient, aimPendingAt=-Infinity;
+  function showAssistState(locked,detail='等待目标') {
+    reticle.classList.toggle('plate-lock',locked);
+    assistStatus.hidden=!assistEnabled;
+    const caption='自瞄 · '+detail;
+    if (assistEnabled && assistStatus.textContent!==caption) assistStatus.textContent=caption;
+  }
+  function setAssist(enabled) {
+    assistEnabled=enabled;
+    aimControl.reset();
+    lastPick=-Infinity;lastAimTick=-1;
+    if(assistClient)assistClient.suspend();
+    drag=false;
+    for(const key of lookKeys) down.delete(key);
+    showAssistState(false);
+  }
+  function followGamePanel(s,now) {
+    if(!assistEnabled)return;
+    reticle.dataset.aimObserve='entered';
+    const me=player(s,s.me);
+    if(!isPlaying() || me.hp<=0 || me.heatLocked) {
+      reticle.dataset.aimObserve='paused';
+      pauseAssist();
+      return;
+    }
+    // Observe and display the same authoritative game frame while R is active.
+    // Enemy interpolation is reserved for the manually controlled view.
+    if(assistClient.busy || s.tick===lastAimTick || now-lastPick<40){reticle.dataset.aimObserve='busy_or_same_tick';return;}
+    lastPick=now;
+    const o=window.whugaArena.observeMain(scene,s,yaw,pitch,narrowMain);
+    if(!o){reticle.dataset.aimObserve='no_arena';return;}
+    reticle.dataset.aimObserve='submitted';
+    lastAimTick=s.tick;
+    const active=token,round=s.round,lifeId=me.lifeId,viewKey=assistViewKey();
+    const observation={schema:o.schema,camera:o.camera,yaw:o.yaw,pitch:o.pitch,armors:o.armors,
+      time:s.tick/(s.simulation?.tickHz || 60),observer:{position:o.diagnostics.cameraPosition}};
+    void assistClient.step({observation,token:active,round,lifeId,viewKey,now,
+      isCurrent:()=>assistEnabled && token===active && isPlaying() && state.round===round &&
+        player(state,state.me).lifeId===lifeId && player(state,state.me).hp>0 &&
+        !player(state,state.me).heatLocked && assistViewKey()===viewKey});
+  }
+  function assistViewKey(){return [narrowMain,scene.clientWidth,scene.clientHeight].join(':');}
+  function pauseAssist(){
+    aimControl.reset();
+    if(assistClient)assistClient.suspend();
+    lastPick=-Infinity;lastAimTick=-1;showAssistState(false);
+  }
   let lastInput = 0, lastPoll = 0, lastNetwork = 0, lastFrame = 0, lastMainDraw = 0, lastPeerDraw = 0, lastMaps = 0;
   let hint = '', hintUntil = 0, flashUntil = 0, lastHp = 100, drag = false, focusOwned = true;
   // A click used for capture never doubles as a game action, even if held.
   let mouseMode = 'free', captureAttempt = 0;
   let intentionalUnlock = false, escapeMenuAt = -1000;
   const down = new Set();
+  const driveKeys = new Set(['KeyW','KeyA','KeyS','KeyD']);
+  const spinMoveHint='先按 Q 关闭小陀螺，再移动';
+  let spinOrder=null;
+  function spinBlocksDrive() {
+    return spinOrder!==null || player(state,state.me).spinning;
+  }
   let narrowMain=false, lastSecondaryDraw=0;
   let jumpTap=false, crouchTap=false;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -27,6 +85,29 @@
   const signIn = () => !!token && !!state;
   const isPlaying = () => signIn() && state.phase === 'playing' && !view && !peerLarge && !document.hidden && focusOwned && performance.now()-lastNetwork<1400 && player(state,state.me).respawn <= 0;
   function message(text, seconds = 2.8) { hint = text; hintUntil = performance.now() + seconds * 1000; }
+  const assistLabels={detecting:'正在确认',tracking:'预测跟随',temp_lost:'短暂丢失',lost:'等待目标'};
+  assistClient=new window.WhugaAutoAimClient({
+    // Host accepts observations up to 0.5 game seconds old and explicitly
+    // predicts that delay. Include GPU projection time in this admission budget.
+    maxAgeMs:500,
+    onStatus:status=>{
+      if(!assistEnabled)return;
+      reticle.dataset.aimClient=JSON.stringify({status:status.status,ageMs:status.ageMs,message:status.message});
+      if(status.status==='processing')aimPendingAt=performance.now();
+      if(status.status==='error') {setAssist(false);message(status.message+' 已恢复手动转头。',5);}
+      else if(status.status==='stale')showAssistState(false,'处理稍慢，等待新帧');
+    },
+    onResult:(output,meta)=>{
+      if(!assistEnabled || !isPlaying())return;
+      aimControl.accept(output,performance.now(),meta);
+      reticle.dataset.aimResult=JSON.stringify({status:output.status,valid:output.valid,
+        time:output.time,count:output.observationCount,matched:output.matchedThisFrame,lastMatchAge:output.lastMatchAge,
+        controlEligible:output.controlEligible,ageMs:meta.ageMs,reason:aimControl.state.reason});
+      // The marker denotes the predicted viewing direction, not an observed plate box.
+      reticle.style.setProperty('--plate-w','18px');reticle.style.setProperty('--plate-h','18px');
+      if(!aimControl.active)showAssistState(false,output.status==='detecting'?'正在确认 · 可手动转头':'寻找目标 · 可手动转头');
+    }
+  });
 
   // A duplicated browser tab can inherit sessionStorage. Only page reloads resume a seat.
   function remember(value) {
@@ -52,6 +133,20 @@
     } finally { clearTimeout(timer); }
   }
   function localNote(error) { return error.status ? error.message : '连不上房主。请确认游戏仍开着，两台电脑连的是同一个 WiFi。'; }
+  function showLoadout() {
+    if (!info) return;
+    const role=Number($('role-select').value), infantry=role===3 || role===4;
+    $('infantry-kit').hidden=!infantry;
+    if (!infantry) return;
+    const league=info.mode==='league';
+    for (const profile of info.room.heatOptions) {
+      $(profile.code+'-stats').textContent='上限 '+profile.limit+' · 每秒冷却 '+profile.cooling;
+    }
+    $('heat-select').querySelector('legend').textContent=league?'步兵热量档':'满级步兵热量档';
+    $('chassis-picker').hidden=!league;
+    $('level-note').textContent=league?'联盟赛固定属性 · 开局后锁定':'10 级热量 · 开局后锁定';
+  }
+  $('role-select').addEventListener('change',showLoadout);
   async function loadInfo() {
     try {
       info = await request('info');
@@ -65,13 +160,17 @@
       $('lobby-season').textContent=leagueName;
       document.querySelector('.map-preview img').alt=leagueName+'场馆俯视图';
       $('event-name').textContent=leagueName;
-      $('mode-name').textContent=league?'三点控制赛':cup?'双前哨争夺':info.mode==='coop'?'双人合作':'双人对抗';
-      $('lobby-objective').textContent=league?'红方高地 · 中央区 · 蓝方高地':cup?'R 前哨阵地 · B 前哨阵地':'中央占领区';
+      $('mode-name').textContent=league?'三点控制赛':cup?'阵地争夺':info.mode==='coop'?'双人合作':'双人对抗';
+      $('lobby-objective').textContent=league?'红方高地 · 中央区 · 蓝方高地':cup?'基地阵地 · 前哨阵地':'中央占领区';
       const seats=info.room.seats;
-      const descriptions={league:'双方各 600 控制度。守住一处，对方每秒掉 1 点；每台车退场，己方掉 10 点。五分钟决胜。',outpost:'双方各守一处前哨阵地。同时控制两处，每秒加 1 点。七分钟决胜，本档省略基地攻防和建筑血量。',coop:'和队友一起占住中央区域，在四分钟内完成合作目标。',duel:'红蓝各一人，用光球争夺中央区域，四分钟后比较得分。'};
+      const descriptions={league:'双方各 600 控制度。守住一处，对方每秒掉 1 点；每台车退场，己方掉 10 点。五分钟决胜。',outpost:'同时控制两处前哨阵地，每秒得 1 点。同时控制两处基地阵地，每秒得 3 点。基地被摧毁可提前决胜，七分钟到时先比累计控制度。',coop:'和队友一起占住中央区域，在四分钟内完成合作目标。',duel:'红蓝各一人，用光球争夺中央区域，四分钟后比较得分。'};
       $('description').textContent=seats+' 人房 · '+descriptions[info.mode];
       $('team-label').hidden=$('team-select').hidden=!seasonMode(info);
       for(const option of $('role-select').options)option.disabled=Number(option.value)!==0 && !info.room.roles.includes(Number(option.value));
+      $('chassis-select').replaceChildren();
+      for(const c of info.room.chassisOptions || [])
+        $('chassis-select').add(new Option((c.code==='hp'?'血量优先':'功率优先')+' · '+c.hp+' 血',c.code));
+      showLoadout();
       const addresses = (info.addresses || []).slice(0,1);
       $('addresses').replaceChildren();
       for (const address of addresses) {
@@ -95,6 +194,11 @@
     if (document.pointerLockElement===scene) { intentionalUnlock=true; document.exitPointerLock(); }
   }
   function detach(note = '') {
+    spinOrder=null;
+    setAssist(false);
+    keybinds.cancelCapture();
+    window.fieldPings.reset();
+    window.whugaDriving.clear();
     window.matchHud.reset();
     releasePointer(); remember(''); token = ''; state = null; clearInput(); view = ''; peerLarge = false;
     $('match').hidden = true; $('lobby').hidden = false; $('lobby-note').textContent = note;
@@ -110,7 +214,12 @@
   async function enter() {
     $('join').disabled = true; $('lobby-note').textContent = '正在入座……';
     try {
-      const seat = await request('join',{role:Number($('role-select').value),team:$('team-select').hidden?-1:Number($('team-select').value)});
+      const selection={role:Number($('role-select').value),team:$('team-select').hidden?-1:Number($('team-select').value)};
+      if(!$('infantry-kit').hidden) {
+        selection.heatProfile=$('heat-select').querySelector('input:checked').value;
+        if(!$('chassis-picker').hidden) selection.chassisProfile=$('chassis-select').value;
+      }
+      const seat = await request('join',selection);
       token = seat.token; seq = shopSeq = 0; remember(token); lastNetwork = performance.now();
       const first = await request('state?token='+encodeURIComponent(token)); applyState(first);
     } catch (err) {
@@ -121,21 +230,27 @@
   function applyState(s) {
     const mine = player(s,s.me);
     const reset = !state || s.round !== state.round || state.phase !== s.phase;
-    if (reset || (player(state,state.me).respawn>0 && mine.respawn<=0)) {
+    if (reset || mine.hp<=0 || spinOrder && (spinOrder.lifeId!==mine.lifeId || mine.spinSeq>=spinOrder.spinSeq)) spinOrder=null;
+    const oldMine=state && player(state,state.me);
+    if (reset || !oldMine || mine.lifeId!==oldMine.lifeId || (oldMine.respawn>0 && mine.respawn<=0)) {
+      setAssist(false);
       yaw = mine.yaw; pitch = mine.pitch || 0; lastHp = mine.hp; clearInput();
     }
+    if (mine.hp<=0 && assistEnabled) setAssist(false);
     if (!state || s.phase !== state.phase || s.round !== state.round) {
-      if (s.phase === 'ended') { releasePointer(); view = ''; clearInput(); }
+      if (s.phase === 'ended') { keybinds.cancelCapture(); releasePointer(); view = ''; clearInput(); }
       if (s.phase === 'playing') {
         narrowMain = false;
         $('shop-status').textContent=''; delete $('ammo-packs').dataset.unit; selectedPeer=null;
-        message(s.mode==='league'?'开局 · 到补给区兑换弹量，争夺三处控制区':s.mode==='outpost'?'开局 · 兑换弹量，争夺两处前哨阵地':'比赛开始 · 争夺中央区域');
+        message(s.mode==='league'?'开局 · 到补给区兑换弹量，争夺三处控制区':s.mode==='outpost'?'开局 · M 查看基地、前哨与各阵地的占领区':'比赛开始 · 争夺中央区域');
       }
       if (!state) { view = ''; peerVisible = true; peerLarge = false; }
     }
     if (mine.hp < lastHp && s.phase==='playing') flashUntil = performance.now()+430;
     lastHp = mine.hp;
     state = s; lastNetwork = performance.now();
+    window.whugaDriving.accept(s,lastNetwork);
+    window.fieldPings.snapshot(s);
     $('match').hidden = false; $('lobby').hidden = true;
   }
   async function poll() {
@@ -144,8 +259,18 @@
     polling = true;
     try {
       const next = await request('state?token='+encodeURIComponent(active));
-      if (active === token) applyState(next);
+      if (active === token) {
+        applyState(next);
+        // Observe the newly received snapshot before another full render. The
+        // rAF path otherwise repeatedly observes the previous, already old tick.
+        if(assistEnabled) {
+          const observedAt=performance.now(),visual=window.whugaDriving.sample(state,observedAt);
+          followGamePanel({...state,players:state.players.map(p=>({...p,
+            roll:visual.players.find(v=>v.slot===p.slot)?.roll || [0,0,0,0]}))},observedAt);
+        }
+      }
     } catch (err) {
+      if(assistEnabled)reticle.dataset.aimPoll=err.message;
       if (active === token && (err.status === 401 || err.status === 403 || err.status === 404 || err.status === 410)) detach('座位已释放，请重新加入。');
     } finally { polling = false; }
   }
@@ -160,6 +285,7 @@
     const fire = allowed && (holdingFire || fireTap);
     fireTap = false; lastInput = now;
     const command = {token:active,seq:++seq,keys,turn:yaw,pitch,fire,jump:allowed && jumpTap,crouch:allowed && crouchTap};
+    if(spinOrder) Object.assign(command,spinOrder);
     jumpTap = crouchTap = false;
     if (!force) sending = true;
     try { await request('input', command); }
@@ -170,13 +296,16 @@
   function toggleView(next) {
     if (!signIn() || state.phase === 'ended') return;
     view = view === next ? '' : next;
+    pauseAssist();
+    if (view!=='menu') keybinds.cancelCapture();
+    window.fieldPings.cancel();
     stopAndSend(); releasePointer(); updateHud(performance.now());
     if (!view) scene.focus();
   }
   function togglePeer() {
     if (!signIn() || !teamMates(state,player(state,state.me)).length || view) return;
     peerVisible = true; peerLarge = !peerLarge;
-    if (peerLarge) { releasePointer(); stopAndSend(); }
+    if (peerLarge) { pauseAssist();releasePointer(); stopAndSend(); }
     updateHud(performance.now());
   }
   $('join').onclick = enter;
@@ -189,6 +318,16 @@
   };
   $('menu-btn').onclick = () => toggleView('menu'); $('resume').onclick = () => toggleView('menu');
   $('mini-btn').onclick = () => toggleView('map'); $('map-close').onclick = () => toggleView('map');
+  window.fieldPings.bind(async (command) => {
+    const active = token;
+    const payload = {...command,token:active};
+    try { await request('ping', payload); }
+    catch (e) {
+      if (e.status || token!==active || state?.round!==command.round) throw e;
+      await request('ping', payload);
+    }
+    if (active===token) await poll();
+  },()=>{stopAndSend();releasePointer();});
   // Live teammate tiles are created from the current room roster.
   $('fullscreen').onclick = async () => {
     try {
@@ -197,46 +336,85 @@
     } catch (_) { $('room-recap').textContent='这台浏览器请按 F11 切换全屏。'; }
   };
   window.addEventListener('keydown', e => {
-    if (!signIn() || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code==='Space' || e.code==='KeyC') {
+    if (keybinds.handleKeyDown(e)) return;
+    if (!signIn() || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (view==='menu' && e.code!=='Escape') return;
+    if (e.code===keybinds.code('assist') && isPlaying()) {
+      e.preventDefault();
+      if (!e.repeat) {
+        setAssist(!assistEnabled);
+        if (!assistEnabled) message('自瞄已关闭 · 可以手动转头',1.2);
+      }
+      return;
+    }
+    if(e.code==='KeyP' && !view && state.phase==='playing'){
+      e.preventDefault();if(!e.repeat)window.fieldPings.armMini();return;
+    }
+    if(e.code==='KeyQ' && isPlaying()) {
+      e.preventDefault();
+      if(e.repeat) return;
+      const mine=player(state,state.me);
+      const next=!(spinOrder ? spinOrder.spinEnabled : mine.spinning);
+      if(next && mine.stance!=='standing') {message('先落地并恢复站姿，再按 Q');return;}
+      spinOrder={round:state.round,lifeId:mine.lifeId,spinSeq:(spinOrder?.spinSeq ?? mine.spinSeq)+1,spinEnabled:next};
+      for(const key of driveKeys) down.delete(key);
+      jumpTap=crouchTap=false;
+      void sendInput(performance.now(),true);
+      return;
+    }
+    const jumpKey=e.code===keybinds.code('jump'), crouchKey=e.code===keybinds.code('crouch');
+    if(isPlaying() && (driveKeys.has(e.code) || jumpKey || crouchKey) && spinBlocksDrive()) {
+      e.preventDefault();
+      if(!e.repeat) message(spinMoveHint);
+      return;
+    }
+    if (jumpKey || crouchKey) {
       if (!isPlaying()) return;
       e.preventDefault();
       if (e.repeat) return;
       const role=player(state,state.me).role, jumper=role===1 || role===3;
-      if (e.code==='Space' && jumper) jumpTap=true;
-      else if (e.code==='KeyC' && !jumper) crouchTap=true;
-      else message(jumper?'本岗位按空格跳跃':'本岗位按 C 降低车身或起身');
+      if (jumpKey && jumper) jumpTap=true;
+      else if (crouchKey && !jumper) crouchTap=true;
+      else message(jumper?'本岗位按 '+keybinds.label('jump')+' 跳跃':'本岗位按 '+keybinds.label('crouch')+' 降低车身或起身');
       return;
     }
     if (e.code==='KeyH' && !e.repeat) { swapCameras(); return; }
     if (['KeyM','KeyK','KeyL','Escape'].includes(e.code)) {
       if (e.repeat) return;
       e.preventDefault();
+      if (e.code==='Escape' && window.fieldPings.cancel()) return;
       if (e.code==='Escape' && performance.now()-escapeMenuAt>130) { if (peerLarge && !view) togglePeer(); else toggleView(view || 'menu'); }
       if (e.code==='KeyM' && view!=='menu') toggleView('map');
       if (e.code==='KeyL') togglePeer();
       if (e.code==='KeyK' && !view && teamMates(state,player(state,state.me)).length) { peerLarge=false; peerVisible=!peerVisible; updateHud(performance.now()); }
       return;
     }
-    if (isPlaying() && ['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) {
-      e.preventDefault(); down.add(e.code);
+    if (isPlaying() && (driveKeys.has(e.code) || lookKeys.has(e.code))) {
+      e.preventDefault();
+      if(!e.repeat && !(aimOwnsView() && lookKeys.has(e.code))) down.add(e.code);
     }
   });
   window.addEventListener('keyup', e => down.delete(e.code));
-  window.addEventListener('blur', () => { focusOwned=false; releasePointer(); stopAndSend(); });
+  window.addEventListener('blur', () => { keybinds.cancelCapture(); focusOwned=false; pauseAssist();releasePointer(); stopAndSend(); });
   window.addEventListener('focus', () => { focusOwned=true; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { releasePointer(); stopAndSend(); } });
-  window.addEventListener('pagehide', () => { if (token) { remember(token); releasePointer(); stopAndSend(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseAssist();releasePointer(); stopAndSend(); } });
+  window.addEventListener('pagehide', event => {
+    if(event.persisted)pauseAssist();else assistClient.close();
+    if (token) { remember(token); releasePointer(); stopAndSend(); }
+  });
+  window.addEventListener('resize',pauseAssist);
   scene.addEventListener('contextmenu', e=>e.preventDefault());
   function enableDragMode(attempt) {
     if (attempt!==captureAttempt || mouseMode!=='requesting' || !isPlaying()) return;
     mouseMode='drag';
-    message('右键拖动看四周，再按左键发光球');
+    message('中键拖动或方向键看四周，'+keybinds.label('assist')+' 开关自瞄');
   }
   scene.addEventListener('mousedown', e=>{
     if (view || peerLarge || !isPlaying()) return;
+    if (e.button===2) { e.preventDefault();return; }
+    if(window.fieldPings.cancel()){e.preventDefault();return;}
     scene.focus();
-    if (e.button===2) { drag=true; return; }
+    if (e.button===1) { e.preventDefault();drag=!aimOwnsView();return; }
     if (e.button!==0) return;
     if ((mouseMode==='captured' && document.pointerLockElement===scene) || mouseMode==='drag') {
       holdingFire=true; fireTap=true;
@@ -251,9 +429,10 @@
       if (promise) promise.catch(()=>enableDragMode(attempt));
     } catch (_) { enableDragMode(attempt); }
   });
-  window.addEventListener('mouseup',e=>{ if (e.button===0) holdingFire=false; if(e.button===2) drag=false; });
+  window.addEventListener('mouseup',e=>{ if(e.button===0)holdingFire=false; if(e.button===1)drag=false; });
+  scene.addEventListener('auxclick',e=>e.preventDefault());
   window.addEventListener('mousemove',e=>{
-    if (!isPlaying() || (!drag && document.pointerLockElement!==scene)) return;
+    if (aimOwnsView() || !isPlaying() || (!drag && document.pointerLockElement!==scene)) return;
     yaw=heading(yaw+e.movementX*.0028);
     pitch=clamp(pitch-e.movementY*.0028,-pitchLimit,pitchLimit);
   });
@@ -296,9 +475,14 @@
       ctx.strokeStyle=zone.contested?'#ffe592':zone.owner===0?teams[0]:zone.owner===1?teams[1]:'#ffd394';
       ctx.fillStyle=ctx.strokeStyle+'50';ctx.lineWidth=Math.max(1,W*.0035);
       ctx.beginPath();
-      if(zone.shape==='rect')ctx.rect(x-rx,y-rz,rx*2,rz*2);
+      if(point.outline?.length){
+        for(const ring of [point.outline,point.hole||[]]){
+          ring.forEach((v,i)=>ctx[i?'lineTo':'moveTo'](v.x/w*W,v.z/d*H));
+          if(ring.length)ctx.closePath();
+        }
+      }else if(zone.shape==='rect')ctx.rect(x-rx,y-rz,rx*2,rz*2);
       else ctx.ellipse(x,y,rx,rz,0,0,Math.PI*2);
-      ctx.fill();ctx.stroke();
+      ctx.fill('evenodd');ctx.stroke();
     }
     for(const base of s.supplies || []) {
       const x=base.x/w*W,y=base.z/d*H,rx=(base.rx||base.r)/w*W,rz=(base.rz||base.r)/d*H;
@@ -307,19 +491,30 @@
       const n=Math.max(2,Math.min(rx,rz)*.55);ctx.moveTo(x-n,y);ctx.lineTo(x+n,y);ctx.moveTo(x,y-n);ctx.lineTo(x,y+n);ctx.stroke();
     }
     ctx.restore();
-    if(canvas===largeMap)for(const zone of s.zones||[]){
-      const x=(mine.team===1?1-zone.x/w:zone.x/w)*W,y=(mine.team===1?1-zone.z/d:zone.z/d)*H;
+    const occupiedLabels=[];
+    if(canvas===largeMap)for(const zone of s.zones||[])for(const node of s.mode==='outpost'?zone.points:[zone]){
+      const uv=window.fieldPings.project(node,s.world,mine.team),x=uv.u*W,y=uv.v*H;
       ctx.save();ctx.font='bold 15px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#172027dc';
       const status=zone.contested?'争夺中':zone.owner<0?'中立':['红控','蓝控'][zone.owner];
-      const label=zone.name+' · '+status;
+      const label=s.mode==='outpost'?zone.name+' · '+(node.name||'占领点'):zone.name+' · '+status;
       const len=ctx.measureText(label).width+8;
-      const left=clamp(x-len/2,0,W-len),top=clamp(y+14,0,H-23);
+      const left=clamp(x-len/2,0,W-len);
+      let top=clamp(y+14,0,H-23);
+      if(s.mode==='outpost'){
+        for(const offset of [14,-34,40,-60,66,-86]){
+          top=clamp(y+offset,0,H-23);
+          if(occupiedLabels.every(r=>left+len+3<r.x || left>r.x+r.w+3 || top+24<r.y || top>r.y+24))break;
+        }
+        occupiedLabels.push({x:left,y:top,w:len});
+        ctx.strokeStyle='#ddedeccc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);
+        ctx.lineTo(clamp(x,left+3,left+len-3),top>y?top:top+21);ctx.stroke();
+      }
       ctx.fillRect(left,top,len,22);ctx.fillStyle='#fff';ctx.fillText(label,left+len/2,top+16);ctx.restore();
     }
     const full=canvas===largeMap;
     const marker=Math.max(full ? 9 : 6, W*(full ? 0.010 : 0.028));
     if(full) for(const site of (s.practice||[])) {
-      const x=(mine.team===1?1-site.x/w:site.x/w)*W, y=(mine.team===1?1-site.z/d:site.z/d)*H;
+      const uv=window.fieldPings.project(site,s.world,mine.team),x=uv.u*W,y=uv.v*H;
       ctx.save();ctx.fillStyle='#162529dd';ctx.strokeStyle='#ffd588';ctx.lineWidth=1.8;
       ctx.font='bold '+Math.max(12,Math.round(W*.012))+'px "Microsoft YaHei",sans-serif';
       ctx.textBaseline='middle'; const label=site.kind==='jump'?'跳跃':'通洞';
@@ -330,8 +525,7 @@
     }
     for(const p of s.players) {
       if(!p.online || p.respawn>0) continue;
-      const x=(mine.team===1 ? 1-p.x/w : p.x/w)*W;
-      const y=(mine.team===1 ? 1-p.z/d : p.z/d)*H;
+      const uv=window.fieldPings.project(p,s.world,mine.team),x=uv.u*W,y=uv.v*H;
       ctx.save();ctx.translate(x,y);
       ctx.beginPath();ctx.arc(0,0,marker,0,Math.PI*2);
       ctx.fillStyle=p.team?'#2574a1':'#af4147';ctx.fill();
@@ -348,9 +542,11 @@
       }
       ctx.restore();
     }
+    window.fieldPings.draw(ctx,s,mine,full);
   }
   function updateHud(now) {
     if (!signIn()) return;
+    window.fieldPings.controls(view,now-lastNetwork>1400);
     window.matchHud.update({
       state, player:player(state,state.me), others:teamMates(state,player(state,state.me)), selectedPeer,
       other:teamMates(state,player(state,state.me)).find(p=>p.slot===selectedPeer)||teamMates(state,player(state,state.me))[0]||state.players.find(p=>p.slot!==state.me), info, now,
@@ -361,6 +557,7 @@
   function swapCameras() {
     if (!signIn() || view || state.phase === 'ended') return;
     narrowMain = !narrowMain;
+    pauseAssist();
     lastMainDraw = lastSecondaryDraw = 0;
     updateHud(performance.now());
   }
@@ -368,7 +565,7 @@
   window.chooseMate=slot=>{
     const same=selectedPeer===slot && peerLarge;
     selectedPeer=slot;peerVisible=true;peerLarge=!same;
-    if(peerLarge){releasePointer();stopAndSend();}
+    if(peerLarge){pauseAssist();releasePointer();stopAndSend();}
     updateHud(performance.now());
   };
   async function shop(item) {
@@ -404,34 +601,48 @@
   $('ammo-packs').addEventListener('input',()=>updateHud(performance.now()));
   $('buy-ammo').onclick=e=>{if(e.detail<2)void shop('ammo');};
   $('buy-revive').onclick=()=>shop('revive');
+  // Keep a stable presentation clock if rAF arrives a few milliseconds late.
+  // A missed whole period is skipped, never replayed as a burst.
+  function updateClock(now,last,interval) { return now-(now-last)%interval; }
   function frame(now) {
     requestAnimationFrame(frame);
     if(!signIn() || document.hidden){lastFrame=now;return;}
     const dt=clamp((now-lastFrame)/1000,0,.09);lastFrame=now;
-    if(isPlaying()) {
+    if(assistEnabled && isPlaying()) {
+      const control=aimControl.step({yaw,pitch},dt,now);
+      yaw=heading(control.yaw);pitch=clamp(control.pitch,-pitchLimit,pitchLimit);
+      showAssistState(control.active,control.active?(control.mode==='coasting'?'短暂遮挡':'预测跟随'):'寻找目标 · 可手动转头');
+    }
+    if(isPlaying() && !aimOwnsView()) {
       yaw=heading(yaw+(Number(down.has('ArrowRight'))-Number(down.has('ArrowLeft')))*dt*2.3);
       pitch=clamp(pitch+(Number(down.has('ArrowUp'))-Number(down.has('ArrowDown')))*dt*1.65,-pitchLimit,pitchLimit);
     }
     if(now-lastInput>=50) void sendInput(now);
     if(now-lastPoll>=60) {lastPoll=now;void poll();}
+    const display=window.whugaDriving.sample(state,now);
+    const mainDisplay=assistEnabled ? {...state,players:state.players.map(p=>({...p,roll:display.players.find(v=>v.slot===p.slot)?.roll}))} : display;
+    // Give a just-sent observation a short event-loop window to return before
+    // synchronous WebGL readback/draws can age it. Input/state traffic continues;
+    // a slow request cannot pause drawing longer than this 100 ms budget.
+    if(assistEnabled && assistClient.busy && now-aimPendingAt<100)return;
     if(now-lastMainDraw>=30) {
       lastMainDraw=now;updateHud(now);
-      if(!view && state.phase!=='ended' && !player(state,state.me).heatLocked) window.whugaArena.draw(scene,state,state.me,yaw,1600,narrowMain,pitch);
+      if(!view && state.phase!=='ended' && !player(state,state.me).heatLocked) window.whugaArena.draw(scene,mainDisplay,state.me,yaw,1600,narrowMain,pitch);
     }
     if (!view && !player(state,state.me).heatLocked && state.phase !== 'ended' && now-lastSecondaryDraw >= 180) {
-      lastSecondaryDraw=now; window.matchHud.setSecondaryAvailable(true);
-      window.whugaArena.draw($('secondary-canvas'), state, state.me, yaw, 360, !narrowMain,pitch);
+      lastSecondaryDraw=updateClock(now,lastSecondaryDraw,180); window.matchHud.setSecondaryAvailable(true);
+      window.whugaArena.draw($('secondary-canvas'), display, state.me, yaw, 360, !narrowMain,pitch);
     }
     if(now-lastMaps>=90) {
       lastMaps=now; drawMap(view==='map'?largeMap:selfMap,state);
     }
     if(now-lastPeerDraw>=100 && now-lastNetwork<=1400){
-      lastPeerDraw=now;
+      lastPeerDraw=updateClock(now,lastPeerDraw,100);
       for(const canvas of document.querySelectorAll('canvas[data-peer-slot]')){
-        const peer=player(state,Number(canvas.dataset.peerSlot));
+        const peer=player(display,Number(canvas.dataset.peerSlot));
         if(!peer || !peer.online || peer.hp===0 || peer.heatLocked || !canvas.getBoundingClientRect().width)continue;
         const expanded=canvas.closest('.expanded,.large');
-        window.whugaArena.draw(canvas,state,peer.slot,peer.yaw,expanded?800:280,false);
+        window.whugaArena.draw(canvas,display,peer.slot,peer.yaw,expanded?800:280,false);
       }
     }
   }

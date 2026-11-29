@@ -330,7 +330,7 @@ void DrawCupHeader(const State &state, bool local_trial) {
     const auto own_blue = RoboGo::app::BlueIdentity2027(state.robot_static_status);
     const auto role = own_blue ? state.robot_static_status->robot_id() % 100u : 0u;
     const char *seat = role == 1 ? "重装 1" : role == 3 ? "步兵 3" : role == 4 ? "步兵 4" : nullptr;
-    std::string identity = state.room_replay ? "桌上联机" : state.match_scene ? "场馆仿真" : local_trial ? "本地测试" : "正式";
+    std::string identity = state.room_replay ? "桌上联机" : local_trial ? "本地测试" : "正式";
     if (seat) identity.append(*own_blue ? " · 蓝方" : " · 红方").append(seat);
     else identity += " · 身份待确认";
     CupCenteredText(draw, center, top + 4.89f * font, .86f * font, center_width, identity.c_str());

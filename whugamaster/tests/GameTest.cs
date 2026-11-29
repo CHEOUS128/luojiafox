@@ -3,6 +3,18 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Web.Script.Serialization;
 
+public sealed partial class Game
+{
+    // Used by the navigation regression to plan routes with the same chassis
+    // envelope. The other car is an obstacle on this test's walking route.
+    internal bool WalkableForTest(int slot,double x,double z,double y,double yaw)
+    {
+        Player p=players[slot];
+        Hull h=new Hull(p,x,z,y,p.Height,yaw,terrain);
+        return HasChassisRoom(h) && !MeetsCar(p,h);
+    }
+}
+
 // Replays actual movement inputs through the production room model on a simulated clock.
 internal static class GameTest
 {
@@ -44,13 +56,15 @@ internal static class GameTest
             var p = Player(slot);
             double sx = Convert.ToDouble(p["x"]), sz = Convert.ToDouble(p["z"]);
             int start = ToCell(sx, sz), end = ToCell(destX, destZ);
-            var route = FindRoute(start, end);
+            var route = FindRoute(game,slot,start,end,Convert.ToDouble(p["bodyYaw"]));
             double metres = 0;
             foreach (int next in route)
             {
                 int delta = next-start;
-                double yaw = delta == 1 ? 0 : delta == -1 ? Math.PI : delta > 0 ? Math.PI/2 : -Math.PI/2;
-                Step(slot, 1, yaw, false, 3);
+                double heading=Convert.ToDouble(p["bodyYaw"]);
+                int keys=delta==1 ? 1 : delta==-1 ? 2 : delta>0 ? 8 : 4;
+                if(Math.Cos(heading)<0) keys=keys==1?2:keys==2?1:keys==4?8:4;
+                Step(slot,keys,heading,false,3);
                 metres += Math.Abs(delta) == 1 ? ArenaTerrain.ScaleX*.5 : ArenaTerrain.ScaleZ*.5;
                 start=next;
             }
@@ -65,7 +79,7 @@ internal static class GameTest
     }
 
     // Only in the test: find a route on the actual mesh and walk it using ordinary inputs.
-    private static List<int> FindRoute(int start, int end)
+    private static List<int> FindRoute(Game game,int slot,int start,int end,double heading)
     {
         int[] from = new int[Columns*Rows];
         for(int i=0;i<from.Length;i++) from[i]=-1;
@@ -84,7 +98,8 @@ internal static class GameTest
                 for(int k=1;k<=3;k++)
                 {
                     double h;
-                    if(!terrain.CanStand(x+dx*k/3,z+dz*k/3,y,out h)) {ok=false;break;}
+                    if(!terrain.CanStand(x+dx*k/3,z+dz*k/3,y,out h) ||
+                        !game.WalkableForTest(slot,x+dx*k/3,z+dz*k/3,h,heading)) {ok=false;break;}
                     y=h;
                 }
                 if(ok){from[b]=a;queue.Enqueue(b);}
@@ -195,23 +210,26 @@ internal static class GameTest
     private static void CheckOverhead()
     {
         var m=new Match("duel",3,7);
-        // At the centre of the venue a lower deck runs under a roof.
-        // The grid's top surface is the roof; start the avatar on the lower deck.
+        // This historical centre-deck placement fits the old central probes but
+        // overlaps the complete chassis/armor footprint. It must not be allowed
+        // to rise through the mesh. ContactTest separately covers a valid initial
+        // pose jumping into a low roof and returning to the floor.
         double x=49,z=30,ground=terrain.Landing(x,z,.15);
         var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Public;
         var player=((Array)typeof(Game).GetField("players",flags).GetValue(m.game)).GetValue(0);
         player.GetType().GetField("X",flags).SetValue(player,x);
         player.GetType().GetField("Z",flags).SetValue(player,z);
         player.GetType().GetField("Y",flags).SetValue(player,ground);
+        Check(!m.game.WalkableForTest(0,x,z,ground,0),"full silhouette must detect the centre-deck overlap");
         double initial=Convert.ToDouble(m.Player(0)["y"]), highest=initial;
         for(int i=0;i<100;i++)
         {
             m.Step(0,0,0,false,1,i==0);
             highest=Math.Max(highest,Convert.ToDouble(m.Player(0)["y"]));
         }
-        Check(highest-initial>.02 && highest-initial<.19,"overhead surface stops rising avatar");
+        Check(Math.Abs(highest-initial)<.001,"overlapping avatar rose through the overhead mesh");
         Check(Math.Abs(initial-Convert.ToDouble(m.Player(0)["y"]))<.01,"land after overhead contact");
-        Console.WriteLine("low overhead stopped jump at +{0:F3} m",highest-initial);
+        Console.WriteLine("full-footprint centre-deck overlap refused upward motion (+{0:F3} m)",highest-initial);
     }
 
     private static void CheckTunnel(string mode,int role)
@@ -222,14 +240,14 @@ internal static class GameTest
         Check((string)m.Player(0)["stance"]=="standing","low role cannot jump");
         m.Step(0,1,0,false,24);
         double before=Convert.ToDouble(m.Player(0)["x"]);
-        Check(before>=45 && before<45.8,"standing avatar blocked at tunnel entrance");
-        m.Step(0,1,0,false,7,false,true);
+        Check(before>=44.9 && before<45.8,"standing avatar blocked at tunnel entrance");
+        m.Step(0,1,0,false,10,false,true);
         var p=m.Player(0);
         Check((string)p["stance"]=="low" && Convert.ToDouble(p["x"])>46.4, "pass below real roof");
         m.Step(0,0,0,false,1,false,true);
         p=m.Player(0);
         Check((bool)p["blockedStand"] && (string)p["stance"]=="low", "stand blocked by overhead mesh");
-        m.Step(0,1,0,false,12);
+        m.Step(0,1,0,false,16);
         m.Step(0,0,0,false,1,false,true);
         p=m.Player(0);
         Check((string)p["stance"]=="standing" && !(bool)p["blockedStand"], "stand at other end");

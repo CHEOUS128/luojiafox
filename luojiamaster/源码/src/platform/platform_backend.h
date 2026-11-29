@@ -61,6 +61,7 @@ public:
     virtual ImVec2 AuxDisplaySize() const { return {}; }
     virtual void SetAuxDrawData(ImDrawData *, std::uint64_t = 0) {}
     virtual std::optional<ImVec2> TakeAuxClick() { return {}; }
+    virtual bool TakeAuxCancel() { return false; }
     virtual bool AuxOwnsFocus() const { return false; }
     virtual bool IsMainWindowFocused() const { return true; }
 

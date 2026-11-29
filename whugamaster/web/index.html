@@ -27,8 +27,17 @@
             <option value="7">哨兵 7 号 · 低姿</option>
           </select>
         </div>
-        <div id="role-help" aria-live="polite">重装 1、步兵 3 按空格跳跃；步兵 4、哨兵 7 按 C 切换低姿。</div>
+        <div id="role-help" aria-live="polite">重装 1、步兵 3 按<span data-binding-label="jump">空格</span>跳跃；步兵 4、哨兵 7 按 <span data-binding-label="crouch">C</span> 切换低姿。</div>
+        <div id="infantry-kit" hidden>
+          <fieldset id="heat-select"><legend>步兵热量档</legend>
+            <label><input type="radio" name="heat" value="burst"><span>爆发优先<small id="burst-stats"></small></span></label>
+            <label><input type="radio" name="heat" value="cooling" checked><span>冷却优先<small id="cooling-stats"></small></span></label>
+          </fieldset>
+          <div class="seat-picker" id="chassis-picker" hidden><label for="chassis-select">底盘</label><select id="chassis-select"></select></div>
+          <small id="level-note"></small>
+        </div>
         <button id="join" class="primary" disabled>加入游戏 <b>→</b></button>
+        <p><a href="/autoaim-lab.html" style="color:#ffd19c">自瞄试验 · 一个人也能练 →</a></p>
         <p id="lobby-note" class="note" role="status"></p>
         <div id="address-wrap" hidden><span class="address-label">同一 WiFi 的队友打开</span><div id="addresses"></div></div>
       </article>
@@ -46,7 +55,8 @@
       <div class="cup-team blue-side" id="blue-team"></div>
     </header>
     <div id="notice" class="notice" role="status"></div>
-    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b></div>
+    <div id="ping-toast" role="status"></div>
+    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b><span id="assist-status" hidden></span></div>
     <div id="objective" class="objective"></div>
     <aside class="hud-section secondary-video"><div class="hud-heading"><span id="second-label">仿真窄视野</span><button id="camera-btn" type="button">H 切换</button></div><canvas id="secondary-canvas" hidden></canvas><div id="secondary-wait" class="hud-muted">等待画面</div></aside>
     <aside class="hud-section match-log"><div class="hud-heading">本车日志 + 场地日志</div><ol id="log-lines"></ol></aside>
@@ -55,17 +65,27 @@
       <div class="hud-heading device">设备状态</div><div class="hud-muted">等待设备上报</div>
     </aside>
     <aside class="hud-section buffs"><div class="hud-heading">Buff 状态</div><div class="hud-muted" id="vehicle-buff">等待增益数据</div></aside>
-    <div class="hud-map-stack"><div class="map-title" id="map-title"></div><div class="map-peers" id="map-peers"></div>
+    <div class="hud-map-stack"><div class="mini-tools"><div class="map-title" id="map-title"></div><button type="button" id="mini-ping" aria-pressed="false" title="按 P 或点这里，再点小地图；Esc 取消">标点 P</button></div><div class="map-peers" id="map-peers"></div>
     <button id="mini-btn" class="mini" aria-label="展开全场地图"><canvas id="mini"></canvas></button></div>
     <button id="menu-btn" class="menu-btn">比赛菜单　Esc</button>
     <section id="map-layer" class="layer" hidden><div class="map-card">
-      <div class="sheet-title"><h2 id="large-map-title">2027 超级对抗赛</h2><button id="map-close">M / Esc 收起</button></div>
+      <div class="sheet-title"><h2 id="large-map-title">2027 超级对抗赛</h2><div id="ping-tools"><span id="ping-status" role="status"></span><button type="button" id="ping-place" aria-pressed="false">标点</button><span id="ping-responses"></span></div><button id="map-close">M / Esc 收起</button></div>
       <canvas id="large-map"></canvas>
     </div></section>
     <section id="menu-layer" class="layer" hidden><div class="cup-menu">
       <header><strong id="menu-title">岗位菜单</strong><span class="signature"><svg class="fox"><use href="#fox-mark"/></svg>whugamaster <small>made by CH</small></span></header>
       <div class="menu-scroll">
-        <details><summary>连接与画面</summary><p id="room-recap"></p><p id="connection-status"></p><p>裁判系统、官方图传、工业相机　未接入</p><button id="fullscreen">切换全屏　F11</button></details>
+        <details id="key-settings">
+          <summary>键位设置</summary>
+          <p>点右边的键名，再按想用的新键。按 Esc 取消。</p>
+          <div class="binding-rows">
+            <div><span>跳跃</span><button type="button" data-bind-action="jump" aria-pressed="false">空格</button></div>
+            <div><span>蹲下 / 起身</span><button type="button" data-bind-action="crouch" aria-pressed="false">C</button></div>
+            <div><span>自瞄模式</span><button type="button" data-bind-action="assist" aria-pressed="false">R</button></div>
+          </div>
+          <div class="binding-tools"><button type="button" id="reset-key-bindings">恢复默认键位</button><span id="binding-status" role="status"></span></div>
+        </details>
+        <details><summary>连接、画面与声音</summary><p id="room-recap"></p><p id="connection-status"></p><p>裁判系统、官方图传、工业相机　未接入</p><button id="fullscreen">切换全屏　F11</button><p class="drive-audio"><label>驾驶音效 <input id="drive-volume" type="range" min="0" max="100" step="1"></label> <label><input id="drive-mute" type="checkbox"> 静音</label></p></details>
         <h3 id="menu-seat"></h3>
         <p id="move-help"></p>
         <div id="menu-role"></div>
@@ -83,15 +103,20 @@
           </div>
           <button id="buy-revive" type="button" hidden>立即复活</button><span id="shop-status" role="status"></span>
         </section>
-        <details><summary>操作与视角</summary><p>WASD 移动，左键发光球。鼠标上移抬头、下移低头，左右移动转身。也可按住右键拖动，或用四个方向键看四周。H 交换广角和窄角，M 看地图。</p><p id="terrain-help"></p><p id="coop-help" hidden>K 收起队友画面，L 放大或还原。</p></details>
+        <details><summary>操作与视角</summary><p>WASD 移动，左键发光球。按 <span data-binding-label="assist">R</span> 开启自瞄，看到敌方装甲后会追踪并计算提前量和下落补偿；左键仍由你控制。再按一次切回手动视角。</p><p>自瞄开启时由程序控制转头；手动时移动鼠标看四周，也可用中键拖动或方向键转头。H 交换广角和窄角，M 看地图。</p><p id="terrain-help"></p><p id="coop-help" hidden>K 收起队友画面，L 放大或还原。</p></details>
       </div>
       <footer><button id="exit">返回房间首页</button><button id="resume">回到比赛画面</button></footer>
     </div></section>
     <section id="finish-layer" class="layer" hidden><div class="dialog"><div class="season">本局结算</div><h2 id="result"></h2><p id="result-score"></p><button id="restart" class="primary">再来一局</button><button id="finish-exit" class="secondary">离开房间</button></div></section>
   </main>
   <script src="/venue-hall.js"></script>
+  <script src="/driving-effects.js"></script>
   <script src="/arena-render.js"></script>
+  <script src="/field-pings.js"></script>
+  <script src="/key-bindings.js"></script>
   <script src="/match-hud.js"></script>
+  <script src="/autoaim-client.js"></script>
+  <script src="/aim-control.js"></script>
   <script src="/game.js"></script>
 </body>
 </html>

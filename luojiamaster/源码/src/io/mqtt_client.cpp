@@ -56,50 +56,6 @@ namespace {
         }
     }
 
-    boost::asio::awaitable<void> PublishMqttMessage(std::shared_ptr<MqttAsyncClient> client,
-                                                    std::string topic,
-                                                    std::string message,
-                                                    std::string peer) {
-        try {
-            const auto packet_id = client->acquire_unique_packet_id();
-            if (!packet_id.has_value()) {
-                SPDLOG_WARN("MQTT会话未就绪，跳过发送 topic={} bytes={} peer={}",
-                            topic,
-                            message.size(),
-                            peer);
-                co_return;
-            }
-            RoboGo::logging::log_network_payload("mqtt",
-                                                 "tx",
-                                                 topic,
-                                                 message,
-                                                 peer);
-            SPDLOG_DEBUG("发送MQTT消息 topic={} bytes={} peer={}", topic, message.size(), peer);
-            co_await RunMqttOperationWithTimeout(*client,
-                                                 peer,
-                                                 "publish",
-                                                 [&]() -> boost::asio::awaitable<void> {
-                                                     co_await client->async_publish(
-                                                             async_mqtt::v3_1_1::publish_packet{
-                                                                     *packet_id,
-                                                                     topic,
-                                                                     message,
-                                                                     async_mqtt::qos::at_least_once},
-                                                             boost::asio::use_awaitable);
-                                                 },
-                                                 false);
-        } catch (const boost::system::system_error &error) {
-            const auto error_code = static_cast<long long>(error.code().value());
-            const std::string error_message = error.code().message();
-            SPDLOG_ERROR("MQTT发送失败 topic={} bytes={} peer={} code={} message={}",
-                         topic,
-                         message.size(),
-                         peer,
-                         error_code,
-                         error_message);
-        }
-    }
-
 }// namespace
 
 namespace RoboGo::io {
@@ -421,35 +377,7 @@ namespace RoboGo::io {
                 trial_publication_(topic, message);
             return;
         }
-        std::string host_ip_cloned;
-        std::string port_cloned;
-        {
-            std::lock_guard<std::mutex> lock(endpoint_mutex);
-            host_ip_cloned = host_ip;
-            port_cloned = port;
-        }
-        const std::string peer = host_ip_cloned + ":" + port_cloned;
-        if (connection_state.load(std::memory_order_acquire) != ConnectionState::Connected) {
-            SPDLOG_DEBUG("MQTT尚未登录，跳过发送 topic={} bytes={} peer={}", topic, message.size(), peer);
-            return;
-        }
-
-        // 获取当前活动的 client 对象的共享指针副本
-        std::shared_ptr<MqttAsyncClient> client_copy;
-        {
-            std::lock_guard<std::mutex> lock(client_mutex);
-            if (active_client) {
-                client_copy = active_client;
-            }
-        }
-
-        if (client_copy) {
-            boost::asio::co_spawn(client_copy->get_executor(),
-                                  PublishMqttMessage(client_copy, topic, message, peer),
-                                  boost::asio::detached);
-        } else {
-            SPDLOG_WARN("MQTT客户端未连接，跳过发送 topic={} bytes={} peer={}", topic, message.size(), peer);
-        }
+        // Desktop viewer sessions only subscribe. Local trials use the callback above.
     }
 
 }// namespace RoboGo::io

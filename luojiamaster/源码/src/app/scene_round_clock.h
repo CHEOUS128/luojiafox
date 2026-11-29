@@ -4,6 +4,10 @@
 #include <cstdint>
 
 namespace RoboGo::app {
+// Short recorded fixtures; the scene timelines below cover full rounds.
+inline constexpr int kTrialRoundSeconds = 39;
+inline constexpr int kCupTrialPreparationSeconds = 25;
+inline constexpr int kCupTrialPeriod = kCupTrialPreparationSeconds + kTrialRoundSeconds;
 // Local scenario time only. Playback continues through a scripted hold, while
 // the scoreboard clock and the camera position stay at the same match instant.
 template<int PlayingSeconds, int PauseAt>

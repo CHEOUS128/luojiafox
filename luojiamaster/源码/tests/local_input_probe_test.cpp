@@ -24,7 +24,7 @@ struct Fixture {
         auto &io = ImGui::GetIO();
         io.IniFilename = nullptr; io.DisplaySize = ImVec2(640, 480); io.DeltaTime = 1.0f / 60;
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
-        CHECK(io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 16) != nullptr);
+        CHECK(io.Fonts->AddFontFromFileTTF("zcool.ttf", 16) != nullptr);
         probe = std::make_unique<Probe>(csv, now - std::chrono::seconds(2), [&] { return now; });
     }
     ~Fixture() { probe.reset(); ImGui::DestroyContext(); }

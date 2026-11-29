@@ -15,11 +15,13 @@ internal sealed class ArenaTerrain
     private readonly int Columns, Rows;
     private readonly float[] floor;
     private readonly List<float>[] supports;
+    private readonly List<Span>[] solidSpans;
     private readonly ulong[] lower, upper;
     private readonly Dictionary<int, Span> edges = new Dictionary<int, Span>();
     private struct Span { internal float low, high; }
     private const double VerticalStep = .035, Bottom = -.48;
-    internal const double StandingHeight = .93, LowHeight = .19;
+    private const double MeshHeightTolerance = 1.0/1024;
+    internal const double StandingHeight = ArcadeBody.ReferenceHeight, LowHeight = .19;
     private struct Point { internal double x, y, z; }
 
     internal ArenaTerrain(string meshPath, bool league = false)
@@ -31,6 +33,7 @@ internal sealed class ArenaTerrain
         Rows = 1 + (int)Math.Round(MetresZ * 60 * PerMeter);
         floor = new float[Columns * Rows];
         supports = new List<float>[floor.Length];
+        solidSpans = new List<Span>[floor.Length];
         lower = new ulong[floor.Length]; upper = new ulong[floor.Length];
         for (int i = 0; i < floor.Length; i++)
         {
@@ -156,6 +159,18 @@ internal sealed class ArenaTerrain
         int lo=Band(y0), hi=Band(y1);
         if (lo<64) lower[cell] |= Mask(lo, Math.Min(63,hi));
         if (hi>=64) upper[cell] |= Mask(Math.Max(0,lo-64),hi-64);
+        // Retain the actual surface/solid span as well as the coarse bit mask.
+        // A rigid panel can clear a 200 mm ledge by only 14 mm: rounding that
+        // ledge up to a 35 mm band would create a collision that does not exist.
+        var spans=solidSpans[cell];
+        if(spans==null)solidSpans[cell]=spans=new List<Span>(2);
+        float low=(float)Math.Min(y0,y1),high=(float)Math.Max(y0,y1);
+        for(int i=spans.Count-1;i>=0;i--) {
+            Span span=spans[i];
+            if(high<span.low-.0001 || low>span.high+.0001)continue;
+            low=Math.Min(low,span.low);high=Math.Max(high,span.high);spans.RemoveAt(i);
+        }
+        spans.Add(new Span {low=low,high=high});
     }
 
     private bool ClearColumn(int cell, double y0, double y1)
@@ -169,6 +184,30 @@ internal sealed class ArenaTerrain
     // Nine body probes bound the playable avatar without assuming all floors are at one height.
     private static readonly double[] Px={0,-1,1,0,0,-.7071,.7071,-.7071,.7071};
     private static readonly double[] Pz={0,0,0,-1,1,-.7071,-.7071,.7071,.7071};
+
+    // The skirt clears low mesh seams and the wheel controller handles steps.
+    // Drive clearance above the wheels must include the actual chassis width.
+    internal bool ClearBodyProbe(double x,double z,double foot,double height)
+    {
+        return ClearColumn(Cell(x,z),foot+Math.Min(.27,height*.80),foot+height);
+    }
+
+    // Unlike the suspension/chassis skirt, an armor frame occupies its complete
+    // height. Use measured vertical spans, so neither its 6 mm floor gap nor a
+    // small clearance above a ledge is lost to the coarse 35 mm body grid.
+    internal bool ClearRigidProbe(double x,double z,double foot,double bottom,double top)
+    {
+        if(bottom<-.002 || top<bottom)return false;
+        int cell=Cell(x,z);
+        if(cell<0 || supports[cell]==null)return false;
+        double start=foot+bottom,end=foot+top;
+        var spans=solidSpans[cell];
+        // Mesh vertices are quantised to 1/1024 m. Do not turn a sub-quantum
+        // floor seam into a rigid snag, but keep larger overlaps blocking.
+        if(spans!=null)foreach(Span span in spans)
+            if(span.high>start+MeshHeightTolerance && span.low<end-MeshHeightTolerance)return false;
+        return true;
+    }
 
     internal bool HasRoom(double x, double z, double foot, double height)
     {

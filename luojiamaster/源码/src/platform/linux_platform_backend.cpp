@@ -1,901 +1,374 @@
 #ifndef _WIN32
-
 #include "platform/platform_backend.h"
-
 #include "app/imgui_setup.h"
-#include "logging/logging.h"
+#include "arena/arena_view.h"
+#include <GL/glext.h>
 
-#ifdef _DEBUG
-#define APP_USE_VULKAN_DEBUG_REPORT
-#endif
-
+namespace RoboGo::platform {
 namespace {
 
-struct LinuxVideoTexture {
-    VkImage image = VK_NULL_HANDLE;
-    VkImageView view = VK_NULL_HANDLE;
-    VkDeviceMemory memory = VK_NULL_HANDLE;
-    VkDescriptorSet descriptor_set = VK_NULL_HANDLE;
-    int width = 0;
-    int height = 0;
-    bool ready = false;
+struct Bounds { int x{}, y{}, w{}, h{}; };
+struct Screen {
+    GLFWmonitor* handle;
+    std::string id;
+    Bounds bounds;
 };
-
-struct LinuxDynamicTextureSet {
-    std::array<LinuxVideoTexture, 2> textures;
-    int current_index = 0;
-    int next_index = 1;
-};
-
-class LinuxPlatformBackend final : public RoboGo::platform::PlatformBackend {
-public:
-    [[nodiscard]] const char *application_name() const override {
-        return "luojiamaster-linux";
+std::vector<Screen> Screens() {
+    int count{};
+    auto monitors=glfwGetMonitors(&count);
+    std::map<std::string,int> occurrences;
+    std::vector<Screen> screens;
+    for (int i=0;i<count;++i) {
+        const auto mode=glfwGetVideoMode(monitors[i]);
+        if (!mode) continue;
+        int x{},y{};
+        glfwGetMonitorPos(monitors[i],&x,&y);
+        const char* name=glfwGetMonitorName(monitors[i]);
+        std::string id=name ? name : "显示器";
+        const int n=++occurrences[id];
+        if (n>1) id+=" #"+std::to_string(n);
+        screens.push_back({monitors[i],id,{x,y,mode->width,mode->height}});
     }
+    return screens;
+}
+Bounds Placement(GLFWwindow* window) {
+    Bounds b;
+    glfwGetWindowPos(window,&b.x,&b.y);
+    glfwGetWindowSize(window,&b.w,&b.h);
+    return b;
+}
+GLFWmonitor* ScreenOf(GLFWwindow* window,const std::vector<Screen>& screens) {
+    if (auto* monitor=glfwGetWindowMonitor(window)) return monitor;
+    auto b=Placement(window);
+    int best=-1;
+    GLFWmonitor* nearest=glfwGetPrimaryMonitor();
+    for (const auto& s:screens) {
+        const auto r=s.bounds;
+        const int area=std::max(0,std::min(b.x+b.w,r.x+r.w)-std::max(b.x,r.x))*
+                       std::max(0,std::min(b.y+b.h,r.y+r.h)-std::max(b.y,r.y));
+        if (area>best) { best=area; nearest=s.handle; }
+    }
+    return nearest;
+}
+Bounds WindowOn(const Bounds& monitor, Bounds b) {
+    b.w=std::clamp(b.w,1,monitor.w);
+    b.h=std::clamp(b.h,1,monitor.h);
+    b.x=std::clamp(b.x,monitor.x,monitor.x+monitor.w-b.w);
+    b.y=std::clamp(b.y,monitor.y,monitor.y+monitor.h-b.h);
+    return b;
+}
+struct Texture { GLuint id{}; int width{},height{}; };
+
+class LinuxPlatformBackend final : public PlatformBackend {
+public:
+    const char* application_name() const override { return "luojiamaster-linux"; }
+    void SetDesktopWindowKind(DesktopWindowKind kind) override { kind_=kind; }
+    void RequestBenchmarkMonitor(bool enabled) override { select_1080_=enabled; }
+    void EnableOfflineTestMode(bool enabled) override { test_mode_=enabled; }
 
     bool Initialize() override {
-        glfwSetErrorCallback(GlfwErrorCallback);
-        if (!glfwInit()) {
-            SPDLOG_CRITICAL("glfwInit失败");
-            return false;
+        glfwSetErrorCallback([](int code,const char* message){ SPDLOG_ERROR("GLFW {} {}",code,message); });
+        if (!glfwInit()) return false;
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
+        glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
+        glfwWindowHint(GLFW_AUTO_ICONIFY,GLFW_FALSE);
+        const auto screens=Screens();
+        if (screens.empty()) { glfwTerminate(); return false; }
+        const auto &initial=screens.front().bounds;
+        window_=glfwCreateWindow(std::min(1280,initial.w),std::min(800,initial.h),"luojiamaster",nullptr,nullptr);
+        if (!window_) { glfwTerminate(); return false; }
+        if (select_1080_) {
+            for (const auto& s:screens) if (s.bounds.w==1920 && s.bounds.h==1080) {
+                glfwSetWindowPos(window_,s.bounds.x+24,s.bounds.y+24); break;
+            }
         }
-
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        main_scale_ = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
-        window_ = glfwCreateWindow(static_cast<int>(1280 * main_scale_),
-                                   static_cast<int>(800 * main_scale_),
-                                   "luojiamaster",
-                                   nullptr,
-                                   nullptr);
-        if (window_ == nullptr) {
-            SPDLOG_CRITICAL("创建GLFW窗口失败");
-            glfwTerminate();
-            return false;
+        glfwMakeContextCurrent(window_);
+        glfwSwapInterval(1);
+        glfwSetWindowUserPointer(window_,this);
+        float scale=1.f,sy=1.f;
+        glfwGetWindowContentScale(window_,&scale,&sy);
+        app::InitializeCommonImGui(scale);
+        const bool glfw_ready=ImGui_ImplGlfw_InitForOpenGL(window_,true);
+        if (!glfw_ready || !ImGui_ImplOpenGL3_Init("#version 330 core")) {
+            if (glfw_ready) ImGui_ImplGlfw_Shutdown();
+            ImGui::DestroyContext();
+            glfwDestroyWindow(window_); window_=nullptr; glfwTerminate(); return false;
         }
-        if (!glfwVulkanSupported()) {
-            SPDLOG_CRITICAL("当前环境不支持Vulkan");
-            glfwDestroyWindow(window_);
-            window_ = nullptr;
-            glfwTerminate();
-            return false;
-        }
-        SPDLOG_INFO("GLFW窗口创建成功 size={}x{} scale={}",
-                    static_cast<int>(1280 * main_scale_),
-                    static_cast<int>(800 * main_scale_),
-                    main_scale_);
-
-        ImVector<const char *> extensions;
-        uint32_t extensions_count = 0;
-        const char **glfw_extensions = glfwGetRequiredInstanceExtensions(&extensions_count);
-        for (uint32_t i = 0; i < extensions_count; ++i) {
-            extensions.push_back(glfw_extensions[i]);
-        }
-
-        SetupVulkan(extensions);
-
-        VkSurfaceKHR surface = VK_NULL_HANDLE;
-        VkResult err = glfwCreateWindowSurface(instance_, window_, allocator_, &surface);
-        CheckVkResult(err);
-
-        int width = 0;
-        int height = 0;
-        glfwGetFramebufferSize(window_, &width, &height);
-        SetupVulkanWindow(surface, width, height);
-
-        RoboGo::app::InitializeCommonImGui(main_scale_);
-
-        ImGui_ImplGlfw_InitForVulkan(window_, true);
-        ImGui_ImplVulkan_InitInfo init_info = {};
-        init_info.Instance = instance_;
-        init_info.PhysicalDevice = physical_device_;
-        init_info.Device = device_;
-        init_info.QueueFamily = queue_family_;
-        init_info.Queue = queue_;
-        init_info.DescriptorPool = descriptor_pool_;
-        init_info.MinImageCount = min_image_count_;
-        init_info.ImageCount = main_window_data_.ImageCount;
-        init_info.Allocator = allocator_;
-        init_info.PipelineInfoMain.RenderPass = main_window_data_.RenderPass;
-        init_info.PipelineInfoMain.Subpass = 0;
-        init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-        init_info.CheckVkResultFn = CheckVkResult;
-        ImGui_ImplVulkan_Init(&init_info);
-
-        RoboGo::app::LoadEmbeddedImGuiFont();
-        initialized_ = true;
+        // F11 belongs to the desktop window, including release and repeat.
+        imgui_key_callback_=glfwSetKeyCallback(window_,[](GLFWwindow* w,int key,int scancode,int action,int mods){
+            auto* self=static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(w));
+            if (key==GLFW_KEY_F11 && self->kind_!=DesktopWindowKind::EventPicker) {
+                if (action==GLFW_PRESS) self->ToggleFullscreen();
+                return;
+            }
+            if (self->imgui_key_callback_) self->imgui_key_callback_(w,key,scancode,action,mods);
+        });
+        glGetIntegerv(GL_MAX_TEXTURE_SIZE,&max_texture_size_);
+        SPDLOG_INFO("Linux renderer: {} / {}",reinterpret_cast<const char*>(glGetString(GL_RENDERER)),
+                    reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+        app::LoadEmbeddedImGuiFont();
         return true;
     }
-
     void Shutdown() override {
-        if (!initialized_) {
-            return;
-        }
-
-        SetGameInputCapture(false);
-
-        VkResult err = vkDeviceWaitIdle(device_);
-        CheckVkResult(err);
-
-        DestroyDynamicTextureSet(udp_video_textures_);
-        DestroyDynamicTextureSet(custom_video_textures_);
-        for (auto &set : teammate_video_textures_) DestroyDynamicTextureSet(set);
-        DestroyVulkanTexture(mini_map_texture_);
-        DestroyVulkanTexture(ul_map_texture_);
-        DestroyVulkanTexture(commander_map_texture_);
-
-        ImGui_ImplVulkan_Shutdown();
+        if (!window_) return;
+        CloseAuxDisplay();
+        glfwMakeContextCurrent(window_);
+        arena::ReleaseLinuxArena();
+        for (auto& t:textures_) { glDeleteTextures(1,&t.id); t={}; }
+        ImGui_ImplOpenGL3_Shutdown();
+        glfwSetKeyCallback(window_,imgui_key_callback_);
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
-
-        CleanupVulkanWindow();
-        CleanupVulkan();
-
         glfwDestroyWindow(window_);
-        window_ = nullptr;
+        window_=nullptr;
         glfwTerminate();
-        initialized_ = false;
     }
-
-    [[nodiscard]] bool ProcessEvents() override {
+    bool ProcessEvents() override {
         glfwPollEvents();
+        if (desk_ && glfwWindowShouldClose(desk_)) CloseAuxDisplay();
+        if (desk_ && !status_.preview) {
+            const auto screens=Screens();
+            auto live=[&](GLFWmonitor* m){return std::any_of(screens.begin(),screens.end(),
+                [m](const Screen& s){return s.handle==m;});};
+            if (!live(front_monitor_) || !live(desk_monitor_)) {
+                CloseAuxDisplay();
+                if (!screens.empty()) MoveMain(screens.front());
+                status_.message="显示器已断开，已回到单屏";
+            }
+        }
         return !glfwWindowShouldClose(window_);
     }
-
-    [[nodiscard]] bool BeginFrame() override {
-        int fb_width = 0;
-        int fb_height = 0;
-        glfwGetFramebufferSize(window_, &fb_width, &fb_height);
-        if (fb_width > 0
-            && fb_height > 0
-            && (swap_chain_rebuild_
-                || main_window_data_.Width != fb_width
-                || main_window_data_.Height != fb_height)) {
-            ImGui_ImplVulkan_SetMinImageCount(min_image_count_);
-            ImGui_ImplVulkanH_CreateOrResizeWindow(instance_,
-                                                  physical_device_,
-                                                  device_,
-                                                  &main_window_data_,
-                                                  queue_family_,
-                                                  allocator_,
-                                                  fb_width,
-                                                  fb_height,
-                                                  min_image_count_,
-                                                  0);
-            main_window_data_.FrameIndex = 0;
-            swap_chain_rebuild_ = false;
+    bool BeginFrame() override {
+        if (glfwGetWindowAttrib(window_,GLFW_ICONIFIED)) {
+            glfwWaitEventsTimeout(.02); return false;
         }
-        if (glfwGetWindowAttrib(window_, GLFW_ICONIFIED) != 0) {
-            ImGui_ImplGlfw_Sleep(10);
-            return false;
-        }
-
-        ImGui_ImplVulkan_NewFrame();
+        glfwMakeContextCurrent(window_);
+        ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
         return true;
     }
-
-    [[nodiscard]] bool RenderFrame(ImDrawData *draw_data) override {
-        if (draw_data->DisplaySize.x <= 0.0f || draw_data->DisplaySize.y <= 0.0f) {
-            return false;
+    bool RenderFrame(ImDrawData* data) override {
+        int w{},h{};
+        glfwGetFramebufferSize(window_,&w,&h);
+        if (w<1 || h<1) { desk_data_=nullptr; return false; }
+        Paint(data,w,h);
+        glfwSwapBuffers(window_);
+        if (desk_ && desk_data_) {
+            // A shared video/font texture may still be in the other context's command queue.
+            const GLsync main_done=glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE,0);
+            glFlush();
+            glfwMakeContextCurrent(desk_);
+            glWaitSync(main_done,0,GL_TIMEOUT_IGNORED); glDeleteSync(main_done);
+            int dw{},dh{}; glfwGetFramebufferSize(desk_,&dw,&dh);
+            if (dw>0 && dh>0 && desk_data_->DisplaySize.x>0 && desk_data_->DisplaySize.y>0) {
+                desk_data_->FramebufferScale={dw/desk_data_->DisplaySize.x,dh/desk_data_->DisplaySize.y};
+                Paint(desk_data_,dw,dh);
+                glfwSwapBuffers(desk_);
+                ++status_.present_count;
+                status_.last_frame_id=desk_frame_;
+            }
+            const GLsync desk_done=glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE,0);
+            glFlush();
+            glfwMakeContextCurrent(window_);
+            glWaitSync(desk_done,0,GL_TIMEOUT_IGNORED); glDeleteSync(desk_done);
         }
-
-        main_window_data_.ClearValue.color.float32[0] = 0.0f;
-        main_window_data_.ClearValue.color.float32[1] = 0.0f;
-        main_window_data_.ClearValue.color.float32[2] = 0.0f;
-        main_window_data_.ClearValue.color.float32[3] = 1.0f;
-        FrameRender(draw_data);
-        if (swap_chain_rebuild_) return false;
-        FramePresent();
-        return !swap_chain_rebuild_;
+        desk_data_=nullptr; ++diagnostics_.frames_submitted;
+        return true;
     }
 
-    void SetGameInputCapture(const bool enabled) override {
-        if (window_ == nullptr || game_input_captured_ == enabled) {
-            return;
+    void SetGameInputCapture(bool enabled) override {
+        if (window_ && captured_!=enabled) {
+            glfwSetInputMode(window_,GLFW_CURSOR,enabled?GLFW_CURSOR_DISABLED:GLFW_CURSOR_NORMAL);
+            captured_=enabled;
         }
-
-        glfwSetInputMode(window_, GLFW_CURSOR, enabled ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
-        if (enabled) {
-            SPDLOG_DEBUG("已启用Linux隐藏并锁定鼠标模式");
-        } else {
-            SPDLOG_DEBUG("已恢复Linux鼠标模式");
-        }
-        game_input_captured_ = enabled;
     }
-
-    [[nodiscard]] bool UploadTexture(const RoboGo::app::TextureSlot slot, const RoboGo::app::VideoFrame &frame) override {
-        switch (slot) {
-            case RoboGo::app::TextureSlot::UdpVideo:
-                return UploadDynamicTexture(udp_video_textures_, frame);
-            case RoboGo::app::TextureSlot::CustomVideo:
-                return UploadDynamicTexture(custom_video_textures_, frame);
-            case RoboGo::app::TextureSlot::TeammateVideo:
-                return UploadDynamicTexture(teammate_video_textures_[0], frame);
-            case RoboGo::app::TextureSlot::TeammateVideo2:
-                return UploadDynamicTexture(teammate_video_textures_[1], frame);
-            case RoboGo::app::TextureSlot::TeammateVideo3:
-                return UploadDynamicTexture(teammate_video_textures_[2], frame);
-            case RoboGo::app::TextureSlot::UcCommanderFlat:
-                return UploadStaticTexture(commander_map_texture_, frame.Pixels(), frame.width, frame.height);
-            case RoboGo::app::TextureSlot::UlMap:
-                return UploadStaticTexture(ul_map_texture_, frame.Pixels(), frame.width, frame.height);
-            case RoboGo::app::TextureSlot::MiniMap:
-                return UploadStaticTexture(mini_map_texture_, frame.Pixels(), frame.width, frame.height);
-        }
-        return false;
+    bool IsFullscreen() const override { return window_ && glfwGetWindowMonitor(window_); }
+    bool IsMainWindowFocused() const override { return window_ && glfwGetWindowAttrib(window_,GLFW_FOCUSED); }
+    bool AuxOwnsFocus() const override { return desk_ && glfwGetWindowAttrib(desk_,GLFW_FOCUSED); }
+    RenderDiagnostics GetRenderDiagnostics() const override { return diagnostics_; }
+    void RequestTestWindowAction(int a) override {
+        if (!test_mode_ || !window_) return;
+        if (a==1) glfwMaximizeWindow(window_); else if (a==2) glfwIconifyWindow(window_); else glfwRestoreWindow(window_);
     }
-
-    [[nodiscard]] bool UploadTexture(const RoboGo::app::TextureSlot slot, const RoboGo::resource::DecodedImage &image) override {
-        if (slot == RoboGo::app::TextureSlot::UcCommanderFlat) return UploadStaticTexture(commander_map_texture_, image.pixels.data(), image.width, image.height);
-        if (slot == RoboGo::app::TextureSlot::UlMap) return UploadStaticTexture(ul_map_texture_, image.pixels.data(), image.width, image.height);
-        if (slot != RoboGo::app::TextureSlot::MiniMap) {
-            return false;
-        }
-        return UploadStaticTexture(mini_map_texture_, image.pixels.data(), image.width, image.height);
+    std::vector<AuxMonitor> AuxMonitors() const override {
+        const auto screens=Screens(); const auto here=ScreenOf(window_,screens);
+        std::vector<AuxMonitor> result;
+        for (const auto& s:screens) result.push_back({s.id,s.id+"  "+std::to_string(s.bounds.w)+"×"+
+                                                      std::to_string(s.bounds.h),s.handle==here});
+        return result;
     }
-
-    [[nodiscard]] RoboGo::app::TextureView GetTextureView(const RoboGo::app::TextureSlot slot) const override {
-        switch (slot) {
-            case RoboGo::app::TextureSlot::UdpVideo:
-                return BuildTextureView(udp_video_textures_.textures[udp_video_textures_.current_index]);
-            case RoboGo::app::TextureSlot::CustomVideo:
-                return BuildTextureView(custom_video_textures_.textures[custom_video_textures_.current_index]);
-            case RoboGo::app::TextureSlot::TeammateVideo:
-                return BuildTextureView(teammate_video_textures_[0].textures[teammate_video_textures_[0].current_index]);
-            case RoboGo::app::TextureSlot::TeammateVideo2:
-                return BuildTextureView(teammate_video_textures_[1].textures[teammate_video_textures_[1].current_index]);
-            case RoboGo::app::TextureSlot::TeammateVideo3:
-                return BuildTextureView(teammate_video_textures_[2].textures[teammate_video_textures_[2].current_index]);
-            case RoboGo::app::TextureSlot::UcCommanderFlat:
-                return BuildTextureView(commander_map_texture_);
-            case RoboGo::app::TextureSlot::UlMap:
-                return BuildTextureView(ul_map_texture_);
-            case RoboGo::app::TextureSlot::MiniMap:
-                return BuildTextureView(mini_map_texture_);
+    bool OpenAuxDisplay(const std::string& id,bool preview) override {
+        const auto screens=Screens();
+        const auto here=ScreenOf(window_,screens);
+        const Screen* front=nullptr;
+        const Screen* side=nullptr;
+        for (const auto& s:screens) if (preview ? s.handle==here : s.id==id) front=&s;
+        if (!front || (!preview && screens.size()<2)) {
+            status_.message="未找到两块屏，请在 Ubuntu 显示设置里选择扩展显示"; return false;
         }
-        return {};
+        if (preview) side=front;
+        else {
+            for (const auto& s:screens) if (s.handle!=front->handle) {
+                if (!side || s.handle==here || s.handle==desk_monitor_) side=&s;
+            }
+        }
+        if (!side) return false;
+        if (!desk_) {
+            glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE);
+            glfwWindowHint(GLFW_FOCUS_ON_SHOW,GLFW_FALSE);
+            desk_=glfwCreateWindow(720,440,"luojiamaster · 桌边信息屏",nullptr,window_);
+            glfwWindowHint(GLFW_VISIBLE,GLFW_TRUE);
+            if (!desk_) { status_.message="桌边窗口创建失败"; return false; }
+            glfwSetWindowUserPointer(desk_,this);
+            glfwSetKeyCallback(desk_,[](GLFWwindow* win,int key,int,int action,int){
+                if (key==GLFW_KEY_ESCAPE && action==GLFW_PRESS)
+                    static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_cancel_=true;
+            });
+            glfwSetCursorPosCallback(desk_,[](GLFWwindow* win,double x,double y){
+                static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_tap_.Move(x,y);
+            });
+            glfwSetMouseButtonCallback(desk_,[](GLFWwindow* win,int button,int action,int){
+                if (button!=GLFW_MOUSE_BUTTON_LEFT) return;
+                auto* self=static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win));
+                double x{},y{}; glfwGetCursorPos(win,&x,&y);
+                if (action==GLFW_PRESS) self->desk_tap_.Begin(x,y);
+                if (action==GLFW_RELEASE && self->desk_tap_.End(x,y)) {
+                    const auto size=self->AuxDisplaySize();
+                    if (x>=0 && y>=0 && x<size.x && y<size.y)
+                        self->click_=ImVec2(static_cast<float>(x),static_cast<float>(y));
+                }
+            });
+            glfwMakeContextCurrent(desk_); glfwSwapInterval(0); glfwMakeContextCurrent(window_);
+        }
+        const Bounds b=side->bounds;
+        int w=b.w,h=b.h,x=b.x,y=b.y;
+        if (preview) {
+            w=std::min(900,std::max(1,b.w*2/5)); h=std::min(b.h,w*9/16);
+            x+=std::max(0,b.w-w-16); y+=16;
+        }
+        glfwSetWindowAttrib(desk_,GLFW_DECORATED,preview?GLFW_TRUE:GLFW_FALSE);
+        glfwSetWindowSize(desk_,w,h); glfwSetWindowPos(desk_,x,y);
+        if (!preview && front->handle!=here) MoveMain(*front);
+        glfwShowWindow(desk_);
+        front_monitor_=front->handle; desk_monitor_=side->handle; desk_id_=side->id;
+        status_={true,preview,front->id,{}};
+        click_.reset(); desk_tap_={}; desk_cancel_=false;
+        return true;
+    }
+    void CloseAuxDisplay() override {
+        if (desk_) { glfwMakeContextCurrent(window_); glfwDestroyWindow(desk_); desk_=nullptr; }
+        front_monitor_=desk_monitor_=nullptr; desk_data_=nullptr;
+        status_={}; click_.reset(); desk_tap_={}; desk_cancel_=false;
+    }
+    bool SwapAuxMonitors() override { return desk_ && !status_.preview && OpenAuxDisplay(desk_id_,false); }
+    AuxDisplayStatus GetAuxDisplayStatus() const override { return status_; }
+    ImVec2 AuxDisplaySize() const override {
+        if (!desk_) return {};
+        int w{},h{}; glfwGetWindowSize(desk_,&w,&h);
+        return {static_cast<float>(w),static_cast<float>(h)};
+    }
+    std::optional<ImVec2> TakeAuxClick() override { return std::exchange(click_,std::nullopt); }
+    bool TakeAuxCancel() override { return std::exchange(desk_cancel_,false); }
+    void SetAuxDrawData(ImDrawData* data,std::uint64_t id) override { desk_data_=data; desk_frame_=id; }
+    bool UploadTexture(app::TextureSlot slot,const app::VideoFrame& frame) override {
+        return Upload(slot,frame.Pixels(),frame.ByteSize(),frame.width,frame.height,frame.RowPitch());
+    }
+    bool UploadTexture(app::TextureSlot slot,const resource::DecodedImage& image) override {
+        return Upload(slot,image.pixels.data(),image.pixels.size(),image.width,image.height,
+                      image.width>0 ? static_cast<size_t>(image.width)*4 : 0);
+    }
+    app::TextureView GetTextureView(app::TextureSlot slot) const override {
+        const auto& t=textures_.at(static_cast<size_t>(slot));
+        return {ImTextureRef(static_cast<ImTextureID>(t.id)),{static_cast<float>(t.width),static_cast<float>(t.height)}};
     }
 
 private:
-    static void GlfwErrorCallback(const int error, const char *description) {
-        SPDLOG_ERROR("GLFW错误 code={} description={}", error, description);
+    static void Paint(ImDrawData* data,int w,int h) {
+        glBindFramebuffer(GL_FRAMEBUFFER,0); glViewport(0,0,w,h);
+        glDisable(GL_SCISSOR_TEST); glClearColor(.035f,.044f,.055f,1.f); glClear(GL_COLOR_BUFFER_BIT);
+        ImGui_ImplOpenGL3_RenderDrawData(data);
     }
-
-    static void CheckVkResult(const VkResult err) {
-        if (err == VK_SUCCESS) {
-            return;
-        }
-        SPDLOG_ERROR("Vulkan错误 result={}", static_cast<int>(err));
-        if (err < 0) {
-            std::abort();
-        }
-    }
-
-#ifdef APP_USE_VULKAN_DEBUG_REPORT
-    static VKAPI_ATTR VkBool32 VKAPI_CALL DebugReportCallback(VkDebugReportFlagsEXT flags,
-                                                              VkDebugReportObjectTypeEXT object_type,
-                                                              uint64_t object,
-                                                              size_t location,
-                                                              int32_t message_code,
-                                                              const char *layer_prefix,
-                                                              const char *message,
-                                                              void *user_data) {
-        (void) flags;
-        (void) object_type;
-        (void) object;
-        (void) location;
-        (void) message_code;
-        (void) layer_prefix;
-        (void) user_data;
-        SPDLOG_WARN("Vulkan调试报告 message={}", message);
-        return VK_FALSE;
-    }
-#endif
-
-    [[nodiscard]] static bool IsExtensionAvailable(const ImVector<VkExtensionProperties> &properties, const char *extension) {
-        for (const VkExtensionProperties &property: properties) {
-            if (strcmp(property.extensionName, extension) == 0) {
-                return true;
+    void ToggleFullscreen() {
+        const auto screens=Screens(); const auto here=ScreenOf(window_,screens);
+        for (const auto& s:screens) if (s.handle==here) {
+            if (IsFullscreen()) {
+                const auto p=WindowOn(s.bounds,restore_);
+                glfwSetWindowMonitor(window_,nullptr,p.x,p.y,p.w,p.h,GLFW_DONT_CARE);
+                if (restore_maximized_) glfwMaximizeWindow(window_);
+            } else {
+                restore_maximized_=glfwGetWindowAttrib(window_,GLFW_MAXIMIZED);
+                if (restore_maximized_) glfwRestoreWindow(window_);
+                restore_=Placement(window_);
+                glfwSetWindowMonitor(window_,here,0,0,s.bounds.w,s.bounds.h,GLFW_DONT_CARE);
             }
-        }
-        return false;
-    }
-
-    [[nodiscard]] uint32_t FindMemoryType(const uint32_t type_filter, const VkMemoryPropertyFlags properties) const {
-        VkPhysicalDeviceMemoryProperties memory_properties;
-        vkGetPhysicalDeviceMemoryProperties(physical_device_, &memory_properties);
-        for (uint32_t i = 0; i < memory_properties.memoryTypeCount; ++i) {
-            if ((memory_properties.memoryTypes[i].propertyFlags & properties) == properties
-                && (type_filter & (1u << i))) {
-                return i;
-            }
-        }
-        return static_cast<uint32_t>(-1);
-    }
-
-    void SetupVulkan(ImVector<const char *> instance_extensions) {
-        VkResult err;
-
-        VkInstanceCreateInfo create_info = {};
-        create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-
-        uint32_t properties_count = 0;
-        ImVector<VkExtensionProperties> properties;
-        vkEnumerateInstanceExtensionProperties(nullptr, &properties_count, nullptr);
-        properties.resize(properties_count);
-        err = vkEnumerateInstanceExtensionProperties(nullptr, &properties_count, properties.Data);
-        CheckVkResult(err);
-
-        if (IsExtensionAvailable(properties, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME)) {
-            instance_extensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
-        }
-#ifdef VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME
-        if (IsExtensionAvailable(properties, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME)) {
-            instance_extensions.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
-            create_info.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
-        }
-#endif
-
-#ifdef APP_USE_VULKAN_DEBUG_REPORT
-        const char *layers[] = {"VK_LAYER_KHRONOS_validation"};
-        create_info.enabledLayerCount = 1;
-        create_info.ppEnabledLayerNames = layers;
-        instance_extensions.push_back("VK_EXT_debug_report");
-#endif
-
-        create_info.enabledExtensionCount = static_cast<uint32_t>(instance_extensions.Size);
-        create_info.ppEnabledExtensionNames = instance_extensions.Data;
-        err = vkCreateInstance(&create_info, allocator_, &instance_);
-        CheckVkResult(err);
-
-#ifdef APP_USE_VULKAN_DEBUG_REPORT
-        auto *create_debug_report_callback =
-                reinterpret_cast<PFN_vkCreateDebugReportCallbackEXT>(vkGetInstanceProcAddr(instance_, "vkCreateDebugReportCallbackEXT"));
-        IM_ASSERT(create_debug_report_callback != nullptr);
-        VkDebugReportCallbackCreateInfoEXT debug_report_ci = {};
-        debug_report_ci.sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT;
-        debug_report_ci.flags = VK_DEBUG_REPORT_ERROR_BIT_EXT
-                                | VK_DEBUG_REPORT_WARNING_BIT_EXT
-                                | VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT;
-        debug_report_ci.pfnCallback = DebugReportCallback;
-        debug_report_ci.pUserData = this;
-        err = create_debug_report_callback(instance_, &debug_report_ci, allocator_, &debug_report_);
-        CheckVkResult(err);
-#endif
-
-        physical_device_ = ImGui_ImplVulkanH_SelectPhysicalDevice(instance_);
-        IM_ASSERT(physical_device_ != VK_NULL_HANDLE);
-
-        queue_family_ = ImGui_ImplVulkanH_SelectQueueFamilyIndex(physical_device_);
-        IM_ASSERT(queue_family_ != static_cast<uint32_t>(-1));
-
-        ImVector<const char *> device_extensions;
-        device_extensions.push_back("VK_KHR_swapchain");
-#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
-        properties_count = 0;
-        vkEnumerateDeviceExtensionProperties(physical_device_, nullptr, &properties_count, nullptr);
-        properties.resize(properties_count);
-        vkEnumerateDeviceExtensionProperties(physical_device_, nullptr, &properties_count, properties.Data);
-        if (IsExtensionAvailable(properties, VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME)) {
-            device_extensions.push_back(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
-        }
-#endif
-
-        const float queue_priority[] = {1.0f};
-        VkDeviceQueueCreateInfo queue_info = {};
-        queue_info.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-        queue_info.queueFamilyIndex = queue_family_;
-        queue_info.queueCount = 1;
-        queue_info.pQueuePriorities = queue_priority;
-
-        VkDeviceCreateInfo device_create_info = {};
-        device_create_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        device_create_info.queueCreateInfoCount = 1;
-        device_create_info.pQueueCreateInfos = &queue_info;
-        device_create_info.enabledExtensionCount = static_cast<uint32_t>(device_extensions.Size);
-        device_create_info.ppEnabledExtensionNames = device_extensions.Data;
-        err = vkCreateDevice(physical_device_, &device_create_info, allocator_, &device_);
-        CheckVkResult(err);
-        vkGetDeviceQueue(device_, queue_family_, 0, &queue_);
-
-        VkDescriptorPoolSize pool_sizes[] = {
-                {VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLED_IMAGE_POOL_SIZE},
-                {VK_DESCRIPTOR_TYPE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLER_POOL_SIZE},
-        };
-        VkDescriptorPoolCreateInfo pool_info = {};
-        pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-        pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-        pool_info.poolSizeCount = static_cast<uint32_t>(IM_ARRAYSIZE(pool_sizes));
-        pool_info.pPoolSizes = pool_sizes;
-        pool_info.maxSets = 0;
-        for (const auto &pool_size : pool_sizes)
-            pool_info.maxSets += pool_size.descriptorCount;
-        err = vkCreateDescriptorPool(device_, &pool_info, allocator_, &descriptor_pool_);
-        CheckVkResult(err);
-
-        VkCommandPoolCreateInfo command_pool_info = {};
-        command_pool_info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-        command_pool_info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-        command_pool_info.queueFamilyIndex = queue_family_;
-        err = vkCreateCommandPool(device_, &command_pool_info, allocator_, &texture_upload_command_pool_);
-        CheckVkResult(err);
-
-        VkSamplerCreateInfo sampler_info = {};
-        sampler_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-        sampler_info.magFilter = VK_FILTER_LINEAR;
-        sampler_info.minFilter = VK_FILTER_LINEAR;
-        sampler_info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-        sampler_info.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-        sampler_info.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-        sampler_info.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
-        sampler_info.minLod = -1000.0f;
-        sampler_info.maxLod = 1000.0f;
-        sampler_info.maxAnisotropy = 1.0f;
-        err = vkCreateSampler(device_, &sampler_info, allocator_, &video_texture_sampler_);
-        CheckVkResult(err);
-    }
-
-    void SetupVulkanWindow(const VkSurfaceKHR surface, const int width, const int height) {
-        VkBool32 result = VK_FALSE;
-        vkGetPhysicalDeviceSurfaceSupportKHR(physical_device_, queue_family_, surface, &result);
-        if (result != VK_TRUE) {
-            SPDLOG_CRITICAL("当前GPU不支持Vulkan窗口表面");
-            std::exit(-1);
-        }
-
-        const VkFormat request_surface_image_format[] = {
-                VK_FORMAT_B8G8R8A8_UNORM,
-                VK_FORMAT_R8G8B8A8_UNORM,
-                VK_FORMAT_B8G8R8_UNORM,
-                VK_FORMAT_R8G8B8_UNORM,
-        };
-        const VkColorSpaceKHR request_surface_color_space = VK_COLORSPACE_SRGB_NONLINEAR_KHR;
-        main_window_data_.Surface = surface;
-        main_window_data_.SurfaceFormat = ImGui_ImplVulkanH_SelectSurfaceFormat(
-                physical_device_,
-                main_window_data_.Surface,
-                request_surface_image_format,
-                static_cast<size_t>(IM_ARRAYSIZE(request_surface_image_format)),
-                request_surface_color_space);
-
-        VkPresentModeKHR present_modes[] = {VK_PRESENT_MODE_FIFO_KHR};
-        main_window_data_.PresentMode = ImGui_ImplVulkanH_SelectPresentMode(
-                physical_device_,
-                main_window_data_.Surface,
-                &present_modes[0],
-                IM_ARRAYSIZE(present_modes));
-
-        ImGui_ImplVulkanH_CreateOrResizeWindow(instance_,
-                                              physical_device_,
-                                              device_,
-                                              &main_window_data_,
-                                              queue_family_,
-                                              allocator_,
-                                              width,
-                                              height,
-                                              min_image_count_,
-                                              0);
-    }
-
-    void CleanupVulkanWindow() {
-        ImGui_ImplVulkanH_DestroyWindow(instance_, device_, &main_window_data_, allocator_);
-        if (main_window_data_.Surface != VK_NULL_HANDLE) {
-            vkDestroySurfaceKHR(instance_, main_window_data_.Surface, allocator_);
-            main_window_data_.Surface = VK_NULL_HANDLE;
+            break;
         }
     }
-
-    void CleanupVulkan() {
-        vkDestroyDescriptorPool(device_, descriptor_pool_, allocator_);
-        vkDestroySampler(device_, video_texture_sampler_, allocator_);
-        vkDestroyCommandPool(device_, texture_upload_command_pool_, allocator_);
-
-#ifdef APP_USE_VULKAN_DEBUG_REPORT
-        auto *destroy_debug_report_callback =
-                reinterpret_cast<PFN_vkDestroyDebugReportCallbackEXT>(vkGetInstanceProcAddr(instance_, "vkDestroyDebugReportCallbackEXT"));
-        destroy_debug_report_callback(instance_, debug_report_, allocator_);
-#endif
-
-        vkDestroyDevice(device_, allocator_);
-        vkDestroyInstance(instance_, allocator_);
-    }
-
-    void FrameRender(ImDrawData *draw_data) {
-        VkSemaphore image_acquired_semaphore = main_window_data_.FrameSemaphores[main_window_data_.SemaphoreIndex].ImageAcquiredSemaphore;
-        VkSemaphore render_complete_semaphore = main_window_data_.FrameSemaphores[main_window_data_.SemaphoreIndex].RenderCompleteSemaphore;
-        VkResult err = vkAcquireNextImageKHR(device_,
-                                             main_window_data_.Swapchain,
-                                             UINT64_MAX,
-                                             image_acquired_semaphore,
-                                             VK_NULL_HANDLE,
-                                             &main_window_data_.FrameIndex);
-        if (err == VK_ERROR_OUT_OF_DATE_KHR || err == VK_SUBOPTIMAL_KHR) {
-            swap_chain_rebuild_ = true;
-        }
-        if (err == VK_ERROR_OUT_OF_DATE_KHR) {
-            return;
-        }
-        if (err != VK_SUBOPTIMAL_KHR) {
-            CheckVkResult(err);
-        }
-
-        ImGui_ImplVulkanH_Frame *frame = &main_window_data_.Frames[main_window_data_.FrameIndex];
-        err = vkWaitForFences(device_, 1, &frame->Fence, VK_TRUE, UINT64_MAX);
-        CheckVkResult(err);
-        err = vkResetFences(device_, 1, &frame->Fence);
-        CheckVkResult(err);
-
-        err = vkResetCommandPool(device_, frame->CommandPool, 0);
-        CheckVkResult(err);
-
-        VkCommandBufferBeginInfo begin_info = {};
-        begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-        err = vkBeginCommandBuffer(frame->CommandBuffer, &begin_info);
-        CheckVkResult(err);
-
-        VkRenderPassBeginInfo render_pass_info = {};
-        render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-        render_pass_info.renderPass = main_window_data_.RenderPass;
-        render_pass_info.framebuffer = frame->Framebuffer;
-        render_pass_info.renderArea.extent.width = main_window_data_.Width;
-        render_pass_info.renderArea.extent.height = main_window_data_.Height;
-        render_pass_info.clearValueCount = 1;
-        render_pass_info.pClearValues = &main_window_data_.ClearValue;
-        vkCmdBeginRenderPass(frame->CommandBuffer, &render_pass_info, VK_SUBPASS_CONTENTS_INLINE);
-
-        ImGui_ImplVulkan_RenderDrawData(draw_data, frame->CommandBuffer);
-        vkCmdEndRenderPass(frame->CommandBuffer);
-
-        VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-        VkSubmitInfo submit_info = {};
-        submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        submit_info.waitSemaphoreCount = 1;
-        submit_info.pWaitSemaphores = &image_acquired_semaphore;
-        submit_info.pWaitDstStageMask = &wait_stage;
-        submit_info.commandBufferCount = 1;
-        submit_info.pCommandBuffers = &frame->CommandBuffer;
-        submit_info.signalSemaphoreCount = 1;
-        submit_info.pSignalSemaphores = &render_complete_semaphore;
-
-        err = vkEndCommandBuffer(frame->CommandBuffer);
-        CheckVkResult(err);
-        err = vkQueueSubmit(queue_, 1, &submit_info, frame->Fence);
-        CheckVkResult(err);
-    }
-
-    void FramePresent() {
-        if (swap_chain_rebuild_) {
-            return;
-        }
-
-        VkSemaphore render_complete_semaphore = main_window_data_.FrameSemaphores[main_window_data_.SemaphoreIndex].RenderCompleteSemaphore;
-        VkPresentInfoKHR present_info = {};
-        present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
-        present_info.waitSemaphoreCount = 1;
-        present_info.pWaitSemaphores = &render_complete_semaphore;
-        present_info.swapchainCount = 1;
-        present_info.pSwapchains = &main_window_data_.Swapchain;
-        present_info.pImageIndices = &main_window_data_.FrameIndex;
-        VkResult err = vkQueuePresentKHR(queue_, &present_info);
-        if (err == VK_ERROR_OUT_OF_DATE_KHR || err == VK_SUBOPTIMAL_KHR) {
-            swap_chain_rebuild_ = true;
-        }
-        if (err == VK_ERROR_OUT_OF_DATE_KHR) {
-            return;
-        }
-        if (err != VK_SUBOPTIMAL_KHR) {
-            CheckVkResult(err);
-        }
-        main_window_data_.SemaphoreIndex = (main_window_data_.SemaphoreIndex + 1) % main_window_data_.SemaphoreCount;
-    }
-
-    [[nodiscard]] bool CreateVulkanImage(const uint8_t *data, const int width, const int height, LinuxVideoTexture &texture) {
-        VkResult err;
-
-        VkImageCreateInfo image_info = {};
-        image_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-        image_info.imageType = VK_IMAGE_TYPE_2D;
-        image_info.extent.width = static_cast<uint32_t>(width);
-        image_info.extent.height = static_cast<uint32_t>(height);
-        image_info.extent.depth = 1;
-        image_info.mipLevels = 1;
-        image_info.arrayLayers = 1;
-        image_info.format = VK_FORMAT_R8G8B8A8_UNORM;
-        image_info.tiling = VK_IMAGE_TILING_OPTIMAL;
-        image_info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        image_info.usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-        image_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        image_info.samples = VK_SAMPLE_COUNT_1_BIT;
-
-        err = vkCreateImage(device_, &image_info, allocator_, &texture.image);
-        if (err != VK_SUCCESS) {
-            return false;
-        }
-
-        VkMemoryRequirements image_memory_requirements;
-        vkGetImageMemoryRequirements(device_, texture.image, &image_memory_requirements);
-
-        VkMemoryAllocateInfo image_alloc_info = {};
-        image_alloc_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        image_alloc_info.allocationSize = image_memory_requirements.size;
-        image_alloc_info.memoryTypeIndex = FindMemoryType(image_memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-
-        err = vkAllocateMemory(device_, &image_alloc_info, allocator_, &texture.memory);
-        if (err != VK_SUCCESS) {
-            vkDestroyImage(device_, texture.image, allocator_);
-            texture.image = VK_NULL_HANDLE;
-            return false;
-        }
-
-        vkBindImageMemory(device_, texture.image, texture.memory, 0);
-
-        VkImageViewCreateInfo view_info = {};
-        view_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-        view_info.image = texture.image;
-        view_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
-        view_info.format = VK_FORMAT_R8G8B8A8_UNORM;
-        view_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        view_info.subresourceRange.levelCount = 1;
-        view_info.subresourceRange.layerCount = 1;
-        err = vkCreateImageView(device_, &view_info, allocator_, &texture.view);
-        if (err != VK_SUCCESS) {
-            vkDestroyImage(device_, texture.image, allocator_);
-            vkFreeMemory(device_, texture.memory, allocator_);
-            texture.image = VK_NULL_HANDLE;
-            texture.memory = VK_NULL_HANDLE;
-            return false;
-        }
-
-        VkBufferCreateInfo staging_buffer_info = {};
-        staging_buffer_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-        staging_buffer_info.size = static_cast<VkDeviceSize>(width) * static_cast<VkDeviceSize>(height) * 4u;
-        staging_buffer_info.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-        staging_buffer_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-
-        VkBuffer staging_buffer = VK_NULL_HANDLE;
-        err = vkCreateBuffer(device_, &staging_buffer_info, allocator_, &staging_buffer);
-        if (err != VK_SUCCESS) {
-            DestroyVulkanTexture(texture);
-            return false;
-        }
-
-        VkMemoryRequirements staging_memory_requirements;
-        vkGetBufferMemoryRequirements(device_, staging_buffer, &staging_memory_requirements);
-
-        VkMemoryAllocateInfo staging_alloc_info = {};
-        staging_alloc_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-        staging_alloc_info.allocationSize = staging_memory_requirements.size;
-        staging_alloc_info.memoryTypeIndex = FindMemoryType(staging_memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT);
-
-        VkDeviceMemory staging_memory = VK_NULL_HANDLE;
-        err = vkAllocateMemory(device_, &staging_alloc_info, allocator_, &staging_memory);
-        if (err != VK_SUCCESS) {
-            vkDestroyBuffer(device_, staging_buffer, allocator_);
-            DestroyVulkanTexture(texture);
-            return false;
-        }
-
-        vkBindBufferMemory(device_, staging_buffer, staging_memory, 0);
-
-        void *mapped_data = nullptr;
-        err = vkMapMemory(device_, staging_memory, 0, staging_buffer_info.size, 0, &mapped_data);
-        if (err != VK_SUCCESS) {
-            vkFreeMemory(device_, staging_memory, allocator_);
-            vkDestroyBuffer(device_, staging_buffer, allocator_);
-            DestroyVulkanTexture(texture);
-            return false;
-        }
-        memcpy(mapped_data, data, static_cast<size_t>(width) * static_cast<size_t>(height) * 4u);
-        vkUnmapMemory(device_, staging_memory);
-
-        VkCommandBufferAllocateInfo command_buffer_alloc_info = {};
-        command_buffer_alloc_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-        command_buffer_alloc_info.commandPool = texture_upload_command_pool_;
-        command_buffer_alloc_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-        command_buffer_alloc_info.commandBufferCount = 1;
-
-        VkCommandBuffer command_buffer = VK_NULL_HANDLE;
-        err = vkAllocateCommandBuffers(device_, &command_buffer_alloc_info, &command_buffer);
-        if (err != VK_SUCCESS) {
-            vkFreeMemory(device_, staging_memory, allocator_);
-            vkDestroyBuffer(device_, staging_buffer, allocator_);
-            DestroyVulkanTexture(texture);
-            return false;
-        }
-
-        VkCommandBufferBeginInfo begin_info = {};
-        begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-        vkBeginCommandBuffer(command_buffer, &begin_info);
-
-        VkImageMemoryBarrier barrier = {};
-        barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-        barrier.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-        barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-        barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-        barrier.image = texture.image;
-        barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        barrier.subresourceRange.levelCount = 1;
-        barrier.subresourceRange.layerCount = 1;
-        barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        vkCmdPipelineBarrier(command_buffer,
-                             VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-                             VK_PIPELINE_STAGE_TRANSFER_BIT,
-                             0,
-                             0, nullptr,
-                             0, nullptr,
-                             1, &barrier);
-
-        VkBufferImageCopy region = {};
-        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        region.imageSubresource.layerCount = 1;
-        region.imageExtent = {static_cast<uint32_t>(width), static_cast<uint32_t>(height), 1};
-        vkCmdCopyBufferToImage(command_buffer,
-                               staging_buffer,
-                               texture.image,
-                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                               1,
-                               &region);
-
-        barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-        barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-        vkCmdPipelineBarrier(command_buffer,
-                             VK_PIPELINE_STAGE_TRANSFER_BIT,
-                             VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                             0,
-                             0, nullptr,
-                             0, nullptr,
-                             1, &barrier);
-
-        vkEndCommandBuffer(command_buffer);
-
-        VkSubmitInfo submit_info = {};
-        submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        submit_info.commandBufferCount = 1;
-        submit_info.pCommandBuffers = &command_buffer;
-
-        VkFence fence = VK_NULL_HANDLE;
-        VkFenceCreateInfo fence_info = {};
-        fence_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-        vkCreateFence(device_, &fence_info, allocator_, &fence);
-
-        vkQueueSubmit(queue_, 1, &submit_info, fence);
-        vkWaitForFences(device_, 1, &fence, VK_TRUE, UINT64_MAX);
-        vkDestroyFence(device_, fence, allocator_);
-
-        vkFreeCommandBuffers(device_, texture_upload_command_pool_, 1, &command_buffer);
-        vkFreeMemory(device_, staging_memory, allocator_);
-        vkDestroyBuffer(device_, staging_buffer, allocator_);
-
-        texture.width = width;
-        texture.height = height;
-        return true;
-    }
-
-    void DestroyVulkanTexture(LinuxVideoTexture &texture) {
-        if (texture.descriptor_set != VK_NULL_HANDLE) {
-            ImGui_ImplVulkan_RemoveTexture(texture.descriptor_set);
-        }
-        if (texture.view != VK_NULL_HANDLE) {
-            vkDestroyImageView(device_, texture.view, allocator_);
-        }
-        if (texture.image != VK_NULL_HANDLE) {
-            vkDestroyImage(device_, texture.image, allocator_);
-        }
-        if (texture.memory != VK_NULL_HANDLE) {
-            vkFreeMemory(device_, texture.memory, allocator_);
-        }
-
-        texture.image = VK_NULL_HANDLE;
-        texture.view = VK_NULL_HANDLE;
-        texture.memory = VK_NULL_HANDLE;
-        texture.descriptor_set = VK_NULL_HANDLE;
-        texture.width = 0;
-        texture.height = 0;
-        texture.ready = false;
-    }
-
-    void CreateVideoDescriptorSet(LinuxVideoTexture &texture) {
-        texture.descriptor_set = ImGui_ImplVulkan_AddTexture(
-                texture.view,
-                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    }
-
-    [[nodiscard]] bool UploadDynamicTexture(LinuxDynamicTextureSet &texture_set, const RoboGo::app::VideoFrame &frame) {
-        LinuxVideoTexture &next_texture = texture_set.textures[texture_set.next_index];
-        if (next_texture.image != VK_NULL_HANDLE) {
-            DestroyVulkanTexture(next_texture);
-        }
-        std::vector<uint8_t> packed;
-        const uint8_t *pixels = frame.Pixels();
-        const size_t row_bytes = static_cast<size_t>(frame.width) * 4;
-        if (frame.RowPitch() != row_bytes) {
-            packed.resize(row_bytes * frame.height);
-            for (int y = 0; y < frame.height; ++y)
-                std::memcpy(packed.data() + static_cast<size_t>(y) * row_bytes,
-                            pixels + static_cast<size_t>(y) * frame.RowPitch(), row_bytes);
-            pixels = packed.data();
-        }
-        if (!CreateVulkanImage(pixels, frame.width, frame.height, next_texture)) {
-            return false;
-        }
-        CreateVideoDescriptorSet(next_texture);
-        next_texture.ready = true;
-        texture_set.current_index = texture_set.next_index;
-        texture_set.next_index = (texture_set.next_index + 1) % 2;
-        next_texture.ready = false;
-        return true;
-    }
-
-    [[nodiscard]] bool UploadStaticTexture(LinuxVideoTexture &texture,
-                                           const uint8_t *data,
-                                           const int width,
-                                           const int height) {
-        if (texture.image != VK_NULL_HANDLE) {
-            DestroyVulkanTexture(texture);
-        }
-        if (!CreateVulkanImage(data, width, height, texture)) {
-            return false;
-        }
-        CreateVideoDescriptorSet(texture);
-        return true;
-    }
-
-    void DestroyDynamicTextureSet(LinuxDynamicTextureSet &texture_set) {
-        for (auto &texture: texture_set.textures) {
-            DestroyVulkanTexture(texture);
+    void MoveMain(const Screen& dest) {
+        if (IsFullscreen()) {
+            restore_=WindowOn(dest.bounds,restore_);
+            glfwSetWindowMonitor(window_,dest.handle,0,0,dest.bounds.w,dest.bounds.h,GLFW_DONT_CARE);
+        } else {
+            bool maximized=glfwGetWindowAttrib(window_,GLFW_MAXIMIZED);
+            if (maximized) glfwRestoreWindow(window_);
+            const auto p=WindowOn(dest.bounds,Placement(window_));
+            glfwSetWindowSize(window_,p.w,p.h); glfwSetWindowPos(window_,p.x,p.y);
+            if (maximized) glfwMaximizeWindow(window_);
         }
     }
-
-    [[nodiscard]] static RoboGo::app::TextureView BuildTextureView(const LinuxVideoTexture &texture) {
-        RoboGo::app::TextureView texture_view;
-        if (texture.descriptor_set != VK_NULL_HANDLE) {
-            texture_view.texture_ref = ImTextureRef(reinterpret_cast<ImTextureID>(texture.descriptor_set));
+    bool Upload(app::TextureSlot slot,const void* pixels,size_t bytes,int w,int h,size_t pitch) {
+        if (!pixels || w<1 || h<1 || w>max_texture_size_ || h>max_texture_size_ || pitch%4 ||
+            pitch<static_cast<size_t>(w)*4 || pitch/4>static_cast<size_t>(std::numeric_limits<GLint>::max()) ||
+            bytes<static_cast<size_t>(w)*4 || (h>1 && pitch>(bytes-static_cast<size_t>(w)*4)/(h-1))) {
+            ++diagnostics_.upload_failures; return false;
         }
-        texture_view.size = ImVec2(static_cast<float>(texture.width), static_cast<float>(texture.height));
-        return texture_view;
+        auto& t=textures_.at(static_cast<size_t>(slot));
+        const bool resize=t.width!=w || t.height!=h;
+        GLuint id=t.id;
+        if (resize) glGenTextures(1,&id);
+        glBindTexture(GL_TEXTURE_2D,id);
+        if (resize) {
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+        }
+        glPixelStorei(GL_UNPACK_ROW_LENGTH,static_cast<GLint>(pitch/4));
+        if (resize) glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA8,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
+        else glTexSubImage2D(GL_TEXTURE_2D,0,0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH,0);
+        const GLenum err=glGetError();
+        if (err!=GL_NO_ERROR) {
+            if (resize) glDeleteTextures(1,&id);
+            SPDLOG_WARN("显示纹理上传失败 {}x{} GL={}",w,h,err);
+            ++diagnostics_.upload_failures; return false;
+        }
+        if (resize) {
+            glDeleteTextures(1,&t.id); t={id,w,h}; ++diagnostics_.resource_creations;
+        }
+        ++diagnostics_.uploads_succeeded; return true;
     }
 
-    VkAllocationCallbacks *allocator_ = nullptr;
-    VkInstance instance_ = VK_NULL_HANDLE;
-    VkPhysicalDevice physical_device_ = VK_NULL_HANDLE;
-    VkDevice device_ = VK_NULL_HANDLE;
-    uint32_t queue_family_ = static_cast<uint32_t>(-1);
-    VkQueue queue_ = VK_NULL_HANDLE;
-    VkDescriptorPool descriptor_pool_ = VK_NULL_HANDLE;
-    VkCommandPool texture_upload_command_pool_ = VK_NULL_HANDLE;
-    VkSampler video_texture_sampler_ = VK_NULL_HANDLE;
-#ifdef APP_USE_VULKAN_DEBUG_REPORT
-    VkDebugReportCallbackEXT debug_report_ = VK_NULL_HANDLE;
-#endif
-    GLFWwindow *window_ = nullptr;
-    ImGui_ImplVulkanH_Window main_window_data_ = {};
-    uint32_t min_image_count_ = 2;
-    bool swap_chain_rebuild_ = false;
-    float main_scale_ = 1.0f;
-    LinuxDynamicTextureSet udp_video_textures_;
-    LinuxDynamicTextureSet custom_video_textures_;
-    std::array<LinuxDynamicTextureSet, 3> teammate_video_textures_;
-    LinuxVideoTexture mini_map_texture_;
-    LinuxVideoTexture ul_map_texture_;
-    LinuxVideoTexture commander_map_texture_;
-    bool initialized_ = false;
-    bool game_input_captured_ = false;
+    GLFWwindow *window_{}, *desk_{};
+    GLFWkeyfun imgui_key_callback_{};
+    GLFWmonitor *front_monitor_{}, *desk_monitor_{};
+    std::string desk_id_;
+    AuxDisplayStatus status_;
+    std::optional<ImVec2> click_;
+    ImDrawData* desk_data_{};
+    std::uint64_t desk_frame_{};
+    AuxTap desk_tap_;
+    bool desk_cancel_{};
+    bool captured_{},select_1080_{},test_mode_{},restore_maximized_{};
+    Bounds restore_{};
+    DesktopWindowKind kind_=DesktopWindowKind::Classic;
+    int max_texture_size_{};
+    RenderDiagnostics diagnostics_;
+    std::array<Texture,static_cast<size_t>(app::TextureSlot::UcCommanderFlat)+1> textures_{};
 };
-
-}// namespace
-
-namespace RoboGo::platform {
-
-std::unique_ptr<PlatformBackend> CreatePlatformBackend() {
-    return std::make_unique<LinuxPlatformBackend>();
 }
-
-}// namespace RoboGo::platform
-
+std::unique_ptr<PlatformBackend> CreatePlatformBackend() { return std::make_unique<LinuxPlatformBackend>(); }
+} // namespace RoboGo::platform
 #endif

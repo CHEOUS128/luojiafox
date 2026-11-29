@@ -1,3 +1,12 @@
 # The host reads the team-provided arena meshes at runtime.
 /arena/*.mesh
 /whugamaster.build.exe
+/whugamaster.test.exe
+/whugamaster.next.exe
+/whugamaster.integration-test.exe
+/tests/integration-room-*.mesh
+/tests/integration-room-*.json*
+/tests/integration-room.stop
+/tests/integration-bot-mode.txt
+/tests/integration-room-logs/
+autoaim_bridge/build-utf8/

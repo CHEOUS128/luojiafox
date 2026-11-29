@@ -96,12 +96,19 @@ try {
         $builtMd5=(Get-FileMd5 -LiteralPath $builtExe)
         Write-Host ('编译EXE MD5：'+$builtMd5)
         if ($SyncDelivery) {
-            if (Get-Process -Name luojiamaster -ErrorAction SilentlyContinue) { throw '客户端仍在运行，交付EXE未覆盖。先退出客户端再同步。' }
-            $delivery=Join-Path ([IO.Path]::GetFullPath((Join-Path $sourceRoot '..\程序'))) 'luojiamaster.exe'
-            Copy-Item -LiteralPath $builtExe -Destination $delivery -Force
-            if ((Get-FileMd5 -LiteralPath $delivery) -ne $builtMd5) { throw '交付EXE的MD5不一致，同步未完成。' }
-            Write-Host '[已同步] 程序/luojiamaster.exe与本次构建字节一致。'
-        } else { Write-Host '[待同步] 未覆盖程序目录EXE。交付前运行本入口 -SyncDelivery，或按客户端README复制后核对MD5。' }
+            $delivery=Join-Path ([IO.Path]::GetFullPath((Join-Path $sourceRoot '..\..\luojiamaster_windows'))) 'luojiamaster.exe'
+            $pending=$delivery+'.'+[Guid]::NewGuid().ToString('N')+'.tmp'
+            try {
+                Copy-Item -LiteralPath $builtExe -Destination $pending
+                if ((Get-FileMd5 -LiteralPath $pending) -ne $builtMd5) { throw '临时 EXE 校验失败，现有版本未覆盖。' }
+                if ([IO.File]::Exists($delivery)) { [IO.File]::Replace($pending,$delivery,[System.Management.Automation.Language.NullString]::Value) }
+                else { [IO.File]::Move($pending,$delivery) }
+            } finally {
+                if ([IO.File]::Exists($pending)) { [IO.File]::Delete($pending) }
+            }
+            if ((Get-FileMd5 -LiteralPath $delivery) -ne $builtMd5) { throw '交付 EXE 的 MD5 不一致。' }
+            Write-Host '[已同步] luojiamaster_windows/luojiamaster.exe与本次构建字节一致。'
+        } else { Write-Host '[待同步] 未更新 Windows 成品。交付前运行本入口 -SyncDelivery，或按客户端README复制后核对MD5。' }
     }
     Write-Host ('构建日志：'+$logFile)
     $taskExit=0

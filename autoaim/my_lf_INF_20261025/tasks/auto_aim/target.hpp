@@ -50,7 +50,7 @@ public:
   Eigen::VectorXd ekf_x() const;
   const tools::ExtendedKalmanFilter & ekf() const;
   std::vector<Eigen::Vector4d> armor_xyza_list() const;
-  // 双模型(阶段1): 装甲板模型 - 线性KF跟踪被观测装甲板 [x,vx,y,vy,z,vz]
+  // 辅助诊断：线性KF跟踪同一块装甲板 [x,vx,y,vy,z,vz]，不覆盖整车速度。
   Eigen::Vector3d armor_kf_xyz() const;
   Eigen::Vector3d armor_kf_vel() const;
 
@@ -88,8 +88,10 @@ private:
   bool recent_phase_jump_flag_ = false;
 
   tools::ExtendedKalmanFilter ekf_;
-  tools::ExtendedKalmanFilter armor_kf_;   // 装甲板模型(阶段1: 并列, 不改行为)
+  tools::ExtendedKalmanFilter armor_kf_;   // 同板连续观测的辅助诊断模型
   bool armor_kf_inited_ = false;
+  int armor_kf_id_ = -1;
+  std::chrono::steady_clock::time_point armor_kf_time_{};
   std::chrono::steady_clock::time_point t_{};
   std::chrono::steady_clock::time_point last_switch_time_{};
 

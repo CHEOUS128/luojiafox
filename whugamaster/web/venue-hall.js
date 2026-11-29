@@ -2,7 +2,7 @@
 window.whugaHall = (() => {
   'use strict';
   const white=[1,1,1], steel=[.27,.32,.35], dark=[.13,.18,.21], rail=[.48,.53,.54];
-  const lamp=[.86,.88,.80], amber=[.78,.52,.32];
+  const lamp=[.73,.77,.73], amber=[.65,.46,.31];
   const atlasSize=1024;
 
   // Padded tiles keep lettering, chairs and walls crisp under mipmapping.
@@ -113,7 +113,7 @@ window.whugaHall = (() => {
         for(let row=0;row<4;row++){
           const dist=touch+1.75+row*.65, bottom=.31+row*.40;
           const repeats=Math.max(1,Math.round((b-a)/2.15));
-          for(let n=0;n<repeats;n++)wall(a+(b-a)*n/repeats,a+(b-a)*(n+1)/repeats,bottom,bottom+.50,dist,'seats');
+          for(let n=0;n<repeats;n++)wall(a+(b-a)*n/repeats,a+(b-a)*(n+1)/repeats,bottom,bottom+.50,dist,'seats',[.83,.85,.86]);
           quad(P(a,bottom,dist-.22),P(b,bottom,dist-.22),P(b,bottom,dist+.5),P(a,bottom,dist+.5),[.31,.37,.40]);
         }
         wall(a,b,-.34,.5,touch+1.15,'front');
@@ -122,7 +122,7 @@ window.whugaHall = (() => {
       }
       // An illuminated fabric panel above the stands, never in the playing field.
       const sw=Math.min(8.3,span*.63);
-      wall(-sw,sw,2.38,2.38+sw*.385,edge-.32,end?'end':'long');
+      wall(-sw,sw,2.38,2.38+sw*.385,edge-.32,end?'end':'long',[.88,.90,.91]);
       railLine(-sw,sw,2.37,edge-.36,.065,dark);
       railLine(-sw,sw,2.38+sw*.385,edge-.36,.041,amber);
     }

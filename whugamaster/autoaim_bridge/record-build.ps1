@@ -1,0 +1,43 @@
+param([string]$BinDirectory,[string]$BuildDirectory)
+$ErrorActionPreference = 'Stop'
+$bridgeRoot = $PSScriptRoot
+$buildRoot = if($BuildDirectory) { [System.IO.Path]::GetFullPath($BuildDirectory) } else { Join-Path $bridgeRoot 'build-utf8' }
+$repoRoot = [System.IO.Path]::GetFullPath((Join-Path $bridgeRoot '../..'))
+$originalRoot = Join-Path $repoRoot 'autoaim/my_lf_INF_20261025'
+function Read-Sha256([string]$Path) {
+    $stream = [System.IO.File]::OpenRead($Path)
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try { return ([System.BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-','').ToLowerInvariant() }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
+}
+$compiled = @('tasks/auto_aim/armor.cpp','tools/extended_kalman_filter.cpp','tools/math_tools.cpp','tools/trajectory.cpp','tasks/auto_aim/planner/tinympc/admm.cpp','tasks/auto_aim/planner/tinympc/tiny_api.cpp','tasks/auto_aim/planner/tinympc/rho_benchmark.cpp')
+$originalHeaders = @('tasks/auto_aim/armor.hpp','tasks/auto_aim/tracker.hpp','tasks/auto_aim/target.hpp','tasks/auto_aim/solver.hpp','tools/extended_kalman_filter.hpp','tools/math_tools.hpp','tools/trajectory.hpp','tasks/omniperception/detection.hpp')
+$adapted = @('tasks/auto_aim/solver.cpp','tasks/auto_aim/planner/planner.cpp','tasks/auto_aim/planner/planner.hpp','tasks/auto_aim/tracker.cpp','tasks/auto_aim/target.cpp','tasks/auto_aim/tracker.hpp','tasks/auto_aim/target.hpp')
+$tinyHeaders = Get-ChildItem -LiteralPath (Join-Path $originalRoot 'tasks/auto_aim/planner/tinympc') -Filter '*.hpp' -File | ForEach-Object { 'tasks/auto_aim/planner/tinympc/'+$_.Name }
+$sourceRecords = @()
+foreach ($relative in ($compiled + $originalHeaders + $adapted + $tinyHeaders + @('configs/standard3.yaml') | Select-Object -Unique)) {
+    $path = Join-Path $originalRoot $relative
+    $sourceRecords += [ordered]@{ path=$relative; sha256=(Read-Sha256 $path); usage=$(if ($adapted -contains $relative) {'guarded generated game adaptation of the hashed repository source'} elseif ($compiled -contains $relative) {'compiled repository source without game transformations'} elseif ($relative -eq 'configs/standard3.yaml') {'MPC costs/limits source; game offsets zero and simulated delay explicit'} else {'included hashed repository header'}) }
+}
+$bin = if($BinDirectory) { [System.IO.Path]::GetFullPath($BinDirectory) } else { Join-Path $bridgeRoot 'bin' }
+$artifacts = @()
+Get-ChildItem -LiteralPath $bin -File | Where-Object {$_.Extension -in @('.exe','.dll')} | ForEach-Object {
+    $artifacts += [ordered]@{file=$_.Name;bytes=$_.Length;sha256=(Read-Sha256 $_.FullName)}
+}
+$generated = @()
+foreach ($name in @('game_solver.cpp','game_planner.cpp','game_planner.hpp','game_target.cpp','game_tracker.cpp','tasks/auto_aim/target.hpp','tasks/auto_aim/tracker.hpp')) {
+    $generated += [ordered]@{file=$name;sha256=(Read-Sha256 (Join-Path $buildRoot "generated/$name"))}
+}
+$record = [ordered]@{
+    schema='whuga-game-worker-build-v4'; source='luojiafox-cpp-game-geometry-planner'; originalProject='autoaim/my_lf_INF_20261025';
+    executable='whuga-autoaim-game.exe'; preservedLegacyExecutable='whuga-autoaim-worker.exe';
+    gameOnly=$true; omitted=@('YOLO inference','Shooter','camera SDK','serial IO','CUDA','TensorRT','automatic firing output');
+    adaptations=@('per-observation game panel width and height','upright panel pitch zero','optional observer translation with inverse reprojection','Planner positions relative to explicit game emission origin; fixed world velocities retained','Planner numerical guard before first flight-time prediction','generated Planner ownership destructor','pixel/intrinsics mapping to 1280x1024','header-only omission of unused omniperception dependencies','stderr logger/TinyMPC streams','explicit simulated delay; no Planner optional wall-clock overload');
+    stabilityAdaptations=@('actual elapsed observation time for diagnostic plate KF; reset on plate switch','vehicle EKF owns center velocity; no single-plate velocity overwrite','confirmation/loss/reset policies in seconds','match freshness and control eligibility separate from numerical validity','visible-hemisphere upright yaw fit retaining the PnP candidate','view controller uses bounded rate/acceleration and original Planner angular-rate feedforward');
+    gameAdaptationSources=@(@('CMakeLists.txt','game_tracking.cmake','game_tracking_state.inc','game_yaw.inc','game_pnp.inc','worker.cpp','game_geometry.cpp','game_geometry.hpp','../web/aim-control.js','../web/autoaim-client.js','../web/game.js','../src/ArcadeBody.cs') | ForEach-Object { [ordered]@{path=$_;sha256=(Read-Sha256 (Join-Path $bridgeRoot $_))} });
+    profile=[ordered]@{speed=22;gravity=9.7833;drag=0;angleOffsetsDegrees=@(0,0);parameterSource='configs/standard3.yaml';delaySource='host prediction.delaySeconds'};
+    originalSources=$sourceRecords; generatedSources=$generated; artifacts=$artifacts
+}
+$json = $record | ConvertTo-Json -Depth 7
+[System.IO.File]::WriteAllText((Join-Path $bin 'game-source-manifest.json'),$json+"`n",[System.Text.UTF8Encoding]::new($false))
+Write-Output 'Game-worker binary and read-only original-source hashes recorded.'

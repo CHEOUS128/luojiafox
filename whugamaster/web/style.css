@@ -45,6 +45,15 @@
 .seat-picker label{font-weight:650;color:#e4eae4}
 .seat-picker select{background:#253032;color:#fff4dc;border:1px solid #647372;border-radius:3px;font:inherit;padding:8px 12px}
 .seat-picker select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+#infantry-kit{margin:14px 0 3px;color:#d5dfdd}
+#heat-select{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
+#heat-select legend{padding:0;margin-bottom:6px;font-size:.9rem}
+#heat-select label{display:flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #526564;border-radius:3px;cursor:pointer}
+#heat-select label:has(input:checked){border-color:var(--orange);background:#33302a}
+#heat-select input{accent-color:var(--orange)}
+#heat-select small{display:block;color:#c4ceca;font-size:.8rem}
+#chassis-picker{margin:8px 0 0}
+#level-note{display:block;margin-top:6px;color:#becbc6}
 #role-help{max-width:34em;color:#c3cfcd;font-size:.9rem;line-height:1.5}
 .ammo-order,.ammo-order [role=group]{display:flex;align-items:center;flex-wrap:wrap;gap:.4em}
 .ammo-order{margin:.45em 0}
@@ -52,6 +61,44 @@
 .ammo-order button[aria-pressed=true]{border-color:#ffc982;color:#ffda9c}
 .ammo-order #buy-ammo:not(:disabled){background:#dba866;color:#1c2223;border-color:#efc892}
 #stance-row{color:#cce9e4}#stance-row.blocked{color:#ffcf81}
+#reticle.plate-lock b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:var(--plate-w);height:var(--plate-h);border:1px solid #ffdc86;border-radius:3px;box-shadow:0 0 0 1px #382d1c99}
+#assist-status {
+  position: absolute;
+  left: 0;
+  top: 15px;
+  transform: translateX(-50%);
+  color: #ffdf9d;
+  font-size: clamp(12px, 1.45vh, 17px);
+  white-space: nowrap;
+  text-shadow: var(--rim);
+}
+#reticle.plate-lock #assist-status { top: max(15px, calc(var(--plate-h) / 2 + 5px)); }
+.binding-rows {
+  display: grid;
+  gap: .35em;
+  margin: .55em .3em;
+  max-width: 23em;
+}
+.binding-rows > div {
+  display: grid;
+  grid-template-columns: minmax(7em, 1fr) minmax(7em, 1fr);
+  align-items: center;
+  gap: .75em;
+}
+.binding-rows button[aria-pressed="true"] { border-color: #ffd489; color: #ffd489; }
+.binding-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6em; margin: .55em .3em; }
+#binding-status { color: #ffd489; font-size: .9em; }
 
 .season-meter{position:relative;isolation:isolate;overflow:hidden}.season-meter i{position:absolute;left:0;top:0;height:100%;background:var(--tint);opacity:.8;z-index:-1}.blue-side .season-meter i{left:auto;right:0}.season-meter strong{font-variant-numeric:tabular-nums;font-weight:500}.zone-status{color:#e3e8e5;text-align:center;font-size:.8em;margin-top:.3em}
 .heat-rail{background:#233f47b8;height:4px;max-width:13em;margin:.1em 0 .25em}.heat-rail i{display:block;height:100%}.peer-placeholder{display:grid;place-items:center;aspect-ratio:16/9;color:#bdd0d7}.peer-tile.large{z-index:3}.peer-tile.large .peer-placeholder{height:90%}.map-peer canvas{display:block;width:100%;aspect-ratio:16/9}#view-loss{position:fixed;inset:0;background:#111b21;display:grid;place-items:center;color:#fec079;font-size:clamp(16px,2.5vw,42px);pointer-events:none}#shop-status{padding-left:.6em;color:#ffc982}
+.mini-tools{display:flex;align-items:center;justify-content:space-between}.mini-tools button{font:inherit;font-size:.8em;color:#ffda93;background:#232b2dcc;border:1px solid #a39678;border-radius:2px;cursor:pointer}.mini-tools button[aria-pressed=true]{color:#1d2022;background:#efc97f}#mini.ping-armed{cursor:crosshair;outline:2px solid #e9b86e}
+#ping-tools,#ping-responses{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.3em .65em}
+#ping-tools{font-size:.88em;color:#ebd6a7}
+#ping-tools button{border:1px solid #9b8c69;padding:.22em .64em;color:#ffe5ad;white-space:nowrap}
+#ping-tools button[aria-pressed=true]{background:#efc97f;color:#23201b}
+#ping-tools button:disabled{opacity:.6}
+#large-map.ping-armed{cursor:crosshair}
+#ping-toast{position:absolute;z-index:5;top:14.5vh;left:50%;transform:translateX(-50%);pointer-events:none;padding:.22em .7em;border-left:2px solid #f5cf81;background:#18232be8;color:#ffe6b3;font-size:clamp(13px,1.8vh,22px);white-space:nowrap}
+#ping-toast:empty{display:none}
+
+.drive-audio{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}.drive-audio label{display:inline-flex;align-items:center;gap:.45rem}.drive-audio input{accent-color:#e4ae61}

@@ -41,6 +41,58 @@ void Publish(Room& room,const Bytes& frame,int id) {
         room.PublishRecording(shard);
     }
 }
+void SharedPings() {
+    namespace fp=luojiamaster::field_ping;
+    fp::Board board;
+    const auto base=Clock::now();
+    Require(board.Place(3,fp::Kind::Mark,.2f,.9f,0,base),"single-seat marker");
+    const auto id=board.Active(base).front().id;
+    Require(!board.Confirm(103,3,id) && !board.Confirm(3,3,id),"opposing or own confirmation");
+    Require(board.Confirm(1,3,id) && !board.Confirm(1,3,id),"explicit confirmation dedup");
+    Require(board.Active(base+11999ms).size()==1 && board.Active(base+12s).empty(),"marker expiration");
+    Require(!board.Place(9,fp::Kind::Gather,-.5f,.5f),"invalid point");
+
+    constexpr auto ip="127.0.0.1";
+    constexpr unsigned short port=49376;
+    Room host({true,false,1,ip,0},port),cmd({false,false,9,ip,0},port),blue({false,false,103,ip,0},port);
+    std::unique_ptr<Room> late;
+    auto pump=[&]{host.Poll();cmd.Poll();blue.Poll();if(late)late->Poll();};
+    Spin(330ms,pump);
+    Require(cmd.PlacePing(fp::Kind::Gather,.23f,.74f,1.35f),"commander placement");
+    Spin(90ms,pump);
+    auto list=host.Pings();
+    Require(list.size()==1 && list.front().sender==9 && list.front().kind==fp::Kind::Gather &&
+        list.front().u==.23f && list.front().v==.74f && list.front().height==1.35f &&
+        blue.Pings().empty() && !list.front().SeenBy(1),"preserved geometry; team-only");
+    const auto first=list.front().id;
+    late=std::make_unique<Room>(Config{false,false,3,ip,0},port);
+    Spin(330ms,pump);
+    Require(late->Pings().size()==1 && late->ConfirmPing(9,first),"late arrival and confirm");
+    Spin(90ms,pump);
+    Require(cmd.Pings().front().SeenBy(3) && !late->ConfirmPing(9,first) && !late->WithdrawPing(first),"ack and authority");
+    Require(cmd.PlacePing(fp::Kind::Retreat,.5f,.6f),"replace own point");
+    Spin(90ms,pump);
+    list=late->Pings();
+    Require(list.size()==1 && list.front().id!=first && !list.front().SeenBy(3),"old receipt cannot attach to replacement");
+    Require(!cmd.WithdrawPing(first) && cmd.WithdrawPing(list.front().id),"withdraw current point");
+    Spin(90ms,pump);
+    Require(late->Pings().empty() && host.Pings().empty(),"withdraw reached host and peer");
+    late->PlacePing(fp::Kind::Mark,.2f,.4f);
+    Spin(90ms,pump);
+    late.reset();
+    Spin(310ms,pump);
+    Require(cmd.Pings().empty() && host.Pings().empty(),"leaving clears own mark");
+
+    Room end({true,true,1,ip,38},49377),peer({false,true,3,ip,0},49377);
+    auto tick=[&]{end.Poll();peer.Poll();};
+    Spin(300ms,tick);
+    Require(peer.PlacePing(fp::Kind::Mark,.1f,.4f),"3v3 annotation before round end");
+    Spin(90ms,tick);
+    Require(end.Pings().size()==1,"league host received mark");
+    Spin(800ms,tick);
+    Require(end.Pings().empty() && peer.Pings().empty(),"3v3 new round removed mark before its normal expiry");
+    std::puts("map pings: 3v3 and 7v7, commander heights, late join, team isolation, explicit receipt, replacement, withdraw, leave, TTL and new round OK");
+}
 // Delay traffic for a single explicit loopback endpoint. Replays only the packets
 // produced by the real room in this test, in a deliberately different order.
 void RapidSeatSwap() {
@@ -155,9 +207,7 @@ void Run(bool league, unsigned short port) {
     const auto error=std::chrono::duration<double,std::milli>(guest->Epoch()-host.Epoch()).count();
     Require(std::abs(error)<80,"room epoch differs");
     Room wrong_event({false,!league,3,ip,0},port), duplicate({false,league,3,ip,0},port);
-    Room different_video({false,league,3,ip,0,false},port);
-    Spin(300ms,[&]{loop();duplicate.Poll();wrong_event.Poll();different_video.Poll();});
-    Require(different_video.State()==Status::WrongEvent,"source mismatch");
+    Spin(300ms,[&]{loop();duplicate.Poll();wrong_event.Poll();});
     Require(duplicate.State()==Status::Occupied && wrong_event.State()==Status::WrongEvent,"seat validation");
     Publish(host,a,1); Publish(*guest,b,1); if(fourth) Publish(*fourth,c,1);
     Spin(160ms,loop);
@@ -180,7 +230,44 @@ void Run(bool league, unsigned short port) {
                 league?"3v3":"7v7",error);
 }
 }
-int main() {
-    try { Run(true,49371); Run(false,49372); RapidSeatSwap(); HostRecovery(); return 0; }
+// Optional two-process test. Run --ping-host <host-ip> on one desktop and
+// --ping-guest <same-ip> on the other. Uses only the local practice room.
+int TestPeerPing(bool host, const char* address) {
+    namespace fp = luojiamaster::field_ping;
+    Room room({host, true, host ? 1 : 3, address, 0}, 49379);
+    const auto deadline = Clock::now() + 20s;
+    std::uint32_t received = 0;
+    bool placed = false;
+    while (Clock::now() < deadline) {
+        room.Poll();
+        if (host && !placed && room.Online(3))
+            placed = room.PlacePing(fp::Kind::Mark, .25f, .75f);
+        const auto marks = room.Pings();
+        if (marks.size() == 1) {
+            const auto& mark = marks.front();
+            Require(mark.u == .25f && mark.v == .75f && mark.sender == 1, "peer coordinates");
+            if (!host && !received && room.ConfirmPing(1, mark.id)) received = mark.id;
+            if (host && mark.SeenBy(3) && room.WithdrawPing(mark.id)) {
+                Spin(450ms, [&] { room.Poll(); });
+                std::puts("host: (0.25,0.75) placed, seat 3 confirmed, withdrawn");
+                return 0;
+            }
+        } else if (!host && received && marks.empty() && room.State() == Status::Ready) {
+            std::puts("guest: same coordinates, acknowledged, withdrawal received");
+            return 0;
+        }
+        std::this_thread::sleep_for(5ms);
+    }
+    throw std::runtime_error("timed out waiting for explicit peer confirmation/withdrawal");
+}
+
+int main(int argc, char** argv) {
+    try {
+        if (argc == 3 && (std::string_view(argv[1]) == "--ping-host" ||
+                          std::string_view(argv[1]) == "--ping-guest"))
+            return TestPeerPing(std::string_view(argv[1]) == "--ping-host", argv[2]);
+        if (argc != 1) return 2;
+        Run(true,49371); Run(false,49372); RapidSeatSwap(); HostRecovery(); SharedPings(); return 0;
+    }
     catch(const std::exception& e){ std::fprintf(stderr,"%s\n",e.what()); return 1; }
 }

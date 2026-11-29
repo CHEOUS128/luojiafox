@@ -1,4 +1,5 @@
 #include "arena/nav_camera.h"
+#include "arena/replay_projection.h"
 
 #include <array>
 #include <cstdio>
@@ -100,6 +101,22 @@ int main() {
     check(same(camera.Project(width, height, false, {}), {width/2, height/2}) &&
           camera.yaw == 0.f && camera.tilt == 0.f && camera.zoom == 1.f,
           "reset returns to full-field top view");
+    // An elevated click in the rotated commander view must use the same
+    // field coordinates as the red-oriented 2D map on the other seat.
+    const NavWorld ledge{8.f,1.4f,-4.f};
+    camera.Orbit(67.f,-57.f);
+    camera.Pan(width,height,35.f,-91.f);
+    const auto pixel=camera.Project(width,height,false,ledge);
+    const auto hit=camera.PickAtHeight(width,height,false,pixel,ledge.y);
+    const auto uv=RoboGo::arena::FieldUV(hit);
+    check(uv && near(uv->x,.5f+ledge.x/28.f) && near(uv->y,.5f+ledge.z/15.f),
+          "elevated commander click maps to shared field UV");
+    const auto figure=RoboGo::arena::RuleFigurePoint(uv->x,uv->y);
+    const auto original=NavCamera::FigurePoint(ledge);
+    check(near(figure.x,original.x) && near(figure.y,original.y),
+          "operator figure and commander identify the same landmark");
+    check(!RoboGo::arena::FieldUV({14.1f,0,0}) && !RoboGo::arena::FieldUV({0,0,-7.6f}),
+          "printed map border and outside terrain cannot receive commands");
     std::puts("PASS: orbit scale, cursor anchoring, pan, pivot, mode/size changes and bounds");
     return 0;
 }

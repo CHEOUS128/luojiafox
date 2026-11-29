@@ -235,18 +235,10 @@ python '.\luojiamaster\源码\tests\loopback_match_replay.py' --seconds 45
 
 ```powershell
 $rmHudCheck = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("rmul-hud-" + [guid]::NewGuid()))
-Copy-Item -LiteralPath '.\luojiamaster\程序\luojiamaster.exe' -Destination $rmHudCheck.FullName
+Copy-Item -LiteralPath '.\luojiamaster_windows\luojiamaster.exe' -Destination $rmHudCheck.FullName
 Set-Content -LiteralPath (Join-Path $rmHudCheck.FullName '队友视角.ini') -Value 'peer=off' -Encoding Ascii
 & (Join-Path $rmHudCheck.FullName 'luojiamaster.exe') --competition=ul2027 --mqtt_server 'tcp://127.0.0.1:59335' --video_port 59336
 ```
-
-**用场馆回放对正式登录。** 第一个窗口把上面的服务命令换成下面这行，第二个窗口沿用同一操作。两个窗口都在本机运行。测试服务按登录岗位发放该车的两路录像和相同赛况，客户端按正式的收包、解码和界面流程显示。队友专线和指挥席身份需另外复核。
-
-```powershell
-python '.\luojiamaster\源码\tests\loopback_match_replay.py' --competition ul2027 --scene-at 228 --seconds 25
-```
-
-对照联盟赛「红方占区前」可观察控制度变化。超级对抗赛使用 `--competition uc2027`，客户端的启动参数也换为 `--competition=uc2027`。只想检查文件可加 `--check`，此时不打开网络端口。镜头时间、冻结与结算取自该赛项的回放时钟。
 
 现成码流放在 `源码/tests/fixtures/测试画面.h265`。图像转换复核只测转换环节，输出到临时目录：
 
@@ -272,13 +264,13 @@ python '.\luojiamaster\源码\tests\loopback_match_replay.py' --competition ul20
 ```powershell
 $clips = Join-Path $env:TEMP 'rmuc-command-1080p'
 python .\luojiamaster\源码\tests\prepare_commander_replays.py --client .\luojiamaster\源码 --compression-war .\compression-war --out $clips --profile benchmark
-& .\luojiamaster\程序\luojiamaster.exe --local-trial --competition=uc2027 --commander-benchmark --commander-video-dir $clips
+& .\luojiamaster_windows\luojiamaster.exe --local-trial --competition=uc2027 --commander-benchmark --commander-video-dir $clips
 ```
 
 复测立体棋子时，先用上面的素材脚本重新生成三路实车录像。以下命令依次测关棋子和开棋子，按 F11 开始，每档 60 秒，完成后窗口自动关闭。
 
 ```powershell
-& .\luojiamaster\程序\luojiamaster.exe --local-trial --competition=uc2027 --commander-marker-benchmark --commander-benchmark-1080-display --commander-video-dir $clips
+& .\luojiamaster_windows\luojiamaster.exe --local-trial --competition=uc2027 --commander-marker-benchmark --commander-benchmark-1080-display --commander-video-dir $clips
 ```
 
 用 `analyze_commander_benchmark.py <本次日志文件路径> --markers` 可复核这两档。
@@ -286,7 +278,7 @@ python .\luojiamaster\源码\tests\prepare_commander_replays.py --client .\luoji
 **对比两种指挥席布局**也使用上面准备的 `$clips`。按 F11 后自动按顺序播放左右分栏和随车小窗，每档预热 5 秒、记录 60 秒，精简场馆、三路录像和样例路线相同。用 `analyze_commander_benchmark.py <本次日志文件路径> --layouts` 读取每路显示的新画面数、最长停顿及整窗刷新间隔。
 
 ```powershell
-& .\luojiamaster\程序\luojiamaster.exe --local-trial --competition=uc2027 --commander-layout-benchmark --test-display-1080 --commander-video-dir $clips
+& .\luojiamaster_windows\luojiamaster.exe --local-trial --competition=uc2027 --commander-layout-benchmark --test-display-1080 --commander-video-dir $clips
 ```
 
 要指定 Windows 已检测到的 1920×1080 屏，将上面的 `--commander-benchmark` 换成 `--commander-benchmark-1080-display`。程序不会更改 Windows 的分辨率。
@@ -296,7 +288,7 @@ python .\luojiamaster\源码\tests\prepare_commander_replays.py --client .\luoji
 沿用上面的 `$clips`。在仓库根目录运行下面一行，程序会以蓝方步兵 3 进入本地测试。按 F11 并保持窗口在前台，程序先显示原来的双画面，再自动打开 M 大地图。两档各预热 3 秒，记录 30 秒，复用 1 号和 4 号岗位对应的同两路实车录像。
 
 ```powershell
-& .\luojiamaster\程序\luojiamaster.exe --local-trial --competition=uc2027 --test-display-1080 --cup-layout-benchmark --commander-video-dir $clips
+& .\luojiamaster_windows\luojiamaster.exe --local-trial --competition=uc2027 --test-display-1080 --cup-layout-benchmark --commander-video-dir $clips
 ```
 
 在本次运行日志中找 `CUP_LAYOUT_RESULT` 和 `CUP_LAYOUT_COMPARE`。前者给出两个岗位实际显示的新画面数和最长停顿（毫秒），后者给出随车小窗相对双画面的比例。两个岗位都保留至少 95% 才通过。

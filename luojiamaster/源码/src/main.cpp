@@ -1,9 +1,12 @@
 #include "app/application.h"
 #include "app/ul_preview.h"
-#include "app/full_match_video.h"
+#include <cstdio>
+#include "app/trial_room.h"
+#include <charconv>
 #include "app/video_stability_test.h"
 #include "logging/logging.h"
 #include "luojiamaster_brand.h"
+#include "luojiamaster_version.h"
 #include "platform/launcher_restart.h"
 #include "platform/platform_backend.h"
 
@@ -40,6 +43,14 @@ std::vector<std::string> CollectCommandLineArgs(const int argc, char *argv[]) {
 #endif
 
 int RunMain(const std::vector<std::string> &args) {
+    if (args.size() == 1 && args.front() == "--version") {
+        std::puts(LUOJIAMASTER_VERSION_STRING);
+        return 0;
+    }
+    if (args.size() == 1 && args.front() == "--edition") {
+        std::puts("luojiamaster viewer");
+        return 0;
+    }
     auto platform_backend = RoboGo::platform::CreatePlatformBackend();
     if (std::find(args.begin(), args.end(), "--offline-video-test") != args.end()) {
         // Branch before normal options, services, sockets, MQTT and keyboard/mouse state.
@@ -104,9 +115,9 @@ int RunMain(const std::vector<std::string> &args) {
         for (const auto& arg : args) {
             constexpr std::string_view host="--trial-host=", guest="--trial-join=";
             if (!arg.starts_with(host) && !arg.starts_with(guest)) continue;
-            if (room_config || !has("--full-match") || !local_trial || welcome ||
+            if (room_config || !local_trial || welcome ||
                 (requested_event!=app::Competition::Ul2027 && requested_event!=app::Competition::Uc2027))
-                throw std::invalid_argument("桌上联机需要 2027 本地场馆回放");
+                throw std::invalid_argument("桌上联机需要选择 2027 赛事的本地测试");
             const bool hosting=arg.starts_with(host);
             const auto endpoint=std::string_view(arg).substr(hosting?host.size():guest.size());
             const auto split=endpoint.find(',');
@@ -116,35 +127,27 @@ int RunMain(const std::vector<std::string> &args) {
             const auto parsed=std::from_chars(id.data(),id.data()+id.size(),seat);
             if (parsed.ec!=std::errc{} || parsed.ptr!=id.data()+id.size()) throw std::invalid_argument("无效的联机岗位号");
             room_config.emplace(luojiamaster::trial_room::Config{hosting,requested_event==app::Competition::Ul2027,
-                seat,std::string(endpoint.substr(0,split)),0,!has("--trial-arena-video")});
+                seat,std::string(endpoint.substr(0,split))});
         }
-        if (has("--full-match")) {
-            if (welcome || !local_trial || (requested_event != app::Competition::Uc2027 && requested_event != app::Competition::Ul2027))
-                throw std::invalid_argument("--full-match 仅用于 2027 赛事本地测试");
-            int offset = 0;
-            for (const auto& arg : args) if (arg.starts_with("--match-start=")) {
-                auto number = std::string_view(arg).substr(14);
-                const auto parsed = std::from_chars(number.data(), number.data()+number.size(), offset);
-                if (parsed.ec != std::errc{} || parsed.ptr != number.data()+number.size())
-                    throw std::invalid_argument("--match-start 需要秒数");
+        if ((has("--full-match") && !room_config) || has("--trial-arena-video") ||
+            std::any_of(args.begin(), args.end(), [](const auto& arg){ return arg.starts_with("--match-start="); })) {
+            SPDLOG_ERROR("场馆录像模式已移除。请从本地测试选择实车实录或桌上联机。");
+            return 2;
+        }
+        if (room_config) {
+            using namespace luojiamaster::trial_room;
+            auto room = std::make_shared<Room>(*room_config);
+            const auto limit = Clock::now() + std::chrono::seconds(6);
+            do {
+                room->Poll();
+                if (room->State() != Status::Waiting) break;
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            } while (Clock::now() < limit);
+            if (room->State() != Status::Ready) {
+                SPDLOG_ERROR("联机测试未进入：{}", Describe(room->State()));
+                return 2;
             }
-            std::shared_ptr<luojiamaster::trial_room::Room> room;
-            if (room_config) {
-                using namespace luojiamaster::trial_room;
-                room_config->start_second=offset;
-                room=std::make_shared<Room>(*room_config);
-                const auto limit=Clock::now()+std::chrono::seconds(6);
-                do {
-                    room->Poll();
-                    if (room->State()!=Status::Waiting) break;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                } while (Clock::now()<limit);
-                if (room->State()!=Status::Ready) {
-                    SPDLOG_ERROR("联机测试未进入：{}", Describe(room->State()));
-                    return 2;
-                }
-            }
-            choice.match_scene = app::FullMatchSession(*requested_event, offset, std::move(room));
+            choice.trial_room = std::move(room);
         }
         if (welcome) {
             auto selected = app::RunCompetitionLauncher(*platform_backend);
@@ -154,7 +157,7 @@ int RunMain(const std::vector<std::string> &args) {
         }
         options.competition = choice.competition;
         options.local_trial = choice.local_trial;
-        options.match_scene = choice.match_scene;
+        options.trial_room = std::move(choice.trial_room);
         options.uc_classic = choice.competition != app::Competition::Ul2027;
         SPDLOG_INFO("进入赛事 {} / {}", app::CompetitionName(choice.competition),
                     choice.local_trial ? "本地测试" : "正式登录");
@@ -180,7 +183,12 @@ int WINAPI WinMain(HINSTANCE h_instance, HINSTANCE previous_instance, PSTR comma
     (void) previous_instance;
     (void) command_line;
     (void) show_command;
-    return RunMain(CollectCommandLineArgs());
+    try {
+        return RunMain(CollectCommandLineArgs());
+    } catch (const std::exception&) {
+        MessageBoxW(nullptr, L"客户端启动失败。请检查个人日志目录是否可写，再重新打开。", LUOJIAMASTER_PRODUCT_W, MB_OK | MB_ICONERROR);
+        return 1;
+    }
 }
 #else
 int main(const int argc, char *argv[]) {

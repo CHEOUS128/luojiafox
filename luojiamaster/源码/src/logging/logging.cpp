@@ -46,7 +46,6 @@ constexpr std::uint8_t kTransportUdpVideo = 2;
 constexpr std::uint8_t kDirectionUnknown = 0;
 constexpr std::uint8_t kDirectionRx = 1;
 constexpr std::uint8_t kDirectionTx = 2;
-constexpr std::string_view kDefaultLogRootDirectory = "logs";
 
 std::tm local_time(std::time_t time_point) {
     std::tm result{};
@@ -82,7 +81,7 @@ std::filesystem::path resolve_log_root_directory() {
         return std::filesystem::path(env_value);
     }
 #endif
-    return std::filesystem::path(kDefaultLogRootDirectory);
+    return platform_util::DefaultLogDirectory();
 }
 
 std::uint8_t encode_transport(std::string_view transport) {
@@ -244,13 +243,13 @@ void initialize(std::string_view application_name, const bool invert_udp_video) 
                                    static_cast<std::streamsize>(embedded_messages_proto_data_len));
                 proto_stream.close();
                 SPDLOG_INFO("已保存 proto 定义到日志目录 path={} size={}B",
-                            proto_path.string(), embedded_messages_proto_data_len);
+                            platform_util::PathToUtf8(proto_path), embedded_messages_proto_data_len);
             } else {
-                SPDLOG_WARN("无法写入 proto 文件到日志目录 path={}", proto_path.string());
+                SPDLOG_WARN("无法写入 proto 文件到日志目录 path={}", platform_util::PathToUtf8(proto_path));
             }
         }
 
-        auto app_file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(app_log_path.string(), true);
+        auto app_file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(app_log_path.native(), true);
         app_file_sink->set_pattern("%Y-%m-%d %H:%M:%S.%e [%^%l%$] %v");
 
         std::vector<spdlog::sink_ptr> sinks{app_file_sink};
@@ -288,11 +287,11 @@ void initialize(std::string_view application_name, const bool invert_udp_video) 
         SPDLOG_INFO("日志系统已初始化 application={} session={} log_root={} log_dir={}",
                     application_name,
                     g_session_id,
-                    g_log_root_directory.string(),
-                    g_log_directory.string());
+                    platform_util::PathToUtf8(g_log_root_directory),
+                    platform_util::PathToUtf8(g_log_directory));
         SPDLOG_INFO("应用日志已切换为异步模式 thread_count=1 queue_size={}", kSpdlogQueueSize);
         SPDLOG_INFO("原始网络抓包已启用 path={} format=binary-v2 flags={} invert_udp_video={}",
-                    g_network_capture_path.string(),
+                    platform_util::PathToUtf8(g_network_capture_path),
                     capture_flags,
                     invert_udp_video);
     });

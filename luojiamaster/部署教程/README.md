@@ -2,11 +2,11 @@
 
 这份教程面向第一次下载程序的队员，以及准备让其他车辆使用本客户端的算法、电控队员。客户端是当前仓库的主要开发方向，按接口接收画面、状态和发送操作，**不依赖全向轮这种底盘结构**。仓库中的26赛季全向轮步兵，是已经跑通过的参考车；它的自瞄参数、串口协议和整车固件不能直接当作所有车型的配置。
 
-这里讲跨电脑、跨车型怎么接入，以及移植时必须保留的改法。日常按键、当前EXE版本和验证结果看[客户端README](../README.md)，详细网卡接线看[工具README](../工具/README.md)。现有车辆继续使用 2026 正式入口。Windows 已有两个 2027 赛事入口，联盟赛优先开发，现场接入需等官方端联调。
+这里讲跨电脑、跨车型怎么接入，以及移植时必须保留的改法。日常按键、当前EXE版本和验证结果看[客户端README](../README.md)，详细网卡接线看[工具README](../工具/README.md)。现有车辆继续使用 2026 正式入口。两套桌面版均有两个 2027 赛事入口，联盟赛优先开发，现场接入需等官方端联调。
 
-第一次只想试画面的队员可以从下面第 2 节开始。已经装好、想按本节点验收的队员看[换一台电脑怎么试](2027开发路线.md#下一步先让新队员在另一台电脑独立用起来)。
+第一次想试画面的队员从第 2 节开始。已安装当前版本的队员看[现版怎么验](../README.md#本轮怎么验)。接下来要开发什么、怎样算完成，见[游戏与自定义终端的下一节点](2027开发路线.md#windows-next)。
 
-2027 超级对抗赛的重装和指挥手用同一个 Windows EXE 开主、副窗口。指挥席目前从本地测试进入。正式指挥手登录、四机互看和 Linux 移植进度见[开发路线](2027开发路线.md)。
+2027 超级对抗赛的重装和指挥手各自在同一客户端开主、副窗口。指挥席目前从本地测试进入。正式指挥手登录、四机互看和 Linux 移植进度见[开发路线](2027开发路线.md)。
 
 ## 1 先确定你需要部署到哪一步
 
@@ -25,27 +25,15 @@
 | [自瞄代码](../../autoaim/README.md) | `autoaim/my_lf_INF_20261025`为本车Jetson完整自瞄及B档视频；`20261013`为旧参考 | 完整自瞄移植要核模型、相机标定、云台协议和依赖；只要视频时可复用发送模块 |
 | [电控代码](../../lower-machine/README.md) | `lower-machine/26赛季全向轮步兵`中的Keil云台、底盘工程；云台已加入DMA视频转发并实车成功 | 本车可用配套工程；其他车在自己的工程中移植视频收发，保留自己的电机、IMU和控制逻辑 |
 | [压片仿真](../../compression-war/README.md) | 独立实时仿真和策略对比；已选B档作为本车视频起点 | 用来比较方案、验证封包与限速；其C板旁路、理想通道不能证明真实转发已正常 |
-| [自定义客户端](../README.md) | 当前开发核心，独立Windows画面与操作端 | 接口匹配后可接其他车辆；不要求对方使用全向轮或相同自瞄算法 |
+| [自定义客户端](../README.md) | 当前开发核心。Windows、Ubuntu 22.04 共用比赛显示、录像和地图 | 接口匹配后可接其他车辆；不要求对方使用全向轮或相同自瞄算法 |
 
 ## 2 新电脑从GitHub拿什么 怎么运行
 
-### 2.1 推荐完整下载仓库
+### 2.1 先选队员电脑的系统
 
-打开[GitHub仓库](https://github.com/CHEOUS128/luojiafox)，点 **Code → Download ZIP**，完整解压；也可以在装有Git的新电脑PowerShell中执行：
+从仓库首页进入 [Windows 成品目录](../../luojiamaster_windows/README.md) 或 [Ubuntu 22.04 成品目录](../../luojiamaster_linux/README.md)。队员只取对应目录就能试内置实车实录和桌上联机。另一种办法是 Code → Download ZIP，完整解压，再打开对应的系统目录。需要维护源码的队员才需要共用的 `luojiamaster` 目录。
 
-```powershell
-$rmRepo = Join-Path $env:USERPROFILE 'Desktop\luojiafox'
-git clone https://github.com/CHEOUS128/luojiafox.git $rmRepo
-```
-
-这条命令用于首次下载，目标文件夹应尚不存在。已有工作副本在确认自己的改动已保存后更新：
-
-```powershell
-$rmRepo = Join-Path $env:USERPROFILE 'Desktop\luojiafox'
-git -C $rmRepo pull --ff-only
-```
-
-下载不等于要安装四套程序。普通操作手只运行 `luojiamaster/程序/luojiamaster.exe`，不用编译，不用在Windows安装Jetson环境。
+桌面同步版本接收赛况和视频，正式连接时界面标有「只读」。下面关于车端接入的历史章节记录原有系统的背景和经验。
 
 ### 2.2 电脑需要什么
 
@@ -55,62 +43,37 @@ git -C $rmRepo pull --ff-only
 
 | 新电脑要看什么 | 带哪些文件 | 打开后的效果 |
 | --- | --- | --- |
-| 操作手比赛界面、指挥席二维地图和三路录像 | 下载后从可写目录运行 `程序/luojiamaster.exe` | 录像、中文字体和二维底图都在 EXE 里。刚从 GitHub 解压就可以选「本地测试」 |
-| 六机位完整场馆赛程 | 复制 EXE，并保留同级 `测试素材/场馆仿真/2027超级对抗赛/完整赛程/` 整个目录，含清单和六份岗位录像 | 选「2027 超级对抗赛 → 本地测试」，先选起点，再点「场馆回放」。操作手可看本车和两个队友。指挥手看三位队友，想用三维地图时也带上 `arena/`。 |
-| 联盟赛四席场馆回放 | 复制 EXE，一并带上同级 `测试素材/场馆仿真/2027高校联盟赛/完整赛程/` 内的清单和四份录像 | 选「2027 高校联盟赛 → 本地测试」，选起点，点「场馆回放」。红蓝两方各可选重装或步兵，H 换本车镜头，L 看另一位队友。 |
-| 指挥席三维场馆 | 从队内已有场馆包的电脑复制 `程序/arena/` 到新电脑 EXE 旁，同目录保留模型来源说明 | `light.mesh` 对应精简三维，`detailed.mesh` 对应精细三维。缺少所选模型时显示二维，三路录像按选中的布局继续播放 |
+| 操作手比赛界面、指挥席二维地图和三路录像 | 下载后从可写目录运行 `luojiamaster_windows/luojiamaster.exe` | 录像、中文字体和二维底图都在 EXE 里。刚从 GitHub 解压就可以选「本地测试」 |
+| 指挥席三维场馆 | 从队内已有场馆包的电脑复制 `luojiamaster_windows/arena/` 到新电脑 EXE 旁，同目录保留模型来源说明 | `light.mesh` 对应精简三维，`detailed.mesh` 对应精细三维。缺少所选模型时显示二维，三路录像按选中的布局继续播放 |
 
 ### 桌上联机
 
 两台 Windows 电脑接进同一个局域网，各打开同一版本的客户端。也可以先在一台电脑开两个客户端，两边都填 `127.0.0.1`。
 
-1. 房主在 PowerShell 输入 `ipconfig`，看连接队友的那张网卡，记下它的 **IPv4 地址**。打开 **2027 高校联盟赛 → 本地测试 → 桌上联机 → 我建房**，填这个地址，选「红方、重装 1、实车实录」，点 **建立并进场**。
-2. 队友走同一入口，选 **加入房间**，填房主刚才的地址，选「红方、步兵 3、实车实录」，点 **连接并进场**。按 **F11 → L**，已经进场的两席应能互看。相同岗位被占用会提示，换一个空位即可。
+1. 房主在 PowerShell 输入 `ipconfig`，看连接队友的那张网卡，记下它的 **IPv4 地址**。打开 **2027 高校联盟赛 → 本地测试 → 桌上联机 → 我建房**，填这个地址，选「红方、重装 1」，点 **建立并进场**。
+2. 队友走同一入口，选 **加入房间**，填房主刚才的地址，选「红方、步兵 3」，点 **连接并进场**。按 **F11 → L**，已经进场的两席应能互看。相同岗位被占用会提示，换一个空位即可。
 3. 同样的方法可以换到超级对抗赛，加入步兵 4 和指挥手。指挥手能看到已上线的三名操作手。某人退出后，他的格子回到等待；重新加入，每个车号仍在原来的格子。
-4. 两人必须选相同的赛事和录像类型。**实车实录**只需要 EXE。重装发官方图传实录，步兵 3 和步兵 4 分别发同一工业相机原片的 5～9 秒、10～14 秒。比赛数字来自本地样例。**场馆回放**按同一局的时间播放场馆镜头，每个操作席需要本岗位的赛程素材。若同机能通、跨机一直等房主，核对房主所填的是自己连队友的网卡地址，以及 Windows 专用网络是否允许该客户端接收入站 UDP `47267`。
+4. 两人选同一赛事。岗位录像内置在程序里，重装发官方图传实录，步兵 3 和 4 分别发工业相机原片的两个片段。比赛数字来自本地样例。如果同机能通、跨机一直等房主，核对房主网卡地址和 Windows 专用网络上的 UDP `47267`。
+
+想先验标点，可以只用一台电脑。超级对抗赛由红方步兵 3 建房，红方指挥手加入。指挥手在地图边点「集合」再点场地，另一席按 M 确认。两边都使用本次更新的 EXE，具体按键见[地图指令验收](../README.md#本轮怎么验)。
 
 ### 接第二块屏
 
-HDMI 接好后，在 Windows 中按 **Win + P → 扩展**。打开 2027 超级对抗赛并进入岗位。重装按 **Esc → 双屏设置**，指挥手点顶栏的 **双屏设置**，选择正前方的外接显示器，点击比赛窗口后按 **F11**。重装眼前看工业相机和比赛界面，笔记本看二维地图和两位队友；指挥手眼前看三维图，笔记本看三位队友和岗位状态。单屏可选 **在本屏预览桌边信息窗**。不用再开一个 EXE，也不用复制录像或配置第二个账号。实际比赛电脑的双屏检查项目见[双屏验收](2027开发路线.md#windows-dual-display)。
 
-三维场馆文件由队内保管，GitHub 下载包只包含生成工具和来源说明。本机日志和队友专线设置在各自电脑生成。更新后可在 PowerShell 核对手里的 EXE，输出应和[客户端版本表](../README.md#当前版本和验证范围)一致。在仓库根目录运行：
+HDMI 接好后，在 Windows 中按 **Win + P → 扩展**。打开 2027 超级对抗赛并进入岗位。重装按 **Esc → 双屏设置**，指挥手点顶栏的 **双屏设置**，选择正前方的外接显示器，点击比赛窗口后按 **F11**。重装眼前看工业相机和比赛界面，笔记本看二维地图和两位队友；指挥手眼前看三维图，笔记本看三位队友和岗位状态。单屏可选 **在本屏预览桌边信息窗**。不用再开一个 EXE，也不用复制录像或配置第二个账号。桌边右上角可展开标点并查看回执。重装也可从桌边二维图落点。[重装、指挥手怎么验标点](../README.md#本轮怎么验)。实际比赛电脑的双屏检查项目见[双屏验收](2027开发路线.md#windows-dual-display)。
+
+三维场馆文件由队内保管，GitHub 下载包只包含生成工具和来源说明。本机日志和队友专线设置在各自电脑生成。更新后可在 PowerShell 核对手里的 EXE，输出应和[Windows 交付记录](../../luojiamaster_windows/README.md)一致。在仓库根目录运行：
 
 ```powershell
-(Get-FileHash -LiteralPath '.\luojiamaster\程序\luojiamaster.exe' -Algorithm MD5).Hash
+(Get-FileHash -LiteralPath '.\luojiamaster_windows\luojiamaster.exe' -Algorithm MD5).Hash
 ```
 
 
 
-<details><summary>维护时重新制作两个赛项的录像与底图</summary>
-
-在 Visual Studio 2022 的 x64 开发者 PowerShell 进入 `luojiamaster` 目录，准备好 Python、NumPy 及支持 H.264/H.265 的 FFmpeg。清单生成后，把「完整赛程」整个目录复制到程序的对应素材目录。每个岗位有 421 秒素材，包含 420 秒正赛和结算使用的定点镜头，广角 640×360，窄视角 192×108，均为 20 帧/秒。
-
-```powershell
-$sceneSrc = (Resolve-Path '.\工具\内部\场馆仿真').Path
-$ff = (Resolve-Path '..\compression-war\ffmpeg.exe').Path
-$tmpScene = New-Item -ItemType Directory -Force (Join-Path $env:TEMP 'luojiamaster-scene')
-$include = (Resolve-Path '.\源码\src').Path
-Push-Location -LiteralPath $tmpScene.FullName
-try {
-    cl /nologo /EHsc /O2 /utf-8 /std:c++17 "$sceneSrc\render_scene.cpp" /Fe:render_scene.exe
-    if ($LASTEXITCODE -ne 0) { throw '场馆录像制作程序编译失败' }
-    cl /nologo /EHsc /O2 /utf-8 /std:c++20 "/I$include" "$sceneSrc\export_full_tracks.cpp" /Fe:export_full_tracks.exe
-    if ($LASTEXITCODE -ne 0) { throw '轨迹导出工具编译失败' }
-    .\export_full_tracks.exe | Set-Content -LiteralPath .\tracks.csv -Encoding ascii
-    if ($LASTEXITCODE -ne 0) { throw '导出轨迹失败' }
-} finally { Pop-Location }
-py -3 "$sceneSrc\prepare_full_match.py" --mesh '.\程序\arena\light.mesh' --ffmpeg $ff --renderer "$tmpScene\render_scene.exe" --tracks "$tmpScene\tracks.csv" --work "$tmpScene\六机位制作" --output "$tmpScene\完整赛程"
-```
-
-**联盟赛四个镜头。** 场地使用 `rmul2027-3v3/full-map.glb`，制作脚本会先核对模型校验值。下载转换包中的对应文件，放在临时制作目录，按照上面的命令生成渲染器后运行下行。生成的四份录像和清单一并放到 EXE 旁的 `测试素材/场馆仿真/2027高校联盟赛/完整赛程/`。[官方模型公告](https://bbs.robomaster.com/article/1970956) · [转换包](https://github.com/hxyulin/rm-map-tools/releases/tag/rm2027-assets-20261015)
-
-```powershell
-py -3 "$sceneSrc\prepare_league_match.py" --glb "$tmpScene\full-map.glb" --ffmpeg $ff --renderer "$tmpScene\render_scene.exe" --work "$tmpScene\联盟赛制作" --output "$tmpScene\联盟赛成品"
-```
+<details><summary>维护联盟赛二维底图</summary>
 
 **联盟赛二维图。** 源图为 2027 联盟赛规则 V1.0.0 印刷页 22 图 3-1。使用 Poppler 的 `pdfimages -f 23 -l 23 -j 规则.pdf ul` 提取 `ul-002.jpg`，按像素框 `(86,31,1146,754)` 裁掉外部白边，得到 1060×723 的 `源码/resources/rmul-2027-3v3-base.png`。原始红方在左上。蓝方用同一张图转半圈，名字由客户端单独绘制，保持朝上。
 
-超级对抗赛维护者改了路线或模型时，在生成的任一岗位工作目录中运行 `export_full_tracks.exe --floor`，将其 ASCII 输出保存为源码 `src/app/full_match_floor.h` 并重编客户端。三维棋子因此和录制镜头共用同一处坡面高度。
 
 </details>
 
@@ -128,21 +91,7 @@ py -3.12 .\工具\内部\生成指挥席场馆.py detailed .\field_visual_m.fbx 
 
 </details>
 
-需要维护工具、离线测试时，最省事的是保留完整的 `luojiamaster` 目录。精简分发至少保留下面的相对位置：
-
-```text
-luojiamaster/
-├─ 程序/
-│  ├─ luojiamaster.exe
-│  └─ arena/                 可选的本机三维场馆
-├─ 工具/
-│  ├─ 维护工具.bat
-│  ├─ 离线测试.bat
-│  └─ 内部/                 两个入口对应的PS1文件
-└─ 源码/tests/fixtures/
-   ├─ 双路视频样本.bin
-   └─ 双路视频样本.json      样本来源与校验记录
-```
+普通队员复制一个系统目录即可。Windows 维护者需要同时保留仓库根下的 `luojiamaster_windows` 和 `luojiamaster`。维护脚本在后者的 `工具` 目录，专用测试录包在 `源码/tests/fixtures`。
 
 双路离线回放读取 `双路视频样本.bin`。`测试画面.h265` 供图像转换测试和维护人员重制官方主画面样片使用；普通队员运行 EXE 时不用另外找录像。源码编译见[开发者编译与离线复核](../工具/README.md#开发者编译与离线复核)。
 
