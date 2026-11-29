@@ -1,0 +1,136 @@
+{
+  "schema": "whuga-real-projectile-benchmark-v2",
+  "runId": "validation-15-delay1",
+  "scene": "fullspeed-reversal",
+  "shooterMotion": "stationary",
+  "inputContract": "original",
+  "inheritMotion": false,
+  "projectileRule": "world-fixed-no-motion",
+  "projectileRuleDescription": "production: 22m/s world velocity, no inheritance",
+  "seed": 31502,
+  "split": "validation",
+  "tracking": "baseline",
+  "motionGate": true,
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate"
+  ],
+  "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "fixtureSourceSha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2",
+  "distance": 5,
+  "targetRole": 7,
+  "fullSpeedMetresPerSecond": 2.6666666666666665,
+  "driverSourceSha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc",
+  "controllerSha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+  "controllerOptions": {
+    "pitchOffset": 0
+  },
+  "trajectorySha256": "62132c7a647d2c87827129ca6af1b83e455018338c4794371bd7eb5f6de8ae98",
+  "trajectorySummary": {
+    "shooterMin": [
+      0,
+      0.48,
+      0
+    ],
+    "shooterMax": [
+      0,
+      0.48,
+      0
+    ],
+    "targetMin": [
+      5.000000000000002,
+      0,
+      -1.5158532973607985
+    ],
+    "targetMax": [
+      5.000000000000002,
+      0,
+      1.5063689248614254
+    ]
+  },
+  "workerInputFrames": 825,
+  "workerInputSha256": "259636aaed9bbc5751acaa4b7a2d017e6863c52f347f5b020af5ba403e56419a",
+  "inputBoundary": "Only projected armor corners, frame time, optical yaw/pitch, configured intrinsics/geometry, speed/gravity/delay; no engine observer/origin/velocity",
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "durationSeconds": 50,
+  "uniformFrequencyHz": 2,
+  "observationTicks": 4,
+  "delayTicks": 1,
+  "noisePixels": 0,
+  "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+  "assumptions": "analytic visible-corner observations, no GPU occlusion or network; all engine positions confined to scripted driver, projection and scorer; test-only movement heading calls production MoveVehicles",
+  "visibleFrames": 825,
+  "trackedFrames": 813,
+  "trackingFraction": 0.9854545454545455,
+  "maxVisibleUntrackedSeconds": 0.3333333333333333,
+  "processingP50": 0.6768,
+  "processingP95": 1.169,
+  "layers": {
+    "mpcAngle": {
+      "shots": 100,
+      "hits": 43,
+      "reasons": {
+        "terrain": 34,
+        "armor": 43,
+        "body_or_protected": 23
+      },
+      "hitRate": 0.43,
+      "wilson95": [
+        0.33733298524110106,
+        0.5278461045078768
+      ],
+      "hitsPerSecond": 0.86
+    },
+    "referenceAngle": {
+      "shots": 100,
+      "hits": 43,
+      "reasons": {
+        "terrain": 34,
+        "armor": 43,
+        "body_or_protected": 23
+      },
+      "hitRate": 0.43,
+      "wilson95": [
+        0.33733298524110106,
+        0.5278461045078768
+      ],
+      "hitsPerSecond": 0.86
+    },
+    "actual": {
+      "shots": 100,
+      "hits": 40,
+      "reasons": {
+        "terrain": 50,
+        "armor": 40,
+        "body_or_protected": 10
+      },
+      "hitRate": 0.4,
+      "wilson95": [
+        0.3094012864324589,
+        0.4979974132089382
+      ],
+      "hitsPerSecond": 0.8
+    }
+  },
+  "paired": {
+    "referenceAngle": {
+      "bothHit": 20,
+      "actualOnlyHit": 20,
+      "diagnosticOnlyHit": 23,
+      "bothMiss": 37,
+      "missing": 0
+    },
+    "mpcAngle": {
+      "bothHit": 20,
+      "actualOnlyHit": 20,
+      "diagnosticOnlyHit": 23,
+      "bothMiss": 37,
+      "missing": 0
+    }
+  },
+  "futureBoardCenterErrorP50": null,
+  "futureBoardCenterErrorP90": null,
+  "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+  "errors": []
+}

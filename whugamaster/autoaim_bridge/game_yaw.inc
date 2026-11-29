@@ -1,7 +1,7 @@
   // Upright game panels can be visible beyond the old camera +/-70deg window.
   // Keep the PnP candidate and compare the entire *visible* hemisphere around
   // the actual viewing ray. Tracker provides temporal plate association.
-  const Eigen::Vector3d relative = whuga::camera_relative_position(armor.xyz_in_world);
+  const Eigen::Vector3d relative = armor.xyz_in_world;
   const double ray = std::atan2(relative.y(), relative.x());
   const double raw = armor.ypr_in_world[0];
   double best_yaw = raw;

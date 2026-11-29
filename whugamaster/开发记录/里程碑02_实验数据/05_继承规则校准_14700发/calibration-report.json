@@ -1,0 +1,2689 @@
+{
+  "profileId": "whuga-v6-original-input-muzzle-relative-20261129",
+  "droppedRows": 1259,
+  "counts": {
+    "train": 5774,
+    "validation": 3800,
+    "test": 3867
+  },
+  "disjointRuns": true,
+  "accepted": false,
+  "reasons": [
+    "supported_probability_bin_error_above_0.10",
+    "supported_motion_condition_error_above_0.10",
+    "supported_condition_confidence_interval_mismatch"
+  ],
+  "results": {
+    "train": {
+      "count": 5774,
+      "hits": 3347,
+      "observedRate": 0.5796674748874264,
+      "brier": 0.11220742880878348,
+      "ece": 0.027558177439339908,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 1355,
+          "predicted": 0.008088757217509438,
+          "actual": 0.02214022140221402
+        },
+        {
+          "lower": 0.1,
+          "count": 84,
+          "predicted": 0.14341251566181215,
+          "actual": 0.05952380952380952
+        },
+        {
+          "lower": 0.2,
+          "count": 63,
+          "predicted": 0.260053302243808,
+          "actual": 0.19047619047619047
+        },
+        {
+          "lower": 0.3,
+          "count": 98,
+          "predicted": 0.35593339663362944,
+          "actual": 0.2755102040816326
+        },
+        {
+          "lower": 0.4,
+          "count": 193,
+          "predicted": 0.4414655408576554,
+          "actual": 0.37823834196891193
+        },
+        {
+          "lower": 0.5,
+          "count": 373,
+          "predicted": 0.5579446431739399,
+          "actual": 0.5630026809651475
+        },
+        {
+          "lower": 0.6,
+          "count": 825,
+          "predicted": 0.650793355920038,
+          "actual": 0.6678787878787878
+        },
+        {
+          "lower": 0.7,
+          "count": 720,
+          "predicted": 0.7442937152073252,
+          "actual": 0.7194444444444444
+        },
+        {
+          "lower": 0.8,
+          "count": 471,
+          "predicted": 0.8580778167845561,
+          "actual": 0.7940552016985138
+        },
+        {
+          "lower": 0.9,
+          "count": 1592,
+          "predicted": 0.9437571640483609,
+          "actual": 0.9717336683417085
+        }
+      ]
+    },
+    "validation": {
+      "count": 3800,
+      "hits": 2163,
+      "observedRate": 0.5692105263157895,
+      "brier": 0.10876272364452552,
+      "ece": 0.035985710746882164,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 911,
+          "predicted": 0.006825149834996056,
+          "actual": 0.006586169045005488
+        },
+        {
+          "lower": 0.1,
+          "count": 64,
+          "predicted": 0.144753826820854,
+          "actual": 0.0625
+        },
+        {
+          "lower": 0.2,
+          "count": 59,
+          "predicted": 0.24272840627435835,
+          "actual": 0.11864406779661017
+        },
+        {
+          "lower": 0.3,
+          "count": 33,
+          "predicted": 0.35211565056766536,
+          "actual": 0.36363636363636365
+        },
+        {
+          "lower": 0.4,
+          "count": 134,
+          "predicted": 0.4525816752982189,
+          "actual": 0.26865671641791045
+        },
+        {
+          "lower": 0.5,
+          "count": 152,
+          "predicted": 0.5627523608852677,
+          "actual": 0.6052631578947368
+        },
+        {
+          "lower": 0.6,
+          "count": 657,
+          "predicted": 0.6572147761958866,
+          "actual": 0.6818873668188736
+        },
+        {
+          "lower": 0.7,
+          "count": 398,
+          "predicted": 0.7460928091517326,
+          "actual": 0.6331658291457286
+        },
+        {
+          "lower": 0.8,
+          "count": 204,
+          "predicted": 0.8335156548251993,
+          "actual": 0.803921568627451
+        },
+        {
+          "lower": 0.9,
+          "count": 1188,
+          "predicted": 0.9400143302869961,
+          "actual": 0.9612794612794613
+        }
+      ]
+    },
+    "test": {
+      "count": 3867,
+      "hits": 2228,
+      "observedRate": 0.5761572278251875,
+      "brier": 0.11033892454731009,
+      "ece": 0.02828193691734116,
+      "bins": [
+        {
+          "lower": 0.0,
+          "count": 898,
+          "predicted": 0.009144080610355374,
+          "actual": 0.008908685968819599
+        },
+        {
+          "lower": 0.1,
+          "count": 71,
+          "predicted": 0.1469520323469055,
+          "actual": 0.09859154929577464
+        },
+        {
+          "lower": 0.2,
+          "count": 72,
+          "predicted": 0.24721705728909596,
+          "actual": 0.3888888888888889
+        },
+        {
+          "lower": 0.3,
+          "count": 78,
+          "predicted": 0.3600625055275171,
+          "actual": 0.2948717948717949
+        },
+        {
+          "lower": 0.4,
+          "count": 117,
+          "predicted": 0.4449141409278452,
+          "actual": 0.28205128205128205
+        },
+        {
+          "lower": 0.5,
+          "count": 259,
+          "predicted": 0.5636816760915381,
+          "actual": 0.6177606177606177
+        },
+        {
+          "lower": 0.6,
+          "count": 664,
+          "predicted": 0.6496002627935139,
+          "actual": 0.6581325301204819
+        },
+        {
+          "lower": 0.7,
+          "count": 334,
+          "predicted": 0.7421820544597314,
+          "actual": 0.688622754491018
+        },
+        {
+          "lower": 0.8,
+          "count": 322,
+          "predicted": 0.8673065548433325,
+          "actual": 0.9130434782608695
+        },
+        {
+          "lower": 0.9,
+          "count": 1052,
+          "predicted": 0.9400255678209658,
+          "actual": 0.9581749049429658
+        }
+      ]
+    }
+  },
+  "constantPriorBrier": 0.24109608809942207,
+  "selectedPenalty": 0.01,
+  "heldoutCoverage": 0.9415567623480734,
+  "supportedHeldout": {
+    "count": 3641,
+    "hits": 2169,
+    "observedRate": 0.5957154627849491,
+    "brier": 0.1059586974524545,
+    "ece": 0.024869891985086844,
+    "bins": [
+      {
+        "lower": 0.0,
+        "count": 894,
+        "predicted": 0.009166229937229691,
+        "actual": 0.008948545861297539
+      },
+      {
+        "lower": 0.4,
+        "count": 117,
+        "predicted": 0.4449141409278452,
+        "actual": 0.28205128205128205
+      },
+      {
+        "lower": 0.5,
+        "count": 259,
+        "predicted": 0.5636816760915381,
+        "actual": 0.6177606177606177
+      },
+      {
+        "lower": 0.6,
+        "count": 664,
+        "predicted": 0.6496002627935139,
+        "actual": 0.6581325301204819
+      },
+      {
+        "lower": 0.7,
+        "count": 334,
+        "predicted": 0.7421820544597314,
+        "actual": 0.688622754491018
+      },
+      {
+        "lower": 0.8,
+        "count": 322,
+        "predicted": 0.8673065548433325,
+        "actual": 0.9130434782608695
+      },
+      {
+        "lower": 0.9,
+        "count": 1051,
+        "predicted": 0.9400440097641632,
+        "actual": 0.9581351094196003
+      }
+    ]
+  },
+  "heldoutGroups": {
+    "motion": [
+      {
+        "condition": [
+          "diagonal",
+          "stationary"
+        ],
+        "totalCount": 200,
+        "supportedCount": 196,
+        "coverage": 0.98,
+        "count": 196,
+        "hits": 143,
+        "observedRate": 0.7295918367346939,
+        "brier": 0.130132144844713,
+        "ece": 0.2188657205312445,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 39,
+            "predicted": 0.01516596558214311,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 10,
+            "predicted": 0.44612200515760414,
+            "actual": 0.6
+          },
+          {
+            "lower": 0.5,
+            "count": 30,
+            "predicted": 0.5572495389504065,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.6,
+            "count": 77,
+            "predicted": 0.6512763180614897,
+            "actual": 0.974025974025974
+          },
+          {
+            "lower": 0.7,
+            "count": 40,
+            "predicted": 0.7341702180689179,
+            "actual": 0.8
+          }
+        ],
+        "observedWilson95": [
+          0.6634383634179568,
+          0.7869186372320016
+        ],
+        "meanPredicted": 0.516761551486139,
+        "absoluteMeanError": 0.21283028524855485
+      },
+      {
+        "condition": [
+          "fore-aft",
+          "stationary"
+        ],
+        "totalCount": 200,
+        "supportedCount": 195,
+        "coverage": 0.975,
+        "count": 195,
+        "hits": 138,
+        "observedRate": 0.7076923076923077,
+        "brier": 0.20179138402646135,
+        "ece": 0.15682101720466612,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 17,
+            "predicted": 0.07238946589400885,
+            "actual": 0.17647058823529413
+          },
+          {
+            "lower": 0.4,
+            "count": 6,
+            "predicted": 0.4595854040616411,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.5,
+            "count": 45,
+            "predicted": 0.5612939162582696,
+            "actual": 0.8
+          },
+          {
+            "lower": 0.6,
+            "count": 89,
+            "predicted": 0.6534512154048503,
+            "actual": 0.8089887640449438
+          },
+          {
+            "lower": 0.7,
+            "count": 38,
+            "predicted": 0.7364109500560974,
+            "actual": 0.631578947368421
+          }
+        ],
+        "observedWilson95": [
+          0.6403351982075024,
+          0.7670245168157211
+        ],
+        "meanPredicted": 0.5917288915351463,
+        "absoluteMeanError": 0.11596341615716144
+      },
+      {
+        "condition": [
+          "lateral",
+          "fullspeed-reversal"
+        ],
+        "totalCount": 164,
+        "supportedCount": 123,
+        "coverage": 0.75,
+        "count": 123,
+        "hits": 42,
+        "observedRate": 0.34146341463414637,
+        "brier": 0.19983843579585323,
+        "ece": 0.19098335626884438,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 50,
+            "predicted": 0.006213240770700892,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 2,
+            "predicted": 0.5539638143007969,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.6,
+            "count": 4,
+            "predicted": 0.6598248343478541,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 1,
+            "predicted": 0.7738181099622206,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 18,
+            "predicted": 0.8733136040258617,
+            "actual": 0.8888888888888888
+          },
+          {
+            "lower": 0.9,
+            "count": 48,
+            "predicted": 0.9245602203967312,
+            "actual": 0.5208333333333334
+          }
+        ],
+        "observedWilson95": [
+          0.2636013620103963,
+          0.4289281913186044
+        ],
+        "meanPredicted": 0.5278881509430805,
+        "absoluteMeanError": 0.18642473630893414
+      },
+      {
+        "condition": [
+          "lateral",
+          "spin"
+        ],
+        "totalCount": 200,
+        "supportedCount": 188,
+        "coverage": 0.94,
+        "count": 188,
+        "hits": 111,
+        "observedRate": 0.5904255319148937,
+        "brier": 0.10274773425022139,
+        "ece": 0.10970530318093107,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 49,
+            "predicted": 0.008502733741970617,
+            "actual": 0.04081632653061224
+          },
+          {
+            "lower": 0.4,
+            "count": 7,
+            "predicted": 0.43826324160042524,
+            "actual": 0.2857142857142857
+          },
+          {
+            "lower": 0.5,
+            "count": 9,
+            "predicted": 0.5600881040054171,
+            "actual": 0.1111111111111111
+          },
+          {
+            "lower": 0.6,
+            "count": 12,
+            "predicted": 0.6433907058453641,
+            "actual": 0.4166666666666667
+          },
+          {
+            "lower": 0.7,
+            "count": 48,
+            "predicted": 0.7588371158940928,
+            "actual": 0.8333333333333334
+          },
+          {
+            "lower": 0.8,
+            "count": 63,
+            "predicted": 0.8470462156048897,
+            "actual": 0.9682539682539683
+          }
+        ],
+        "observedWilson95": [
+          0.5190046465009975,
+          0.6582250316353554
+        ],
+        "meanPredicted": 0.564010910621155,
+        "absoluteMeanError": 0.026414621293738616
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary"
+        ],
+        "totalCount": 568,
+        "supportedCount": 544,
+        "coverage": 0.9577464788732394,
+        "count": 544,
+        "hits": 208,
+        "observedRate": 0.38235294117647056,
+        "brier": 0.08801031029552894,
+        "ece": 0.06981086209370747,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 282,
+            "predicted": 0.003032418719214538,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 9,
+            "predicted": 0.4688103154433098,
+            "actual": 0.6666666666666666
+          },
+          {
+            "lower": 0.5,
+            "count": 63,
+            "predicted": 0.5648884437252523,
+            "actual": 0.7142857142857143
+          },
+          {
+            "lower": 0.6,
+            "count": 114,
+            "predicted": 0.6480163279499961,
+            "actual": 0.8157894736842105
+          },
+          {
+            "lower": 0.7,
+            "count": 67,
+            "predicted": 0.7443619970291817,
+            "actual": 0.8208955223880597
+          },
+          {
+            "lower": 0.8,
+            "count": 9,
+            "predicted": 0.8138503465451364,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.3424762072907508,
+          0.4238795550578345
+        ],
+        "meanPredicted": 0.3156859837843017,
+        "absoluteMeanError": 0.06666695739216888
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal"
+        ],
+        "totalCount": 937,
+        "supportedCount": 854,
+        "coverage": 0.9114194236926361,
+        "count": 854,
+        "hits": 326,
+        "observedRate": 0.38173302107728335,
+        "brier": 0.1617066693896297,
+        "ece": 0.07094905611979847,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 261,
+            "predicted": 0.007095800484801288,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 81,
+            "predicted": 0.44243590850331244,
+            "actual": 0.18518518518518517
+          },
+          {
+            "lower": 0.5,
+            "count": 75,
+            "predicted": 0.5655951279151724,
+            "actual": 0.48
+          },
+          {
+            "lower": 0.6,
+            "count": 260,
+            "predicted": 0.6481394773817936,
+            "actual": 0.5807692307692308
+          },
+          {
+            "lower": 0.7,
+            "count": 107,
+            "predicted": 0.744202740151316,
+            "actual": 0.616822429906542
+          },
+          {
+            "lower": 0.8,
+            "count": 70,
+            "predicted": 0.8333655643130199,
+            "actual": 0.8285714285714286
+          }
+        ],
+        "observedWilson95": [
+          0.3497486503654548,
+          0.41477660319632
+        ],
+        "meanPredicted": 0.4526820771970818,
+        "absoluteMeanError": 0.07094905611979846
+      },
+      {
+        "condition": [
+          "stationary",
+          "moving-jump"
+        ],
+        "totalCount": 198,
+        "supportedCount": 177,
+        "coverage": 0.8939393939393939,
+        "count": 177,
+        "hits": 38,
+        "observedRate": 0.21468926553672316,
+        "brier": 0.1573363674738275,
+        "ece": 0.12543931737596892,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 88,
+            "predicted": 0.01310422629011304,
+            "actual": 0.022727272727272728
+          },
+          {
+            "lower": 0.4,
+            "count": 3,
+            "predicted": 0.4273060312739742,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.5,
+            "count": 16,
+            "predicted": 0.5759093724638404,
+            "actual": 0.25
+          },
+          {
+            "lower": 0.6,
+            "count": 52,
+            "predicted": 0.6507360129891648,
+            "actual": 0.4423076923076923
+          },
+          {
+            "lower": 0.7,
+            "count": 18,
+            "predicted": 0.7233994644664723,
+            "actual": 0.4444444444444444
+          }
+        ],
+        "observedWilson95": [
+          0.16059916400364366,
+          0.2809005857846923
+        ],
+        "meanPredicted": 0.33055990396952767,
+        "absoluteMeanError": 0.11587063843280451
+      },
+      {
+        "condition": [
+          "stationary",
+          "random-reversal"
+        ],
+        "totalCount": 200,
+        "supportedCount": 187,
+        "coverage": 0.935,
+        "count": 187,
+        "hits": 31,
+        "observedRate": 0.1657754010695187,
+        "brier": 0.1620758888628828,
+        "ece": 0.15337741429488383,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 96,
+            "predicted": 0.006804647298837874,
+            "actual": 0.010416666666666666
+          },
+          {
+            "lower": 0.4,
+            "count": 1,
+            "predicted": 0.42985979982899797,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 19,
+            "predicted": 0.5603665597459688,
+            "actual": 0.3684210526315789
+          },
+          {
+            "lower": 0.6,
+            "count": 56,
+            "predicted": 0.6507277472247959,
+            "actual": 0.32142857142857145
+          },
+          {
+            "lower": 0.7,
+            "count": 15,
+            "predicted": 0.7211496222827158,
+            "actual": 0.3333333333333333
+          }
+        ],
+        "observedWilson95": [
+          0.11931480260751617,
+          0.2256912523008973
+        ],
+        "meanPredicted": 0.31544421793861044,
+        "absoluteMeanError": 0.14966881686909173
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin"
+        ],
+        "totalCount": 600,
+        "supportedCount": 578,
+        "coverage": 0.9633333333333334,
+        "count": 578,
+        "hits": 533,
+        "observedRate": 0.9221453287197232,
+        "brier": 0.0490666855460631,
+        "ece": 0.025831030283045283,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 12,
+            "predicted": 0.09430466120999902,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 12,
+            "predicted": 0.8875661619763963,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.9,
+            "count": 554,
+            "predicted": 0.956411758798983,
+            "actual": 0.9620938628158845
+          }
+        ],
+        "observedWilson95": [
+          0.8974090784247752,
+          0.941307366754472
+        ],
+        "meanPredicted": 0.9370840211987427,
+        "absoluteMeanError": 0.014938692479019466
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary"
+        ],
+        "totalCount": 600,
+        "supportedCount": 599,
+        "coverage": 0.9983333333333333,
+        "count": 599,
+        "hits": 599,
+        "observedRate": 1.0,
+        "brier": 0.007598194561551078,
+        "ece": 0.08575397838413866,
+        "bins": [
+          {
+            "lower": 0.8,
+            "count": 150,
+            "predicted": 0.8925207842629674,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.9,
+            "count": 449,
+            "predicted": 0.9215038960099239,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9936277461271344,
+          1.0
+        ],
+        "meanPredicted": 0.9142460216158614,
+        "absoluteMeanError": 0.08575397838413856
+      }
+    ],
+    "motion_distance_delay_role": [
+      {
+        "condition": [
+          "diagonal",
+          "stationary",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 96,
+        "coverage": 0.96,
+        "count": 96,
+        "hits": 72,
+        "observedRate": 0.75,
+        "brier": 0.09865529629740229,
+        "ece": 0.20713935386718776,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 20,
+            "predicted": 0.023500300102860056,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 4,
+            "predicted": 0.5817211829317588,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.6,
+            "count": 36,
+            "predicted": 0.660097541421826,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.7,
+            "count": 36,
+            "predicted": 0.7359508835526223,
+            "actual": 0.8888888888888888
+          }
+        ],
+        "observedWilson95": [
+          0.654901889760503,
+          0.8258603163106593
+        ],
+        "meanPredicted": 0.5526524378423372,
+        "absoluteMeanError": 0.1973475621576628
+      },
+      {
+        "condition": [
+          "diagonal",
+          "stationary",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 71,
+        "observedRate": 0.71,
+        "brier": 0.1603499194501313,
+        "ece": 0.2875745708259854,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 19,
+            "predicted": 0.006392981876125275,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 10,
+            "predicted": 0.44612200515760414,
+            "actual": 0.6
+          },
+          {
+            "lower": 0.5,
+            "count": 26,
+            "predicted": 0.553484670645583,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.6,
+            "count": 41,
+            "predicted": 0.6435308536475355,
+            "actual": 0.9512195121951219
+          },
+          {
+            "lower": 0.7,
+            "count": 4,
+            "predicted": 0.7181442287155798,
+            "actual": 0.0
+          }
+        ],
+        "observedWilson95": [
+          0.6146110882442888,
+          0.7898516425087772
+        ],
+        "meanPredicted": 0.4823063005841886,
+        "absoluteMeanError": 0.22769369941581136
+      },
+      {
+        "condition": [
+          "fore-aft",
+          "stationary",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 95,
+        "coverage": 0.95,
+        "count": 95,
+        "hits": 75,
+        "observedRate": 0.7894736842105263,
+        "brier": 0.16886435867111466,
+        "ece": 0.15887189099823865,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 5,
+            "predicted": 0.0805912292803472,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 6,
+            "predicted": 0.5404842039793463,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.6,
+            "count": 51,
+            "predicted": 0.657253264455214,
+            "actual": 0.8823529411764706
+          },
+          {
+            "lower": 0.7,
+            "count": 33,
+            "predicted": 0.7409907639249373,
+            "actual": 0.7272727272727273
+          }
+        ],
+        "observedWilson95": [
+          0.697068523805465,
+          0.8593781399348401
+        ],
+        "meanPredicted": 0.6486155059685964,
+        "absoluteMeanError": 0.14085817824192992
+      },
+      {
+        "condition": [
+          "fore-aft",
+          "stationary",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 63,
+        "observedRate": 0.63,
+        "brier": 0.23307205811404066,
+        "ece": 0.16293181002880694,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 12,
+            "predicted": 0.06897206448303454,
+            "actual": 0.25
+          },
+          {
+            "lower": 0.4,
+            "count": 6,
+            "predicted": 0.4595854040616411,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.5,
+            "count": 39,
+            "predicted": 0.564495410455027,
+            "actual": 0.7692307692307693
+          },
+          {
+            "lower": 0.6,
+            "count": 38,
+            "predicted": 0.6483484653635726,
+            "actual": 0.7105263157894737
+          },
+          {
+            "lower": 0.7,
+            "count": 5,
+            "predicted": 0.7061841785217532,
+            "actual": 0.0
+          }
+        ],
+        "observedWilson95": [
+          0.5322052958094291,
+          0.7181763946567546
+        ],
+        "meanPredicted": 0.5376866078233685,
+        "absoluteMeanError": 0.09231339217663148
+      },
+      {
+        "condition": [
+          "lateral",
+          "fullspeed-reversal",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 70,
+        "supportedCount": 64,
+        "coverage": 0.9142857142857143,
+        "count": 64,
+        "hits": 29,
+        "observedRate": 0.453125,
+        "brier": 0.29388522096417885,
+        "ece": 0.31507363262853516,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 12,
+            "predicted": 0.01087783120137087,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 3,
+            "predicted": 0.6767712307642952,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 8,
+            "predicted": 0.8738783778561942,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.9,
+            "count": 41,
+            "predicted": 0.9267046791308895,
+            "actual": 0.5121951219512195
+          }
+        ],
+        "observedWilson95": [
+          0.3372944778061167,
+          0.5742640277994588
+        ],
+        "meanPredicted": 0.7366682270925837,
+        "absoluteMeanError": 0.2835432270925837
+      },
+      {
+        "condition": [
+          "lateral",
+          "fullspeed-reversal",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 94,
+        "supportedCount": 59,
+        "coverage": 0.6276595744680851,
+        "count": 59,
+        "hits": 13,
+        "observedRate": 0.22033898305084745,
+        "brier": 0.09782158408783907,
+        "ece": 0.08107586495039876,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 38,
+            "predicted": 0.004740212213647215,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 2,
+            "predicted": 0.5539638143007969,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.6,
+            "count": 1,
+            "predicted": 0.6089856450985305,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 1,
+            "predicted": 0.7738181099622206,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 10,
+            "predicted": 0.8728617849615956,
+            "actual": 0.8
+          },
+          {
+            "lower": 0.9,
+            "count": 7,
+            "predicted": 0.9119998192395188,
+            "actual": 0.5714285714285714
+          }
+        ],
+        "observedWilson95": [
+          0.13354197627929038,
+          0.3413269936763709
+        ],
+        "meanPredicted": 0.3014148480012461,
+        "absoluteMeanError": 0.08107586495039867
+      },
+      {
+        "condition": [
+          "lateral",
+          "spin",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 94,
+        "coverage": 0.94,
+        "count": 94,
+        "hits": 61,
+        "observedRate": 0.648936170212766,
+        "brier": 0.07320181907854528,
+        "ece": 0.1167688234010532,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 24,
+            "predicted": 0.004289587754953378,
+            "actual": 0.041666666666666664
+          },
+          {
+            "lower": 0.4,
+            "count": 6,
+            "predicted": 0.44159205668315016,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.5,
+            "count": 3,
+            "predicted": 0.5498496524091492,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.6,
+            "count": 2,
+            "predicted": 0.6332526153184996,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 11,
+            "predicted": 0.7700876962515095,
+            "actual": 0.9090909090909091
+          },
+          {
+            "lower": 0.8,
+            "count": 48,
+            "predicted": 0.8544879659037262,
+            "actual": 0.9791666666666666
+          }
+        ],
+        "observedWilson95": [
+          0.5483320855549355,
+          0.7378451683156683
+        ],
+        "meanPredicted": 0.5867547197471031,
+        "absoluteMeanError": 0.06218145046566281
+      },
+      {
+        "condition": [
+          "lateral",
+          "spin",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 94,
+        "coverage": 0.94,
+        "count": 94,
+        "hits": 50,
+        "observedRate": 0.5319148936170213,
+        "brier": 0.1322936494218975,
+        "ece": 0.10264178296080907,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 25,
+            "predicted": 0.012547353889507165,
+            "actual": 0.04
+          },
+          {
+            "lower": 0.4,
+            "count": 1,
+            "predicted": 0.41829035110407575,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 6,
+            "predicted": 0.565207329803551,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 10,
+            "predicted": 0.6454183239507371,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.7,
+            "count": 37,
+            "predicted": 0.7554923487608066,
+            "actual": 0.8108108108108109
+          },
+          {
+            "lower": 0.8,
+            "count": 15,
+            "predicted": 0.8232326146486119,
+            "actual": 0.9333333333333333
+          }
+        ],
+        "observedWilson95": [
+          0.4317826374815637,
+          0.6295410597764227
+        ],
+        "meanPredicted": 0.5412671014952068,
+        "absoluteMeanError": 0.009352207878185581
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          2,
+          1
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 29,
+        "observedRate": 0.4264705882352941,
+        "brier": 0.06172316962000326,
+        "ece": 0.08416435376722427,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 33,
+            "predicted": 0.005179904633419529,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 3,
+            "predicted": 0.5873924690559208,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 23,
+            "predicted": 0.7776210906518751,
+            "actual": 0.8695652173913043
+          },
+          {
+            "lower": 0.8,
+            "count": 9,
+            "predicted": 0.8138503465451364,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.3159724314773308,
+          0.5448321768344444
+        ],
+        "meanPredicted": 0.39916253623485237,
+        "absoluteMeanError": 0.02730805200044173
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 29,
+        "observedRate": 0.4264705882352941,
+        "brier": 0.06484173438953042,
+        "ece": 0.1090063911309615,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.004260545104906089,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 23,
+            "predicted": 0.6637749801051384,
+            "actual": 0.8695652173913043
+          },
+          {
+            "lower": 0.7,
+            "count": 9,
+            "predicted": 0.7193467204947838,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.3159724314773308,
+          0.5448321768344444
+        ],
+        "meanPredicted": 0.3219753625095273,
+        "absoluteMeanError": 0.1044952257257668
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          2,
+          4
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 29,
+        "observedRate": 0.4264705882352941,
+        "brier": 0.07627933134689868,
+        "ece": 0.13014146030171234,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.0022312980336158107,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 9,
+            "predicted": 0.5793150888467874,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.6,
+            "count": 23,
+            "predicted": 0.6529074621335932,
+            "actual": 0.8695652173913043
+          }
+        ],
+        "observedWilson95": [
+          0.3159724314773308,
+          0.5448321768344444
+        ],
+        "meanPredicted": 0.29869167879270436,
+        "absoluteMeanError": 0.12777890944258974
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          2,
+          7
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 29,
+        "observedRate": 0.4264705882352941,
+        "brier": 0.06484173438953042,
+        "ece": 0.1090063911309615,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.004260545104906089,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 23,
+            "predicted": 0.6637749801051384,
+            "actual": 0.8695652173913043
+          },
+          {
+            "lower": 0.7,
+            "count": 9,
+            "predicted": 0.7193467204947838,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.3159724314773308,
+          0.5448321768344444
+        ],
+        "meanPredicted": 0.3219753625095273,
+        "absoluteMeanError": 0.1044952257257668
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          5,
+          1
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 23,
+        "observedRate": 0.3382352941176471,
+        "brier": 0.10728634479734889,
+        "ece": 0.08050150365409803,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 33,
+            "predicted": 0.0025103576723478137,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 3,
+            "predicted": 0.4679671660096103,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 6,
+            "predicted": 0.6752281332989288,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.7,
+            "count": 26,
+            "predicted": 0.7322587595021511,
+            "actual": 0.6538461538461539
+          }
+        ],
+        "observedWilson95": [
+          0.23714253215255424,
+          0.45662760613335107
+        ],
+        "meanPredicted": 0.36142411541273256,
+        "absoluteMeanError": 0.023188821295085482
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 23,
+        "observedRate": 0.3382352941176471,
+        "brier": 0.10702743750737709,
+        "ece": 0.058429219780712416,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.0023748804927102665,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 14,
+            "predicted": 0.5626701005327431,
+            "actual": 0.7857142857142857
+          },
+          {
+            "lower": 0.6,
+            "count": 18,
+            "predicted": 0.6241626302883734,
+            "actual": 0.6666666666666666
+          }
+        ],
+        "observedWilson95": [
+          0.23714253215255424,
+          0.45662760613335107
+        ],
+        "meanPredicted": 0.2823206536821573,
+        "absoluteMeanError": 0.05591464043548977
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          5,
+          4
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 23,
+        "observedRate": 0.3382352941176471,
+        "brier": 0.11505529280616567,
+        "ece": 0.08189090579893976,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.0012023902913786255,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 6,
+            "predicted": 0.46923189016015954,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.5,
+            "count": 23,
+            "predicted": 0.559008518825445,
+            "actual": 0.6086956521739131
+          },
+          {
+            "lower": 0.6,
+            "count": 3,
+            "predicted": 0.6007057274051782,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.23714253215255424,
+          0.45662760613335107
+        ],
+        "meanPredicted": 0.25761750745075523,
+        "absoluteMeanError": 0.08061778666689184
+      },
+      {
+        "condition": [
+          "lateral",
+          "stationary",
+          5,
+          5,
+          7
+        ],
+        "totalCount": 71,
+        "supportedCount": 68,
+        "coverage": 0.9577464788732394,
+        "count": 68,
+        "hits": 23,
+        "observedRate": 0.3382352941176471,
+        "brier": 0.10702743750737709,
+        "ece": 0.058429219780712416,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.0023748804927102665,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 14,
+            "predicted": 0.5626701005327431,
+            "actual": 0.7857142857142857
+          },
+          {
+            "lower": 0.6,
+            "count": 18,
+            "predicted": 0.6241626302883734,
+            "actual": 0.6666666666666666
+          }
+        ],
+        "observedWilson95": [
+          0.23714253215255424,
+          0.45662760613335107
+        ],
+        "meanPredicted": 0.2823206536821573,
+        "absoluteMeanError": 0.05591464043548977
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          3,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 92,
+        "coverage": 0.92,
+        "count": 92,
+        "hits": 56,
+        "observedRate": 0.6086956521739131,
+        "brier": 0.13050281126058194,
+        "ece": 0.04965145895227588,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 18,
+            "predicted": 0.00634518085921475,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 3,
+            "predicted": 0.47503052306082466,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 3,
+            "predicted": 0.7954307031603158,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 68,
+            "predicted": 0.8329755483747072,
+            "actual": 0.8235294117647058
+          }
+        ],
+        "observedWilson95": [
+          0.5065341915409213,
+          0.7021437673100305
+        ],
+        "meanPredicted": 0.6583471111261889,
+        "absoluteMeanError": 0.04965145895227585
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          3,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 97,
+        "coverage": 0.97,
+        "count": 97,
+        "hits": 45,
+        "observedRate": 0.4639175257731959,
+        "brier": 0.15383874329010153,
+        "ece": 0.08157277745750341,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 27,
+            "predicted": 0.009331099077715337,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 4,
+            "predicted": 0.4714870357400191,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 3,
+            "predicted": 0.5690158782582383,
+            "actual": 0.6666666666666666
+          },
+          {
+            "lower": 0.6,
+            "count": 1,
+            "predicted": 0.6141738350128413,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.7,
+            "count": 60,
+            "predicted": 0.759346626791877,
+            "actual": 0.6833333333333333
+          },
+          {
+            "lower": 0.8,
+            "count": 2,
+            "predicted": 0.8466261062156533,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.3679483136280337,
+          0.5626357925336326
+        ],
+        "meanPredicted": 0.5331253516266997,
+        "absoluteMeanError": 0.06920782585350382
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 99,
+        "supportedCount": 95,
+        "coverage": 0.9595959595959596,
+        "count": 95,
+        "hits": 45,
+        "observedRate": 0.47368421052631576,
+        "brier": 0.17059901684754009,
+        "ece": 0.04226408369262879,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 24,
+            "predicted": 0.004512335032079303,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 2,
+            "predicted": 0.412523411640603,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 39,
+            "predicted": 0.6767267317869897,
+            "actual": 0.6410256410256411
+          },
+          {
+            "lower": 0.7,
+            "count": 30,
+            "predicted": 0.7229800849018676,
+            "actual": 0.6666666666666666
+          }
+        ],
+        "observedWilson95": [
+          0.37626742136015695,
+          0.5731465182998152
+        ],
+        "meanPredicted": 0.5159482942189445,
+        "absoluteMeanError": 0.04226408369262874
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          2,
+          4
+        ],
+        "totalCount": 99,
+        "supportedCount": 96,
+        "coverage": 0.9696969696969697,
+        "count": 96,
+        "hits": 41,
+        "observedRate": 0.4270833333333333,
+        "brier": 0.18045456254052047,
+        "ece": 0.09509018648207936,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 25,
+            "predicted": 0.001472983594417439,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 5,
+            "predicted": 0.4640893501665964,
+            "actual": 0.6
+          },
+          {
+            "lower": 0.5,
+            "count": 3,
+            "predicted": 0.5594017690658131,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.6,
+            "count": 58,
+            "predicted": 0.6593179203617509,
+            "actual": 0.5517241379310345
+          },
+          {
+            "lower": 0.7,
+            "count": 5,
+            "predicted": 0.7012729249853646,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.33282083114008043,
+          0.5269568587558306
+        ],
+        "meanPredicted": 0.4768987568104086,
+        "absoluteMeanError": 0.049815423477075294
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          2,
+          7
+        ],
+        "totalCount": 71,
+        "supportedCount": 71,
+        "coverage": 1.0,
+        "count": 71,
+        "hits": 12,
+        "observedRate": 0.16901408450704225,
+        "brier": 0.16941428337117642,
+        "ece": 0.1690741536728441,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 36,
+            "predicted": 0.014440795186871655,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 2,
+            "predicted": 0.4171281092773925,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.6,
+            "count": 24,
+            "predicted": 0.6734709899281396,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.7,
+            "count": 9,
+            "predicted": 0.7207595896904906,
+            "actual": 0.0
+          }
+        ],
+        "observedWilson95": [
+          0.09941454752428264,
+          0.2725912799863349
+        ],
+        "meanPredicted": 0.3380882381798863,
+        "absoluteMeanError": 0.16907415367284406
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 96,
+        "coverage": 0.96,
+        "count": 96,
+        "hits": 41,
+        "observedRate": 0.4270833333333333,
+        "brier": 0.1826885081851054,
+        "ece": 0.042025761806250124,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 24,
+            "predicted": 0.004049263131218476,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 1,
+            "predicted": 0.41414773048481907,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 9,
+            "predicted": 0.5772124554758604,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.6,
+            "count": 62,
+            "predicted": 0.6343263062658582,
+            "actual": 0.6129032258064516
+          }
+        ],
+        "observedWilson95": [
+          0.33282083114008043,
+          0.5269568587558306
+        ],
+        "meanPredicted": 0.4691090951395834,
+        "absoluteMeanError": 0.04202576180625006
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          5,
+          4
+        ],
+        "totalCount": 99,
+        "supportedCount": 93,
+        "coverage": 0.9393939393939394,
+        "count": 93,
+        "hits": 37,
+        "observedRate": 0.3978494623655914,
+        "brier": 0.18193634592646415,
+        "ece": 0.04992050100116314,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 25,
+            "predicted": 0.006409954439499543,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 1,
+            "predicted": 0.49734366813257846,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.5,
+            "count": 45,
+            "predicted": 0.5685359936604936,
+            "actual": 0.4888888888888889
+          },
+          {
+            "lower": 0.6,
+            "count": 22,
+            "predicted": 0.6183826506576795,
+            "actual": 0.6363636363636364
+          }
+        ],
+        "observedWilson95": [
+          0.3043342343812164,
+          0.49946880378677255
+        ],
+        "meanPredicted": 0.42845301675603475,
+        "absoluteMeanError": 0.030603554390443377
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          5,
+          5,
+          7
+        ],
+        "totalCount": 100,
+        "supportedCount": 95,
+        "coverage": 0.95,
+        "count": 95,
+        "hits": 38,
+        "observedRate": 0.4,
+        "brier": 0.17817268313172815,
+        "ece": 0.07178425726071282,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 26,
+            "predicted": 0.005176147943795316,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 3,
+            "predicted": 0.4137281469050469,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 12,
+            "predicted": 0.5608012624864954,
+            "actual": 0.6666666666666666
+          },
+          {
+            "lower": 0.6,
+            "count": 54,
+            "predicted": 0.6328399130065157,
+            "actual": 0.5555555555555556
+          }
+        ],
+        "observedWilson95": [
+          0.30722899926062935,
+          0.5005439714472653
+        ],
+        "meanPredicted": 0.4450393130467749,
+        "absoluteMeanError": 0.04503931304677489
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          8,
+          2,
+          3
+        ],
+        "totalCount": 70,
+        "supportedCount": 64,
+        "coverage": 0.9142857142857143,
+        "count": 64,
+        "hits": 0,
+        "observedRate": 0.0,
+        "brier": 0.10973061913317037,
+        "ece": 0.23649674509800092,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 32,
+            "predicted": 0.0058635170100475855,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 29,
+            "predicted": 0.4628422225561264,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 3,
+            "predicted": 0.5085782292742907,
+            "actual": 0.0
+          }
+        ],
+        "observedWilson95": [
+          0.0,
+          0.05662405979280534
+        ],
+        "meanPredicted": 0.23649674509800095,
+        "absoluteMeanError": 0.23649674509800095
+      },
+      {
+        "condition": [
+          "stationary",
+          "fullspeed-reversal",
+          8,
+          5,
+          3
+        ],
+        "totalCount": 99,
+        "supportedCount": 55,
+        "coverage": 0.5555555555555556,
+        "count": 55,
+        "hits": 11,
+        "observedRate": 0.2,
+        "brier": 0.13095597674367634,
+        "ece": 0.04022976294747069,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 24,
+            "predicted": 0.010050757150596027,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.4,
+            "count": 31,
+            "predicted": 0.4184328642095672,
+            "actual": 0.3548387096774194
+          }
+        ],
+        "observedWilson95": [
+          0.11552214909761245,
+          0.32364879157263937
+        ],
+        "meanPredicted": 0.24022976294747073,
+        "absoluteMeanError": 0.040229762947470715
+      },
+      {
+        "condition": [
+          "stationary",
+          "moving-jump",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 84,
+        "coverage": 0.84,
+        "count": 84,
+        "hits": 22,
+        "observedRate": 0.2619047619047619,
+        "brier": 0.16347512505948816,
+        "ece": 0.11473867942943664,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 40,
+            "predicted": 0.00960456633244815,
+            "actual": 0.025
+          },
+          {
+            "lower": 0.5,
+            "count": 4,
+            "predicted": 0.5607208868157171,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.6,
+            "count": 22,
+            "predicted": 0.6708253553505106,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.7,
+            "count": 18,
+            "predicted": 0.7233994644664723,
+            "actual": 0.4444444444444444
+          }
+        ],
+        "observedWilson95": [
+          0.17978478378725543,
+          0.3648493726006779
+        ],
+        "meanPredicted": 0.3619811235555777,
+        "absoluteMeanError": 0.10007636165081579
+      },
+      {
+        "condition": [
+          "stationary",
+          "moving-jump",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 98,
+        "supportedCount": 93,
+        "coverage": 0.9489795918367347,
+        "count": 93,
+        "hits": 16,
+        "observedRate": 0.17204301075268819,
+        "brier": 0.15179168320290817,
+        "ece": 0.13510440971477222,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 48,
+            "predicted": 0.016020609588167107,
+            "actual": 0.020833333333333332
+          },
+          {
+            "lower": 0.4,
+            "count": 3,
+            "predicted": 0.4273060312739742,
+            "actual": 0.3333333333333333
+          },
+          {
+            "lower": 0.5,
+            "count": 12,
+            "predicted": 0.5809722010132149,
+            "actual": 0.16666666666666666
+          },
+          {
+            "lower": 0.6,
+            "count": 30,
+            "predicted": 0.6360038285908446,
+            "actual": 0.4
+          }
+        ],
+        "observedWilson95": [
+          0.1087656386118496,
+          0.2613388523485358
+        ],
+        "meanPredicted": 0.3021794475692243,
+        "absoluteMeanError": 0.13013643681653614
+      },
+      {
+        "condition": [
+          "stationary",
+          "random-reversal",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 95,
+        "coverage": 0.95,
+        "count": 95,
+        "hits": 15,
+        "observedRate": 0.15789473684210525,
+        "brier": 0.1563885785202859,
+        "ece": 0.15449203836306896,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 52,
+            "predicted": 0.010719192123817266,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 6,
+            "predicted": 0.5617585124420008,
+            "actual": 0.5
+          },
+          {
+            "lower": 0.6,
+            "count": 22,
+            "predicted": 0.6787068293254687,
+            "actual": 0.3181818181818182
+          },
+          {
+            "lower": 0.7,
+            "count": 15,
+            "predicted": 0.7211496222827158,
+            "actual": 0.3333333333333333
+          }
+        ],
+        "observedWilson95": [
+          0.09808516244102737,
+          0.24429605313861202
+        ],
+        "meanPredicted": 0.31238677520517416,
+        "absoluteMeanError": 0.1544920383630689
+      },
+      {
+        "condition": [
+          "stationary",
+          "random-reversal",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 92,
+        "coverage": 0.92,
+        "count": 92,
+        "hits": 16,
+        "observedRate": 0.17391304347826086,
+        "brier": 0.16794865497752082,
+        "ece": 0.16434379140792094,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 44,
+            "predicted": 0.002178367051134955,
+            "actual": 0.022727272727272728
+          },
+          {
+            "lower": 0.4,
+            "count": 1,
+            "predicted": 0.42985979982899797,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.5,
+            "count": 13,
+            "predicted": 0.559724120040108,
+            "actual": 0.3076923076923077
+          },
+          {
+            "lower": 0.6,
+            "count": 34,
+            "predicted": 0.6326236352773019,
+            "actual": 0.3235294117647059
+          }
+        ],
+        "observedWilson95": [
+          0.10998169662501704,
+          0.26398442682212747
+        ],
+        "meanPredicted": 0.31860135989161525,
+        "absoluteMeanError": 0.1446883164133544
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          2,
+          1
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.0012696564983216943,
+        "ece": 0.034177027247955016,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.965822972752045,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.965822972752045,
+        "absoluteMeanError": 0.034177027247955016
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.001307840843683563,
+        "ece": 0.0335378335649843,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.9664621664350157,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.9664621664350157,
+        "absoluteMeanError": 0.0335378335649843
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          2,
+          7
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 84,
+        "observedRate": 0.84,
+        "brier": 0.1358502088104468,
+        "ece": 0.11565286299464039,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.9556528629946404,
+            "actual": 0.84
+          }
+        ],
+        "observedWilson95": [
+          0.7557973061072976,
+          0.8990471151119521
+        ],
+        "meanPredicted": 0.9556528629946404,
+        "absoluteMeanError": 0.11565286299464039
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          5,
+          1
+        ],
+        "totalCount": 100,
+        "supportedCount": 95,
+        "coverage": 0.95,
+        "count": 95,
+        "hits": 66,
+        "observedRate": 0.6947368421052632,
+        "brier": 0.14774235603550726,
+        "ece": 0.13604347680211698,
+        "bins": [
+          {
+            "lower": 0.0,
+            "count": 12,
+            "predicted": 0.09430466120999902,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.8,
+            "count": 12,
+            "predicted": 0.8875661619763963,
+            "actual": 0.0
+          },
+          {
+            "lower": 0.9,
+            "count": 71,
+            "predicted": 0.9456574706755545,
+            "actual": 0.9295774647887324
+          }
+        ],
+        "observedWilson95": [
+          0.5960660393008851,
+          0.7782708072153203
+        ],
+        "meanPredicted": 0.8307803189073801,
+        "absoluteMeanError": 0.13604347680211692
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 83,
+        "coverage": 0.83,
+        "count": 83,
+        "hits": 83,
+        "observedRate": 1.0,
+        "brier": 0.0025107272003700148,
+        "ece": 0.04769845279243823,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 83,
+            "predicted": 0.9523015472075618,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9557646903580262,
+          1.0
+        ],
+        "meanPredicted": 0.9523015472075618,
+        "absoluteMeanError": 0.04769845279243823
+      },
+      {
+        "condition": [
+          "stationary",
+          "spin",
+          5,
+          5,
+          7
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.002738594493753668,
+        "ece": 0.05124394679725541,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.9487560532027446,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.9487560532027446,
+        "absoluteMeanError": 0.05124394679725541
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          3,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.0055157560301592025,
+        "ece": 0.07400565069121012,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.9259943493087899,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.9259943493087899,
+        "absoluteMeanError": 0.07400565069121012
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          3,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.01052293488213903,
+        "ece": 0.10224031593926586,
+        "bins": [
+          {
+            "lower": 0.8,
+            "count": 50,
+            "predicted": 0.8894018942187492,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.9,
+            "count": 50,
+            "predicted": 0.9061174739027191,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.8977596840607341,
+        "absoluteMeanError": 0.10224031593926586
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          5,
+          2,
+          1
+        ],
+        "totalCount": 100,
+        "supportedCount": 99,
+        "coverage": 0.99,
+        "count": 99,
+        "hits": 99,
+        "observedRate": 1.0,
+        "brier": 0.005386576814474808,
+        "ece": 0.07313312989587495,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 99,
+            "predicted": 0.926866870104125,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9626467879321726,
+          1.0
+        ],
+        "meanPredicted": 0.926866870104125,
+        "absoluteMeanError": 0.07313312989587495
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          5,
+          5,
+          1
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.010277604926079358,
+        "ece": 0.10104057097307056,
+        "bins": [
+          {
+            "lower": 0.8,
+            "count": 50,
+            "predicted": 0.8906885238299602,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.9,
+            "count": 50,
+            "predicted": 0.9072303342238986,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.8989594290269295,
+        "absoluteMeanError": 0.10104057097307051
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          8,
+          2,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.004830276046769236,
+        "ece": 0.06925191929980168,
+        "bins": [
+          {
+            "lower": 0.9,
+            "count": 100,
+            "predicted": 0.9307480807001983,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.9307480807001983,
+        "absoluteMeanError": 0.06925191929980168
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          8,
+          5,
+          3
+        ],
+        "totalCount": 100,
+        "supportedCount": 100,
+        "coverage": 1.0,
+        "count": 100,
+        "hits": 100,
+        "observedRate": 1.0,
+        "brier": 0.009033902492214075,
+        "ece": 0.09472607502072605,
+        "bins": [
+          {
+            "lower": 0.8,
+            "count": 50,
+            "predicted": 0.8974719347401924,
+            "actual": 1.0
+          },
+          {
+            "lower": 0.9,
+            "count": 50,
+            "predicted": 0.9130759152183555,
+            "actual": 1.0
+          }
+        ],
+        "observedWilson95": [
+          0.9630065017930143,
+          1.0
+        ],
+        "meanPredicted": 0.905273924979274,
+        "absoluteMeanError": 0.09472607502072605
+      }
+    ]
+  }
+}

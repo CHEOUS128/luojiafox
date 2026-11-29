@@ -56,10 +56,13 @@
     </header>
     <div id="notice" class="notice" role="status"></div>
     <div id="ping-toast" role="status"></div>
-    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b><span id="assist-status" hidden></span>
+    <div id="reticle" aria-hidden="true"><em></em><i></i><b></b>
       <div id="reticle-telemetry">
         <div class="reticle-heat" data-reticle-heat><span class="heat-side left"><span></span></span><span class="heat-side right"><span></span></span><span class="reticle-heat-value" data-reticle-heat-text>热量 --</span><span class="reticle-heat-wait" data-reticle-wait hidden></span></div>
-        <div class="reticle-quality"><span data-reticle-quality-caption>自瞄关闭</span><strong data-reticle-probability>--</strong><span class="quality-track"><span data-reticle-probability-bar></span></span></div>
+        <div class="reticle-feedback">
+          <span id="assist-status" hidden></span>
+          <div class="reticle-quality"><span data-reticle-quality-caption>自瞄关闭</span><strong data-reticle-probability>--</strong><span class="quality-track"><span data-reticle-probability-bar></span></span></div>
+        </div>
       </div>
     </div>
     <div id="objective" class="objective"></div>

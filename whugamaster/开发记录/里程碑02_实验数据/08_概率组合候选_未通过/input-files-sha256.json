@@ -1,0 +1,25 @@
+{
+  "schema": "whuga-research-input-evidence-v1",
+  "newProjectiles": 0,
+  "source": "复用已归档继承规则训练/验证逐发数据，本研究没有新增发弹，也未读取test",
+  "inputFiles": [
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\train.jsonl",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\validation.jsonl"
+  ],
+  "sha256": {
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\train.jsonl": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\validation.jsonl": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737"
+  },
+  "featuresUsedAsInput": [
+    "uncertaintyNorm",
+    "aimYawNorm",
+    "aimPitchNorm",
+    "observationAge",
+    "innovationNorm",
+    "switchRecency",
+    "speedFlightNorm",
+    "turnRateAbs"
+  ],
+  "groupLabelsUsedAsFeatures": false,
+  "modelValidated": false
+}

@@ -57,13 +57,18 @@
     lastAimTick=s.tick;
     const active=token,round=s.round,lifeId=me.lifeId,viewKey=assistViewKey();
     const observation={schema:o.schema,camera:o.camera,yaw:o.yaw,pitch:o.pitch,armors:o.armors,
-      time:s.tick/(s.simulation?.tickHz || 60),observer:{position:o.diagnostics.cameraPosition}};
+      time:s.tick/(s.simulation?.tickHz || 60)};
     void assistClient.step({observation,token:active,round,lifeId,viewKey,now,
       isCurrent:()=>assistEnabled && token===active && isPlaying() && state.round===round &&
         player(state,state.me).lifeId===lifeId && player(state,state.me).hp>0 &&
         !player(state,state.me).heatLocked && assistViewKey()===viewKey});
   }
-  function assistViewKey(){return [narrowMain,scene.clientWidth,scene.clientHeight].join(':');}
+  function assistViewKey(){
+    // Only the player's already-known posture mode is a lifecycle boundary.
+    // No eye height, engine position or physical velocity reaches inference.
+    const low=!!state && player(state,state.me)?.stance==='low';
+    return [narrowMain,scene.clientWidth,scene.clientHeight,low?'low':'standing'].join(':');
+  }
   function pauseAssist(){
     clearAimQuality();
     aimControl.reset();
@@ -245,6 +250,10 @@
       setAssist(false);
       yaw = mine.yaw; pitch = mine.pitch || 0; lastHp = mine.hp; clearInput();
     }
+    // C changes the camera reference discontinuously. Reconfirm from new pixels
+    // and discard pending old-posture results, while keeping the player's R intent.
+    if(!reset && oldMine && mine.lifeId===oldMine.lifeId &&
+       (mine.stance==='low')!==(oldMine.stance==='low'))pauseAssist();
     if (mine.hp<=0 && assistEnabled) setAssist(false);
     if (!state || s.phase !== state.phase || s.round !== state.round) {
       if (s.phase === 'ended') { keybinds.cancelCapture(); releasePointer(); view = ''; clearInput(); }
@@ -556,7 +565,8 @@
   function updateHud(now) {
     if (!signIn()) return;
     const evaluatedQuality=window.WhugaAimQuality.evaluate(aimQuality,{yaw,pitch:pitch-5*Math.PI/180,
-      ageSeconds:Math.max(0,now-aimQualityReceivedAt)/1000});
+      ageSeconds:(aimQualityInitialAgeMs+Math.max(0,now-aimQualityReceivedAt))/1000,
+      projectileRule:state.simulation?.inheritShooterMotion===true?'muzzle-relative-with-motion':'world-fixed-no-motion'});
     reticleHud.update({player:player(state,state.me),quality:evaluatedQuality,
       qualityAgeMs:aimQualityInitialAgeMs+Math.max(0,now-aimQualityReceivedAt),
       assist:assistEnabled,tracking:qualityTracking&&aimControl.active,offline:now-lastNetwork>1400});

@@ -12,7 +12,9 @@ function captureObservation(frame,captureTick,delayTicks){
 }
 function deliverObservation(captured,currentTick,origin,hz=60){
   if(currentTick<captured.availableTick)throw Error('Observation is not available yet');
-  return {...captured.frame,prediction:{...captured.frame.prediction,
-    delaySeconds:(currentTick-captured.captureTick)/hz,origin:origin.slice()}};
+  const prediction={...captured.frame.prediction,delaySeconds:(currentTick-captured.captureTick)/hz};
+  if(origin!==undefined)prediction.origin=origin.slice(); // Explicit historical comparison only.
+  else if(captured.frame.observer||Object.hasOwn(prediction,'origin'))throw Error('Hidden position is forbidden by the original-input contract');
+  return {...captured.frame,prediction};
 }
 module.exports={advanceInterval,captureObservation,deliverObservation};

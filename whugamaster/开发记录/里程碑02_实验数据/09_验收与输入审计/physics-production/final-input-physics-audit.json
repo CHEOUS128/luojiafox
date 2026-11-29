@@ -1,0 +1,153 @@
+{
+  "schema": "whuga-final-input-physics-audit-v1",
+  "date": "2026-11-29",
+  "scope": "只读源审计，另按根agent授权实施web/game.js自身low生命周期reset与27项真实闭包测试；不改冻结物理或worker",
+  "inputBoundaryPass": true,
+  "physicsIsolatedFromInference": true,
+  "originalAndVendorTrackedFilesUnchanged": true,
+  "formalTerminalChanges": [
+    "luojiamaster/开发记录/终端优化历史.pdf",
+    "luojiamaster/开发记录/终端优化历史.txt"
+  ],
+  "formalTerminalSourceAndReleaseUnchanged": true,
+  "allowedWorkerFields": [
+    "schema",
+    "session",
+    "seq",
+    "time",
+    "reset",
+    "camera",
+    "yaw",
+    "pitch",
+    "armors",
+    "prediction.speed",
+    "prediction.gravity",
+    "prediction.delaySeconds"
+  ],
+  "excludedWorkerFields": [
+    "observer.position",
+    "prediction.origin",
+    "physical velocity",
+    "enemy truth",
+    "future paths",
+    "persistent target identity",
+    "eyeHeight",
+    "posture as numeric observation"
+  ],
+  "physicsSampling": "上一已完成MoveVehicles实际车身位移/dt，XYZ米制，C眼高不计，最多1tick过渡；仅Ball及内部评分遥测",
+  "postureLifecycle": {
+    "implemented": true,
+    "knownMode": "自身stance是否low",
+    "effect": "保留R意图，清空quality/controller，关闭旧session，新姿态重新确认",
+    "lateResultsDiscarded": true,
+    "normalJumpOrUnchangedPostureResets": false,
+    "inferencePayloadContainsStance": false,
+    "testChecks": 27,
+    "testLog": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\physics-production\\posture-aim-lifecycle.log"
+  },
+  "workerSha256": "E84D1EEE7092215D3E1428D5C59C382A6C878E2BAD5563FDFE3210B1A6F89D2B",
+  "limitations": [
+    "这是源审计和确定性生命周期单元验证，不代替真实浏览器C操作检查",
+    "理想可见四角仍是约定的识别替代，不是YOLO验证",
+    "Cartesian观测适配仍与原球坐标观测不同；不宣称全部数学环节未变",
+    "最终概率以匹配公开物理规则的共享JS评估器为准，worker基础质量不是独立规则确认后的最终百分比"
+  ],
+  "references": [
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\game.js",
+      "line": 59,
+      "anchor": "const observation={schema:o.schema,camera:o.camera,yaw:o.yaw,pitch:o.pitch,armors:o.armors,",
+      "sha256": "07D3E69469238C69AB8281E8CD7BF2EA73DB7F32740EB70F5955D043DE27E262"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\game.js",
+      "line": 69,
+      "anchor": "const low=!!state && player(state,state.me)?.stance==='low';",
+      "sha256": "07D3E69469238C69AB8281E8CD7BF2EA73DB7F32740EB70F5955D043DE27E262"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\game.js",
+      "line": 255,
+      "anchor": "if(!reset && oldMine && mine.lifeId===oldMine.lifeId &&",
+      "sha256": "07D3E69469238C69AB8281E8CD7BF2EA73DB7F32740EB70F5955D043DE27E262"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\autoaim-client.js",
+      "line": 25,
+      "anchor": "return {schema:'whuga-observation-v1',time:value.time,camera,yaw:value.yaw,pitch:value.pitch,armors};",
+      "sha256": "9D43B27FAB1B5AD303B45EF30A97B3A79A385B913EA29213F01734F96DF5D632"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Host.cs",
+      "line": 203,
+      "anchor": "return autoAim.Step((Dictionary<string,object>)raw,context);",
+      "sha256": "E92DE4BB711E246C84AD425B241DAB5FE7B39FEF5BA86C058B7A2B2ADE95B0CC"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Game.cs",
+      "line": 176,
+      "anchor": "return new GameAimContext(phase,round,p.LifeId,p.Role,tick/(double)simulation.tickHz,",
+      "sha256": "6ACE27DF77F4B079548D2A33DD1BA138FDF06C7F7CE0413BD6CF31451BE086BE"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Game.cs",
+      "line": 410,
+      "anchor": "private void CapturePhysicalMotion()",
+      "sha256": "6ACE27DF77F4B079548D2A33DD1BA138FDF06C7F7CE0413BD6CF31451BE086BE"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Game.cs",
+      "line": 427,
+      "anchor": "private void ApplyShooterMotion(Player p,Ball ball)",
+      "sha256": "6ACE27DF77F4B079548D2A33DD1BA138FDF06C7F7CE0413BD6CF31451BE086BE"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\GameSimulation.cs",
+      "line": 99,
+      "anchor": "internal sealed class GameAimContext",
+      "sha256": "237F1C3B182F5A72B4F48E30C28318B1E7846B5949A11DAE534BA082CFB75153"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\AutoAimLab.cs",
+      "line": 139,
+      "anchor": "Keys(data,\"schema\",\"session\",\"seq\",\"time\",\"reset\",\"camera\",\"yaw\",\"pitch\",\"armors\");",
+      "sha256": "B7179837CAD89F1844136D3C645010A7495C3DD88E4251E5A172FE28C99650B1"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\AutoAimLab.cs",
+      "line": 157,
+      "anchor": "payload[\"prediction\"]=new { speed=game.projectile.speedMetresPerSecond,gravity=game.simulation.gravity,",
+      "sha256": "B7179837CAD89F1844136D3C645010A7495C3DD88E4251E5A172FE28C99650B1"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\worker.cpp",
+      "line": 121,
+      "anchor": "keys(node, {\"schema\",\"session\",\"seq\",\"time\",\"reset\",\"camera\",\"yaw\",\"pitch\",\"armors\",\"prediction\"});",
+      "sha256": "145771A77C7A27E988CE26EBD7506AB55A0E2C1B4E7287DA2351387C609E8502"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\build-stage\\generated\\game_solver.cpp",
+      "line": 89,
+      "anchor": "armor.xyz_in_world = R_gimbal2world_ * armor.xyz_in_gimbal;",
+      "sha256": "D24E146897E017F17EEF39EB291723C7CA8E1517E336E1DC3099E9B6C297DF8E"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\build-stage\\generated\\game_planner.cpp",
+      "line": 56,
+      "anchor": "auto dist = xyza.head<2>().norm();",
+      "sha256": "0108FD528A36DE948335A6F15F257DB1906F4DE96F31DE2254E411C40D110FDC"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\SeasonRules.cs",
+      "line": 248,
+      "anchor": "ApplyShooterMotion(p,ball);",
+      "sha256": "4F836CF59BC3DF859F2BCF1B117534E04BC3FE3E391922C6BBB1F2E8589D049D"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\GameShotTelemetry.cs",
+      "line": 37,
+      "anchor": "initialWorldVelocity=new[]{b.Dx*simulation.tickHz*terrain.MetresX,b.Vy,b.Dz*simulation.tickHz*terrain.MetresZ},",
+      "sha256": "29F545F44F2313D75FC0BE1737CEAA13E3367268144539B61058D3408656631B"
+    }
+  ]
+}

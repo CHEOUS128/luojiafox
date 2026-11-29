@@ -19,5 +19,11 @@ const assert=require('node:assert/strict'),{advanceInterval,captureObservation,d
   // interval after the return belongs in the online quality's extra age.
   checks++;assert.equal(Math.max(0,.1-delivered.prediction.delaySeconds),0);
   checks++;assert.ok(Math.abs(2.15-2.1-.05)<1e-12);
+  const strict={schema:'whuga-observation-v1',time:2,yaw:.1,pitch:.2,armors:[],prediction:{speed:22,gravity:9.7833,delaySeconds:0}};
+  const strictDelivered=deliverObservation(captureObservation(strict,120,6),126);
+  checks++;assert.equal(strictDelivered.prediction.delaySeconds,.1);
+  checks++;assert.equal(Object.hasOwn(strictDelivered,'observer'),false);
+  checks++;assert.equal(Object.hasOwn(strictDelivered.prediction,'origin'),false);
+  checks++;assert.throws(()=>deliverObservation(queued,126),/Hidden position/);
   console.log('Hit benchmark timing: '+checks+' constant-angular-speed checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

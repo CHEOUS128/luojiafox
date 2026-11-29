@@ -47,8 +47,8 @@ async function main() {
     assert.equal(f.requests.length,1);assert.equal(f.client.busy,true);
     const sent=f.requests[0].body;
     assert.deepEqual(Object.keys(sent).sort(),['lifeId','observation','round','token']);
-    assert.deepEqual(Object.keys(sent.observation).sort(),['armors','camera','observer','pitch','reset','schema','seq','session','time','yaw']);
-    assert.deepEqual(Object.keys(sent.observation.observer),['position']);
+    assert.deepEqual(Object.keys(sent.observation).sort(),['armors','camera','pitch','reset','schema','seq','session','time','yaw']);
+    assert.equal('observer' in sent.observation,false,'engine self position is outside the competition input boundary');
     assert.equal('worldPosition' in sent.observation.armors[0],false);assert.equal('id' in sent.observation.armors[0],false);
     assert.equal(sent.observation.reset,true);
     input.observation.armors[0].points[0][0]=99;
@@ -123,9 +123,16 @@ async function main() {
     assert.equal(await f.client.step(f.frame(.2)),null);assert.equal(f.requests.length,1);
   }
   {
-    const f=fixture(),bad=f.frame(.1);bad.observation.observer.position=[NaN,0,0];
+    const f=fixture(),bad=f.frame(.1);bad.observation.pitch=NaN;
     assert.equal(await f.client.step(bad),null);assert.equal(f.requests.length,0);assert.equal(f.client.state.status,'error');
     f.client.close();
+  }
+  {
+    const f=fixture(),frame=f.frame(.1);
+    frame.observation.observer.position=[NaN,999999,-999999];
+    const pending=f.client.step(frame);
+    assert.equal('observer' in f.requests[0].body.observation,false,'even malformed forbidden data is never read or serialized');
+    f.finish(0);assert.ok(await pending);f.client.close();
   }
   {
     const f=fixture(),bad=f.frame(.1);bad.observation.armors[0].number={position:[99,99,99]};

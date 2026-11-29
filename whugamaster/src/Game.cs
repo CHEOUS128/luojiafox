@@ -39,6 +39,11 @@ public sealed partial class Game
         public int ContactSeq, LandSeq, LifeId, LastTouch = -60;
         public string ContactKind = "";
         public double BodyYaw;
+        // Backward finite-difference velocity of the last completed physical
+        // MoveVehicles interval, in metres/second. It is never in room State or
+        // the observation context. Eye-height/posture changes are not velocity.
+        public double PhysicsVx,PhysicsVy,PhysicsVz,PhysicsSampleX,PhysicsSampleY,PhysicsSampleZ;
+        public bool PhysicsSampleValid;
         public double StandingHeight { get { return ArenaTerrain.StandingHeight * BodyScale; } }
         public double LowHeight { get { return ArenaTerrain.LowHeight * BodyScale; } }
         public double Height { get { return Low ? LowHeight : StandingHeight; } }
@@ -59,7 +64,7 @@ public sealed partial class Game
     private readonly object gate = new object();
     private readonly string mode;
     private readonly ArenaTerrain terrain;
-    private readonly GameSimulationProfile simulation=GameSimulation.Current;
+    private readonly GameSimulationProfile simulation;
     private readonly Func<double> clock;
     private readonly Player[] players;
     private readonly List<Ball> balls = new List<Ball>();
@@ -73,7 +78,8 @@ public sealed partial class Game
     public Game(string mode, string meshPath, int seats)
         : this(mode, MakeClock(), new ArenaTerrain(meshPath, mode == "league"), seats) { }
 
-    internal Game(string mode, Func<double> seconds, ArenaTerrain terrain, int seats = 2)
+    internal Game(string mode, Func<double> seconds, ArenaTerrain terrain, int seats = 2,
+        GameSimulationProfile simulationOverride = null)
     {
         if (!(mode == "league" && (seats == 4 || seats == 6) ||
               mode == "outpost" && seats >= 2 && seats <= 8 && seats % 2 == 0 ||
@@ -81,6 +87,7 @@ public sealed partial class Game
             throw new ArgumentException("人数与玩法不符。");
         this.mode = mode;
         this.terrain = terrain;
+        simulation=simulationOverride??GameSimulation.Current;
         clock = seconds;
         matchSeconds = mode == "league" ? 300 : mode == "outpost" ? 420 : 240;
         players = Enumerable.Range(0, seats).Select(i => new Player(i, mode == "coop" ? 0 : i % 2, ArenaTerrain.BodyScale)).ToArray();
@@ -167,7 +174,6 @@ public sealed partial class Game
         lock(gate) {
             Player p=Touch(token,Advance());
             return new GameAimContext(phase,round,p.LifeId,p.Role,tick/(double)simulation.tickHz,
-                new[]{(p.X-50)*terrain.MetresX,p.Y+p.Eye,(p.Z-30)*terrain.MetresZ},
                 phase=="playing" && p.Hp>0 && !p.HeatLocked,simulation);
         }
     }
@@ -303,6 +309,7 @@ public sealed partial class Game
 
     private void Spawn(Player p)
     {
+        ResetShooterMotion(p);
         p.Spinning=false;
         double oldX=p.X, oldY=p.Y, oldZ=p.Z;
         p.BodyYaw = p.Team == 0 ? 0 : Math.PI;
@@ -378,6 +385,7 @@ public sealed partial class Game
         // All new projectiles start at this interval's initial camera pose.
         // Players and balls then advance over the same (tick-1,tick] interval.
         MoveVehicles();
+        CapturePhysicalMotion();
         foreach (Player p in players)
             if(p.Hp>0 && p.BlockedStand && CanRise(p)) p.BlockedStand=false;
         MoveBalls();
@@ -391,6 +399,43 @@ public sealed partial class Game
             if (mode == "coop") result = red >= Goal ? "合作成功" : "时间到，挑战结束";
             else result = red == blue ? "平局" : red > blue ? "红队获胜" : "蓝队获胜";
         }
+    }
+
+    private static void ResetShooterMotion(Player p)
+    {
+        p.PhysicsVx=p.PhysicsVy=p.PhysicsVz=0;
+        p.PhysicsSampleValid=false;
+    }
+
+    private void CapturePhysicalMotion()
+    {
+        foreach(Player p in players) {
+            Motion movement=motions[p.Slot];
+            if(p.Hp<=0 || p.Token==null || !movement.Active) {ResetShooterMotion(p);continue;}
+            p.PhysicsVx=(p.X-movement.InitialX)*terrain.MetresX*simulation.tickHz;
+            p.PhysicsVy=(p.Y-movement.InitialY)*simulation.tickHz;
+            p.PhysicsVz=(p.Z-movement.InitialZ)*terrain.MetresZ*simulation.tickHz;
+            p.PhysicsSampleX=p.X;p.PhysicsSampleY=p.Y;p.PhysicsSampleZ=p.Z;
+            p.PhysicsSampleValid=true;
+        }
+    }
+
+    // Emission remains at the interval start. Its inherited velocity is the
+    // last completed displacement/dt (at most one tick old), after collisions
+    // and push resolution. Starting/stopping/reversing therefore has a documented
+    // one-tick sampling transition. Never infer actual velocity from input keys.
+    private void ApplyShooterMotion(Player p,Ball ball)
+    {
+        if(!simulation.inheritShooterMotion)return;
+        // Spawn resets this explicitly; also reject stale samples after a test
+        // fixture or a future teleport changes the body position discontinuously.
+        if(!p.PhysicsSampleValid || Math.Abs(p.X-p.PhysicsSampleX)>1e-9 ||
+           Math.Abs(p.Y-p.PhysicsSampleY)>1e-9 || Math.Abs(p.Z-p.PhysicsSampleZ)>1e-9)
+            ResetShooterMotion(p);
+        double dt=1.0/simulation.tickHz;
+        ball.Dx+=p.PhysicsVx*dt/terrain.MetresX;
+        ball.Vy+=p.PhysicsVy;
+        ball.Dz+=p.PhysicsVz*dt/terrain.MetresZ;
     }
 
     private void MoveBalls()

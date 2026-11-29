@@ -25,8 +25,8 @@ for(const pitchDegrees of [0,-5,10]) for(const slant of [-85,-80,-75,-30,0,30,69
     return [camera.cx+f*side/depth,camera.cy-f*up/depth];
   });
   frames.push({schema:'whuga-observation-v1',session:'abcdef1234567890abcdef1234567890',seq:1,time:.06,reset:true,
-    camera,yaw,pitch,observer:{position:observer},armors:[{points:projected,color:'red',number:role,type:role===1?'big':'small',width,height}]});
-  expected.push({autoYaw,center:[center[0],-center[2],center[1]],slant,yawDegrees,pitchDegrees,role,low,board:board.name,width,height});
+    camera,yaw,pitch,armors:[{points:projected,color:'red',number:role,type:role===1?'big':'small',width,height}]});
+  expected.push({autoYaw,center:[center[0]-observer[0],-center[2]+observer[2],center[1]-observer[1]],slant,yawDegrees,pitchDegrees,role,low,board:board.name,width,height});
 }
 // Captured closed-loop regression: a small frontal panel and a nearly zero
 // camera yaw caused all IPPE candidates to become invalid at this optical pitch.
@@ -41,8 +41,8 @@ for(const pitchDegrees of [0,-5,10]) for(const slant of [-85,-80,-75,-30,0,30,69
     return [camera.cx+f*(z*Math.cos(yaw)-x*Math.sin(yaw))/depth,camera.cy-f*(y*Math.cos(pitch)-forward*Math.sin(pitch))/depth];
   });
   frames.push({schema:'whuga-observation-v1',session:'abcdef1234567890abcdef1234567890',seq:1,time:.06,reset:true,
-    camera,yaw,pitch,observer:{position:observer},armors:[{points,color:'red',number:3,type:'small',width,height}]});
-  expected.push({autoYaw:0,center:[center[0],-center[2],center[1]],regression:'near-zero-yaw frontal closed-loop panel'});
+    camera,yaw,pitch,armors:[{points,color:'red',number:3,type:'small',width,height}]});
+  expected.push({autoYaw:0,center:[center[0]-observer[0],-center[2]+observer[2],center[1]-observer[1]],regression:'near-zero-yaw frontal closed-loop panel'});
 }
 // Bound each pipe batch independently: every frame resets the estimator, so no
 // temporal state needs to cross these geometry cases.

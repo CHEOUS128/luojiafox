@@ -1,0 +1,136 @@
+{
+  "schema": "whuga-real-projectile-benchmark-v2",
+  "runId": "test-11-delay5",
+  "scene": "fullspeed-reversal",
+  "shooterMotion": "lateral",
+  "inputContract": "original",
+  "inheritMotion": false,
+  "projectileRule": "world-fixed-no-motion",
+  "projectileRuleDescription": "production: 22m/s world velocity, no inheritance",
+  "seed": 41106,
+  "split": "test",
+  "tracking": "baseline",
+  "motionGate": true,
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate"
+  ],
+  "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "fixtureSourceSha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2",
+  "distance": 5,
+  "targetRole": 3,
+  "fullSpeedMetresPerSecond": 2.6666666666666665,
+  "driverSourceSha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc",
+  "controllerSha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+  "controllerOptions": {
+    "pitchOffset": 0
+  },
+  "trajectorySha256": "9fb6d0eaa18cb99cb0c0e090f839e421efdd2a8988f7941d7c5f08a4061685d7",
+  "trajectorySummary": {
+    "shooterMin": [
+      0,
+      0.48,
+      -1.5111111111111217
+    ],
+    "shooterMax": [
+      0,
+      0.48,
+      1.511111111111101
+    ],
+    "targetMin": [
+      5.000000000000002,
+      0,
+      -1.5340852935181137
+    ],
+    "targetMax": [
+      5.000000000000002,
+      0,
+      1.5325813731485538
+    ]
+  },
+  "workerInputFrames": 824,
+  "workerInputSha256": "0fdbd27affed8e7ca8607c3220c7868dd88fe387e2644ab568af7aba8ab26058",
+  "inputBoundary": "Only projected armor corners, frame time, optical yaw/pitch, configured intrinsics/geometry, speed/gravity/delay; no engine observer/origin/velocity",
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "durationSeconds": 50,
+  "uniformFrequencyHz": 2,
+  "observationTicks": 4,
+  "delayTicks": 5,
+  "noisePixels": 0,
+  "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+  "assumptions": "analytic visible-corner observations, no GPU occlusion or network; all engine positions confined to scripted driver, projection and scorer; test-only movement heading calls production MoveVehicles",
+  "visibleFrames": 817,
+  "trackedFrames": 785,
+  "trackingFraction": 0.9608323133414932,
+  "maxVisibleUntrackedSeconds": 0.5333333333333333,
+  "processingP50": 0.7916,
+  "processingP95": 1.3742,
+  "layers": {
+    "mpcAngle": {
+      "shots": 99,
+      "hits": 2,
+      "reasons": {
+        "terrain": 92,
+        "body_or_protected": 5,
+        "armor": 2
+      },
+      "hitRate": 0.020202020202020204,
+      "wilson95": [
+        0.005557720110757801,
+        0.07069031167150083
+      ],
+      "hitsPerSecond": 0.04
+    },
+    "referenceAngle": {
+      "shots": 99,
+      "hits": 2,
+      "reasons": {
+        "terrain": 92,
+        "body_or_protected": 5,
+        "armor": 2
+      },
+      "hitRate": 0.020202020202020204,
+      "wilson95": [
+        0.005557720110757801,
+        0.07069031167150083
+      ],
+      "hitsPerSecond": 0.04
+    },
+    "actual": {
+      "shots": 100,
+      "hits": 4,
+      "reasons": {
+        "terrain": 94,
+        "armor": 4,
+        "body_or_protected": 2
+      },
+      "hitRate": 0.04,
+      "wilson95": [
+        0.01566330399154762,
+        0.0983707143588792
+      ],
+      "hitsPerSecond": 0.08
+    }
+  },
+  "paired": {
+    "referenceAngle": {
+      "bothHit": 0,
+      "actualOnlyHit": 4,
+      "diagnosticOnlyHit": 2,
+      "bothMiss": 93,
+      "missing": 1
+    },
+    "mpcAngle": {
+      "bothHit": 0,
+      "actualOnlyHit": 4,
+      "diagnosticOnlyHit": 2,
+      "bothMiss": 93,
+      "missing": 1
+    }
+  },
+  "futureBoardCenterErrorP50": null,
+  "futureBoardCenterErrorP90": null,
+  "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+  "errors": []
+}

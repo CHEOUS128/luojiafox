@@ -57,6 +57,38 @@ def metrics(labels, probability):
                 brier=float(np.mean((labels - probability) ** 2)), ece=ece, bins=bins)
 
 
+def grouped_metrics(rows, labels, probability, supported):
+    # Scenario identities are evaluation labels only. They never enter model
+    # features or the online worker, and unknown coverage remains visible.
+    dimensions = {
+        'motion': lambda r: (r['shooterMotion'], r['scene']),
+        'motion_distance_delay_role': lambda r: (r['shooterMotion'], r['scene'], r['distance'], r['delayTicks'], r['targetNumber']),
+    }
+    result = {}
+    for name, key in dimensions.items():
+        groups = {}
+        for i, row in enumerate(rows):
+            groups.setdefault(key(row), []).append(i)
+        entries = []
+        for group, indices in sorted(groups.items(), key=lambda x: str(x[0])):
+            indices = np.array(indices)
+            mask = indices[supported[indices]]
+            entry = dict(condition=list(group), totalCount=len(indices), supportedCount=len(mask),
+                         coverage=float(len(mask)/len(indices)))
+            if len(mask):
+                entry.update(metrics(labels[mask], probability[mask]))
+                n = len(mask); p = float(labels[mask].mean()); z = 1.959963984540054
+                denominator = 1+z*z/n
+                centre = (p+z*z/(2*n))/denominator
+                half = z*np.sqrt(p*(1-p)/n+z*z/(4*n*n))/denominator
+                entry['observedWilson95'] = [max(0., float(centre-half)), min(1., float(centre+half))]
+                entry['meanPredicted'] = float(probability[mask].mean())
+                entry['absoluteMeanError'] = abs(entry['meanPredicted']-p)
+            entries.append(entry)
+        result[name] = entries
+    return result
+
+
 def isotonic_points(probability, labels):
     # Fixed before the fresh test: 100-observation pre-bins, then pool adjacent
     # decreasing rates. Jeffreys half-counts prevent unjustified exact 0 or 1.
@@ -107,13 +139,16 @@ def read_rows(paths):
                 split = 'train' if bucket < 6 else 'validation' if bucket < 8 else 'test'
             rows.append(dict(values=values, hit=int(outcome), group=str(group), split=split,
                              scene=record.get('scene'), profile=record.get('profileId', q.get('profileId')),
+                             shooterMotion=record.get('shooterMotion', 'stationary'),
+                             distance=record.get('distance'), delayTicks=record.get('delayTicks'),
                              domain=record.get('observationProfile', q.get('domain')),
                              targetNumber=record.get('targetRole', q.get('targetNumber')),
                              speed=record.get('projectileSpeed', q.get('projectileSpeed')),
                              gravity=record.get('gravity', q.get('gravity')),
                              trackingMode=q.get('trackingMode', record.get('tracking')),
                              workerBuild=q.get('workerBuild', (record.get('output') or {}).get('build')),
-                             motionGate=q.get('motionGate')))
+                             motionGate=q.get('motionGate'),inputProfile=q.get('inputProfile'),
+                             projectileRule=record.get('projectileRule', 'muzzle-relative-with-motion' if record.get('inheritMotion') else 'world-fixed-no-motion')))
     return names, rows, dropped
 
 
@@ -139,6 +174,8 @@ def main():
     if any(len({r['hit'] for r in parts[s]}) < 2 for s in parts):
         reasons.append('both_hit_and_miss_outcomes_required_in_every_split')
     domains={r['domain'] for r in rows};speeds={r['speed'] for r in rows};gravities={r['gravity'] for r in rows}
+    if any(r['projectileRule'] not in ('world-fixed-no-motion','muzzle-relative-with-motion') for r in rows):
+        reasons.append('invalid_public_projectile_rule')
     targets={r['targetNumber'] for r in parts['train']}
     if not rows or len(domains)!=1 or None in domains or len(speeds)!=1 or None in speeds or len(gravities)!=1 or None in gravities or None in targets:
         reasons.append('missing_or_mixed_profile_conditions')
@@ -148,7 +185,7 @@ def main():
     if 'missing_or_mixed_profile_conditions' not in reasons:
         profile['conditions']=dict(domain=next(iter(domains)),targetNumbers=sorted(targets),
                                    speed=next(iter(speeds)),gravity=next(iter(gravities)))
-        for key in ('trackingMode','workerBuild','motionGate'):
+        for key in ('trackingMode','workerBuild','motionGate','inputProfile','projectileRule'):
             values={r[key] for r in rows}
             if len(values)==1 and None not in values:
                 profile['conditions'][key]=next(iter(values))
@@ -184,6 +221,7 @@ def main():
             reasons.append('insufficient_heldout_profile_coverage')
         all_predictions = probability['test']
         heldout = metrics(y['test'][supported], all_predictions[supported]) if supported.any() else results['test']
+        per_group = grouped_metrics(parts['test'],y['test'],all_predictions,supported)
         constant_brier = float(np.mean((y['test'][supported] - y['train'].mean()) ** 2)) if supported.any() else 0
         if heldout['ece'] > .05:
             reasons.append('heldout_expected_calibration_error_above_0.05')
@@ -192,6 +230,17 @@ def main():
         # A small global ECE must not hide an obviously overconfident supported bin.
         if any(b['count'] >= 100 and abs(b['predicted'] - b['actual']) > .10 for b in heldout['bins']):
             reasons.append('supported_probability_bin_error_above_0.10')
+        if any(g['supportedCount'] >= 100 and g.get('absoluteMeanError',0) > .10
+               for entries in per_group.values() for g in entries):
+            reasons.append('supported_motion_condition_error_above_0.10')
+        # A 56-shot zero-hit condition must not disappear merely because it is
+        # smaller than the old 100-shot gate. Account for sampling uncertainty
+        # explicitly, while reporting even smaller conditions as limited data.
+        if any(g['supportedCount'] >= 30 and
+               (g['meanPredicted'] < g['observedWilson95'][0]-.05 or
+                g['meanPredicted'] > g['observedWilson95'][1]+.05)
+               for entries in per_group.values() for g in entries):
+            reasons.append('supported_condition_confidence_interval_mismatch')
         bounds = bounds_array.tolist()
         profile.update(mean=mean.tolist(), scale=scale.tolist(), coefficients=weights[1:].tolist(),
                        intercept=float(weights[0]), bounds=bounds, penalty=penalty,
@@ -199,7 +248,7 @@ def main():
         profile['supportedProbabilityBins']=support_bins
         if points:profile['calibrationPoints']=points
         report.update(results=results, constantPriorBrier=constant_brier, selectedPenalty=penalty,
-                      heldoutCoverage=coverage, supportedHeldout=heldout,
+                      heldoutCoverage=coverage, supportedHeldout=heldout, heldoutGroups=per_group,
                       accepted=not reasons, reasons=reasons)
     for path, value in [(args.output, profile), (args.report, report)]:
         destination = Path(path)

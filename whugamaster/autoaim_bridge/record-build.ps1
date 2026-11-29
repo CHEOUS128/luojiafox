@@ -4,6 +4,7 @@ $bridgeRoot = $PSScriptRoot
 $buildRoot = if($BuildDirectory) { [System.IO.Path]::GetFullPath($BuildDirectory) } else { Join-Path $bridgeRoot 'build-stage' }
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $bridgeRoot '../..'))
 $originalRoot = Join-Path $bridgeRoot 'vendor/luojiafox_autoaim'
+$gameProfile = Get-Content -LiteralPath (Join-Path $bridgeRoot '../simulation-profile.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 function Read-Sha256([string]$Path) {
     $stream = [System.IO.File]::OpenRead($Path)
     $algorithm = [System.Security.Cryptography.SHA256]::Create()
@@ -34,15 +35,25 @@ foreach($name in @('planner-standard3.yaml','game-tracking.json','hit-calibratio
     if(Test-Path -LiteralPath $path) { $runtimeConfiguration += [ordered]@{file=$name;sha256=(Read-Sha256 $path)} }
 }
 $record = [ordered]@{
-    schema='whuga-game-worker-build-v5'; source='luojiafox-cpp-game-geometry-planner'; originalProject='autoaim/my_lf_INF_20261025';
+    schema='whuga-game-worker-build-v6'; source='luojiafox-cpp-game-geometry-planner'; originalProject='autoaim/my_lf_INF_20261025';
+    inputProfile='competition-observation-v1'; coordinateFrame='rotation-stabilized-camera-origin';
+    prohibitedInputs=@('observer.position','prediction.origin','own world velocity','target truth or persistent identity');
+    velocityMeaning='apparent relative motion; own and target translation not separated';
     executable='whuga-autoaim-game.exe'; preservedLegacyExecutable='whuga-autoaim-worker.exe';
     snapshot='vendor/luojiafox_autoaim'; snapshotCommit='bf4094f1752e6aafc74a0a758bdb6f07a9be7ff7';
     snapshotManifestSha256=(Read-Sha256 (Join-Path $bridgeRoot 'vendor/source-manifest.json'));
     gameOnly=$true; omitted=@('YOLO inference','Shooter','camera SDK','serial IO','CUDA','TensorRT','automatic firing output');
-    adaptations=@('per-observation game panel width and height','upright panel pitch zero','optional observer translation with inverse reprojection','Planner positions relative to explicit game emission origin; fixed world velocities retained','Planner numerical guard before first flight-time prediction','generated Planner ownership destructor','pixel/intrinsics mapping to 1280x1024','header-only omission of unused omniperception dependencies','stderr logger/TinyMPC streams','explicit simulated delay; no Planner optional wall-clock overload');
+    adaptations=@('per-observation game panel width and height','upright panel pitch zero','original rotation-only camera-origin Solver and Planner coordinates; no engine position injection','strict observation whitelist rejects hidden fields','Planner numerical guard before first flight-time prediction','generated Planner ownership destructor','same-reference trajectory derivative diagnostic exported without changing MPC math','pixel/intrinsics mapping to 1280x1024','header-only omission of unused omniperception dependencies','stderr logger/TinyMPC streams','explicit simulated delay; no Planner optional wall-clock overload');
     stabilityAdaptations=@('actual elapsed observation time for diagnostic plate KF; reset on plate switch','vehicle EKF owns center velocity; no single-plate velocity overwrite','confirmation/loss/reset policies in seconds','match freshness and control eligibility separate from numerical validity','visible-hemisphere upright yaw fit retaining the PnP candidate','view controller uses bounded rate/acceleration and original Planner angular-rate feedforward');
     gameAdaptationSources=@(@('CMakeLists.txt','game_tracking.cmake','game_tracking_state.inc','game_yaw.inc','game_pnp.inc','game_innovation.cmake','game_adaptive.hpp','game_quality.hpp','probability_mapping.hpp','worker.cpp','game_geometry.cpp','game_geometry.hpp','tests/calibrate-hit-rate.py','../web/aim-control.js','../web/aim-quality.js','../web/reticle-hud.js','../web/autoaim-client.js','../web/game.js','../src/ArcadeBody.cs') | ForEach-Object { [ordered]@{path=$_;sha256=(Read-Sha256 (Join-Path $bridgeRoot $_))} });
     profile=[ordered]@{speed=22;gravity=9.7833;drag=0;angleOffsetsDegrees=@(0,0);parameterSource='configs/standard3.yaml';delaySource='host prediction.delaySeconds'};
+    gamePhysics=[ordered]@{
+        projectileRule=$(if($gameProfile.inheritShooterMotion) {'muzzle-relative-with-motion'} else {'world-fixed-no-motion'});
+        inheritShooterMotion=[bool]$gameProfile.inheritShooterMotion; speedMeaning='relative to muzzle';
+        inheritedMotion='previous completed vehicle physics step actual XYZ displacement / dt; at most one tick transition';
+        excluded='C eye-height change, hidden own/target motion in algorithm packets';
+        sources=@(@('../simulation-profile.json','../src/Game.cs','../src/GameSimulation.cs','../src/SeasonRules.cs','../src/GameShotTelemetry.cs') | ForEach-Object { [ordered]@{path=$_;sha256=(Read-Sha256 (Join-Path $bridgeRoot $_))} })
+    };
     originalSources=$sourceRecords; generatedSources=$generated; runtimeConfiguration=$runtimeConfiguration; artifacts=$artifacts
 }
 $json = $record | ConvertTo-Json -Depth 7

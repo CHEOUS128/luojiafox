@@ -1,0 +1,35 @@
+{
+  "scope": "HTTP response bytes only; no browser UI automation",
+  "checks": [
+    {
+      "file": "game.js",
+      "bytes": 37259,
+      "sha256": "07d3e69469238c69ab8281e8cd7bf2ea73db7f32740eb70f5955d043de27e262"
+    },
+    {
+      "file": "style.css",
+      "bytes": 19207,
+      "sha256": "5d2a1b6c53c3cbeb398a320b4c78d77f5bd31a002d8ae7ac65030edd85536414"
+    },
+    {
+      "file": "reticle-hud.js",
+      "bytes": 4233,
+      "sha256": "43bea5a9c4df5f0a62f286764b22b1210d16dc2058c7216e59e1e4516cee61b8"
+    },
+    {
+      "file": "aim-quality.js",
+      "bytes": 6638,
+      "sha256": "0678d92d6b43974933e5d492aa72bacdfb8641bce5fc4ad137b1993eb486c381"
+    },
+    {
+      "file": "autoaim-client.js",
+      "bytes": 10021,
+      "sha256": "9d43b27fab1b5ad303b45ef30a97b3a79a385b913ea29213f01734f96df5d632"
+    },
+    {
+      "file": "index.html",
+      "bytes": 12190,
+      "sha256": "c1d590e8b11915239a0119569662c1c57373963055de7141356d18068d2ecd61"
+    }
+  ]
+}

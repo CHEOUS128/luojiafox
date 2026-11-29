@@ -1,0 +1,33 @@
+{
+  "schema": "whuga-posthoc-probability-export-v1",
+  "rows": 14700,
+  "featureValidRows": 13441,
+  "numericCandidateRows": 13441,
+  "supportedPosthocRows": 0,
+  "unsupportedPosthocRows": 14700,
+  "originalRecordedProbabilityRows": 0,
+  "modelValidated": false,
+  "profileId": "whuga-v6-original-input-muzzle-relative-20261129",
+  "modelSha256": "05e1494525aa5215d9757e3d7e110b462fc8221f0cd2925de6b81c703ee72afe",
+  "reasons": {
+    "model_not_validated": 12808,
+    "insufficient_probability_support": 622,
+    "invalid_quality": 1259,
+    "outside_feature_bounds": 11
+  },
+  "meaning": "Retrospective estimate from the fitted model, not the probability displayed during collection. recordedProbability is copied unchanged. Empty probability cells represent null/unknown. Rejected models have no supported posthocProbability; candidate values are explicitly experimental.",
+  "inputs": [
+    {
+      "file": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\train.jsonl",
+      "sha256": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a"
+    },
+    {
+      "file": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\validation.jsonl",
+      "sha256": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737"
+    },
+    {
+      "file": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\test.jsonl",
+      "sha256": "430f86bb1bca030d003086ed9166a19962874fe9079534c7fee1cf61767496a6"
+    }
+  ]
+}

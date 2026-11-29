@@ -1,0 +1,16 @@
+{
+  "pages": 2,
+  "pdfTextEqualsTxt": true,
+  "tableAfterSpacePoints": 6,
+  "pdfSha256": "f0f77af5995cc42f9d41d46791e5e8393879f429bcf0af80b0a9da0263e59afc",
+  "rendered": [
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\history\\brief-render\\brief-1.png",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\history\\brief-render\\brief-2.png"
+  ],
+  "manualReviewedPages": [
+    1,
+    2
+  ],
+  "manualReview": "6pt space after the table verified; two pages remain complete and legible, no clipping or overlap.",
+  "protectedOtherFilesUnchanged": true
+}

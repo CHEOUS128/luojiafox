@@ -21,11 +21,20 @@ for(const extra of [{assist:false},{tracking:false},{qualityAgeMs:201},{offline:
   {quality:{...quality,probability:1.1}},{quality:{...quality,probability:null}}]){
   check(Hud.presentation({...input,...extra}).probability===null,'invalid, lost, uncalibrated or old data never reuses a percentage');
 }
-check(Hud.presentation({...input,quality:{...quality,probability:0}}).probabilityText==='0%','genuine calibrated zero is not missing');
-check(Hud.presentation({...input,quality:{...quality,probability:1}}).probabilityText==='100%','genuine calibrated one is not invented');
+check(Hud.presentation({...input,quality:{...quality,probability:0}}).probabilityText==='<1%','calibrated low endpoint is shown as a bound, not a certainty');
+check(Hud.presentation({...input,quality:{...quality,probability:1}}).probabilityText==='>99%','calibrated high endpoint is shown as a bound, not a certainty');
+check(Hud.presentation({...input,quality:{...quality,probability:.004950495}}).probabilityText==='<1%','old low plateau does not round to an absolute zero');
+check(Hud.presentation({...input,quality:{...quality,probability:.995049505}}).probabilityText==='>99%','old high plateau does not round to an absolute one hundred');
+check(Hud.presentation({...input,quality:{...quality,probability:.01}}).probabilityText==='1%'&&Hud.presentation({...input,quality:{...quality,probability:.99}}).probabilityText==='99%','interior endpoints retain numeric percentages');
 check(!Hud.presentation({...input,player:{}}).heatValid,'missing heat does not look cold');
 check(Hud.presentation({...input,quality:{valid:false,reason:'out_of_domain'}}).caption==='超出标定范围','domain failure is explicit');
 check(Hud.presentation({...input,quality:{valid:false,reason:'outside_calibration'}}).caption==='超出标定范围','evaluator domain failure has the same explicit state');
+check(Hud.presentation({...input,quality:{valid:true,reason:'insufficient_calibration_support'}}).caption==='样本不足','unsupported data has a short explanation');
+check(Hud.presentation({...input,quality:{valid:false,reason:'stale'}}).caption==='数据过期','quality age rejection has a short explanation');
+check(Hud.presentation({...input,quality:{valid:false,reason:'outside_input_profile'}}).caption==='输入版本未标定','input-profile mismatch has a short explanation');
+check(Hud.presentation({...input,quality:{valid:false,reason:'ambiguous_motion'}}).caption==='运动依据不足','unresolved motion has a short explanation');
+check(Hud.presentation({...input,quality:{valid:true,reason:'calibration_rejected'}}).caption==='校验未通过','rejected fitted scores never masquerade as supported probability');
+check(Hud.presentation({...input,quality:{valid:true,reason:'outside_physics_profile'}}).caption==='弹丸规则未标定','public physics mismatch remains explicit');
 const classes=new Set();
 const nodes=Object.fromEntries(['heat','heat-text','wait','quality-caption','probability','probability-bar'].map(name=>[
   '[data-reticle-'+name+']',{style:{setProperty(k,v){this[k]=v;}},classList:{toggle(k,on){if(on)classes.add(k);else classes.delete(k);}},textContent:'',hidden:false}]));

@@ -1,0 +1,11 @@
+﻿targetMotion,shooterMotion,distance,targetRole,delayTicks,runs,shotsPerVersion,baselineHits,candidateHits,baselineRate,candidateRate,difference,differenceLow95,differenceHigh95
+stationary,stationary,3,3,0,10,1000,1000,1000,1,1,0,0,0
+stationary,stationary,5,3,0,10,1000,1000,1000,1,1,0,0,0
+stationary,stationary,8,3,0,10,1000,1000,1000,1,1,0,0,0
+fullspeed-reversal,stationary,5,3,0,10,1000,429,429,0.429,0.429,0,0,0
+fullspeed-reversal,stationary,8,3,0,10,1000,243,243,0.243,0.243,0,0,0
+spin,stationary,5,3,0,10,1000,885,885,0.885,0.885,0,0,0
+stationary,lateral,5,3,0,10,1000,30,30,0.03,0.03,0,0,0
+stationary,fore-aft,5,3,0,10,1000,970,970,0.97,0.97,0,0,0
+stationary,diagonal,5,3,0,10,1000,0,0,0,0,0,0,0
+fullspeed-reversal,lateral,5,3,0,10,1000,35,35,0.035,0.035,0,0,0

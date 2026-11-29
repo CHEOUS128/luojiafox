@@ -25,10 +25,13 @@ for %%T in (BodyTest GameTest SeasonTest ContactTest PingTest SpinTest CupBattle
 "%TESTOUT%\ShotTelemetryTest.exe" || goto failed
 where node >nul 2>nul && (node tests\DrivingEffectsTest.js || goto failed)
 where node >nul 2>nul && (node tests\AutoAimClientTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\PostureAimLifecycleTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\AimControlTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\PlanRateControlTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\ReticleHudTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\AimQualityTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\HitBenchmarkClockTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\HitBenchmarkMotionTest.cjs || goto failed)
 del /q "%TESTOUT%\ShotTelemetryTest.exe" "%TESTOUT%\HeatProtectionTest.exe" "%TESTOUT%\ProjectileTest.exe" "%TESTOUT%\CupBattleTest.exe" "%TESTOUT%\SpinTest.exe" "%TESTOUT%\ContactTest.exe" "%TESTOUT%\PingTest.exe" "%TESTOUT%\BodyTest.exe" "%TESTOUT%\GameTest.exe" "%TESTOUT%\SeasonTest.exe"
 rmdir "%TESTOUT%"
 popd

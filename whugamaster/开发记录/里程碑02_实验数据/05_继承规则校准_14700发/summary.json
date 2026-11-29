@@ -1,0 +1,62 @@
+{
+  "schema": "whuga-calibration-evidence-v1",
+  "rawCounts": {
+    "train": 6300,
+    "validation": 4200,
+    "test": 4200
+  },
+  "totalShots": 14700,
+  "usableFeatureCounts": {
+    "train": 5774,
+    "validation": 3800,
+    "test": 3867
+  },
+  "droppedRows": 1259,
+  "accepted": false,
+  "reasons": [
+    "supported_probability_bin_error_above_0.10",
+    "supported_motion_condition_error_above_0.10",
+    "supported_condition_confidence_interval_mismatch"
+  ],
+  "conditions": {
+    "domain": "whugamaster-original-input-v2",
+    "targetNumbers": [
+      1,
+      3,
+      4,
+      7
+    ],
+    "speed": 22,
+    "gravity": 9.7833,
+    "trackingMode": "baseline",
+    "workerBuild": "whuga-game-original-input-20261129-v6",
+    "motionGate": true,
+    "inputProfile": "competition-observation-v1",
+    "projectileRule": "muzzle-relative-with-motion"
+  },
+  "files": [
+    {
+      "file": "train.jsonl.gz",
+      "shots": 6300,
+      "bytes": 2731834,
+      "sha256": "aa6f7aa514bc6d4dcafc79e1da4533f15cf6a34874291fc8bc1748f3606b4df2",
+      "uncompressedSha256": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a"
+    },
+    {
+      "file": "validation.jsonl.gz",
+      "shots": 4200,
+      "bytes": 1828523,
+      "sha256": "c1837691f87a3991c9a5b426d994ddfb12b0d8885661439b35f071431cc9950e",
+      "uncompressedSha256": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737"
+    },
+    {
+      "file": "test.jsonl.gz",
+      "shots": 4200,
+      "bytes": 1841517,
+      "sha256": "b89ed5ed9e0faa1dd17bcdc11f1b17f2e2df7ba5ea6e76e1c158397e98284b30",
+      "uncompressedSha256": "430f86bb1bca030d003086ed9166a19962874fe9079534c7fee1cf61767496a6"
+    }
+  ],
+  "csv": "calibration-shots.csv",
+  "accounting": "All actually emitted calibration shots remain in CSV and compressed JSONL, including invalid feature rows; these are separate from final 10000+10000 controller acceptance shots."
+}

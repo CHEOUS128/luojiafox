@@ -1,0 +1,10 @@
+原八特征树模型独立研究结果（2026年11月29日）
+状态：候选拒绝，不发布，不启动新的test采集。所有模型选择只看train/validation；脚本没有读取test文件。
+合法特征固定为uncertaintyNorm、aimYawNorm、aimPitchNorm、observationAge、innovationNorm、switchRecency、speedFlightNorm、turnRateAbs。运动场景/距离/延迟/兵种等仅作验证分组标签，不是模型输入。
+有效训练5774发、有效验证3800发，按完整run隔离。确定性numpy直方图Newton逻辑提升树，深度2/3/4、叶样本40/80、树数30/60/100/160、温度1/1.25/1.5的预定小网格；无新增依赖。
+候选选中深度3、叶样本40、100棵树、温度1。训练Brier0.0516227，验证全部合法样本Brier0.0655116；同域logit验证Brier0.1087627。支持显示规则下ECE0.0129012，覆盖92.9737%。
+整体评分改善不能代替分条件可信度：按原有门限仍触发9项（logit21项），包括一个概率箱与运动/距离/延迟分组。没有邻近候选通过全部门限。
+例如：己方斜移/目标静止183个支持样本预测约59%实际约73%；己方侧移/目标折返143样本预测约36%实际约22%；细分一组98样本预测约37%实际约15%。这些都是验证选择数据，不是独立test成绩。
+因此不为取得数字继续提高复杂度或放松阈值。本轮最终概率保持未知，保留跟踪/误差提示。后续若继续研究，必须重新明确合法特征的信息是否足够，再使用全新独立测试；不能对已看过的测试结果反复调参。
+tree-candidate-v2.json是独立schema whuga-hit-calibration-v2，validated=false；约39.5KB紧凑JSON，仅为复查研究导出，不应复制到正式bin。没有修改任何仓库概率模型、worker二进制或冻结的物理文件。
+文件：fit_tree_candidate.py复现拟合；tree-validation-report.json保留所有72个候选和分组门限；validation-predictions.jsonl保留逐发验证预测；research.log为实际运行输出。

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <nlohmann/json.hpp>
 #include "tasks/auto_aim/target.hpp"
 #include "probability_mapping.hpp"
@@ -34,7 +35,7 @@ public:
           !profile_.value("validated", false) || profile_.value("sampleCount", 0) < 100 ||
           profile_.value("profileId", "").empty()) return;
       const auto& conditions=profile_.at("conditions");
-      for(const auto* key:{"trackingMode","workerBuild","motionGate"})
+      for(const auto* key:{"trackingMode","workerBuild","motionGate","inputProfile"})
         if(conditions.contains(key) && conditions.at(key)!=q.at(key)) {q["reason"]="outside_profile";return;}
       if(conditions.at("domain")!=q.at("domain") ||
          conditions.at("speed")!=q.at("projectileSpeed") || conditions.at("gravity")!=q.at("gravity") ||
@@ -90,6 +91,15 @@ inline QualityJson estimate_quality(const auto_aim::Target& live, int selected,
   }
   auto future = live;
   future.predict(age + flight);
+  // The original Planner::aim chooses the minimum planar-distance armor at
+  // the reference time. Match that selection, not the last observed board ID.
+  const auto future_armors = future.armor_xyza_list();
+  double nearest = std::numeric_limits<double>::infinity();
+  for (size_t i=0;i<future_armors.size();++i) {
+    const double planar=future_armors[i].head<2>().squaredNorm();
+    if(planar<nearest){nearest=planar;selected=static_cast<int>(i);}
+  }
+  distance=future_armors.at(selected).head<3>().norm();
   const auto x = future.ekf_x();
   const auto& p = future.ekf().P;
   const size_t armor_count = future.armor_xyza_list().size();
@@ -125,11 +135,13 @@ inline QualityJson estimate_quality(const auto_aim::Target& live, int selected,
     "low" : uncertainty > .5 || innovation > 1.5 ? "medium" : "high";
   q["basis"]="estimated future panel; minimum observed panel dimensions; current observation optical axis";
   q["futureSeconds"]=flight+age;
-  q["estimatedImpactArmorsGame"]=QualityJson::array();
+  q["selectedFutureArmor"]=selected;
+  q["distance"]=distance;
+  q["estimatedFutureArmorsAuto"]=QualityJson::array();
   for(const auto& armor:future.armor_xyza_list())
-    q["estimatedImpactArmorsGame"].push_back({armor[0],armor[2],-armor[1]});
-  q["predictedImpactPosition"]=q["estimatedImpactArmorsGame"].at(selected);
-  q["impactPositionBasis"]="observed selected armor at delay plus initial Planner flight time";
+    q["estimatedFutureArmorsAuto"].push_back({armor[0],armor[1],armor[2]});
+  q["predictedImpactPosition"]=q["estimatedFutureArmorsAuto"].at(selected);
+  q["impactPositionBasis"]="minimum-planar-distance estimated armor at delay plus initial Planner flight time; rotation-stabilized camera-origin reference";
   return q;
 }
 }

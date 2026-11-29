@@ -1,7 +1,16 @@
 {
-  "schema": "whuga-game-worker-build-v5",
+  "schema": "whuga-game-worker-build-v6",
   "source": "luojiafox-cpp-game-geometry-planner",
   "originalProject": "autoaim/my_lf_INF_20261025",
+  "inputProfile": "competition-observation-v1",
+  "coordinateFrame": "rotation-stabilized-camera-origin",
+  "prohibitedInputs": [
+    "observer.position",
+    "prediction.origin",
+    "own world velocity",
+    "target truth or persistent identity"
+  ],
+  "velocityMeaning": "apparent relative motion; own and target translation not separated",
   "executable": "whuga-autoaim-game.exe",
   "preservedLegacyExecutable": "whuga-autoaim-worker.exe",
   "snapshot": "vendor/luojiafox_autoaim",
@@ -20,10 +29,11 @@
   "adaptations": [
     "per-observation game panel width and height",
     "upright panel pitch zero",
-    "optional observer translation with inverse reprojection",
-    "Planner positions relative to explicit game emission origin; fixed world velocities retained",
+    "original rotation-only camera-origin Solver and Planner coordinates; no engine position injection",
+    "strict observation whitelist rejects hidden fields",
     "Planner numerical guard before first flight-time prediction",
     "generated Planner ownership destructor",
+    "same-reference trajectory derivative diagnostic exported without changing MPC math",
     "pixel/intrinsics mapping to 1280x1024",
     "header-only omission of unused omniperception dependencies",
     "stderr logger/TinyMPC streams",
@@ -40,11 +50,11 @@
   "gameAdaptationSources": [
     {
       "path": "CMakeLists.txt",
-      "sha256": "5b708b48d6c2a8974148e1297b31b08c250a1918452b262a87f64b6f7c6912a3"
+      "sha256": "128976ff0d5b9f7485c0a71c0adff90b8c69b7f52081a41d938e883c1fb8d3b4"
     },
     {
       "path": "game_tracking.cmake",
-      "sha256": "6ade4ffb6304e892ec1d3c3059ab73e3c0a640668454bcc5843111c963a8667b"
+      "sha256": "699519e99aead316f801850255552e6b238a7354451cb4c3393b7c2ccbbf78f3"
     },
     {
       "path": "game_tracking_state.inc",
@@ -52,7 +62,7 @@
     },
     {
       "path": "game_yaw.inc",
-      "sha256": "4e2d7649d3b4ecdd1d75db3c67fd9b9d2c3253c8c1d45bd5b6c023c50af06f6e"
+      "sha256": "756ea7bd844fc5cc83834ee4cea58efcd2da71d7c4b8b4e9ab4325ba9a42c41b"
     },
     {
       "path": "game_pnp.inc",
@@ -68,7 +78,7 @@
     },
     {
       "path": "game_quality.hpp",
-      "sha256": "c47d9aee66794c26129c14112c4440d1f13ce25b56cecf2c0897306b2333039e"
+      "sha256": "ca45804f918382f13ac94259ca65c019e04c188c66aedc4c1397c25f6b1415d2"
     },
     {
       "path": "probability_mapping.hpp",
@@ -76,39 +86,39 @@
     },
     {
       "path": "worker.cpp",
-      "sha256": "b1b50a3a927ff4509842bb2310dc1da6774d9cafffa71214639e41810893006c"
+      "sha256": "145771a77c7a27e988ce26ebd7506ab55a0e2c1b4e7287da2351387c609e8502"
     },
     {
       "path": "game_geometry.cpp",
-      "sha256": "de4fae25883343baf4bb849d0c84ecfeb12ceff59dcd4d85aa4c529b6206be94"
+      "sha256": "eb36952750f3ea98899953d1e39fcc72d73c33e41093af55fae7d4a62e928dfe"
     },
     {
       "path": "game_geometry.hpp",
-      "sha256": "bbdc2de77de2afebf72cee4abd2383bcbbe674b1cc0025d9edb99ec1fcf606af"
+      "sha256": "271c68fb6bf026a29da08879d4781558b1d53abb7dd11423cf17869fab91c0b9"
     },
     {
       "path": "tests/calibrate-hit-rate.py",
-      "sha256": "fc7ba5852a5dd1f48e962edec941f92be583f8a0e1cc3fafebcb7dd45482671a"
+      "sha256": "0aba41e4b5952714ef6034446ac13a0800bc7cf65b82503ef810e828efcb82d8"
     },
     {
       "path": "../web/aim-control.js",
-      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c"
     },
     {
       "path": "../web/aim-quality.js",
-      "sha256": "4cbb29176a29ad94abfcd65773dee408679f4e17eafe909b9406e5088676c3fb"
+      "sha256": "0678d92d6b43974933e5d492aa72bacdfb8641bce5fc4ad137b1993eb486c381"
     },
     {
       "path": "../web/reticle-hud.js",
-      "sha256": "3679890c9b49af3b31bc06066bf1e024708ac1cc10e152a74f10cc2b66431524"
+      "sha256": "43bea5a9c4df5f0a62f286764b22b1210d16dc2058c7216e59e1e4516cee61b8"
     },
     {
       "path": "../web/autoaim-client.js",
-      "sha256": "f9c947abdd634184419e201d3cbe6c7cd4c6301cec77f4720fd8d339e9892190"
+      "sha256": "9d43b27fab1b5ad303b45ef30a97b3a79a385b913ea29213f01734f96df5d632"
     },
     {
       "path": "../web/game.js",
-      "sha256": "8eec7e0502cffe10e74732caa8ffc9a5cf47b0d7857973fbf38983145f979c09"
+      "sha256": "07d3e69469238c69ab8281e8cd7bf2ea73db7f32740eb70f5955d043de27e262"
     },
     {
       "path": "../src/ArcadeBody.cs",
@@ -125,6 +135,35 @@
     ],
     "parameterSource": "configs/standard3.yaml",
     "delaySource": "host prediction.delaySeconds"
+  },
+  "gamePhysics": {
+    "projectileRule": "muzzle-relative-with-motion",
+    "inheritShooterMotion": true,
+    "speedMeaning": "relative to muzzle",
+    "inheritedMotion": "previous completed vehicle physics step actual XYZ displacement / dt; at most one tick transition",
+    "excluded": "C eye-height change, hidden own/target motion in algorithm packets",
+    "sources": [
+      {
+        "path": "../simulation-profile.json",
+        "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a"
+      },
+      {
+        "path": "../src/Game.cs",
+        "sha256": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be"
+      },
+      {
+        "path": "../src/GameSimulation.cs",
+        "sha256": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153"
+      },
+      {
+        "path": "../src/SeasonRules.cs",
+        "sha256": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d"
+      },
+      {
+        "path": "../src/GameShotTelemetry.cs",
+        "sha256": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b"
+      }
+    ]
   },
   "originalSources": [
     {
@@ -271,15 +310,15 @@
   "generatedSources": [
     {
       "file": "game_solver.cpp",
-      "sha256": "e3c057c79d212eb0a1b787dbf05035293a989330bec20c42254326a6d69953ac"
+      "sha256": "d24e146897e017f17eef39eb291723c7ca8e1517e336e1dc3099e9b6c297df8e"
     },
     {
       "file": "game_planner.cpp",
-      "sha256": "43277d0acd08c3350c0fa13732602a8512e84b77bcba57e478b2e4d411d99143"
+      "sha256": "0108fd528a36de948335a6f15f257db1906f4de96f31de2254e411c40d110fdc"
     },
     {
       "file": "game_planner.hpp",
-      "sha256": "ac5a1689ffb223e21d8282d1f8e37b43ebcf8a8762465585e36647c6119f7421"
+      "sha256": "a1411f3a13eb74b91e869f8d0801af75891ccbc76b78e11b085a01f744dd20df"
     },
     {
       "file": "game_target.cpp",
@@ -317,7 +356,7 @@
     },
     {
       "file": "hit-calibration.json",
-      "sha256": "1b200556c1f7a94604421ed8ee52347afa4392acff19b2f67d671ea7d3152b2f"
+      "sha256": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf"
     }
   ],
   "artifacts": [
@@ -328,8 +367,13 @@
     },
     {
       "file": "whuga-autoaim-game.exe",
-      "bytes": 999424,
-      "sha256": "4cc3a0e822da8b6db2157a594c305a276a72bcf211e545cee58ec181a5a78438"
+      "bytes": 1000960,
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "whuga-autoaim-worker.exe",
+      "bytes": 757760,
+      "sha256": "84aa827407d3bf682aec63d341507a6b1e9e591a8cf65d99e16cd48e126ec248"
     }
   ]
 }

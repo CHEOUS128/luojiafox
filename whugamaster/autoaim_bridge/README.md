@@ -1,6 +1,8 @@
 # whugamaster 游戏观察、追踪与预测进程
 
-这是 whugamaster 的独立游戏观察进程。输入来自游戏投影的可见四点、镜头参数与公开的自身镜头位置，输出只用于虚拟视角。程序不含相机采集、串口、网络、实体控制或发射输出。旧 `bin/whuga-autoaim-worker.exe` 保留给既有实验页；新版本构建为 `bin/whuga-autoaim-game.exe`，不覆盖旧进程。
+这是 whugamaster 的独立游戏观察进程。输入为可见装甲四点、采图时间、镜头朝向与配置，输出只用于虚拟视角。程序不含相机采集、串口、网络、实体控制或发射输出。旧 `bin/whuga-autoaim-worker.exe` 保留给既有实验页；新版本构建为 `bin/whuga-autoaim-game.exe`，不覆盖旧进程。
+
+**v6 输入对齐。** 正式链路只接受原比赛已有的装甲观测、采图时间、镜头朝向和配置。v5 旧适配曾接收自身镜头位置；v6 已移除它，且拒绝 `observer`、`prediction.origin`、己方真实速度和敌方真值。坐标参考为 `rotation-stabilized-camera-origin`，不再称固定地图世界坐标；多帧估计速度为表观相对运动，不能唯一拆出双方世界平移。输出 `inputProfile=competition-observation-v1`，新质量域为 `whugamaster-original-input-v2`，旧 v5 校准不能据此显示百分比。原参赛目录及 vendor 快照未改。
 
 ## 实际复用与适配
 
@@ -8,13 +10,13 @@
 
 原 Solver 通过 CMake 生成游戏副本：按每块实际板的 `width/height` 解算，板面倾角为游戏直立板的 0。姿态拟合保留原 PnP 候选，比较观测射线周围可见的整个半球。IPPE 在特定正面视角产生非有限结果时，改用 ITERATIVE 备用解并校验，避免合法板污染跟踪。生成文件在 `build-stage/generated/game_solver.cpp`。站姿与低姿尺寸由同一个模型 Catalog 导出，刚性板的物理尺寸不会随车身高度压缩。
 
-`game_tracking.cmake` 生成 Tracker/Target 与对应头文件。辅助单板 KF 按相邻成功观测的实际时间更新，切板或长间隔时重置；它仅作诊断，不覆盖整车中心速度。整车 11 维 EKF 保留，游戏观测改为笛卡尔板位置和法向角，关联也使用位置及法向误差，消除围绕地图原点计算球坐标的依赖。针对当前理想四角采用 5 mm 位置标准差、1°法向标准差；这些数值不能用于评价图像识别误差。
+`game_tracking.cmake` 生成 Tracker/Target 与对应头文件。辅助单板 KF 按相邻成功观测的实际时间更新，切板或长间隔时重置；它仅作诊断，不覆盖整车中心速度。原整车 11 维 EKF 动态模型保留，游戏观测仍明确适配为笛卡尔板位置和法向角；这些量仅由四角与已有朝向推导，不使用地图位置。该观测方程与原比赛球坐标观测仍有区别，不能把它直接当成原数学组件完全未变。针对当前理想四角采用 5 mm 位置标准差、1°法向标准差；这些数值不能用于评价图像识别误差。
 
 游戏确认要求至少 3 帧且经过 120 ms；短失从最后匹配起最多 180 ms，间隔超过 350 ms 重新确认。输出 `matchedThisFrame`、`lastMatchAge`（秒，无匹配为 null）、`controlEligible`。`valid` 仍仅表示有数值结果，不能代替可靠锁定状态。
 
 浏览器 `web/aim-control.js` 在动画帧里驱动镜头：只有确认后的可靠输出能首次接管，短失减弱并在 180 ms 内退出，重新捕获平稳衔接。正常结果之间最多等待 400 ms，解决低帧率时尚未收到下一次结果就频繁退出的问题；这与已确认的观测丢失分开处理。采用最短转角、180°/s 转速和 900°/s² 加速度上限，异常大跳需要后续一致观测；用原 Planner 的 `yawRate/pitchRate` 做前馈。Host 已补偿的延迟从结果年龄中扣除，避免重复计龄。失锁时 R 保持开启，玩家可手动找目标；再次 R 完全关闭。
 
-原 Planner 生成 `build-stage/generated/game_planner.cpp/.hpp`：保留原运动预测、候选板选择、重力轨迹和 TinyMPC 计算；只在候选板取位置时减去规划起点，使位置相对当前弹丸起点而速度仍是固定世界速度。另加原首次飞行时间计算缺少的无解/零距离守卫，以及 TinySolver 资源析构。CMake 对每一处替换检查匹配数量，原文件漂移时停止构建。
+原 Planner 生成 `build-stage/generated/game_planner.cpp/.hpp`：保留原运动预测、最近板选择、重力轨迹和 TinyMPC 计算。v6 移除 v5 的地图起点相减适配，与原 Solver 一致使用旋转稳定的相机原点。保留首次飞行时间无解/零距离守卫、TinySolver 资源析构；另导出同一原参考轨迹采样点的角速度作质量诊断，不把 MPC 执行轨迹导数冒充参考导数。CMake 对每处替换检查数量，源码漂移时停止构建。
 
 Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；`shims/tasks/omniperception/perceptron.hpp` 只转发原 `DetectionResult` 定义，避免这些无关依赖。MSVC 额外预包含原代码实际使用的标准库 `numeric/tuple`。日志实现改为 stderr，保持 stdout 为 JSON。
 
@@ -26,7 +28,7 @@ Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；
 
 先运行 `prepare-dependencies.ps1`，再运行 `build.cmd`。后者使用 VS2022 Community x64、CMake 和 Ninja，只构建这个进程。可传入独立输出目录，不影响正在使用的 `bin`。构建使用 UTF-8 控制台、独立 `build-stage` 目录，并显式跟踪生成头文件，避免类布局改变后复用旧对象。Eigen/OpenCV/yaml-cpp/spdlog 仍按构建依赖准备；原算法目录已经独立，未额外复制第三方依赖。异地 OpenCV/spdlog 路径可用 `OPENCV_ROOT/SPDLOG_ROOT` 指定。
 
-新产物是 `bin/whuga-autoaim-game.exe`、`planner-standard3.yaml` 和同目录 OpenCV DLL。`--help`/`--version` 显示 `whuga-game-hit-quality-20261129-v5a`。`record-build.ps1` 把快照来源、适配、生成文件、运行配置和二进制 SHA256 写入 `game-source-manifest.json`；旧 `source-manifest.json` 保留。运行时临时配置在本进程 `runtime/PID` 下，退出时清理。
+新产物是 `bin/whuga-autoaim-game.exe`、`planner-standard3.yaml` 和同目录 OpenCV DLL。`--help`/`--version` 显示 `whuga-game-original-input-20261129-v6`。`record-build.ps1` 把输入合同、来源、适配、生成文件、配置和二进制 SHA256 写入 v6 `game-source-manifest.json`；旧 `source-manifest.json` 保留。运行时临时配置在本进程 `runtime/PID` 下，退出时清理。
 
 ## 本轮实验开关与可靠率依据
 
@@ -34,9 +36,9 @@ Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；
 
 自适应仅在成功匹配观测后依据正确的更新前创新调整平动过程噪声，换板/相位跳变重置；规划或质量评估预测按值副本时不再次适应。旧后验 `last_nis` 仅保留原行为，新增 `innovation.kind=prior_innovation` 区分。机动关联门独立启用，以自身估计速度、角速度及观测间隔给空间门有限增量，空间上限 0.6 米；角度门不变，不接收目标脚本或真值。
 
-预测结果增加 `quality`：有效标志、固定顺序特征、采集/评估时间、帧号、上下文、板宽高、参考角和概率模型。`referenceYaw/Pitch` 是光轴参考角；当前 `rateSource=held-reference`，没有冒充参考导数。浏览器与逐发命中基准必须用真正当前光轴重算 yaw/pitch 误差特征，不能把采图前的镜头误差当发弹时误差。
+预测结果增加 `quality`：有效标志、固定顺序特征、采集/评估时间、帧号、上下文、板宽高、参考角和概率模型。`referenceYaw/Pitch` 是光轴参考角；`referenceYawRate/PitchRate` 来自原 `traj(1/3, HALF_HORIZON)`，与参考角属同一采样，标为 `original-reference-trajectory-derivative`。浏览器和逐发基准都用当前光轴重算角误差，不能把采图前误差当发弹时误差。
 
-固定特征顺序：`uncertaintyNorm, aimYawNorm, aimPitchNorm, observationAge, innovationNorm, switchRecency, speedFlightNorm, turnRateAbs`。它们来自估计未来板平面不确定性、实际视线偏差、观测年龄、先验创新、换板与运动估计。`estimatedImpactArmorsGame` 仅为估计诊断；`predictedImpactPosition` 对应当前观测选中板，并非保证 Planner 最终选板，不能直接当命中。
+固定特征顺序：`uncertaintyNorm, aimYawNorm, aimPitchNorm, observationAge, innovationNorm, switchRecency, speedFlightNorm, turnRateAbs`。它们来自估计未来板不确定性、当前视线偏差、观测年龄、先验创新、换板与表观运动估计。v6 的 `selectedFutureArmor` 按原 Planner 同样的未来最小平面距离规则选板；`estimatedFutureArmorsAuto/predictedImpactPosition` 在旋转稳定相机原点参考中，只是估计诊断，不能直接和地图真值相减或当命中。
 
 同目录可放 `hit-calibration.json`（`whuga-hit-calibration-v1`）：`profileId/featureNames/mean/scale/coefficients/intercept/bounds/sampleCount/validated/conditions`。`bounds` 是与特征同顺序的 `[min,max]` 数组；`conditions` 至少限定 domain、targetNumbers、speed、gravity，另可限定 trackingMode、motionGate、workerBuild。模型未验证、上下文不匹配、失锁、观测超 200ms 或超出标定范围时，`probability=null`。未经校准的质量等级不是百分比，游戏标定也不能直接声称是比赛命中率。
 
@@ -48,6 +50,12 @@ Tracker 原头文件会间接包含不参与本任务的相机和 CUDA 类型；
 
 `planner-standard3.yaml` 是原配置的只读拷贝。进程仅从中读取 `max_yaw_acc/Q_yaw/R_yaw/max_pitch_acc/Q_pitch/R_pitch/fire_thresh/decision_speed`，分别保持原标准配置的 MPC 数值。理想游戏的 yaw/pitch 标定偏置明确设为 0，原高低速附加延迟设为 0；本次请求的延迟由 Host 以模拟秒显式提供。Planner 实例在进程内持久复用，跟踪 reset 不会反复创建两套 TinySolver；退出析构释放。
 
+### 里程碑02的概率发布决定
+
+正式发布的 `hit-calibration.json` 为 `validated:false`，保留 `rejectionReasons`，界面显示“--／校验未通过”。旧规则与继承规则各14700发的线性校准均未通过；复用新规则训练/验证的8项小树及13项合法几何扩展也未通过，没有读取测试集反复调参、放松门限或发布失败分数。研究文件在 `../开发记录/里程碑02_实验数据/08_概率组合候选_未通过`；研究新增发弹0，v2候选没有加入运行时解码。
+
+最终显示以共享 `web/aim-quality.js` 为准：它用当前光轴、尚未补偿的结果年龄，以及公开弹丸规则重新检查。C++原始 `quality.probability` 不能绕过这层检查直接显示。v6输入域必须匹配 `competition-observation-v1` 和 `muzzle-relative-with-motion`；游戏真实平移速度仅叠加到弹丸，永不进入评估器。自身已知C站姿变化只清除旧会话/质量，保留R，不作为数值运动观测。
+
 ## 进程协议
 
 stdin 每行一个 JSON，stdout 对应返回一行 JSON，UTF-8。协议 `schema` 固定为 `whuga-observation-v1`；每个进程只处理一个 session，切换 session 必须 `reset:true`。Host 以 session 隔离进程。
@@ -58,10 +66,10 @@ stdin 每行一个 JSON，stdout 对应返回一行 JSON，UTF-8。协议 `schem
 - `camera`：`width,height,fx,fy,cx,cy`，都是本张观测的像素坐标参数。内部同比例映射到原 Tracker 固定的 1280×1024 中心参考，不改变射线。
 - `yaw,pitch`：镜头实际光轴的游戏弧度；yaw=0 看 +X，正 yaw 朝 +Z，正 pitch 向上。游戏控制值中的 5°偏置由浏览器适配层处理，本进程不再减/加。
 - `armors`：最多 64 块，字段为 `points`（TL、TR、BR、BL 的四点像素）、`color`（blue/red）、`number`（游戏类别：1/2/3/4/5/7哨兵/8前哨/9基地）、`type`（small/big）、`width,height`（这块游戏面板实际米数）。同帧只传敌方同一种颜色。
-- 可选 `observer:{position:[gameX,gameY,gameZ]}`：本张观测的镜头自身位置，单位米。仅该公开自身位姿用于坐标转换，不提供敌方真值。新增/取消此字段会自动重建跟踪，防止混合两个坐标约定。
-- 可选 `prediction:{speed:22,gravity:9.7833,delaySeconds:0..0.5,origin:[gameX,gameY,gameZ]}`：必须同时提供 observer。由 Host 注入单一游戏 profile，速度及重力与当前原 `Trajectory` 严格一致，无阻力。origin 是规划请求时的自身镜头/弹丸起点，可不同于观察时位置。进程复制 Target，按 delaySeconds 预测，再调用原 `plan(Target, speed)`；不用读取墙钟的 optional 重载。
+- 可选 `prediction:{speed:22,gravity:9.7833,delaySeconds:0..0.5}`：由 Host 注入公开弹道参数及观测年龄，不含位置或速度。复制 Target，按一次 delaySeconds 预测，再调用原 `plan(Target, speed)`，不使用读墙钟的 optional 重载。
+- `observer`、`prediction.origin`、相机对象里的位置以及装甲对象里的 ID/速度/真值均拒绝，不能仅忽略多余字段。旧实验观察模式仍可不带 prediction。
 
-不接受敌方游戏真值位置、真值速度或持久对象 ID 作为估计输入。游戏世界到原算法世界为 `(gameX,-gameZ,gameY)`。提供 observer 时 position/center/velocity/armors 都在固定 auto 世界；不提供时保持旧版当前相机原点约定，只用于兼容原观察实验。正式移动镜头的预测必须提供 observer。
+不接受己方或敌方游戏真值位置、平移速度或持久对象 ID。坐标轴约定为 `(forward,-right,up)`，已有 yaw/pitch 只作朝向旋转。输出 position/center/velocity/armors 都是相机原点的旋转稳定参考；自身移动会反映为表观相对运动。不能仅凭四角唯一判断哪一方在世界中移动，也不能因此宣称已经修好所有自身移动弹道提前量。
 
 输出字段：`schema,build,source,seq,time,status,valid,processingMs,coordinateFrame,predictionApplied`；有目标时另有 `yaw,pitch,position,center,velocity,number,selectedArmor,armors`。无预测 source 为 `luojiafox-cpp-game-geometry`。有预测为 `luojiafox-cpp-game-geometry-planner`，yaw/pitch 为原 Plan 的 MPC 角度，两轴均取负转换成游戏光轴；`predictedTargetYaw/Pitch` 为原 `target_yaw/target_pitch` 的同一转换。游戏控制 pitch 的 +5° 仍由浏览器适配，worker 不重复处理。
 
@@ -71,7 +79,7 @@ stdin 每行一个 JSON，stdout 对应返回一行 JSON，UTF-8。协议 `schem
 
 ## 验证
 
-本轮独立副本基线与旧 v4 在姿态、跟踪和预测测试中逐一比较了 92207 个既有输出字段，完全一致；新增诊断及墙钟耗时不参与等价判断。`tests/source-parity.cjs` 接收旧、新两个 EXE 路径，防止将同一文件误作两份比较。
+历史 v5 独立副本与旧 v4 曾比较 92207 个既有字段一致。这证明当时两份游戏适配基线一致，不证明输入与原比赛完全一致；v6 改变了输入与坐标语义，不能沿用该数量作新版本等价结论。历史脚本需配历史冻结程序；新版本以无位置合同和独立几何、时序、逐发数据验收。
 
 `tests/check-core.cmd` 验证先验创新、基线状态不变、有界适应及帧元数据槽契约；包含上一图结果故意绑定当前时间/姿态的负对照和重复延迟补偿负对照。该 CPU 检查没有修复或替代原 YOLO 完整入口。`tests/motion-gate.cjs` 用真实 worker 验证全速反向新旧门的区别，以及错相位和远离群仍被拒绝。迁回候选与范围说明见 `migration/README.txt`，没有自动应用到原参赛源码。
 
@@ -81,7 +89,7 @@ stdin 每行一个 JSON，stdout 对应返回一行 JSON，UTF-8。协议 `schem
 
 测试只启动独立本地进程，不建房、不联网。`node tests/worker-smoke.cjs` 默认检查保留的旧 worker；设置 `WHUGA_WORKER_EXE` 为新 game.exe 可跑同一 61 项旧观察回归，包括投影恢复、镜头旋转、面板尺寸、原状态机、模拟时间重复和非法输入恢复。
 
-`node tests/game-prediction.cjs` 对新进程检查固定世界估计、移动相机不虚构目标速度、观察与规划起点分离、运动目标提前量、22/g独立重力轨迹、规划不污染 live Target、无解/异常 profile 和兼容观察模式。当前 39 项通过；移动相机且世界目标静止的估计速度约 `3.9e-7 m/s`。这是软件接口与已知游戏几何测试；Host/浏览器正式入口联调另行记录。
+`node tests/game-prediction.cjs` 在 v6 下检查无位置输入、两种不可区分运动产生相同输出、14类隐藏/非法字段拒绝、22/g独立重力轨迹、规划不污染 live Target、一次延迟、同参考导数和旧观察模式。当前 1123 条断言通过，不能把断言数当独立场景数。Pose 1921、Tracking 542 与运动关联 13 条也已按新参考复查；HTTP与真实命中另行记录。
 
 ## 依赖许可与来源
 

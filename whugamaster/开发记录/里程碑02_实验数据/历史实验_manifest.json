@@ -1,0 +1,2061 @@
+{
+  "schema": "whuga-historical-experiment-archive-v1",
+  "date": "2026-11-29",
+  "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84",
+  "archive": "历史实验.zip",
+  "archiveScope": "Historical engine-self-position adapter only; not current strict-input acceptance",
+  "counts": {
+    "initialCalibrationRows": 9800,
+    "freshHeldoutRows": 2800,
+    "pairedEffectRows": 2000,
+    "coreHistoricalRows": 14600,
+    "supplementaryRegressionRows": 1400,
+    "actualProjectileRows": 16000,
+    "csvRowsAreDuplicates": true,
+    "perSceneCalibrationJsonlOmittedAsDuplicate": true
+  },
+  "datasets": [
+    {
+      "id": "calibration-train",
+      "rawPath": "raw/calibration-train.jsonl",
+      "rows": 4200,
+      "hits": 2676,
+      "runs": 42,
+      "qualityValidRows": 4161,
+      "recordedProbabilityRows": 0,
+      "purpose": "Initial model training; 42 complete runs",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "fba3cff5e46587b4575e99c36dfe2f4688104f8fa8d7dc9f2ec895d6901750b0"
+    },
+    {
+      "id": "calibration-validation",
+      "rawPath": "raw/calibration-validation.jsonl",
+      "rows": 2800,
+      "hits": 1724,
+      "runs": 28,
+      "qualityValidRows": 2707,
+      "recordedProbabilityRows": 0,
+      "purpose": "Penalty selection and later PAV fitting; 28 runs",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "847408b492a3e80e37e0423ea221829f37401f82d5cd886cb9c62175bda31fde"
+    },
+    {
+      "id": "calibration-original-test",
+      "rawPath": "raw/calibration-original-test.jsonl",
+      "rows": 2800,
+      "hits": 1763,
+      "runs": 28,
+      "qualityValidRows": 2766,
+      "recordedProbabilityRows": 0,
+      "purpose": "Original held-out evaluation; initial logistic model rejected",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "9109dbc05147b00cbeb09580413e36f400cb31b5208e27a76f4a5832fe5f1964"
+    },
+    {
+      "id": "calibration-fresh-test",
+      "rawPath": "raw/calibration-fresh-test.jsonl",
+      "rows": 2800,
+      "hits": 1732,
+      "runs": 28,
+      "qualityValidRows": 2708,
+      "recordedProbabilityRows": 0,
+      "purpose": "Fresh 28-run test after validation-only PAV calibration",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "49bce7ab0a6a77138bba5b89fd39cf144fdcd0c1da2229523e420074b6742c90"
+    },
+    {
+      "id": "effect-baseline",
+      "rawPath": "raw/effect-baseline.jsonl",
+      "rows": 1000,
+      "hits": 309,
+      "runs": 10,
+      "qualityValidRows": 866,
+      "recordedProbabilityRows": 0,
+      "purpose": "Final paired baseline: old controller, motion gate disabled",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "a62717a11f0f4ab7c5b6b32d159a5eabbda0e4232dcc528e1bc005cd4130700d"
+    },
+    {
+      "id": "effect-candidate",
+      "rawPath": "raw/effect-candidate.jsonl",
+      "rows": 1000,
+      "hits": 408,
+      "runs": 10,
+      "qualityValidRows": 910,
+      "recordedProbabilityRows": 0,
+      "purpose": "Final paired candidate: midpoint controller, motion gate enabled",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "aed369ccbbe6b197024925dc42d95d0188642994b3aa71373f93689e1dd73fb8"
+    },
+    {
+      "id": "regression-old-stationary-3m",
+      "rawPath": "raw/regression-old-stationary-3m.jsonl",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "4161d48e1ce5a27cea5f39277d05af5b710873aeb05e295bc885d8aeaea027ec"
+    },
+    {
+      "id": "regression-old-stationary-8m",
+      "rawPath": "raw/regression-old-stationary-8m.jsonl",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "a607a7b0e10315ea1bc9a81c43b1adb6f6d16b57b2cb92257aa074ef0e1b16ae"
+    },
+    {
+      "id": "regression-old-spin-5m",
+      "rawPath": "raw/regression-old-spin-5m.jsonl",
+      "rows": 100,
+      "hits": 84,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "ee406deab9cccbc9f1e2bbf05010155ecbed12edd64de7aadbddf9e753f271d1"
+    },
+    {
+      "id": "regression-old-moving-jump-5m",
+      "rawPath": "raw/regression-old-moving-jump-5m.jsonl",
+      "rows": 100,
+      "hits": 18,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "daa2271c2a85cef54c4c57a35f92a1c1db83eda83b79715883159bcf9d8afe8b"
+    },
+    {
+      "id": "regression-old-fullspeed-reversal-3m",
+      "rawPath": "raw/regression-old-fullspeed-reversal-3m.jsonl",
+      "rows": 100,
+      "hits": 56,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "efbaf8871effa10ce716af55e2aafb9e5d58ca5bb64a78430238ff5476a4b761"
+    },
+    {
+      "id": "regression-old-fullspeed-reversal-8m",
+      "rawPath": "raw/regression-old-fullspeed-reversal-8m.jsonl",
+      "rows": 100,
+      "hits": 9,
+      "runs": 1,
+      "qualityValidRows": 0,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "2479996aea24b067e0249ef974dc92316fef452901d8f9a208bfaa0acf1119af"
+    },
+    {
+      "id": "regression-new-stationary-3m",
+      "rawPath": "raw/regression-new-stationary-3m.jsonl",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "cc91626cc706d191b0a896ca6669b1e04d69a5d1d0edd3063d9dc60875d08ca2"
+    },
+    {
+      "id": "regression-new-stationary-8m",
+      "rawPath": "raw/regression-new-stationary-8m.jsonl",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "c8e6ae55653bc8d478a4e43b6737a035d4f1545c751c8bf8aa21df5565ca5fae"
+    },
+    {
+      "id": "regression-new-spin-5m",
+      "rawPath": "raw/regression-new-spin-5m.jsonl",
+      "rows": 100,
+      "hits": 84,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "dab6ac8c59d5a338ce140c9d9cc6a7dcde04f0759445e2c1f4bfebac79b3817c"
+    },
+    {
+      "id": "regression-new-moving-jump-5m",
+      "rawPath": "raw/regression-new-moving-jump-5m.jsonl",
+      "rows": 100,
+      "hits": 31,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "e59e28aee1627f715c33ad021674a54dcceae46564ff18f181d0dfbdf9ea4148"
+    },
+    {
+      "id": "regression-new-fullspeed-reversal-3m",
+      "rawPath": "raw/regression-new-fullspeed-reversal-3m.jsonl",
+      "rows": 100,
+      "hits": 56,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "1e7389a7f9832cfc67b2d5a1610485c9edd871a261e47aa2715f8ff83775cc14"
+    },
+    {
+      "id": "regression-new-fullspeed-reversal-8m",
+      "rawPath": "raw/regression-new-fullspeed-reversal-8m.jsonl",
+      "rows": 100,
+      "hits": 9,
+      "runs": 1,
+      "qualityValidRows": 70,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "764fec57066c834e883970207059084ed50c6b38a49a601545fb00b33ad9cfab"
+    },
+    {
+      "id": "regression-random-old",
+      "rawPath": "raw/regression-random-old.jsonl",
+      "rows": 100,
+      "hits": 17,
+      "runs": 1,
+      "qualityValidRows": 79,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary random reversal baseline",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "dc042f038c83f6ef36863b857768a57d42898324ad26302e8171bdeaeee59614"
+    },
+    {
+      "id": "regression-random-new",
+      "rawPath": "raw/regression-random-new.jsonl",
+      "rows": 100,
+      "hits": 24,
+      "runs": 1,
+      "qualityValidRows": 100,
+      "recordedProbabilityRows": 0,
+      "purpose": "Supplementary random reversal candidate",
+      "identity": [
+        "datasetId",
+        "runId",
+        "seed",
+        "shotId"
+      ],
+      "onlineInputBoundary": "Historical engine-self-position adapter; not the new original-input-only milestone baseline",
+      "sourceSha256": "30f8a32ce4a9ff6d67e36eaad5347d420fb9dd21dda238aaaf176fb206eed786"
+    }
+  ],
+  "versions": {
+    "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84",
+    "copiedAlgorithmSnapshotCommit": "bf4094f1752e6aafc74a0a758bdb6f07a9be7ff7",
+    "pairedComparisonWorkerSha256": [
+      "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e"
+    ],
+    "collectionWorkerHashes": [
+      {
+        "collection": "calibration-data",
+        "jobs": 98,
+        "workerReportSha256Counts": {
+          "b41b60a44f0f6563feacacdc1c7c4ec2a0031d619fd3af9df897e9c06107738e": 98
+        }
+      },
+      {
+        "collection": "calibration-fresh-test",
+        "jobs": 28,
+        "workerReportSha256Counts": {
+          "8a9d61e515e0a59e13d65b13bf601a17eef711774ede3999177f42239b3d7c72": 28
+        }
+      }
+    ],
+    "finalPublishedWorkerSha256": "4cc3a0e822da8b6db2157a594c305a276a72bcf211e545cee58ec181a5a78438",
+    "note": "Main frozen comparison and collection reports fingerprint B41... worker. Final 4CC... release replay is corroborated by launcher-acceptance.log; it is not silently relabelled as B41 data.",
+    "sourceSnapshotNote": "Files are exact final-release Git blob bytes at d3cb606; driver/controller hashes match the frozen comparison reports. This package does not claim a complete byte-for-byte source/binary snapshot of the earlier B41 worker."
+  },
+  "files": [
+    {
+      "path": "collections/calibration-data/collection-all.json",
+      "bytes": 54849,
+      "sha256": "55ab8f0d1c4e17cdfca6f156c14aa3fff39273b7529b8699122b24b03dc57645",
+      "purpose": "Original collection manifest; absolute source paths preserved even when legacy encoding is damaged",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\collection-all.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-00-delay2.json",
+      "bytes": 2685,
+      "sha256": "df951b6eb1e1c6b8b1c785d11462997657b1608e5cc87c7627dd6feff1c8b210",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-00-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-00-delay5.json",
+      "bytes": 2685,
+      "sha256": "c43fd6de9b0114a7f76d95f5ca2f700571128e9e51701d30b07b90c485c50878",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-00-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-01-delay2.json",
+      "bytes": 2684,
+      "sha256": "b077441a987a9cecc2f3cb52aef7eba5c1d16d1a0c9780f5d13ed8fdb2f282c4",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-01-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-01-delay5.json",
+      "bytes": 2683,
+      "sha256": "8ee07f82999d3de3543c9a34a024540daaa2ced54391e565c9f6bd0aa4a88ba6",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-01-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-02-delay2.json",
+      "bytes": 2916,
+      "sha256": "fc4207da7920fb0e1078ca78ae469fd9031683aa0fd99ea78231c4fb4893d714",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-02-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-02-delay5.json",
+      "bytes": 2922,
+      "sha256": "ac4d549286ea50921aed19c518f2b4d13c4400d0ff0b9efe6a824d495dbe9865",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-02-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-03-delay2.json",
+      "bytes": 2889,
+      "sha256": "a06cb4c0653b05538dfbd1bf2f283c6b7010008b710d3f4ee1ff34e9ac24f5d1",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-03-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-03-delay5.json",
+      "bytes": 2921,
+      "sha256": "5162b0b26e93ffa557c31af603869e7ae263cc6798483b2e41cf796f879e2d18",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-03-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-04-delay2.json",
+      "bytes": 2910,
+      "sha256": "7d836e3d24d64adc0529a66eb3eae31a1fe9345333af13afba38f1d92b212690",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-04-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-04-delay5.json",
+      "bytes": 2921,
+      "sha256": "c7c898415c13aa33d190d374b88b4e4b2acf7b35f4628da4d323b29fd1fa15a5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-04-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-05-delay2.json",
+      "bytes": 2916,
+      "sha256": "f0d37abb25a018e667826be67d9e1beb8d959f1309234f236832475a8f490aba",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-05-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-05-delay5.json",
+      "bytes": 2907,
+      "sha256": "a8db63d304eea9f4f05bbaf950c3bbf9ac9086cfc4f976a3c5361e162c480bb9",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-05-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-06-delay2.json",
+      "bytes": 2786,
+      "sha256": "40076c51f8852668de791bdbb5d0d19105d37bd1a2c42593ee0908541603bbc2",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-06-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-06-delay5.json",
+      "bytes": 2722,
+      "sha256": "0c8c28ca4ba1e764b52d6c77e4f7673c7137c4710045f8f4c81f0aac1b94b2be",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-06-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-07-delay2.json",
+      "bytes": 2913,
+      "sha256": "dc4fd9e4dae06db56cbadf5b16237d44c53a8412139d151b2073d301191beba4",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-07-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-07-delay5.json",
+      "bytes": 2912,
+      "sha256": "e3e929349f77095090961d19c8f56a56cbbd7c928b9528a28409f28b0f31221f",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-07-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-08-delay2.json",
+      "bytes": 2917,
+      "sha256": "a73bdd7ce34248f775c4745acccac974209c90d5e0ee9e53d18d5c7fbad5057a",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-08-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-08-delay5.json",
+      "bytes": 2920,
+      "sha256": "550cf0ce9e8a38fbeb4c75db755d376779220f392cdcfcc5db0987dcaaeb0a5b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-08-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-09-delay2.json",
+      "bytes": 2685,
+      "sha256": "1c53329cd59e72ea87d3252a8d37386d2c51b2690f9617fec82d7830e36a2d94",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-09-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-09-delay5.json",
+      "bytes": 2683,
+      "sha256": "2ab0d44423a575f41312cfc2f6f201665f7bb4efdf430ffb39dd587e39130b57",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-09-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-10-delay2.json",
+      "bytes": 2915,
+      "sha256": "48eb1ece32b2ebafdcc0d53963e29c797cb349b9c129dd730e23559733c84c5f",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-10-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-10-delay5.json",
+      "bytes": 2921,
+      "sha256": "300311f923ff4442573aae4aa3a0ab6e9aedc37f82a9b1a4d68e09dda4d21ece",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-10-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-11-delay2.json",
+      "bytes": 2787,
+      "sha256": "502f440a3454efc837f0b7181ef0fbcc17997e213b0cfee11049db58ac8dd15b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-11-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-11-delay5.json",
+      "bytes": 2732,
+      "sha256": "0fa2c78d9aa080992c2a45bcebf2f343d8d1498f6717aadc1ae2c5ff065301eb",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-11-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-12-delay2.json",
+      "bytes": 2684,
+      "sha256": "c5a14f8bd30f0ab5aa4d35d2ec372787ad2c6016c8f33612459fa8f938b0258f",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-12-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-12-delay5.json",
+      "bytes": 2684,
+      "sha256": "96bec1fd2c710d853b8ba51d8abc3ebc3872341c3f6fbd77c9d234e70b99d93c",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-12-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-13-delay2.json",
+      "bytes": 2732,
+      "sha256": "f838f2aadb8bb1bb3771162c13e77c0fe8f0732e2bc8ac1a3b6ee11a21949979",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-13-delay2.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/test-13-delay5.json",
+      "bytes": 2678,
+      "sha256": "1910ba67eee234548fe7fe3e180400a345bf74aadff5bca9a509a6e0e4c33b7c",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test-13-delay5.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-00-delay0.json",
+      "bytes": 2688,
+      "sha256": "15ec6b1e3831e87d8822c38eff2f0806a36b2a9c85ff2270de8436695f158b6e",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-00-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-00-delay3.json",
+      "bytes": 2686,
+      "sha256": "3eae1a58efee71563aa21fc31911ad5a2d8146c397afce989d356c6f83cc28d5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-00-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-00-delay6.json",
+      "bytes": 2687,
+      "sha256": "ed1b31ffe99fda8af4ce1e3cf7e42356654b67b9da88e2081ff38ba725e9f929",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-00-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-01-delay0.json",
+      "bytes": 2687,
+      "sha256": "548c914049c5fb4e9b8bfbaf5d33a086a259e64dfb6b5ad4a742c46617470e15",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-01-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-01-delay3.json",
+      "bytes": 2686,
+      "sha256": "565f73b1cea4e34d4031514512f992961d17b450fcd56b0eb8005a88b4526952",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-01-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-01-delay6.json",
+      "bytes": 2685,
+      "sha256": "05db82aa396caaeb8b8b511402b757cbab63ed9e121b06ef0f5fa251b1f94f38",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-01-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-02-delay0.json",
+      "bytes": 2925,
+      "sha256": "78a5be46be09f888b83555792692a2c57534b6d73a24d7e3eededca041569f42",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-02-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-02-delay3.json",
+      "bytes": 2944,
+      "sha256": "bd2ecd1bc39bc14bf4cb8f474457098d9e01dedee707a466583ab5d46fcf4e73",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-02-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-02-delay6.json",
+      "bytes": 2923,
+      "sha256": "e4d67a3b8123a74dfa1a0d33ee9fdac5c6a0cb2ebc548be06b4bdc2577cf5798",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-02-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-03-delay0.json",
+      "bytes": 2891,
+      "sha256": "5ec05d9e8c2b6f4611aa4be1214649d4ee418763c72289a0703269007a6c5e97",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-03-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-03-delay3.json",
+      "bytes": 2921,
+      "sha256": "14c2b6d6d423ab4a4b2ad13ab8daa7de4b7151226625cb0c1b59ae7208c05427",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-03-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-03-delay6.json",
+      "bytes": 2925,
+      "sha256": "80b3389688b72dc723c7305537a3a16a2068987f29a27d7d29092a6075fb29e7",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-03-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-04-delay0.json",
+      "bytes": 2921,
+      "sha256": "c067d5a7fe00b5b2dac2f8a84791bcc51c9ca562e06277f10029d43855951539",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-04-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-04-delay3.json",
+      "bytes": 2893,
+      "sha256": "68689e32fa68488df9f286efe53c31dbf1c9c31314af90d851061c981b84be70",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-04-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-04-delay6.json",
+      "bytes": 2925,
+      "sha256": "3cc4b560655a983e0482faf371e4617136bc8ac92a9b082eaf80d1f1dced782c",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-04-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-05-delay0.json",
+      "bytes": 2912,
+      "sha256": "0d1cfc1ff51f5b1b678116e914e21f53924fb0179636ac113081ec73d25f426b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-05-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-05-delay3.json",
+      "bytes": 2919,
+      "sha256": "662541f94c73a4badac3a6a1da2ea2e90ebb36695d0ca38a432380e93c0bfb85",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-05-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-05-delay6.json",
+      "bytes": 2911,
+      "sha256": "0b1ca2e8351869b6b4647c3c3d140cf5965cd58104640f164951b36cfecf3dc7",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-05-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-06-delay0.json",
+      "bytes": 2736,
+      "sha256": "1a332b3ae8c66b241d2f831005fa8c952f4af29d00a66d5a1f6f5864d5df6c89",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-06-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-06-delay3.json",
+      "bytes": 2680,
+      "sha256": "efc87f6c07ba0fe1f84cdfa180109c127d080c81635509174e47c6acaf7206e7",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-06-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-06-delay6.json",
+      "bytes": 2732,
+      "sha256": "2a4fd3f282729e745cf09a9e01d1e3579ae933fa3f3725ffac564f23f64551d0",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-06-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-07-delay0.json",
+      "bytes": 2915,
+      "sha256": "e44601883d31f4cf405dea6061334e76b676360635efc072b1f5b51aab267850",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-07-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-07-delay3.json",
+      "bytes": 2918,
+      "sha256": "861ba1c1fb5efaaf5245a21ba4939dad76e311c8c2c04efdabcefbf4a10f2080",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-07-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-07-delay6.json",
+      "bytes": 2914,
+      "sha256": "362cc9895cbc28966c1f4e0fff73f53f5bcf52b847ce2b487a74e80698cf1d71",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-07-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-08-delay0.json",
+      "bytes": 2920,
+      "sha256": "823122645b36c0c94aea54ded064f0bfd0f9845ea9d8618935c7ccfc80077c45",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-08-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-08-delay3.json",
+      "bytes": 2893,
+      "sha256": "3984a4a707a539751a7161cd559837921d1b396cb51880efff01d3dfd686f44e",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-08-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-08-delay6.json",
+      "bytes": 2922,
+      "sha256": "58cf1395a8e66a7966fd3c4a5d115ac28889a27603c7829c16c4da4141fcab66",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-08-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-09-delay0.json",
+      "bytes": 2686,
+      "sha256": "a3e42dccf133a13e648131ae9c020f1da745e212c3f000729e1cb37702bd1db0",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-09-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-09-delay3.json",
+      "bytes": 2686,
+      "sha256": "9cf19537e8dd0de5dffcb9a77970e2d8fc612a57b111e8ef986a4dfaa7e66ab0",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-09-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-09-delay6.json",
+      "bytes": 2686,
+      "sha256": "026baa1a48c54f23e3cafaf1a650e47e4f60436e0955ac5f88c9756274d41ddd",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-09-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-10-delay0.json",
+      "bytes": 2919,
+      "sha256": "4f5b1e9d1a2a8746cef2bab404a57b3522cc4f7cd4149b395b5a4bfb3f0f8067",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-10-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-10-delay3.json",
+      "bytes": 2923,
+      "sha256": "cad46aa429d8e1459216ddd7745fd7412af44b721f0980a9a1145e42aa351e67",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-10-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-10-delay6.json",
+      "bytes": 2919,
+      "sha256": "d24f4bf7e582b0f0b51d268a97488a95cca60cf8a2a666df1ac5cfa0d35c9178",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-10-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-11-delay0.json",
+      "bytes": 2790,
+      "sha256": "f94c92d9716ae394dcca6610cd99d4977114f19d53436de868448c6f16223e88",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-11-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-11-delay3.json",
+      "bytes": 2725,
+      "sha256": "3416e00dcb4ff32836d1dd9064eba2873b72e374337b054ab03d07a6a48dd299",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-11-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-11-delay6.json",
+      "bytes": 2723,
+      "sha256": "fb3ba487ecc3bf1f8e6e9fadd23bff7ed1e047f68bf2eb963f8c60645e5674cb",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-11-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-12-delay0.json",
+      "bytes": 2686,
+      "sha256": "0229495ed0747b7db6eeec87d27f6fd7a7ffe6c2fbf776dc6d4fe00e0fa317d6",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-12-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-12-delay3.json",
+      "bytes": 2687,
+      "sha256": "f0212d4d3886bb3aa30efa52bc87b661df1fd43ed5608dde59b8b8c1cc073ee7",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-12-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-12-delay6.json",
+      "bytes": 2686,
+      "sha256": "7ba75afa2511868200724023414d7c306d37e90ea8c62e2582b79a1d9bd930f4",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-12-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-13-delay0.json",
+      "bytes": 2734,
+      "sha256": "88de430396a922bb6db183c88051899a095db844c0c2905a3a13555bdfef9fc5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-13-delay0.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-13-delay3.json",
+      "bytes": 2734,
+      "sha256": "360e4a716138053db36070129350fb79e96cb0db046ff576dcfe9c62a88a1aa2",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-13-delay3.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/train-13-delay6.json",
+      "bytes": 2681,
+      "sha256": "8f4fd25c4153eb3f645bb1a4a7a5ef9cbee73e1cbd16e13b01996dab256db189",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train-13-delay6.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-00-delay1.json",
+      "bytes": 2698,
+      "sha256": "b27b258f999d6becbcf25e0e429324ddef6289a4462f03ca903a8ebcfe5b5338",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-00-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-00-delay4.json",
+      "bytes": 2696,
+      "sha256": "20bcd8d73ffb2a5de440548997735cf65e52bcbf5da923fbbf6dea85c22afac3",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-00-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-01-delay1.json",
+      "bytes": 2695,
+      "sha256": "aed6f89831314e96cf50df775acedcc0bac984edc51564417016d7f2f710f2ac",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-01-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-01-delay4.json",
+      "bytes": 2694,
+      "sha256": "b051298fa8dd0aaf294a127b50c52dd19798d9f746f061a945b07d4bb965c76b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-01-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-02-delay1.json",
+      "bytes": 2955,
+      "sha256": "535fe2b41d780860b8f0cd164bfb1d35826be5c28cc657ff03515987bd666352",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-02-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-02-delay4.json",
+      "bytes": 2930,
+      "sha256": "e4fbe9426f70bbcdf221354f6c0084a567e34f209ff8c6ef1068f40d2410721b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-02-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-03-delay1.json",
+      "bytes": 2932,
+      "sha256": "7849cbd40157633297c7043677f84a1416beb2f65cdd9985c12fccce0aba78cf",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-03-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-03-delay4.json",
+      "bytes": 2930,
+      "sha256": "5da61429c0e8acbd56968f63b691e26dfcff72e03f7bf19053fb1dfa7123c6f5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-03-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-04-delay1.json",
+      "bytes": 2953,
+      "sha256": "5c81f8c0cbebce721c98405abbb4ff06d597e296a2db26692d06583bb89a1b84",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-04-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-04-delay4.json",
+      "bytes": 2928,
+      "sha256": "7afa23752b3e2207c97e19c26cd5bd4b7a3cc73ce727f6a83fb898b37b277667",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-04-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-05-delay1.json",
+      "bytes": 2928,
+      "sha256": "1847b54da6301b713b500526cd513289a815f951a60e394839358eeaecff9240",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-05-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-05-delay4.json",
+      "bytes": 2925,
+      "sha256": "d02d505b1c1b9d20ee4dc0f8c4ac130af21740ae66b5ea3057c20bd17c7fce45",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-05-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-06-delay1.json",
+      "bytes": 2743,
+      "sha256": "229fc0ecc0b731d78141d561a342351ced63c9b5d9e7fcf40de3bd30c16b7ab0",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-06-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-06-delay4.json",
+      "bytes": 2735,
+      "sha256": "829df76766317b48a263d2a98c2f1fa61063537913e56a6a39a223544f7c6b75",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-06-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-07-delay1.json",
+      "bytes": 2928,
+      "sha256": "4aff2d19388662de2d9a45de4c45aebf5924aadebce24d94b27307d203b84eaa",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-07-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-07-delay4.json",
+      "bytes": 2949,
+      "sha256": "865649dffc82430b051fe68606da2449a094a7ff3aaad7605b29b36190742557",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-07-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-08-delay1.json",
+      "bytes": 2929,
+      "sha256": "25679aa46b0317644fbbbca9b3711efe7bd425526d8b2bb8b4be3f878ac85321",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-08-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-08-delay4.json",
+      "bytes": 2951,
+      "sha256": "8bd9912d02a197840c2e2f2c855a8466f4c7f49cf312e5cad3716227478cefd5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-08-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-09-delay1.json",
+      "bytes": 2696,
+      "sha256": "67d8be75e17aee9beb66a140689ae5f2346d112e1741b13f6a81a416c7ce4021",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-09-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-09-delay4.json",
+      "bytes": 2695,
+      "sha256": "c7f2c388d7c795662f1f0c0f08d8fe4d126d3ad67313e9953e0366731a5f3254",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-09-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-10-delay1.json",
+      "bytes": 2957,
+      "sha256": "92995bee25b6170437988c8a737b018d34825524b70714fdcb7faf218dafe71e",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-10-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-10-delay4.json",
+      "bytes": 2931,
+      "sha256": "36a5ec4bbba347467156470dc829811fe6d75bf853d70e8c37b27ab0b4b56d5a",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-10-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-11-delay1.json",
+      "bytes": 2799,
+      "sha256": "dfd434eedac4885dea41c9b7ec0207157214cef61a4cde3be4c725635fd2dab4",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-11-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-11-delay4.json",
+      "bytes": 2688,
+      "sha256": "6948c2fe7241c1731afa20bbb1934a9b5a2a0e6a5ef43585184b9dc8e2b9085d",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-11-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-12-delay1.json",
+      "bytes": 2697,
+      "sha256": "e7e33d2322c008535af9e1b420f364471a6cf4aca18957951dadeb22d862e277",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-12-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-12-delay4.json",
+      "bytes": 2695,
+      "sha256": "5984354d46e4fd87954517cb8b68721352c17f58eef1d8a84c78e49921e5d949",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-12-delay4.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-13-delay1.json",
+      "bytes": 2731,
+      "sha256": "ad398866460cd8d9f39dea9865b9eda0dbb646c5b73917f77076cb7e1f9706dc",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-13-delay1.json"
+    },
+    {
+      "path": "collections/calibration-data/reports/validation-13-delay4.json",
+      "bytes": 2691,
+      "sha256": "ecb16ac557ba7295b834a1350bc70a4beff7408fef9ed70e46e2550a9dbed99e",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation-13-delay4.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/collection-test.json",
+      "bytes": 16062,
+      "sha256": "1f9f6a6a1677cb808b0adbe84bd93058d726a34705a4782d342af8fa69143253",
+      "purpose": "Original collection manifest; absolute source paths preserved even when legacy encoding is damaged",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\collection-test.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-00-delay2.json",
+      "bytes": 2686,
+      "sha256": "d03a41d1fe360e5f02f11095eecb1edefde203e99ca1fb6759cd201a03873f6f",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-00-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-00-delay5.json",
+      "bytes": 2686,
+      "sha256": "8bf33825b4eb98f8574064d8661f156d80291cab44a7fa42011db9f0fb787837",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-00-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-01-delay2.json",
+      "bytes": 2685,
+      "sha256": "f4f5f67ff54a83f8947bb7bb4e8a05707e02c8bc8db24e608325df83818d4332",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-01-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-01-delay5.json",
+      "bytes": 2683,
+      "sha256": "b3f0bf1235e22b1b3f2e5e78269268e9860726fd3153d09da01eb9042d96aa3d",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-01-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-02-delay2.json",
+      "bytes": 2920,
+      "sha256": "a19b014fa862b262a0b622af438f2646b57ee3cb41242e87da9b5fc1e20bec5d",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-02-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-02-delay5.json",
+      "bytes": 2920,
+      "sha256": "27691f42ea3c8c1eb9f49eda6e7a6435904fb9255660f520ae34637865da4e43",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-02-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-03-delay2.json",
+      "bytes": 2919,
+      "sha256": "bb1c5e12b57573dcea5e52a1e13d1410f4981417265c7e134147796e0c125990",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-03-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-03-delay5.json",
+      "bytes": 2916,
+      "sha256": "a2cfe40d4454a4d98e5b365dc673bd81dfa6b31569c25577e2403a22a0164e03",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-03-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-04-delay2.json",
+      "bytes": 2921,
+      "sha256": "04bbb97cbfbfa96db2952f6e007cff1ee6fecbdffc872e4684861d9c0f8e868b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-04-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-04-delay5.json",
+      "bytes": 2920,
+      "sha256": "597b3776ac5fcdc2a94a827508dbe489295909c444f82f079bee1ea73cf6c771",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-04-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-05-delay2.json",
+      "bytes": 2917,
+      "sha256": "4ab6f174269f7c20f8e7c7a0b65c015c27c7349c5f1995d35241bbee09b3e6f5",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-05-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-05-delay5.json",
+      "bytes": 2943,
+      "sha256": "ccbecec73abb9135e6b320c722d18d2f3c07b96b446060c01954d390c225ccba",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-05-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-06-delay2.json",
+      "bytes": 2732,
+      "sha256": "201fc4fabc145e926f4d0ecd374041f3b19dc92cd9e4b3aeea1bba8a2a0bbb56",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-06-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-06-delay5.json",
+      "bytes": 2733,
+      "sha256": "d345ccd39c24749aba5516243fbc0bc29aac7770752fecbe12f98aae4497feb4",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-06-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-07-delay2.json",
+      "bytes": 2934,
+      "sha256": "eba6893da5ebcb398e8280cb012f72adb86247855a097e2f5356a3277ba3213a",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-07-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-07-delay5.json",
+      "bytes": 2914,
+      "sha256": "aa990c9c57bfdbabd83744f6c595ccc2d189fe2f7c76cd49df99f1b6d6d0e0c3",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-07-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-08-delay2.json",
+      "bytes": 2945,
+      "sha256": "7dc039c132b2b988959ac8dc81049eb29c753c19b202e322f4f9e87ecce88a28",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-08-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-08-delay5.json",
+      "bytes": 2926,
+      "sha256": "5802039c3264523a096618d12790bf85575d17d8dab4605df7a70f799f886353",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-08-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-09-delay2.json",
+      "bytes": 2686,
+      "sha256": "f1e4f92c136ad6db2cddc007a2ff18d898aee49797013a67e464c2e6af7d18d2",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-09-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-09-delay5.json",
+      "bytes": 2683,
+      "sha256": "f98912a514c8313335057b96a980a949af58455e55441da78286abd2da475610",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-09-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-10-delay2.json",
+      "bytes": 2946,
+      "sha256": "962d44c78c1c5c73b0ee756fcc28a1d028d19d99e98f02497eabaf273ac613a6",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-10-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-10-delay5.json",
+      "bytes": 2921,
+      "sha256": "496e068ecdc64731167dff724a3ee9b45c42d2fe29655d441102ab81352e0783",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-10-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-11-delay2.json",
+      "bytes": 2680,
+      "sha256": "6b5a825b9749745b7e40640016cbe4e213c4b259c12addb6a8d1f093a5d505dd",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-11-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-11-delay5.json",
+      "bytes": 2679,
+      "sha256": "de1b925d321d4778a36c14e8cdd5f05db6838271859dddaf6ca88d736c74ca8d",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-11-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-12-delay2.json",
+      "bytes": 2685,
+      "sha256": "e692676a8f7b0e73d9d407d989e2a1004d0871355c1e4396af48494ef14b359e",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-12-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-12-delay5.json",
+      "bytes": 2685,
+      "sha256": "92c678a0044090b834f1195e6d0706ea798ef8357698a61adea55cd63a9f1d1c",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-12-delay5.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-13-delay2.json",
+      "bytes": 2680,
+      "sha256": "8bc33dafce1f4b927acec257f4561a48b3bd6053afe3784c28f8f72429a1d74b",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-13-delay2.json"
+    },
+    {
+      "path": "collections/calibration-fresh-test/reports/test-13-delay5.json",
+      "bytes": 2788,
+      "sha256": "892eff7b2e9fcc1c8a9a389551e5d9af1979970a5158bf3f893aa11ad7d4deba",
+      "purpose": "Per-run conditions/hashes only; canonical shot rows are in merged raw files",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test-13-delay5.json"
+    },
+    {
+      "path": "later-review/audit_probability.py",
+      "bytes": 4664,
+      "sha256": "bfe56bfb6b0d9728b236ea2ad99bcd08fae0de0e7999cb98fca745c38d56625e",
+      "purpose": "Read-only audit script; archived as provenance, not model training",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-quality-review-20261129\\audit_probability.py"
+    },
+    {
+      "path": "later-review/probability-audit-groups.json",
+      "bytes": 32654,
+      "sha256": "9cce723fb097ed6810709aecc9b78604dccf23660749e850bbabf22fa0b76b15",
+      "purpose": "Later read-only audit restricting the earlier global calibration claim",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-quality-review-20261129\\probability-audit-groups.json"
+    },
+    {
+      "path": "later-review/probability-audit-summary.json",
+      "bytes": 4217,
+      "sha256": "a5a564ef689d3ea137c40ba49ef44649cfe1deb62bd646c53c46bd5a49a0cc42",
+      "purpose": "Later read-only audit restricting the earlier global calibration claim",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-quality-review-20261129\\probability-audit-summary.json"
+    },
+    {
+      "path": "logs/collect-calibration-fresh.log",
+      "bytes": 1521,
+      "sha256": "57a829db3ea0681c5dacecd36fd7a178af241e951224dc6bdbeea8abc46f2276",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\collect-calibration-fresh.log"
+    },
+    {
+      "path": "logs/collect-calibration.log",
+      "bytes": 5532,
+      "sha256": "c3e0a406583ff607c310736725f8dcd50d59977cc37be739ecc3e091d16a675b",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\collect-calibration.log"
+    },
+    {
+      "path": "logs/core-quality-test.log",
+      "bytes": 375,
+      "sha256": "3a07a28994cc2d613a8a9761a96459a27d10624c4d321fb19fd1c3ad3e2a0152",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\core-quality-test.log"
+    },
+    {
+      "path": "logs/final-baseline-1000.log",
+      "bytes": 23382,
+      "sha256": "940550d3a2557b1423312f982c71bfba42d8e8402debf6b9397b8b6e6528d111",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-baseline-1000.log"
+    },
+    {
+      "path": "logs/final-candidate-1000.log",
+      "bytes": 23218,
+      "sha256": "f7e59cdb2fc69adfc1de0a7bad33148fc682138c9c82a050cb2ac16036b0279c",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-candidate-1000.log"
+    },
+    {
+      "path": "logs/final-http-v5.log",
+      "bytes": 476,
+      "sha256": "9ea54ef9a6d1a745b9327e1d19be21be6fb0e6795f3fc3c2b8cfccfdcc61f261",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-http-v5.log"
+    },
+    {
+      "path": "logs/full-game-final-benchmark.log",
+      "bytes": 10308,
+      "sha256": "70d841c61558a038a4111ba20eaebec87f8e61e7856eaaf261362a8762ef6e48",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\full-game-final-benchmark.log"
+    },
+    {
+      "path": "logs/full-game-heat-hud.log",
+      "bytes": 9408,
+      "sha256": "2fff6fd4176c6bdc1e3b0f2cdcf25034ceb84c1ac4330c3411ef4a3dfd5f0209",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\full-game-heat-hud.log"
+    },
+    {
+      "path": "logs/heat-protection.log",
+      "bytes": 1259,
+      "sha256": "78f9e03f2278dbefc556755f78e27f0748c5e7b703d25893f9157ce3c28996d8",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\heat-protection.log"
+    },
+    {
+      "path": "logs/launcher-acceptance.log",
+      "bytes": 421,
+      "sha256": "f5fe2695cbe5c674a03d451f3ad20f5d334a9cdb14a959738c8fb4607fb0828a",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\launcher-acceptance.log"
+    },
+    {
+      "path": "logs/motion-gate-test.log",
+      "bytes": 119,
+      "sha256": "8d0e34a56f243c78c0c5edd770111a77f129610f39a14ed47177fe928b248cbc",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\motion-gate-test.log"
+    },
+    {
+      "path": "logs/probability-core-test.log",
+      "bytes": 534,
+      "sha256": "27d5b7e527ebe3f42c0af50171d977280bb2acf9005e29601bbf0d37b9d4ec0f",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\probability-core-test.log"
+    },
+    {
+      "path": "logs/probability-support-test.log",
+      "bytes": 534,
+      "sha256": "fa01c193e2f9791522ea1d0f3e457a5a4991de277a075c36728a22fc726d0d05",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\probability-support-test.log"
+    },
+    {
+      "path": "logs/source-parity.log",
+      "bytes": 5579,
+      "sha256": "2fef4a78700156a993f4238c5b5da70fe33b2338ed6adeccdbf182c0e77b49d6",
+      "purpose": "Historical verification log; no additional projectile count",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\source-parity.log"
+    },
+    {
+      "path": "raw/calibration-fresh-test.jsonl",
+      "bytes": 4819795,
+      "sha256": "49bce7ab0a6a77138bba5b89fd39cf144fdcd0c1da2229523e420074b6742c90",
+      "purpose": "Fresh 28-run test after validation-only PAV calibration",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-fresh-test\\test.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "calibration-fresh-test",
+      "rows": 2800,
+      "hits": 1732,
+      "runs": 28
+    },
+    {
+      "path": "raw/calibration-original-test.jsonl",
+      "bytes": 4850391,
+      "sha256": "9109dbc05147b00cbeb09580413e36f400cb31b5208e27a76f4a5832fe5f1964",
+      "purpose": "Original held-out evaluation; initial logistic model rejected",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\test.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "calibration-original-test",
+      "rows": 2800,
+      "hits": 1763,
+      "runs": 28
+    },
+    {
+      "path": "raw/calibration-train.jsonl",
+      "bytes": 7166190,
+      "sha256": "fba3cff5e46587b4575e99c36dfe2f4688104f8fa8d7dc9f2ec895d6901750b0",
+      "purpose": "Initial model training; 42 complete runs",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\train.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "calibration-train",
+      "rows": 4200,
+      "hits": 2676,
+      "runs": 42
+    },
+    {
+      "path": "raw/calibration-validation.jsonl",
+      "bytes": 4849048,
+      "sha256": "847408b492a3e80e37e0423ea221829f37401f82d5cd886cb9c62175bda31fde",
+      "purpose": "Penalty selection and later PAV fitting; 28 runs",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-data\\validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "calibration-validation",
+      "rows": 2800,
+      "hits": 1724,
+      "runs": 28
+    },
+    {
+      "path": "raw/effect-baseline.jsonl",
+      "bytes": 1648293,
+      "sha256": "a62717a11f0f4ab7c5b6b32d159a5eabbda0e4232dcc528e1bc005cd4130700d",
+      "purpose": "Final paired baseline: old controller, motion gate disabled",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-baseline-1000.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "effect-baseline",
+      "rows": 1000,
+      "hits": 309,
+      "runs": 10
+    },
+    {
+      "path": "raw/effect-candidate.jsonl",
+      "bytes": 1671317,
+      "sha256": "aed369ccbbe6b197024925dc42d95d0188642994b3aa71373f93689e1dd73fb8",
+      "purpose": "Final paired candidate: midpoint controller, motion gate enabled",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-candidate-1000.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "effect-candidate",
+      "rows": 1000,
+      "hits": 408,
+      "runs": 10
+    },
+    {
+      "path": "raw/regression-new-fullspeed-reversal-3m.jsonl",
+      "bytes": 162841,
+      "sha256": "1e7389a7f9832cfc67b2d5a1610485c9edd871a261e47aa2715f8ff83775cc14",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-fullspeed-reversal-3m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-fullspeed-reversal-3m",
+      "rows": 100,
+      "hits": 56,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-new-fullspeed-reversal-8m.jsonl",
+      "bytes": 146284,
+      "sha256": "764fec57066c834e883970207059084ed50c6b38a49a601545fb00b33ad9cfab",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-fullspeed-reversal-8m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-fullspeed-reversal-8m",
+      "rows": 100,
+      "hits": 9,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-new-moving-jump-5m.jsonl",
+      "bytes": 160811,
+      "sha256": "e59e28aee1627f715c33ad021674a54dcceae46564ff18f181d0dfbdf9ea4148",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-moving-jump-5m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-moving-jump-5m",
+      "rows": 100,
+      "hits": 31,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-new-spin-5m.jsonl",
+      "bytes": 161937,
+      "sha256": "dab6ac8c59d5a338ce140c9d9cc6a7dcde04f0759445e2c1f4bfebac79b3817c",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-spin-5m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-spin-5m",
+      "rows": 100,
+      "hits": 84,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-new-stationary-3m.jsonl",
+      "bytes": 165651,
+      "sha256": "cc91626cc706d191b0a896ca6669b1e04d69a5d1d0edd3063d9dc60875d08ca2",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-stationary-3m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-stationary-3m",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-new-stationary-8m.jsonl",
+      "bytes": 165241,
+      "sha256": "c8e6ae55653bc8d478a4e43b6737a035d4f1545c751c8bf8aa21df5565ca5fae",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-stationary-8m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-new-stationary-8m",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-fullspeed-reversal-3m.jsonl",
+      "bytes": 87203,
+      "sha256": "efbaf8871effa10ce716af55e2aafb9e5d58ca5bb64a78430238ff5476a4b761",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-fullspeed-reversal-3m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-fullspeed-reversal-3m",
+      "rows": 100,
+      "hits": 56,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-fullspeed-reversal-8m.jsonl",
+      "bytes": 85343,
+      "sha256": "2479996aea24b067e0249ef974dc92316fef452901d8f9a208bfaa0acf1119af",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-fullspeed-reversal-8m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-fullspeed-reversal-8m",
+      "rows": 100,
+      "hits": 9,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-moving-jump-5m.jsonl",
+      "bytes": 85254,
+      "sha256": "daa2271c2a85cef54c4c57a35f92a1c1db83eda83b79715883159bcf9d8afe8b",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-moving-jump-5m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-moving-jump-5m",
+      "rows": 100,
+      "hits": 18,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-spin-5m.jsonl",
+      "bytes": 86168,
+      "sha256": "ee406deab9cccbc9f1e2bbf05010155ecbed12edd64de7aadbddf9e753f271d1",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-spin-5m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-spin-5m",
+      "rows": 100,
+      "hits": 84,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-stationary-3m.jsonl",
+      "bytes": 87491,
+      "sha256": "4161d48e1ce5a27cea5f39277d05af5b710873aeb05e295bc885d8aeaea027ec",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-stationary-3m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-stationary-3m",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-old-stationary-8m.jsonl",
+      "bytes": 87159,
+      "sha256": "a607a7b0e10315ea1bc9a81c43b1adb6f6d16b57b2cb92257aa074ef0e1b16ae",
+      "purpose": "Supplementary 100-shot regression, not fitting data",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-stationary-8m-validation.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-old-stationary-8m",
+      "rows": 100,
+      "hits": 100,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-random-new.jsonl",
+      "bytes": 171023,
+      "sha256": "30f8a32ce4a9ff6d67e36eaad5347d420fb9dd21dda238aaaf176fb206eed786",
+      "purpose": "Supplementary random reversal candidate",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\random-reversal-candidate-100.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-random-new",
+      "rows": 100,
+      "hits": 24,
+      "runs": 1
+    },
+    {
+      "path": "raw/regression-random-old.jsonl",
+      "bytes": 159169,
+      "sha256": "dc042f038c83f6ef36863b857768a57d42898324ad26302e8171bdeaeee59614",
+      "purpose": "Supplementary random reversal baseline",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\random-reversal-baseline-100.jsonl",
+      "countsAsActualShots": true,
+      "datasetId": "regression-random-old",
+      "rows": 100,
+      "hits": 17,
+      "runs": 1
+    },
+    {
+      "path": "reports/calibration-first-logistic-rejected.json",
+      "bytes": 7407,
+      "sha256": "341422063d52302d2dac59b8c82cac500f3c41fb042b7e1a0db0ad6bc37395e7",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\calibration-first-logistic-rejected.json"
+    },
+    {
+      "path": "reports/camera-timing-after.json",
+      "bytes": 2812,
+      "sha256": "a0246286a093fc00a4bc151a23b010db6d75155549cf8eb6736183e2d3378ad1",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\camera-timing-after.json"
+    },
+    {
+      "path": "reports/camera-timing-before.json",
+      "bytes": 2793,
+      "sha256": "d8cf5ad3762f0cffbd33f58e66a250226a34a430adee3c5d206295abf640c90a",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\camera-timing-before.json"
+    },
+    {
+      "path": "reports/effect-baseline.json",
+      "bytes": 33874,
+      "sha256": "a4b762c7dc11c54d404b31f37b20da1641a08a22f043cce8f7695333c1f2935d",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-baseline-1000.json"
+    },
+    {
+      "path": "reports/effect-candidate.json",
+      "bytes": 33682,
+      "sha256": "fe666118c589cae50495926c619831e3f1aa4b3eba0b811fb6d7a22f2d77ef1f",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-candidate-1000.json"
+    },
+    {
+      "path": "reports/final-paired-comparison.json",
+      "bytes": 1935,
+      "sha256": "d6a43c876ecef512fe06733f12c52cefa226c3eaee17859cd68f9e12a27b4235",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\final-paired-comparison.json"
+    },
+    {
+      "path": "reports/hit-calibration-pav-fresh-report.json",
+      "bytes": 6709,
+      "sha256": "c6db95a2f7b391635a585bf53828a6bd674a3827c7c902848ebaf84ba7df16f9",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\hit-calibration-pav-fresh-report.json"
+    },
+    {
+      "path": "reports/hit-calibration-report.json",
+      "bytes": 7407,
+      "sha256": "341422063d52302d2dac59b8c82cac500f3c41fb042b7e1a0db0ad6bc37395e7",
+      "purpose": "Frozen analysis report; accepted status retains its historical limited meaning",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\hit-calibration-report.json"
+    },
+    {
+      "path": "reports/regression-new-fullspeed-reversal-3m.json",
+      "bytes": 2928,
+      "sha256": "cfcc48576574e1ce95e22f225649bc4094b971ff99c8f174399029a5f8c3d9d1",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-fullspeed-reversal-3m-validation.json"
+    },
+    {
+      "path": "reports/regression-new-fullspeed-reversal-8m.json",
+      "bytes": 2946,
+      "sha256": "20ffa1ebba4d32ad80badba82315ea083a5b5ea577a163dd51bd8b9a2662015d",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-fullspeed-reversal-8m-validation.json"
+    },
+    {
+      "path": "reports/regression-new-moving-jump-5m.json",
+      "bytes": 2918,
+      "sha256": "d2349144bab1e2ca970f4d319a56b7950d2157b9f4aff3240a9111fd5697cfab",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-moving-jump-5m-validation.json"
+    },
+    {
+      "path": "reports/regression-new-spin-5m.json",
+      "bytes": 2724,
+      "sha256": "3a8aee8945535a7a43dea157e90c3e4a6aec89f56c96bfe45ea28091196ad95e",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-spin-5m-validation.json"
+    },
+    {
+      "path": "reports/regression-new-stationary-3m.json",
+      "bytes": 2685,
+      "sha256": "4c147758935b03e1090a37e598bd439cef230b06dbe4fbc693ae900c3018eb9b",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-stationary-3m-validation.json"
+    },
+    {
+      "path": "reports/regression-new-stationary-8m.json",
+      "bytes": 2682,
+      "sha256": "f6f9eab560cdf00ec8f4bbf42e045b16e24b706c11777d0c487242373084c90d",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\gate-new-stationary-8m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-fullspeed-reversal-3m.json",
+      "bytes": 2812,
+      "sha256": "21915215b184aaff919d7590dbb4188247803970bd98bb54a8509cc8a823c0e7",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-fullspeed-reversal-3m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-fullspeed-reversal-8m.json",
+      "bytes": 2864,
+      "sha256": "aed7c4b0e3f479e68350411390506f1f00388ea6893851375497d411a2050cc5",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-fullspeed-reversal-8m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-moving-jump-5m.json",
+      "bytes": 2860,
+      "sha256": "c1cd0fe3e4c1d57b4a9e244b9c6d1b30d63fdd673d2a3daf52e96b96e3d888f0",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-moving-jump-5m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-spin-5m.json",
+      "bytes": 2636,
+      "sha256": "fc7914b38cc94d0cdf5eb28e44f8232a29e5332662f4e6fd4b98cc5dd76889c2",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-spin-5m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-stationary-3m.json",
+      "bytes": 2594,
+      "sha256": "ad4173375342d7e78af1a460dd479e69a79f385a44ad71f125c7b740358cd4fe",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-stationary-3m-validation.json"
+    },
+    {
+      "path": "reports/regression-old-stationary-8m.json",
+      "bytes": 2593,
+      "sha256": "a3066560c4de999e96ff925f49197d49912249aeaec61d384c438d1bf84bb539",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\legacy-stationary-8m-validation.json"
+    },
+    {
+      "path": "reports/regression-random-new.json",
+      "bytes": 2943,
+      "sha256": "ecfa14d6d33fd773a94bc143ccf510c873ee917cc4956f76e0e853412f45fce0",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\random-reversal-candidate-100.json"
+    },
+    {
+      "path": "reports/regression-random-old.json",
+      "bytes": 2973,
+      "sha256": "76666413ae06adf238f4a8984e89faccef6ddb0b04cfd004710208d0b2614baf",
+      "purpose": "Original run/report metadata; does not add projectile rows",
+      "originalSource": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-hit-stage-20261129\\random-reversal-baseline-100.json"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/README.md",
+      "bytes": 15610,
+      "sha256": "65c5e2b07e4c63a16021aa9f6b156c8ad3ee0673b76a1134fb3c6e1b96892756",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/README.md",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/bin/game-source-manifest.json",
+      "bytes": 12548,
+      "sha256": "e16e024d24576e554e5bd974f4ace5205a35e3250d19e31a860fb614c3e051dd",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/bin/game-source-manifest.json",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/game-tracking.json",
+      "bytes": 249,
+      "sha256": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/game-tracking.json",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/game_innovation.cmake",
+      "bytes": 3493,
+      "sha256": "8730d4b0cde56eeaa4364dd484ea700c34881bab02b1c48b83d6686e6da914f1",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/game_innovation.cmake",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/game_quality.hpp",
+      "bytes": 7610,
+      "sha256": "c47d9aee66794c26129c14112c4440d1f13ce25b56cecf2c0897306b2333039e",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/game_quality.hpp",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/game_tracking.cmake",
+      "bytes": 9228,
+      "sha256": "6ade4ffb6304e892ec1d3c3059ab73e3c0a640668454bcc5843111c963a8667b",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/game_tracking.cmake",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/hit-calibration.json",
+      "bytes": 5227,
+      "sha256": "cdf4fe324842d1c8c2fb9cb10644e9a0685e3303975e5ac3d24a74a2e135b8d7",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/hit-calibration.json",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/probability_mapping.hpp",
+      "bytes": 2163,
+      "sha256": "8331607a42162d9865d20f43c4d3908d0f7a1f449fa942bad943066932e62220",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/probability_mapping.hpp",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/tests/calibrate-hit-rate.py",
+      "bytes": 11821,
+      "sha256": "fc7ba5852a5dd1f48e962edec941f92be583f8a0e1cc3fafebcb7dd45482671a",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/tests/calibrate-hit-rate.py",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/vendor/source-manifest.json",
+      "bytes": 4798,
+      "sha256": "6a8b09e38c33047fad9ab5528a27de0ca44f6dfea589a76a5e7118d20836744d",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/vendor/source-manifest.json",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/autoaim_bridge/worker.cpp",
+      "bytes": 24164,
+      "sha256": "b1b50a3a927ff4509842bb2310dc1da6774d9cafffa71214639e41810893006c",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/autoaim_bridge/worker.cpp",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/simulation-profile.json",
+      "bytes": 306,
+      "sha256": "28f3ccdc409f09d7a2416089dbb4ae58650a6de04cc6aea7e82ef98ade2dc4cf",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/simulation-profile.json",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/src/Game.cs",
+      "bytes": 19663,
+      "sha256": "396fffc1e253fedfaf8756a44cfd3305a51364a117a7664b4d38d8240258e855",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/src/Game.cs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/src/GameShotTelemetry.cs",
+      "bytes": 3628,
+      "sha256": "b5f2db9a0b1e6dbdb2c49b7922c24ab89afc77d97abb41e68b6757021f99a419",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/src/GameShotTelemetry.cs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/src/SeasonRules.cs",
+      "bytes": 19782,
+      "sha256": "fea944d00a6b4b2c9928393af250ae6f94b2030c175291d72363763fde5c5545",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/src/SeasonRules.cs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/CollectHitCalibration.cjs",
+      "bytes": 3516,
+      "sha256": "0e76e6385e2f1d25ce1d38f7585158629fd2881ccbfa657271cfc7b2543eabaf",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/CollectHitCalibration.cjs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/CompareHitReports.cjs",
+      "bytes": 2610,
+      "sha256": "3fd211ca840efa4390e0d9e5781a6190060f58bcadc9b08fa2620ff04e02f01d",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/CompareHitReports.cjs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/HitBenchmarkProcess.cs",
+      "bytes": 7341,
+      "sha256": "91ccfdb7e90fefee417b99054c9fa82aa6f91bdfc068e7eb73d2b090fdf9a6c3",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/HitBenchmarkProcess.cs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/HitRateBenchmark.cjs",
+      "bytes": 15505,
+      "sha256": "80ef363572540a3fec43f201bb40cd0d852618068cf1869a4e4d0850bfe5ad06",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/HitRateBenchmark.cjs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/fixtures/aim-control-v4.cjs",
+      "bytes": 8220,
+      "sha256": "16d2808e9329941f47b93006769aa829b9dc07a3068764c00ef1d907a10bd6d1",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/fixtures/aim-control-v4.cjs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/tests/hit-benchmark-clock.cjs",
+      "bytes": 952,
+      "sha256": "6be51c6b1f584cd4c782a55d177c122a19e6c056326dbb741b0ec690b79bacf8",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/tests/hit-benchmark-clock.cjs",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/web/aim-control.js",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/web/aim-control.js",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/web/aim-quality.js",
+      "bytes": 5809,
+      "sha256": "4cbb29176a29ad94abfcd65773dee408679f4e17eafe909b9406e5088676c3fb",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/web/aim-quality.js",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "source-snapshot/whugamaster/启动命中验收.cmd",
+      "bytes": 2248,
+      "sha256": "bdb88ace40bc2837f15d28b1e8d3f28e4f7a476333c0d95ba4c9cf5d5343194b",
+      "purpose": "Git commit source snapshot; not new experiment data",
+      "originalSource": "git:d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84:whugamaster/启动命中验收.cmd",
+      "sourceCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84"
+    },
+    {
+      "path": "tables/历史分组汇总.csv",
+      "bytes": 12963,
+      "sha256": "8c91a50c6ff2a96da16ffc04f5502706412bcf32a7a3c5131055a2a8971529fa",
+      "purpose": "Derived complete-run grouping; not additional shots",
+      "originalSource": null,
+      "countsAsActualShots": false,
+      "derivedRows": 160
+    },
+    {
+      "path": "tables/历史逐发数据.csv",
+      "bytes": 4597582,
+      "sha256": "3503c25ef1f01cfa1ed61e33f704bc36c9191a42abf12b3f611d18bfa7a385a3",
+      "purpose": "Derived display table; same shots as raw JSONL, never counted again",
+      "originalSource": null,
+      "countsAsActualShots": false,
+      "derivedRows": 16000
+    },
+    {
+      "path": "tools/archive_history.py",
+      "bytes": 19617,
+      "sha256": "8595b3abca9ceddcdee7ee1c6519a892190d4fb365b213c15bbfc0bdd05e3601",
+      "purpose": "Archive construction provenance; not an experiment runner",
+      "originalSource": null
+    },
+    {
+      "path": "tools/verify_history_archive.py",
+      "bytes": 995,
+      "sha256": "8d1839871f99e45dac4c1292c3f1c8dc8a44c7c2c9be5a72fb1a037ae32864c4",
+      "purpose": "Offline standard-library hash and row verifier",
+      "originalSource": null
+    },
+    {
+      "path": "versions/version-summary.json",
+      "bytes": 1234,
+      "sha256": "0920cc2452875e857a328c6e0f10a173013012083eb10e1bdc922095ed93b7b2",
+      "purpose": "Version and raw hash references; no binaries bundled",
+      "originalSource": null
+    },
+    {
+      "path": "历史数据说明.txt",
+      "bytes": 4463,
+      "sha256": "22a3b97646e8d71c0880dd4cf16083b66008d9eac946a142a03874e7c574dc3e",
+      "purpose": "Human-readable scope, counting and limitation guide",
+      "originalSource": null
+    }
+  ],
+  "exclusions": [
+    "clock-misaligned exploration",
+    "parameter sweeps",
+    "synthetic calibration math rows",
+    "build and binary artifacts"
+  ],
+  "laterLimitation": "Fixed shooter, historical hidden self-position input, global calibration and endpoint display weaknesses; not a transferable current hit-rate claim"
+}

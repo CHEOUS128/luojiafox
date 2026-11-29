@@ -1,0 +1,2 @@
+# Frozen evidence must keep exact bytes so SHA256 survives Git upload/checkout.
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol

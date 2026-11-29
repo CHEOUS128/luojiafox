@@ -12,6 +12,8 @@
   const empty=reason=>({valid:false,calibrated:false,probability:null,level:'unknown',reason,featureNames:names.slice(),features:null,profileId:null});
   function evaluate(basis,view){
     if(!basis||basis.valid!==true)return empty(basis?.reason||'unavailable');
+    const originalInputs=basis.domain==='whugamaster-original-input-v2';
+    if(originalInputs&&basis.inputProfile!=='competition-observation-v1')return empty('outside_input_profile');
     if(!view||!finite(view.yaw)||!finite(view.pitch)||!finite(view.ageSeconds??0)||(view.ageSeconds??0)<0)
       return empty('invalid_view');
     if(!Array.isArray(basis.featureNames)||basis.featureNames.join('|')!==names.join('|')||
@@ -35,15 +37,21 @@
     const result={valid:true,calibrated:false,probability:null,level:margin<.35?'high':margin<1?'medium':'low',
       reason:'uncalibrated',featureNames:names.slice(),features,profileId:null,
       domain:basis.domain,targetNumber:basis.targetNumber,projectileSpeed:basis.projectileSpeed,gravity:basis.gravity,
-      trackingMode:basis.trackingMode,workerBuild:basis.workerBuild,motionGate:basis.motionGate};
+      trackingMode:basis.trackingMode,workerBuild:basis.workerBuild,motionGate:basis.motionGate,inputProfile:basis.inputProfile,
+      projectileRule:view.projectileRule};
     const model=basis.calibration;
-    if(!model||model.schema!=='whuga-hit-calibration-v1'||model.validated!==true)return result;
+    if(!model||model.schema!=='whuga-hit-calibration-v1')return result;
+    if(model.validated!==true)return {...result,reason:Array.isArray(model.rejectionReasons)&&model.rejectionReasons.length?'calibration_rejected':'uncalibrated'};
     const conditions=model.conditions;
+    if(originalInputs&&(!conditions||conditions.inputProfile!==basis.inputProfile||
+       !finite(model.sampleCount)||model.sampleCount<100))return {...result,reason:'outside_input_profile'};
+    if(originalInputs&&(!['world-fixed-no-motion','muzzle-relative-with-motion'].includes(view.projectileRule)||
+       conditions.projectileRule!==view.projectileRule))return {...result,reason:'outside_physics_profile'};
     if(!conditions||conditions.domain!==basis.domain||!Array.isArray(conditions.targetNumbers)||
        !conditions.targetNumbers.includes(basis.targetNumber)||!finite(basis.projectileSpeed)||!finite(basis.gravity)||
        !finite(conditions.speed)||!finite(conditions.gravity)||
        Math.abs(conditions.speed-basis.projectileSpeed)>1e-9||Math.abs(conditions.gravity-basis.gravity)>1e-9||
-       ['trackingMode','workerBuild','motionGate'].some(k=>Object.hasOwn(conditions,k)&&conditions[k]!==basis[k]))
+       ['trackingMode','workerBuild','motionGate','inputProfile'].some(k=>Object.hasOwn(conditions,k)&&conditions[k]!==basis[k]))
       return {...result,reason:'outside_calibration'};
     const vectors=['mean','scale','coefficients','bounds'];
     if(!Array.isArray(model.featureNames)||model.featureNames.join('|')!==names.join('|')||

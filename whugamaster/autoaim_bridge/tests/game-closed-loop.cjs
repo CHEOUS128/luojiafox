@@ -159,8 +159,8 @@ async function run(s,directory){
       const dt=s.dt||s.intervals[seq%s.intervals.length],{target,observer}=pose(s,t);
       const armors=visiblePanels(s,t,view);
       const output=await worker.ask({schema:'whuga-observation-v1',session:'1234567890abcdef1234567890abcdef',seq:++seq,time:t,reset:seq===1,camera,
-        yaw:view.yaw,pitch:view.pitch,observer:{position:observer},armors,
-        prediction:{speed,gravity,delaySeconds:0,origin:observer}});
+        yaw:view.yaw,pitch:view.pitch,armors,
+        prediction:{speed,gravity,delaySeconds:0}});
       if(output.status==='error')errors.push(output.error||JSON.stringify(output));
       assert.ok(!output.valid||Number.isFinite(output.yaw)&&Number.isFinite(output.pitch),s.name+': non-finite control');
       control.accept(output,t*1000,{ageMs:0});
@@ -172,7 +172,7 @@ async function run(s,directory){
       if(t>1&&!occluded&&armors.length&&output.status!=='tracking')untracked+=dt;else untracked=0;
       maxUntracked=Math.max(maxUntracked,untracked);
       const frame={seq,t,dt,visible:armors.length,status:output.status,valid:output.valid,occluded,
-        error:output.error,rejectedObservation:output.status==='error'?{camera,yaw:view.yaw,pitch:view.pitch,observer:{position:observer},armors}:undefined,
+        error:output.error,rejectedObservation:output.status==='error'?{camera,yaw:view.yaw,pitch:view.pitch,armors}:undefined,
         cameraYaw:view.yaw,cameraPitch:view.pitch,outputYaw:output.yaw,outputPitch:output.pitch,
         predictedTargetYaw:output.predictedTargetYaw,predictedTargetPitch:output.predictedTargetPitch,
         outputYawRate:output.yawRate,outputPitchRate:output.pitchRate,
@@ -180,7 +180,7 @@ async function run(s,directory){
         inferredPosition:output.position,inferredCenter:output.center,inferredVelocity:output.velocity,
         centerSightDifferenceDegrees:wrap(view.yaw-Math.atan2(target[2]-observer[2],target[0]-observer[0]))*degrees,
         futurePanelMiss:output.valid?futurePanelMiss(s,t,output):null,
-        cameraFuturePanelMiss:futurePanelMiss(s,t,view),worldSpeed:output.velocity?norm(output.velocity):null,
+        cameraFuturePanelMiss:futurePanelMiss(s,t,view),apparentRelativeSpeed:output.velocity?norm(output.velocity):null,
         matchedThisFrame:output.matchedThisFrame,lastMatchAge:output.lastMatchAge};
       frames.push(frame);
       const steps=Math.ceil(dt*120),step=dt/steps;
@@ -209,7 +209,8 @@ async function run(s,directory){
     futurePanelMissMeanMetres:mean(tracking.map(f=>f.futurePanelMiss)),
     cameraFuturePanelMissP90Metres:percentile(tracking.map(f=>f.cameraFuturePanelMiss),.9),
     cameraFuturePanelMissMeanMetres:mean(tracking.map(f=>f.cameraFuturePanelMiss)),
-    worldSpeedP90:percentile(tracking.map(f=>f.worldSpeed),.9),
+    apparentRelativeSpeedP90:percentile(tracking.map(f=>f.apparentRelativeSpeed),.9),
+    velocityMeaning:'relative apparent motion; no engine ego translation input',
     maxWorkerYawRate:Math.max(...frames.map(f=>Math.abs(f.outputYawRate||0))),
     maxWorkerPitchRate:Math.max(...frames.map(f=>Math.abs(f.outputPitchRate||0))),
     reacquisitionSeconds:(s.occlusions||[]).map(([,end])=>{const f=frames.find(f=>f.t>=end&&f.status==='tracking');return f?f.t-end:null;})};
@@ -223,7 +224,9 @@ async function run(s,directory){
   if(controlMode==='game')expect(maxRate<=180+1e-6,'camera exceeds the 180 degrees/s comfort limit');
   // This is deliberately a broad retention bound, not a no-lead criterion.
   expect(summary.maxCenterSightDifferenceDegrees<30,'camera leaves the target neighbourhood (>30 degrees)');
-  if(s.observerMoves&&s.motion===false)expect(summary.worldSpeedP90<.08,'observer motion leaks into stationary target world speed');
+  // Relative observations do not identify which entity translated. The former
+  // near-zero WORLD-speed requirement relied on the now-forbidden observer input.
+  // Keep physical future-plane precision and all stability thresholds unchanged.
   for(const seconds of summary.reacquisitionSeconds)expect(seconds!==null&&seconds<=.65,'reacquisition takes more than 0.65 s');
   const stabilityPassed=!failures.length,precisionFailures=[];
   // Translating single-board cases permit 0.4 m residual in the independent

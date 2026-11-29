@@ -19,9 +19,10 @@
       this.options={pitchOffset:0,pitchLimit:radians(75),maxSpeed:radians(180),maxAcceleration:radians(900),
         gain:16,maxHoldAge:.18,maxResultAge:.4,fullStrengthAge:.08,maxAcquireAngle:radians(65),
         jumpAngle:radians(25),maxTargetRate:radians(120),jumpAgreement:radians(8),jumpConfirmAge:.04,
+        observedRateBlend:0,observedRateSeconds:.06,
         ...options};
       for(const [key,value] of Object.entries(this.options)) {
-        if(!finite(value) || (key!=='pitchOffset' && value<=0))throw Error('Invalid game aim control option: '+key);
+        if(!finite(value) || (key==='observedRateBlend' ? value<0||value>1 : key!=='pitchOffset' && value<=0))throw Error('Invalid game aim control option: '+key);
       }
       if(this.options.fullStrengthAge>=Math.min(this.options.maxHoldAge,this.options.maxResultAge))throw Error('Invalid game aim control freshness limits');
       this.reset();
@@ -30,7 +31,7 @@
     get state(){return {...this._state};}
     reset(reason='waiting') {
       this._target=null;this._pending=null;this._coast=null;this._acquiring=false;
-      this._velocity={yaw:0,pitch:0};this._lastAcceptedAt=null;
+      this._velocity={yaw:0,pitch:0};this._lastAcceptedAt=null;this._planHistory=null;
       this._state={active:false,mode:'manual',reason,weight:0};
       return this.state;
     }
@@ -59,6 +60,7 @@
       if(status==='temp_lost') {
         // A missing frame cannot acquire a target or replace its last reliable
         // predicted direction. Its age also cannot refresh an older match.
+        this._planHistory=null;
         if(!this.active || !this._target)return this.reset('waiting');
         this._coast={at:now,age:Math.max(age,this._age(now))};
         this._lastAcceptedAt=now;
@@ -70,6 +72,12 @@
         -this.options.pitchLimit,this.options.pitchLimit),receivedAt:now,age};
       target.rate={yaw:finite(output.yawRate)?clamp(output.yawRate,-this.options.maxSpeed,this.options.maxSpeed):0,
         pitch:finite(output.pitchRate)?clamp(output.pitchRate,-this.options.maxSpeed,this.options.maxSpeed):0};
+      target.originalInputs=output.inputProfile==='competition-observation-v1';
+      const planningTime=finite(output.planningTime)?output.planningTime:
+        finite(output.time)?output.time+compensated:NaN;
+      const history=this._planHistory;
+      const sample={yaw:target.yaw,pitch:target.pitch,time:planningTime,
+        number:output.number,panel:output.selectedArmor,filtered:null};
       // Do not carry momentum from a stale lock into a newly acquired one.
       if(this._target && this._age(now)>=this.options.maxResultAge)this.reset('stale');
       if(this._target && this.active) {
@@ -87,6 +95,24 @@
       } else {
         this._velocity={yaw:0,pitch:0};this._acquiring=true;
       }
+      // Estimate only from accepted command angles and their algorithm times.
+      // This adds no engine translation/velocity or target identity input.
+      const elapsed=history?planningTime-history.time:NaN;
+      if(target.originalInputs && this.options.observedRateBlend>0 && history &&
+         finite(elapsed)&&elapsed>=.015&&elapsed<=.25&&
+         history.number===sample.number&&history.panel===sample.panel&&
+         distance(target,history)<=this.options.jumpAngle) {
+        const alpha=1-Math.exp(-elapsed/this.options.observedRateSeconds),filtered={};
+        for(const axis of ['yaw','pitch']) {
+          const difference=axis==='yaw'?wrap(sample[axis]-history[axis]):sample[axis]-history[axis];
+          const measured=clamp(difference/elapsed,-this.options.maxTargetRate,this.options.maxTargetRate);
+          filtered[axis]=history.filtered?history.filtered[axis]+alpha*(measured-history.filtered[axis]):measured;
+          target.rate[axis]=clamp(target.rate[axis]*(1-this.options.observedRateBlend)+
+            filtered[axis]*this.options.observedRateBlend,-this.options.maxSpeed,this.options.maxSpeed);
+        }
+        sample.filtered=filtered;
+      }
+      this._planHistory=target.originalInputs&&finite(planningTime)?sample:null;
       this._target=target;this._pending=null;this._coast=null;this._lastAcceptedAt=now;
       this._state={active:true,mode:this._acquiring?'acquiring':'tracking',reason:'matched',weight:1};
       return this.state;
@@ -118,7 +144,8 @@
           // Compare the moving reference and the camera at the same substep
           // midpoint. Reusing the frame's final time in every substep made a
           // constant-speed reference pull the camera ahead of its actual time.
-          const extrapolation=this._coast?0:Math.min(.12,Math.max(0,midpoint-this._target.receivedAt)/1000);
+          const extrapolation=this._coast?0:Math.min(.12,Math.max(0,midpoint-this._target.receivedAt)/1000+
+            (this._target.originalInputs?this._target.age:0));
           const goal=this._target[axis]+rate*extrapolation;
           const before=this._velocity[axis];
           const cameraMidpoint=view[axis]+before*delta/2;

@@ -11,7 +11,7 @@ function panel(x,z,angle=0){
     return [camera.cx+f*p[2]/p[0],camera.cy-f*(p[1]-.48)/p[0]];
   })};
 }
-function frame(seq,time,armor){return {schema:'whuga-observation-v1',session:'31415926535897932384626433832795',seq,time,reset:seq===1,camera,yaw:0,pitch:0,observer:{position:[0,.48,0]},armors:[armor]};}
+function frame(seq,time,armor){return {schema:'whuga-observation-v1',session:'31415926535897932384626433832795',seq,time,reset:seq===1,camera,yaw:0,pitch:0,armors:[armor]};}
 function run(frames,gate){
   const p=spawnSync(exe,['--tracking=baseline',gate?'--motion-gate':'--no-motion-gate'],{input:frames.map(JSON.stringify).join('\n')+'\n',encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:3e6});
   assert.ifError(p.error);assert.equal(p.status,0,p.stderr);return p.stdout.trim().split(/\r?\n/).map(JSON.parse);

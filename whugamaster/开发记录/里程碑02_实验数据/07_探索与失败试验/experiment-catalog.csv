@@ -1,0 +1,17 @@
+experiment,shots,hits,file,sha256
+initial-self-old,20,0,raw/initial-self-old.jsonl.gz,fd0576c713a70c77cc40bc55bcd42593a49c5b0b4a3c482a5be520d5fb314db3
+initial-self-new,20,0,raw/initial-self-new.jsonl.gz,d94fcc1350acf00ea19d2464645e8a1b1a006ab2621f3d2957cde34811ff4b3a
+smoke-baseline,200,112,raw/smoke-baseline.jsonl.gz,8d3f7900a875fba3315996ee68b010d469e5b9a534604450078f28900ee010c4
+smoke-candidate,200,109,raw/smoke-candidate.jsonl.gz,c07a2787b70b8d37532a475ef0d134a4da15bb9fe2078b67781fc12f92d56aa4
+blend-0-baseline,200,119,raw/blend-0-baseline.jsonl.gz,2960dfd71c0ea3de7abb481889ea1429dbacde7f7d7c4bd526e296da17d121e6
+blend-0-candidate,200,119,raw/blend-0-candidate.jsonl.gz,c54e66ce884235c45f208b5b9f21937071e2400c97b143dd9eafa9c94054c251
+blend-0.3-baseline,200,119,raw/blend-0.3-baseline.jsonl.gz,39140be44cf05f4734abc7ef6dff3bf9945e9662a64458f4c05b044d24c45614
+blend-0.3-candidate,200,120,raw/blend-0.3-candidate.jsonl.gz,ca10e1d6dc526ea4ec531595b2ad5a9f56b708b4f65eae66a9fa2ecb9a99342b
+blend-1-baseline,200,119,raw/blend-1-baseline.jsonl.gz,a92b6603279ed330d824ab3b6e753481c2344ffe6be39ce8c71e72a48b2cd42f
+blend-1-candidate,200,114,raw/blend-1-candidate.jsonl.gz,e677114e8d90f594cba3b74c1616440ae4fdbbd69f41e11861c021db698efdac
+test-physics-self-off,100,3,raw/test-physics-self-off.jsonl.gz,1fe116e54027e76d2a3e22e400e2bc65a3d069d2b3809ea869f8fd911e84d07f
+test-physics-self-on,100,32,raw/test-physics-self-on.jsonl.gz,e67a14959ddaf16f7e358fc7fa72eb9b2d328b2e84b5eb3414c2445d1fb53c33
+test-physics-target-off,100,45,raw/test-physics-target-off.jsonl.gz,1d874dc696ef4d79f388056ac0249dc3ec8b0cca4f2d2de54a1c01fbc597a022
+test-physics-target-on,100,45,raw/test-physics-target-on.jsonl.gz,83c3975e45edd2d76b88144af34c22ad1f20e5d7a0d5c5979675484fadc04a98
+production-off-reproduction-1000,1000,429,raw/production-off-reproduction-1000.jsonl.gz,a1e7d29f34cda7f2d74c95a1f17d2057ca7dc49b618a635c530f3b93efbfe685
+production-on-self-100,100,32,raw/production-on-self-100.jsonl.gz,96483ae535539071c4a5a6e41b2649e77924c2eb27b465bd832ea6c8eb59b9f1

@@ -1,0 +1,42 @@
+13项几何扩展研究结论：未通过，保持命中率未知
+
+本次仅复用既有train/validation，没有新增发弹，没有读取test。沿用原8项输入，增加5项可由同一原比赛合法观测推导的几何量；未增加定位、引擎位置、己方速度、敌方运动脚本或评分真值。
+
+几何一致性先验验证：直接向冻结worker输入静止、平动、小陀螺、移动观察者四组像素序列，每组delay为0/0.05/0.1秒；共960输入帧，924有效帧，8316项检查。JS线上basis与离线重建五项最大误差1.7763568394002505e-15，未来时刻误差2.7755575615628914e-17。Python再对相同924帧逐项验证通过。没有创建Game或弹丸。
+
+固定一次候选格：depth=2/3/4，minleaf=40/80，trees=30/60/100/160，temperature=1/1.25/1.5；共72候选。训练/验证按完整run分开，无交集。各模型只用13项数值；scene/shooterMotion/role/记录的真实distance等只用于既定分组验收，从未作为拟合特征。
+
+训练5774条、验证3800条。唯一预定格选出的最好候选：d3-leaf40-trees100-temperature1.0，1292节点。
+训练Brier=0.044430824474；验证全体Brier=0.057961394788；支持域Brier=0.040505013038；支持域ECE=0.033644960595；覆盖率=0.912105263158。
+同13项逻辑回归基线验证全体Brier=0.094854806818。原8项已归档树候选全体验证Brier=0.065511600531；这两项使用相同有效训练/验证行，但支持域不同，不直接比较支持域分数。
+门限仍失败6项：probability_bin_0.1；probability_bin_0.2；condition:['lateral', 'fullspeed-reversal']；condition:['lateral', 'fullspeed-reversal', 5, 1, 3]；condition:['stationary', 'random-reversal', 5, 1, 3]；condition:['stationary', 'spin', 5, 4, 3]。附近通过且有收益的候选0。
+
+- motion ['lateral', 'fullspeed-reversal']：支持样本139，预测均值0.304474，实际命中率0.201439，均值误差0.103035。
+- motion_distance_delay_role ['lateral', 'fullspeed-reversal', 5, 1, 3]：支持样本97，预测均值0.291529，实际命中率0.123711，均值误差0.167818。
+- motion_distance_delay_role ['stationary', 'random-reversal', 5, 1, 3]：支持样本91，预测均值0.281342，实际命中率0.131868，均值误差0.149474。
+- motion_distance_delay_role ['stationary', 'spin', 5, 4, 3]：支持样本100，预测均值0.959694，实际命中率0.830000，均值误差0.129694。
+
+结论：整体平均评分改善不足以覆盖具体条件失准，不发布此概率模型，不启动额外test采集，正式界面显示未知。不能由本次失败推断原比赛全部输入无法校准；这里只否决本轮原8项与一次13项候选。
+
+特征来源及时间语义：
+- uncertaintyNorm / aimYawNorm / aimPitchNorm / observationAge / innovationNorm / switchRecency / speedFlightNorm / turnRateAbs
+  来源：quality.features[0:8]
+  说明：既有原输入观测、跟踪估计、时间和当前云台角派生，沿用原8项定义。
+- estimatedRange
+  来源：norm(evaluation.estimatedImpactPosition)
+  说明：这是worker预测的装甲板三维点，不是评分器真值；线上等于quality.distance。
+- observedPanelWidth / observedPanelHeight
+  来源：min(observation.armors[].width / height)
+  说明：原输入装甲尺寸配置；线上等于quality.panelWidth / panelHeight。
+- plannedFutureSeconds
+  来源：output.flightTime + output.predictionDelaySeconds
+  说明：仅有效当前匹配帧，lastMatchAge=0；等于quality.futureSeconds。不再加入HUD年龄，不重复加入delay。
+- estimatedIncidenceCos
+  来源：abs(dot(pointXY - futureCenterXY, pointXY)) / (norm(pointXY - futureCenterXY) * norm(pointXYZ))
+  说明：point是worker预测装甲点；futureCenter=output.center+output.velocity*plannedFutureSeconds。线上由4块对称预测装甲板均值得中心，非4块或无值为unknown。
+
+referenceYawRate/referencePitchRate未进入扩展：现有逐发记录未保留同参考轨迹的完整导数，不能用近似重建冒充线上同值。没有采用record.distance、scene、shooterMotion、角色标签、physics、scorerOnly或engine真值特征。
+
+输入契约负对照：924帧探针中，对场景/移动标签、引擎位置/速度、评分真值投毒，五项特征不变；缺少预测装甲点或非四板online basis必须unknown。9574条训练/验证可用行逐行做同样的真值投毒检查均通过。原10500训练/验证行中926条不满足有效原输入/几何条件，与已有有效样本数一致。
+
+模型tree-candidate-v2.json保留validated=false，只是研究产物。没有写入正式bin、概率JSON、worker、算法或游戏冻结源码。档内输入哈希和归档文件哈希便于核对；脚本保留实际运行绝对路径，异机复查需先恢复同哈希train/validation与依赖快照，不能把研究模型直接发布。

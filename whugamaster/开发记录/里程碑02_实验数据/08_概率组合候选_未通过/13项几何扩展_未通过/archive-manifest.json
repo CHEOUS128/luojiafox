@@ -1,0 +1,32 @@
+{
+  "schema": "whuga-failed-geometry-candidate-archive-v1",
+  "testDataRead": false,
+  "newProjectiles": 0,
+  "status": "rejected-do-not-deploy",
+  "inputSha256": {
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\train.jsonl": "36469bb7f3191504ef99b2e94dba1966a166d4e8239bf16879cfd5c6b7ce6d3a",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-inherited\\validation.jsonl": "7bfe21b9a5630a5b35da2e4a7d9009c875461395aa9b1f21cef7cf5c83555737"
+  },
+  "archivedSha256": {
+    "archive_geometry.py": "5892e0473e115ca9ddba0c25137684cdbf16a6d2ca2be7737794747a227a0ab5",
+    "calibrate-hit-rate.snapshot.py": "0aba41e4b5952714ef6034446ac13a0800bc7cf65b82503ef810e828efcb82d8",
+    "extraction-audit.json": "ad730999a250c40b886e0f9eab3a39280006bf30d2ca52fafc375b60f9ef7144",
+    "feature-sources.json": "bf23f9122672d9ebf4d6ecc0f2330990e8b8f21d181a4e883dd9c43c699925e0",
+    "features-train.jsonl": "492f61125eeced2407d7624baa61f77a1a698c95532fb29fa28480c4fff664b5",
+    "features-validation.jsonl": "d821c9273b87728c4690ffe409cab3b92be3d5cf2aff3a518dac0284dc1f39fa",
+    "fit_geometry_candidate.py": "80f892286c0b079676fdab2b0a7c5d6205c49e34336d683403f8e5007a06aaeb",
+    "geometry-check.log": "84c9a25e253fb064f4b5bb7e3d22421aa41b8270d1d6408f4e2d46c052058e2d",
+    "geometry-equivalence-cases.jsonl": "a25649a6b88a6489d9a00d76f05ec2641231399c41abcc6b19542bca61dc9f1c",
+    "geometry-equivalence-report.json": "959b6c138761348aaba784fbc328794a2b9f3e760dd295cd033e88a224f1dc32",
+    "geometry-features.cjs": "c777a407a6ae91cedd13a7c281366cf8b411c12fbd61fccdf4cf5e4a3339a760",
+    "geometry_features.py": "fc3e4bd16cd4a1e21528a4c6bf8555ddc96cf9e5f08610f97b3d5d88925d87d6",
+    "prepare_extended.py": "91d7f5e1e1d47d732b6615c178711b4605f3eb11c87ecb453f37a3dbaaee8de9",
+    "python-geometry-equivalence.json": "46c26ade11e6f6fd0c74d9137812b0036881903ed702012b1e7b5e920244964b",
+    "research.log": "02e7899f9933299ca6668a47b82224e6d3d204f6c30eb3d199fd83dfef5e5c6d",
+    "RESEARCH_RESULT.txt": "632202287f9c12a7b8ae48ae8ee00100517013bb8a0e08fdd0e1de5a0e46b363",
+    "tree-candidate-v2.json": "d04c6b6e77270c51a952f690be7e7717d225195f9e14350dca00f96ed07e35e9",
+    "tree-validation-report.json": "d74b07dfc2f3a9fd8e99f10e13c76b9bd42ea2ed0a92a413b8ee62c038e09478",
+    "validation-predictions.jsonl": "b356236818ad689fe137cad1468546effbabe64292c4d8269180938c0f7fd9aa",
+    "verify_geometry.cjs": "a0a936dac74706105c098e3092ca18c59b1d9710d8063d294fb9849085b6b198"
+  }
+}

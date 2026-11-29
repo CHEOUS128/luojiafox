@@ -1,0 +1,90 @@
+{
+  "scope": "Actual frozen virtual-game worker, projected fixed world board, translating observer. No controller integration or projectile scoring; not a match hit-rate result.",
+  "workerPath": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+  "workerSha256": "4cc3a0e822da8b6db2157a594c305a276a72bcf211e545cee58ec181a5a78438",
+  "sourceFiles": {
+    "planner": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\vendor\\luojiafox_autoaim\\tasks\\auto_aim\\planner\\planner.cpp",
+    "geometry": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\game_geometry.cpp",
+    "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\worker.cpp"
+  },
+  "units": {
+    "position": "metres",
+    "angle": "radians",
+    "rate": "radians/second"
+  },
+  "frameCount": 120,
+  "dt": 0.02,
+  "observerSpeed": 2.666666666666667,
+  "fixedBoardCenter": [
+    5,
+    0.3,
+    0
+  ],
+  "rows": [
+    {
+      "seq": 40,
+      "observerZ": -1.0666666666666664,
+      "status": "tracking",
+      "worldTargetSpeed": 0.00004828769725026011,
+      "plannerYawRate": -4.141668341617333e-7,
+      "actualReferenceRate": -0.5090117454528809,
+      "analyticStaticTargetLineRate": -0.5101173269852067,
+      "predictedTargetYaw": 0.21018248796463013,
+      "qualityProbability": 0.995049504950495,
+      "qualityReason": "ready"
+    },
+    {
+      "seq": 60,
+      "observerZ": 0,
+      "status": "tracking",
+      "worldTargetSpeed": 0.00009987056327512281,
+      "plannerYawRate": 5.31034686446219e-7,
+      "actualReferenceRate": -0.5332943276286528,
+      "analyticStaticTargetLineRate": -0.5333333333333334,
+      "predictedTargetYaw": 1.2528008141998725e-7,
+      "qualityProbability": 0.995049504950495,
+      "qualityReason": "ready"
+    },
+    {
+      "seq": 80,
+      "observerZ": 1.0666666666666673,
+      "status": "tracking",
+      "worldTargetSpeed": 0.00009320813275704354,
+      "plannerYawRate": -5.736942512157839e-7,
+      "actualReferenceRate": -0.511198490858078,
+      "analyticStaticTargetLineRate": -0.5101173269852067,
+      "predictedTargetYaw": -0.21018247306346893,
+      "qualityProbability": 0.995049504950495,
+      "qualityReason": "ready"
+    },
+    {
+      "seq": 100,
+      "observerZ": 2.1333333333333337,
+      "status": "tracking",
+      "worldTargetSpeed": 0.00007378064136392527,
+      "plannerYawRate": 2.153869331777969e-7,
+      "actualReferenceRate": -0.4529327154159546,
+      "analyticStaticTargetLineRate": -0.45119566852158227,
+      "predictedTargetYaw": -0.4032815396785736,
+      "qualityProbability": 0.995049504950495,
+      "qualityReason": "ready"
+    },
+    {
+      "seq": 120,
+      "observerZ": 3.2,
+      "status": "tracking",
+      "worldTargetSpeed": 0.00012142996028493156,
+      "plannerYawRate": -2.976627229145379e-7,
+      "actualReferenceRate": -0.3802001476287842,
+      "analyticStaticTargetLineRate": -0.37835792659856227,
+      "predictedTargetYaw": -0.5693134069442749,
+      "qualityProbability": 0.995049504950495,
+      "qualityReason": "ready"
+    }
+  ],
+  "sourceHashes": {
+    "planner": "9a6f1dae6649ee513c3b2a8b1e9eb8fa714368631a73f26b0dae359aad0d4e5f",
+    "geometry": "de4fae25883343baf4bb849d0c84ecfeb12ceff59dcd4d85aa4c529b6206be94",
+    "worker": "b1b50a3a927ff4509842bb2310dc1da6774d9cafffa71214639e41810893006c"
+  }
+}

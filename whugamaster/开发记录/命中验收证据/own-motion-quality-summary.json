@@ -1,0 +1,101 @@
+{
+  "scope": "Constructed geometry counterexample using the actual JS evaluator and calibration model snapshots. Position in view is deliberately passed to show it is ignored. Assuming the nominal vertical solution is correct, only lateral displacement is assessed. No projectile collision or match hit rate is measured.",
+  "input": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-quality-review-20261129\\own-motion-quality-input.json",
+  "evaluatorSnapshotSha256": "4cbb29176a29ad94abfcd65773dee408679f4e17eafe909b9406e5088676c3fb",
+  "modelSnapshotSha256": "1b200556c1f7a94604421ed8ee52347afa4392acff19b2f67d671ea7d3152b2f",
+  "sourceProvenance": {
+    "sourceEvaluator": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-quality.js",
+    "sourceEvaluatorSha256": "4cbb29176a29ad94abfcd65773dee408679f4e17eafe909b9406e5088676c3fb",
+    "sourceModel": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\hit-calibration.json",
+    "sourceModelSha256": "1b200556c1f7a94604421ed8ee52347afa4392acff19b2f67d671ea7d3152b2f",
+    "featureSampleFile": "C:/Users/CH/Documents/ChatGPT/robomaster自定义客户端开发/whuga-hit-stage-20261129/calibration-fresh-test/test.jsonl",
+    "featureSampleFirstLineSha256": "9c378a45674ab582f2cedff9a241748640396f45a51ab5507ac5e7584fc839a5",
+    "originalSample": {
+      "runId": "test-00-delay2",
+      "shotId": 1,
+      "shotTime": 2,
+      "quality": {
+        "valid": true,
+        "calibrated": false,
+        "probability": null,
+        "level": "low",
+        "reason": "uncalibrated",
+        "featureNames": [
+          "uncertaintyNorm",
+          "aimYawNorm",
+          "aimPitchNorm",
+          "observationAge",
+          "innovationNorm",
+          "switchRecency",
+          "speedFlightNorm",
+          "turnRateAbs"
+        ],
+        "features": [
+          3.243300855770968,
+          0.0000771005098232427,
+          9.639994117625006e-7,
+          0.06666666666666676,
+          0.0004599563023436929,
+          0.000002525966827192697,
+          0.00006525819809891283,
+          0.00042235688393804584
+        ],
+        "profileId": null,
+        "domain": "whugamaster-visible-corners-v1",
+        "targetNumber": 3,
+        "projectileSpeed": 22,
+        "gravity": 9.7833,
+        "trackingMode": "baseline",
+        "workerBuild": "whuga-game-hit-quality-20261129-v5a",
+        "motionGate": true
+      }
+    },
+    "construction": "Copied quality features from first static sample; observationAge changed to 0; reference angles set to 0; distance set to 5m; current view epsilon=1e-6rad; ordinary front panel width .19m with .77 dark inset, height .1364m with .76 dark inset."
+  },
+  "rows": [
+    {
+      "elapsedSeconds": 0,
+      "lateralTranslationMetres": 0,
+      "probability": 0.995049504950495,
+      "display": "100%",
+      "reason": "calibrated",
+      "neededYawDeg": 0,
+      "darkPanelHalfWidthMetres": 0.07315,
+      "fullFrameHalfWidthMetres": 0.095,
+      "outsideFrameHorizontallyIfDirectionHeld": false
+    },
+    {
+      "elapsedSeconds": 0.04,
+      "lateralTranslationMetres": 0.10666666666666669,
+      "probability": 0.995049504950495,
+      "display": "100%",
+      "reason": "calibrated",
+      "neededYawDeg": -1.222124584615314,
+      "darkPanelHalfWidthMetres": 0.07315,
+      "fullFrameHalfWidthMetres": 0.095,
+      "outsideFrameHorizontallyIfDirectionHeld": true
+    },
+    {
+      "elapsedSeconds": 0.08,
+      "lateralTranslationMetres": 0.21333333333333337,
+      "probability": 0.995049504950495,
+      "display": "100%",
+      "reason": "calibrated",
+      "neededYawDeg": -2.443138112502836,
+      "darkPanelHalfWidthMetres": 0.07315,
+      "fullFrameHalfWidthMetres": 0.095,
+      "outsideFrameHorizontallyIfDirectionHeld": true
+    },
+    {
+      "elapsedSeconds": 0.12,
+      "lateralTranslationMetres": 0.32,
+      "probability": 0.995049504950495,
+      "display": "100%",
+      "reason": "calibrated",
+      "neededYawDeg": -3.661935575519803,
+      "darkPanelHalfWidthMetres": 0.07315,
+      "fullFrameHalfWidthMetres": 0.095,
+      "outsideFrameHorizontallyIfDirectionHeld": true
+    }
+  ]
+}

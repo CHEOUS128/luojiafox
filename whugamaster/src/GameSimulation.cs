@@ -22,13 +22,19 @@ internal sealed class GameSimulationProfile
     public double gravity { get; private set; }
     public double lifetimeSeconds { get; private set; }
     public int tickHz { get; private set; }
+    public bool inheritShooterMotion { get; private set; }
     private readonly Dictionary<string,GameProjectileProfile> byRole;
     public Dictionary<string,GameProjectileProfile> roles { get { return new Dictionary<string,GameProjectileProfile>(byRole); } }
     internal GameSimulationProfile(string schema, string model, double gravity, double lifetime, int hz,
-        Dictionary<string,GameProjectileProfile> roles)
+        Dictionary<string,GameProjectileProfile> roles,bool inheritShooterMotion=false)
     {
         this.schema=schema; this.model=model; this.gravity=gravity;
         lifetimeSeconds=lifetime; tickHz=hz; byRole=new Dictionary<string,GameProjectileProfile>(roles);
+        this.inheritShooterMotion=inheritShooterMotion;
+    }
+    internal GameSimulationProfile WithShooterMotion(bool enabled)
+    {
+        return new GameSimulationProfile(schema,model,gravity,lifetimeSeconds,tickHz,byRole,enabled);
     }
     internal GameProjectileProfile ForRole(int role)
     {
@@ -65,7 +71,14 @@ internal static class GameSimulation
     }
     internal static GameSimulationProfile Parse(string text)
     {
-        var data=Object(new JavaScriptSerializer().DeserializeObject(text),"schema","model","gravity","lifetimeSeconds","tickHz","roles");
+        var raw=new JavaScriptSerializer().DeserializeObject(text) as Dictionary<string,object>;
+        bool inherit=false;
+        if(raw!=null && raw.ContainsKey("inheritShooterMotion")) {
+            if(!(raw["inheritShooterMotion"] is bool))throw new InvalidDataException("运动继承参数必须为布尔值。");
+            inherit=(bool)raw["inheritShooterMotion"];
+            raw.Remove("inheritShooterMotion");
+        }
+        var data=Object(raw,"schema","model","gravity","lifetimeSeconds","tickHz","roles");
         if(!Equals(data["schema"],"whuga-game-simulation-v1") || !Equals(data["model"],"vacuum"))
             throw new InvalidDataException("不支持的游戏弹丸模型。");
         // The room's rules and cooldowns use this same fixed 60 Hz clock.
@@ -78,11 +91,11 @@ internal static class GameSimulation
                 Number(value["speedMetresPerSecond"],.1,100)));
         }
         return new GameSimulationProfile((string)data["schema"],(string)data["model"],Number(data["gravity"],0,100),
-            Number(data["lifetimeSeconds"],1.0/hz,30),hz,profiles);
+            Number(data["lifetimeSeconds"],1.0/hz,30),hz,profiles,inherit);
     }
 }
 
-// Contains the requesting seat and public rules only; never another player's pose.
+// Contains lifecycle, clock and public rules only; no player position/velocity.
 internal sealed class GameAimContext
 {
     public string phase { get; private set; }
@@ -90,14 +103,13 @@ internal sealed class GameAimContext
     public int lifeId { get; private set; }
     public int role { get; private set; }
     public double time { get; private set; }
-    public double[] cameraPosition { get; private set; }
     public bool active { get; private set; }
     public GameProjectileProfile projectile { get; private set; }
     public GameSimulationProfile simulation { get; private set; }
-    internal GameAimContext(string phase,int round,int lifeId,int role,double time,double[] camera,bool active,
+    internal GameAimContext(string phase,int round,int lifeId,int role,double time,bool active,
         GameSimulationProfile simulation)
     {
         this.phase=phase;this.round=round;this.lifeId=lifeId;this.role=role;this.time=time;
-        cameraPosition=camera;this.active=active;this.simulation=simulation;projectile=simulation.ForRole(role);
+        this.active=active;this.simulation=simulation;projectile=simulation.ForRole(role);
     }
 }

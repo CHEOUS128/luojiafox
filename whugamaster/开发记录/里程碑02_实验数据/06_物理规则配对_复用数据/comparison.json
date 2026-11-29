@@ -1,0 +1,1028 @@
+{
+  "schema": "whuga-paired-hit-comparison-v1",
+  "shots": 10000,
+  "beforeHits": 5592,
+  "afterHits": 6819,
+  "beforeRate": 0.5592,
+  "afterRate": 0.6819,
+  "difference": 0.1227,
+  "bootstrap95": [
+    0.1153,
+    0.1293
+  ],
+  "bootstrapUnit": "paired entire seed/run resampled within each fixed condition; no independently resampled adjacent shots",
+  "bootstrapReplicates": 20000,
+  "paired": {
+    "bothHit": 5357,
+    "beforeOnlyHit": 235,
+    "afterOnlyHit": 1462,
+    "bothMiss": 2946
+  },
+  "conditions": [
+    {
+      "condition": [
+        "stationary",
+        "stationary",
+        3,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 1000,
+      "afterHits": 1000,
+      "beforeRate": 1,
+      "afterRate": 1,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "stationary",
+        "stationary",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 1000,
+      "afterHits": 1000,
+      "beforeRate": 1,
+      "afterRate": 1,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "stationary",
+        "stationary",
+        8,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 1000,
+      "afterHits": 1000,
+      "beforeRate": 1,
+      "afterRate": 1,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "fullspeed-reversal",
+        "stationary",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 429,
+      "afterHits": 429,
+      "beforeRate": 0.429,
+      "afterRate": 0.429,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "fullspeed-reversal",
+        "stationary",
+        8,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 243,
+      "afterHits": 243,
+      "beforeRate": 0.243,
+      "afterRate": 0.243,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "spin",
+        "stationary",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 885,
+      "afterHits": 885,
+      "beforeRate": 0.885,
+      "afterRate": 0.885,
+      "difference": 0,
+      "bootstrap95": [
+        0,
+        0
+      ]
+    },
+    {
+      "condition": [
+        "stationary",
+        "lateral",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 30,
+      "afterHits": 320,
+      "beforeRate": 0.03,
+      "afterRate": 0.32,
+      "difference": 0.29,
+      "bootstrap95": [
+        0.29,
+        0.29
+      ]
+    },
+    {
+      "condition": [
+        "stationary",
+        "fore-aft",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 970,
+      "afterHits": 800,
+      "beforeRate": 0.97,
+      "afterRate": 0.8,
+      "difference": -0.17,
+      "bootstrap95": [
+        -0.17,
+        -0.17
+      ]
+    },
+    {
+      "condition": [
+        "stationary",
+        "diagonal",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 0,
+      "afterHits": 755,
+      "beforeRate": 0,
+      "afterRate": 0.755,
+      "difference": 0.755,
+      "bootstrap95": [
+        0.734,
+        0.776
+      ]
+    },
+    {
+      "condition": [
+        "fullspeed-reversal",
+        "lateral",
+        5,
+        3,
+        0
+      ],
+      "runs": 10,
+      "shots": 1000,
+      "beforeHits": 35,
+      "afterHits": 387,
+      "beforeRate": 0.035,
+      "afterRate": 0.387,
+      "difference": 0.352,
+      "bootstrap95": [
+        0.28,
+        0.415
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "seed": 62001,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62002,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62003,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62004,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62005,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62006,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62007,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62008,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62009,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 62010,
+      "condition": "[\"stationary\",\"stationary\",3,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63001,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63002,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63003,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63004,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63005,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63006,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63007,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63008,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63009,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 63010,
+      "condition": "[\"stationary\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64001,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64002,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64003,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64004,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64005,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64006,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64007,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64008,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64009,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 64010,
+      "condition": "[\"stationary\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 65001,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 54,
+      "afterHits": 54,
+      "difference": 0
+    },
+    {
+      "seed": 65002,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 47,
+      "afterHits": 47,
+      "difference": 0
+    },
+    {
+      "seed": 65003,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 44,
+      "afterHits": 44,
+      "difference": 0
+    },
+    {
+      "seed": 65004,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 12,
+      "afterHits": 12,
+      "difference": 0
+    },
+    {
+      "seed": 65005,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 53,
+      "afterHits": 53,
+      "difference": 0
+    },
+    {
+      "seed": 65006,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 52,
+      "afterHits": 52,
+      "difference": 0
+    },
+    {
+      "seed": 65007,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 50,
+      "afterHits": 50,
+      "difference": 0
+    },
+    {
+      "seed": 65008,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 53,
+      "afterHits": 53,
+      "difference": 0
+    },
+    {
+      "seed": 65009,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 14,
+      "afterHits": 14,
+      "difference": 0
+    },
+    {
+      "seed": 65010,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 50,
+      "afterHits": 50,
+      "difference": 0
+    },
+    {
+      "seed": 66001,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 8,
+      "afterHits": 8,
+      "difference": 0
+    },
+    {
+      "seed": 66002,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 9,
+      "afterHits": 9,
+      "difference": 0
+    },
+    {
+      "seed": 66003,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 42,
+      "afterHits": 42,
+      "difference": 0
+    },
+    {
+      "seed": 66004,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 42,
+      "afterHits": 42,
+      "difference": 0
+    },
+    {
+      "seed": 66005,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 41,
+      "afterHits": 41,
+      "difference": 0
+    },
+    {
+      "seed": 66006,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 6,
+      "difference": 0
+    },
+    {
+      "seed": 66007,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 6,
+      "difference": 0
+    },
+    {
+      "seed": 66008,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 6,
+      "difference": 0
+    },
+    {
+      "seed": 66009,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 42,
+      "afterHits": 42,
+      "difference": 0
+    },
+    {
+      "seed": 66010,
+      "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+      "shots": 100,
+      "beforeHits": 41,
+      "afterHits": 41,
+      "difference": 0
+    },
+    {
+      "seed": 67001,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 67002,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 67003,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 67,
+      "afterHits": 67,
+      "difference": 0
+    },
+    {
+      "seed": 67004,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 67005,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 84,
+      "afterHits": 84,
+      "difference": 0
+    },
+    {
+      "seed": 67006,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 84,
+      "afterHits": 84,
+      "difference": 0
+    },
+    {
+      "seed": 67007,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 83,
+      "afterHits": 83,
+      "difference": 0
+    },
+    {
+      "seed": 67008,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 100,
+      "afterHits": 100,
+      "difference": 0
+    },
+    {
+      "seed": 67009,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 83,
+      "afterHits": 83,
+      "difference": 0
+    },
+    {
+      "seed": 67010,
+      "condition": "[\"spin\",\"stationary\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 84,
+      "afterHits": 84,
+      "difference": 0
+    },
+    {
+      "seed": 68001,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68002,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68003,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68004,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68005,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68006,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68007,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68008,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68009,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 68010,
+      "condition": "[\"stationary\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 32,
+      "difference": 0.29000000000000004
+    },
+    {
+      "seed": 69001,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69002,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69003,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69004,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69005,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69006,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69007,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69008,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69009,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 69010,
+      "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 97,
+      "afterHits": 80,
+      "difference": -0.16999999999999993
+    },
+    {
+      "seed": 70001,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 72,
+      "difference": 0.72
+    },
+    {
+      "seed": 70002,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 79,
+      "difference": 0.79
+    },
+    {
+      "seed": 70003,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 72,
+      "difference": 0.72
+    },
+    {
+      "seed": 70004,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 79,
+      "difference": 0.79
+    },
+    {
+      "seed": 70005,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 72,
+      "difference": 0.72
+    },
+    {
+      "seed": 70006,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 79,
+      "difference": 0.79
+    },
+    {
+      "seed": 70007,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 72,
+      "difference": 0.72
+    },
+    {
+      "seed": 70008,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 79,
+      "difference": 0.79
+    },
+    {
+      "seed": 70009,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 72,
+      "difference": 0.72
+    },
+    {
+      "seed": 70010,
+      "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 79,
+      "difference": 0.79
+    },
+    {
+      "seed": 71001,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 53,
+      "difference": 0.5
+    },
+    {
+      "seed": 71002,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 44,
+      "difference": 0.41000000000000003
+    },
+    {
+      "seed": 71003,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 42,
+      "difference": 0.39
+    },
+    {
+      "seed": 71004,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 2,
+      "afterHits": 37,
+      "difference": 0.35
+    },
+    {
+      "seed": 71005,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 36,
+      "difference": 0.32999999999999996
+    },
+    {
+      "seed": 71006,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 50,
+      "difference": 0.47
+    },
+    {
+      "seed": 71007,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 26,
+      "difference": 0.23
+    },
+    {
+      "seed": 71008,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 9,
+      "afterHits": 20,
+      "difference": 0.11000000000000001
+    },
+    {
+      "seed": 71009,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 2,
+      "afterHits": 44,
+      "difference": 0.42
+    },
+    {
+      "seed": 71010,
+      "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+      "shots": 100,
+      "beforeHits": 4,
+      "afterHits": 35,
+      "difference": 0.31
+    }
+  ],
+  "comparisonKind": "public-projectile-physics-rule",
+  "reusesExistingShots": true,
+  "interpretation": "same emission axes/times, scripted trajectory hashes and original-input worker; only public projectile inheritance rule differs. Reuses the baseline shots from two completed 10000-shot suites, not additional emissions or a pure algorithm improvement."
+}

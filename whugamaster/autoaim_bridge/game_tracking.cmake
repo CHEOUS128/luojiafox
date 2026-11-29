@@ -25,9 +25,11 @@ guarded_replace(GAME_TARGET_HEADER "  int armor_num_ = 4;"
 guarded_replace(GAME_TARGET "  auto dt = tools::delta_time(t, t_);"
   "  auto dt = tools::delta_time(t, t_);\n  game_observation_dt_ = dt;" 1)
 
-# Game PnP already supplies a position in the fixed map frame. A spherical
-# observation about the MAP origin changes the effective accuracy when the
-# same scene is translated. Observe Cartesian plate position and normal yaw.
+# PnP supplies an orientation-stabilized relative position, with the same
+# camera-origin convention as the original Solver (no map translation).
+# Keep the existing explicit game observation adapter: Cartesian plate position
+# and normal yaw. The original 11-D vehicle state/dynamics remain; its velocity
+# here is apparent relative motion, never an independently known world velocity.
 # The ideal corner adapter keeps continuous points: allow 5 mm position error
 # and one degree of normal-yaw error, instead of camera-era angular/range noise.
 guarded_replace(GAME_TARGET [=[  auto center_yaw = std::atan2(armor.xyz_in_world[1], armor.xyz_in_world[0]);

@@ -12,9 +12,16 @@ public sealed partial class Game
     private Random benchmarkRandom;
     private int benchmarkDirection=1,benchmarkNextReverse;
     private double benchmarkDistance;
-    internal void BenchmarkConfigure(double distance,int targetRole,string motion,int seed)
+    private string benchmarkShooterMotion="stationary";
+    private double benchmarkDriverYaw;
+    private int benchmarkShooterDirection=1;
+    private bool benchmarkInheritMotion;
+    private double benchmarkVx,benchmarkVz;
+    internal void BenchmarkConfigure(double distance,int targetRole,string motion,int seed,string shooterMotion="stationary",bool inheritMotion=false)
     {
         benchmarkDistance=distance;benchmarkMotion=motion;benchmarkRandom=new Random(seed);
+        benchmarkShooterMotion=shooterMotion;benchmarkShooterDirection=seed%2==0?1:-1;
+        benchmarkInheritMotion=inheritMotion;benchmarkVx=benchmarkVz=0;
         benchmarkDirection=seed%2==0?1:-1;benchmarkNextReverse=benchmarkRandom.Next(15,91);
         foreach(Player p in players) {
             p.X=50+(p.Slot==0?0:distance)/terrain.MetresX;p.Z=30;p.Y=0;
@@ -32,6 +39,20 @@ public sealed partial class Game
         phase="playing"; // The fixture owns an unlimited duration/HP practice round.
         shooter.Yaw=yaw;shooter.Pitch=opticalPitch+5*Math.PI/180;
         shooter.Keys=0;shooter.FireHeld=fire;shooter.FireTap=false;
+        double sx=(shooter.X-50)*terrain.MetresX,sz=(shooter.Z-30)*terrain.MetresZ;
+        if(benchmarkShooterMotion=="lateral") {
+            if(sz>=1.5)benchmarkShooterDirection=-1;
+            if(sz<=-1.5)benchmarkShooterDirection=1;
+            benchmarkDriverYaw=benchmarkShooterDirection*Math.PI/2;shooter.Keys=1;
+        } else if(benchmarkShooterMotion=="fore-aft") {
+            if(sx>=.75)benchmarkShooterDirection=-1;
+            if(sx<=-.75)benchmarkShooterDirection=1;
+            benchmarkDriverYaw=benchmarkShooterDirection>0?0:Math.PI;shooter.Keys=1;
+        } else if(benchmarkShooterMotion=="diagonal") {
+            if(sz>=1.2)benchmarkShooterDirection=-1;
+            if(sz<=-1.2)benchmarkShooterDirection=1;
+            benchmarkDriverYaw=benchmarkShooterDirection>0?Math.PI/4:-3*Math.PI/4;shooter.Keys=1;
+        }
         foreach(Player p in players)p.LastInput=(tick+1)/(double)Hz;
         double offset=(target.Z-30)*terrain.MetresZ;
         if(offset>=1.5)benchmarkDirection=-1;
@@ -48,12 +69,25 @@ public sealed partial class Game
         ShotDiagnostic=diagnostic;
         Step();
     }
+    // Test-only scripted driver. Production MoveVehicles still owns speed,
+    // collision and vertical motion. Emission keeps the actual aim axis; only
+    // the driver's movement heading is independent of the compared controller.
+    private void BenchmarkMoveVehicles()
+    {
+        Player shooter=players[0];double opticalYaw=shooter.Yaw;
+        double beforeX=shooter.X,beforeZ=shooter.Z;
+        if(benchmarkShooterMotion!="stationary")shooter.Yaw=benchmarkDriverYaw;
+        try {MoveVehicles();} finally {shooter.Yaw=opticalYaw;}
+        benchmarkVx=(shooter.X-beforeX)*terrain.MetresX*Hz;
+        benchmarkVz=(shooter.Z-beforeZ)*terrain.MetresZ*Hz;
+    }
     internal object BenchmarkSnapshot()
     {
         Player shooter=players[0],target=players[1];
-        return new {tick,time=tick/(double)Hz,simulation,observer=new {position=new[]{(shooter.X-50)*terrain.MetresX,shooter.Y+shooter.Eye,(shooter.Z-30)*terrain.MetresZ},yaw=shooter.Yaw,pitch=shooter.Pitch-5*Math.PI/180},
+        object sampleBall=balls.Count==0?null:new {velocity=new[]{balls[0].Dx*Hz*terrain.MetresX,balls[0].Vy,balls[0].Dz*Hz*terrain.MetresZ},owner=balls[0].Owner};
+        return new {tick,time=tick/(double)Hz,simulation,observer=new {position=new[]{(shooter.X-50)*terrain.MetresX,shooter.Y+shooter.Eye,(shooter.Z-30)*terrain.MetresZ},velocity=new[]{benchmarkVx,0.0,benchmarkVz},yaw=shooter.Yaw,pitch=shooter.Pitch-5*Math.PI/180},
             target=new {position=new[]{(target.X-50)*terrain.MetresX,target.Y,(target.Z-30)*terrain.MetresZ},yaw=target.BodyYaw,role=target.Role,height=target.Height,scale=target.BodyScale},
-            motion=benchmarkMotion,distance=benchmarkDistance,fullSpeedMetresPerSecond=RunSpeed*terrain.MetresZ};
+            motion=benchmarkMotion,shooterMotion=benchmarkShooterMotion,inheritMotion=benchmarkInheritMotion,distance=benchmarkDistance,fullSpeedMetresPerSecond=RunSpeed*terrain.MetresZ,scorerSampleBall=sampleBall};
     }
     internal void BenchmarkShadow(double yaw,double pitch,string layer,object diagnostic,long actualShotId)
     {
@@ -62,7 +96,7 @@ public sealed partial class Game
             Dz=speed*Math.Cos(pitch)*Math.Sin(yaw)*dt/terrain.MetresZ,Vy=speed*Math.Sin(pitch),
             Owner=p.Slot,Team=p.Team,Value=0,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*Hz)};
         object previous=ShotDiagnostic;ShotDiagnostic=new {layer,actualShotId,basis=diagnostic};
-        balls.Add(b);RegisterShot(p,b);ShotDiagnostic=previous;
+        ApplyShooterMotion(p,b);balls.Add(b);RegisterShot(p,b);ShotDiagnostic=previous;
     }
 }
 
@@ -89,9 +123,10 @@ internal static class HitBenchmarkProcess
     {
         if(Text(o,"command","")=="init") {
             string root=Text(o,"directory",AppDomain.CurrentDomain.BaseDirectory);Directory.CreateDirectory(root);
-            game=new Game("duel",()=>0,new ArenaTerrain(Floor(root)));
+            bool inheritMotion=o.ContainsKey("inheritMotion")&&(bool)o["inheritMotion"];
+            game=new Game("duel",()=>0,new ArenaTerrain(Floor(root)),2,GameSimulation.Current.WithShooterMotion(inheritMotion));
             game.Join(3,0);game.Join(3,1);
-            game.BenchmarkConfigure(Number(o,"distance",5),(int)Number(o,"role",3),Text(o,"motion","stationary"),(int)Number(o,"seed",1));
+            game.BenchmarkConfigure(Number(o,"distance",5),(int)Number(o,"role",3),Text(o,"motion","stationary"),(int)Number(o,"seed",1),Text(o,"shooterMotion","stationary"),inheritMotion);
             events.Clear();game.ShotEventSink=e=> {
                 events.Add(e);
                 if(e.kind!="fired" || e.diagnostic==null)return;

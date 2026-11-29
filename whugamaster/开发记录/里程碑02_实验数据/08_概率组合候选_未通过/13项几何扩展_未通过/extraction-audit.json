@@ -1,0 +1,14 @@
+{
+  "schema": "whuga-geometry-extraction-audit-v1",
+  "newProjectiles": 0,
+  "testDataRead": false,
+  "truthPerturbationChecks": 9574,
+  "rejectedRows": 926,
+  "extraFeatures": [
+    "estimatedRange",
+    "observedPanelWidth",
+    "observedPanelHeight",
+    "plannedFutureSeconds",
+    "estimatedIncidenceCos"
+  ]
+}

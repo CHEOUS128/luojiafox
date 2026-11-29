@@ -1,0 +1,45 @@
+{
+  "schema": "whuga-milestone-delivery-data-independent-audit-v1",
+  "checkedManifestFiles": 430,
+  "freshFormalRows": 69400,
+  "counts": {
+    "02_原输入_旧弹丸规则_20000发/baseline": 10000,
+    "02_原输入_旧弹丸规则_20000发/candidate": 10000,
+    "04_原输入_继承规则_20000发/baseline": 10000,
+    "04_原输入_继承规则_20000发/candidate": 10000,
+    "03_原规则校准_14700发": 14700,
+    "05_继承规则校准_14700发": 14700
+  },
+  "historicalArchiveCrcValid": true,
+  "historicalCsvRows": 16000,
+  "exploratoryRows": 3140,
+  "formalRowsIncludingHistory": 85400,
+  "totalRowsIncludingExploration": 88540,
+  "viewers": [
+    {
+      "file": "弹丸规则_逐发查询.html",
+      "rows": 20000,
+      "kind": "physics",
+      "sha256": "63184d24097232243317c6bc1985bfa15031a702fce04f1beab8c4974151a9d0",
+      "sourceLinksValid": true,
+      "javascriptSyntaxValid": true
+    },
+    {
+      "file": "旧弹丸规则_镜头对照逐发查询.html",
+      "rows": 20000,
+      "kind": "controller",
+      "sha256": "80b647c35f9144fe954f145664b1431e2c441dd1035690f31b27b5c07a6e116e",
+      "sourceLinksValid": true,
+      "javascriptSyntaxValid": true
+    },
+    {
+      "file": "现行规则_镜头对照逐发查询.html",
+      "rows": 20000,
+      "kind": "controller",
+      "sha256": "f33a94d140c4438f5749301b5130568dcd46fd7c005cf5c274bd935bcd57e2cc",
+      "sourceLinksValid": true,
+      "javascriptSyntaxValid": true
+    }
+  ],
+  "scope": "Data integrity and JS syntax only; no additional browser automation or new projectile emissions."
+}

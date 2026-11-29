@@ -1,0 +1,1591 @@
+{
+  "schema": "whuga-milestone-original-input-acceptance-v1",
+  "inputContract": "competition-observation-v1",
+  "variant": "both",
+  "projectileRule": "world-fixed-no-motion",
+  "inheritMotion": false,
+  "variants": {
+    "baseline": {
+      "shots": 10000,
+      "hits": 5592,
+      "hitRate": 0.5592,
+      "jsonl": "baseline.jsonl.gz",
+      "jsonlSha256": "94b282d4a7c0ddd00e5ede30ec9294c7dad36c4e0ea9d91407d67f7340bb7ea7",
+      "csv": "baseline-shots.csv",
+      "controller": "frozen/aim-control-baseline.cjs",
+      "controllerSha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb",
+      "compressedJsonlSha256": "e87e32f56fcd2653daccdf75cd9a3a88bf7b1123b4b77c4bd71c8954c0bc7dfc"
+    },
+    "candidate": {
+      "shots": 10000,
+      "hits": 5592,
+      "hitRate": 0.5592,
+      "jsonl": "candidate.jsonl.gz",
+      "jsonlSha256": "770dbecc425db3d22b57c5020f2e4e2836f7f19b326f5ed1c62ef7f58fc9a19e",
+      "csv": "candidate-shots.csv",
+      "controller": "frozen/aim-control-candidate.cjs",
+      "controllerSha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+      "compressedJsonlSha256": "9b683cbeb571f76da80e204a4794bd575a222aa80aa6939773e808a2093e0b74"
+    }
+  },
+  "comparison": {
+    "schema": "whuga-paired-hit-comparison-v1",
+    "shots": 10000,
+    "beforeHits": 5592,
+    "afterHits": 5592,
+    "beforeRate": 0.5592,
+    "afterRate": 0.5592,
+    "difference": 0,
+    "bootstrap95": [
+      0,
+      0
+    ],
+    "bootstrapUnit": "paired entire seed/run resampled within each fixed condition; no independently resampled adjacent shots",
+    "bootstrapReplicates": 20000,
+    "paired": {
+      "bothHit": 5592,
+      "beforeOnlyHit": 0,
+      "afterOnlyHit": 0,
+      "bothMiss": 4408
+    },
+    "conditions": [
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          3,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 1000,
+        "afterHits": 1000,
+        "beforeRate": 1,
+        "afterRate": 1,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 1000,
+        "afterHits": 1000,
+        "beforeRate": 1,
+        "afterRate": 1,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "stationary",
+          "stationary",
+          8,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 1000,
+        "afterHits": 1000,
+        "beforeRate": 1,
+        "afterRate": 1,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "fullspeed-reversal",
+          "stationary",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 429,
+        "afterHits": 429,
+        "beforeRate": 0.429,
+        "afterRate": 0.429,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "fullspeed-reversal",
+          "stationary",
+          8,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 243,
+        "afterHits": 243,
+        "beforeRate": 0.243,
+        "afterRate": 0.243,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "spin",
+          "stationary",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 885,
+        "afterHits": 885,
+        "beforeRate": 0.885,
+        "afterRate": 0.885,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "stationary",
+          "lateral",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 30,
+        "afterHits": 30,
+        "beforeRate": 0.03,
+        "afterRate": 0.03,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "stationary",
+          "fore-aft",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 970,
+        "afterHits": 970,
+        "beforeRate": 0.97,
+        "afterRate": 0.97,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "stationary",
+          "diagonal",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "beforeRate": 0,
+        "afterRate": 0,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      },
+      {
+        "condition": [
+          "fullspeed-reversal",
+          "lateral",
+          5,
+          3,
+          0
+        ],
+        "runs": 10,
+        "shots": 1000,
+        "beforeHits": 35,
+        "afterHits": 35,
+        "beforeRate": 0.035,
+        "afterRate": 0.035,
+        "difference": 0,
+        "bootstrap95": [
+          0,
+          0
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "seed": 62001,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62002,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62003,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62004,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62005,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62006,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62007,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62008,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62009,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 62010,
+        "condition": "[\"stationary\",\"stationary\",3,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63001,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63002,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63003,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63004,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63005,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63006,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63007,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63008,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63009,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 63010,
+        "condition": "[\"stationary\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64001,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64002,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64003,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64004,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64005,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64006,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64007,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64008,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64009,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 64010,
+        "condition": "[\"stationary\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 65001,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 54,
+        "afterHits": 54,
+        "difference": 0
+      },
+      {
+        "seed": 65002,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 47,
+        "afterHits": 47,
+        "difference": 0
+      },
+      {
+        "seed": 65003,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 44,
+        "afterHits": 44,
+        "difference": 0
+      },
+      {
+        "seed": 65004,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 12,
+        "afterHits": 12,
+        "difference": 0
+      },
+      {
+        "seed": 65005,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 53,
+        "afterHits": 53,
+        "difference": 0
+      },
+      {
+        "seed": 65006,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 52,
+        "afterHits": 52,
+        "difference": 0
+      },
+      {
+        "seed": 65007,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 50,
+        "afterHits": 50,
+        "difference": 0
+      },
+      {
+        "seed": 65008,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 53,
+        "afterHits": 53,
+        "difference": 0
+      },
+      {
+        "seed": 65009,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 14,
+        "afterHits": 14,
+        "difference": 0
+      },
+      {
+        "seed": 65010,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 50,
+        "afterHits": 50,
+        "difference": 0
+      },
+      {
+        "seed": 66001,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 8,
+        "afterHits": 8,
+        "difference": 0
+      },
+      {
+        "seed": 66002,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 9,
+        "afterHits": 9,
+        "difference": 0
+      },
+      {
+        "seed": 66003,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 42,
+        "afterHits": 42,
+        "difference": 0
+      },
+      {
+        "seed": 66004,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 42,
+        "afterHits": 42,
+        "difference": 0
+      },
+      {
+        "seed": 66005,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 41,
+        "afterHits": 41,
+        "difference": 0
+      },
+      {
+        "seed": 66006,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 6,
+        "afterHits": 6,
+        "difference": 0
+      },
+      {
+        "seed": 66007,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 6,
+        "afterHits": 6,
+        "difference": 0
+      },
+      {
+        "seed": 66008,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 6,
+        "afterHits": 6,
+        "difference": 0
+      },
+      {
+        "seed": 66009,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 42,
+        "afterHits": 42,
+        "difference": 0
+      },
+      {
+        "seed": 66010,
+        "condition": "[\"fullspeed-reversal\",\"stationary\",8,3,0]",
+        "shots": 100,
+        "beforeHits": 41,
+        "afterHits": 41,
+        "difference": 0
+      },
+      {
+        "seed": 67001,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 67002,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 67003,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 67,
+        "afterHits": 67,
+        "difference": 0
+      },
+      {
+        "seed": 67004,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 67005,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 84,
+        "afterHits": 84,
+        "difference": 0
+      },
+      {
+        "seed": 67006,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 84,
+        "afterHits": 84,
+        "difference": 0
+      },
+      {
+        "seed": 67007,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 83,
+        "afterHits": 83,
+        "difference": 0
+      },
+      {
+        "seed": 67008,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 100,
+        "afterHits": 100,
+        "difference": 0
+      },
+      {
+        "seed": 67009,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 83,
+        "afterHits": 83,
+        "difference": 0
+      },
+      {
+        "seed": 67010,
+        "condition": "[\"spin\",\"stationary\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 84,
+        "afterHits": 84,
+        "difference": 0
+      },
+      {
+        "seed": 68001,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68002,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68003,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68004,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68005,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68006,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68007,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68008,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68009,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 68010,
+        "condition": "[\"stationary\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 69001,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69002,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69003,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69004,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69005,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69006,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69007,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69008,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69009,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 69010,
+        "condition": "[\"stationary\",\"fore-aft\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 97,
+        "afterHits": 97,
+        "difference": 0
+      },
+      {
+        "seed": 70001,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70002,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70003,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70004,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70005,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70006,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70007,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70008,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70009,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 70010,
+        "condition": "[\"stationary\",\"diagonal\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 0,
+        "afterHits": 0,
+        "difference": 0
+      },
+      {
+        "seed": 71001,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71002,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71003,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71004,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 2,
+        "afterHits": 2,
+        "difference": 0
+      },
+      {
+        "seed": 71005,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71006,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71007,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 3,
+        "afterHits": 3,
+        "difference": 0
+      },
+      {
+        "seed": 71008,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 9,
+        "afterHits": 9,
+        "difference": 0
+      },
+      {
+        "seed": 71009,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 2,
+        "afterHits": 2,
+        "difference": 0
+      },
+      {
+        "seed": 71010,
+        "condition": "[\"fullspeed-reversal\",\"lateral\",5,3,0]",
+        "shots": 100,
+        "beforeHits": 4,
+        "afterHits": 4,
+        "difference": 0
+      }
+    ],
+    "interpretation": "same true shot times, scripted driver and target trajectory hashes, seeds and physics; game controller comparison under frozen original-input worker; not an official UA full-system acceptance"
+  },
+  "conditions": [
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 3,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 1000,
+      "candidateHits": 1000,
+      "baselineRate": 1,
+      "candidateRate": 1,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 1000,
+      "candidateHits": 1000,
+      "baselineRate": 1,
+      "candidateRate": 1,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 1000,
+      "candidateHits": 1000,
+      "baselineRate": 1,
+      "candidateRate": 1,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 429,
+      "candidateHits": 429,
+      "baselineRate": 0.429,
+      "candidateRate": 0.429,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 243,
+      "candidateHits": 243,
+      "baselineRate": 0.243,
+      "candidateRate": 0.243,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "spin",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 885,
+      "candidateHits": 885,
+      "baselineRate": 0.885,
+      "candidateRate": 0.885,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 30,
+      "candidateHits": 30,
+      "baselineRate": 0.03,
+      "candidateRate": 0.03,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "fore-aft",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 970,
+      "candidateHits": 970,
+      "baselineRate": 0.97,
+      "candidateRate": 0.97,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "stationary",
+      "shooterMotion": "diagonal",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 0,
+      "candidateHits": 0,
+      "baselineRate": 0,
+      "candidateRate": 0,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    },
+    {
+      "targetMotion": "fullspeed-reversal",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "targetRole": 3,
+      "delayTicks": 0,
+      "runs": 10,
+      "shotsPerVersion": 1000,
+      "baselineHits": 35,
+      "candidateHits": 35,
+      "baselineRate": 0.035,
+      "candidateRate": 0.035,
+      "difference": 0,
+      "differenceLow95": 0,
+      "differenceHigh95": 0
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\baseline-runtime\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\MilestoneHitSuite.cjs",
+      "sha256": "89f4d46aae400a75ace66e0bc81e3802cd3ad17708abec83a69ddd4876f60611"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\HitRateBenchmark.cjs",
+      "sha256": "0ca108dbbf1d5cd815b710f6f8dd99128b6df0a05b07fa1a82d1abe999f99732"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\HitBenchmarkProcess.cs",
+      "sha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\hit-benchmark-clock.cjs",
+      "sha256": "62124ad65bdc10ba13b64c438c062859921908e62e8d7d8ae539aa14ef569f14"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-quality.js",
+      "sha256": "403302e1290781cb6dc6464953e620d6b692ffb34b3fb5b56f788d0f0525224a"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Game.cs",
+      "sha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\SeasonRules.cs",
+      "sha256": "fea944d00a6b4b2c9928393af250ae6f94b2030c175291d72363763fde5c5545"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\GameShotTelemetry.cs",
+      "sha256": "b5f2db9a0b1e6dbdb2c49b7922c24ab89afc77d97abb41e68b6757021f99a419"
+    }
+  ],
+  "candidateSourceFiles": [
+    {
+      "file": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\baseline-runtime\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\MilestoneHitSuite.cjs",
+      "sha256": "89f4d46aae400a75ace66e0bc81e3802cd3ad17708abec83a69ddd4876f60611"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\HitRateBenchmark.cjs",
+      "sha256": "0ca108dbbf1d5cd815b710f6f8dd99128b6df0a05b07fa1a82d1abe999f99732"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\HitBenchmarkProcess.cs",
+      "sha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\tests\\hit-benchmark-clock.cjs",
+      "sha256": "62124ad65bdc10ba13b64c438c062859921908e62e8d7d8ae539aa14ef569f14"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-quality.js",
+      "sha256": "403302e1290781cb6dc6464953e620d6b692ffb34b3fb5b56f788d0f0525224a"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\Game.cs",
+      "sha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\SeasonRules.cs",
+      "sha256": "fea944d00a6b4b2c9928393af250ae6f94b2030c175291d72363763fde5c5545"
+    },
+    {
+      "file": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\src\\GameShotTelemetry.cs",
+      "sha256": "b5f2db9a0b1e6dbdb2c49b7922c24ab89afc77d97abb41e68b6757021f99a419"
+    }
+  ],
+  "jobs": [
+    {
+      "variant": "baseline",
+      "index": 0,
+      "id": "static-3m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 3,
+      "seed": 62001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-3m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-3m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "baseline",
+      "index": 1,
+      "id": "static-5m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 63001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-5m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "baseline",
+      "index": 2,
+      "id": "static-8m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "seed": 64001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-8m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-static-8m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "baseline",
+      "index": 3,
+      "id": "target-reversal-5m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 65001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-reversal-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-reversal-5m.jsonl",
+      "shots": 1000,
+      "hits": 429
+    },
+    {
+      "variant": "baseline",
+      "index": 4,
+      "id": "target-reversal-8m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "seed": 66001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-reversal-8m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-reversal-8m.jsonl",
+      "shots": 1000,
+      "hits": 243
+    },
+    {
+      "variant": "baseline",
+      "index": 5,
+      "id": "target-spin-5m",
+      "motion": "spin",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 67001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-spin-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-target-spin-5m.jsonl",
+      "shots": 1000,
+      "hits": 885
+    },
+    {
+      "variant": "baseline",
+      "index": 6,
+      "id": "self-lateral-5m",
+      "motion": "stationary",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "seed": 68001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-lateral-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-lateral-5m.jsonl",
+      "shots": 1000,
+      "hits": 30
+    },
+    {
+      "variant": "baseline",
+      "index": 7,
+      "id": "self-fore-aft-5m",
+      "motion": "stationary",
+      "shooterMotion": "fore-aft",
+      "distance": 5,
+      "seed": 69001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-fore-aft-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-fore-aft-5m.jsonl",
+      "shots": 1000,
+      "hits": 970
+    },
+    {
+      "variant": "baseline",
+      "index": 8,
+      "id": "self-diagonal-5m",
+      "motion": "stationary",
+      "shooterMotion": "diagonal",
+      "distance": 5,
+      "seed": 70001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-diagonal-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-self-diagonal-5m.jsonl",
+      "shots": 1000,
+      "hits": 0
+    },
+    {
+      "variant": "baseline",
+      "index": 9,
+      "id": "both-moving-5m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "seed": 71001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-both-moving-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-baseline-10000\\baseline-both-moving-5m.jsonl",
+      "shots": 1000,
+      "hits": 35
+    },
+    {
+      "variant": "candidate",
+      "index": 0,
+      "id": "static-3m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 3,
+      "seed": 62001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-3m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-3m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "candidate",
+      "index": 1,
+      "id": "static-5m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 63001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-5m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "candidate",
+      "index": 2,
+      "id": "static-8m",
+      "motion": "stationary",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "seed": 64001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-8m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-static-8m.jsonl",
+      "shots": 1000,
+      "hits": 1000
+    },
+    {
+      "variant": "candidate",
+      "index": 3,
+      "id": "target-reversal-5m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 65001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-reversal-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-reversal-5m.jsonl",
+      "shots": 1000,
+      "hits": 429
+    },
+    {
+      "variant": "candidate",
+      "index": 4,
+      "id": "target-reversal-8m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "stationary",
+      "distance": 8,
+      "seed": 66001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-reversal-8m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-reversal-8m.jsonl",
+      "shots": 1000,
+      "hits": 243
+    },
+    {
+      "variant": "candidate",
+      "index": 5,
+      "id": "target-spin-5m",
+      "motion": "spin",
+      "shooterMotion": "stationary",
+      "distance": 5,
+      "seed": 67001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-spin-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-target-spin-5m.jsonl",
+      "shots": 1000,
+      "hits": 885
+    },
+    {
+      "variant": "candidate",
+      "index": 6,
+      "id": "self-lateral-5m",
+      "motion": "stationary",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "seed": 68001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-lateral-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-lateral-5m.jsonl",
+      "shots": 1000,
+      "hits": 30
+    },
+    {
+      "variant": "candidate",
+      "index": 7,
+      "id": "self-fore-aft-5m",
+      "motion": "stationary",
+      "shooterMotion": "fore-aft",
+      "distance": 5,
+      "seed": 69001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-fore-aft-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-fore-aft-5m.jsonl",
+      "shots": 1000,
+      "hits": 970
+    },
+    {
+      "variant": "candidate",
+      "index": 8,
+      "id": "self-diagonal-5m",
+      "motion": "stationary",
+      "shooterMotion": "diagonal",
+      "distance": 5,
+      "seed": 70001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-diagonal-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-self-diagonal-5m.jsonl",
+      "shots": 1000,
+      "hits": 0
+    },
+    {
+      "variant": "candidate",
+      "index": 9,
+      "id": "both-moving-5m",
+      "motion": "fullspeed-reversal",
+      "shooterMotion": "lateral",
+      "distance": 5,
+      "seed": 71001,
+      "report": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-both-moving-5m.json",
+      "jsonl": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\final-candidate-10000\\candidate-both-moving-5m.jsonl",
+      "shots": 1000,
+      "hits": 35
+    }
+  ],
+  "files": [
+    {
+      "file": "baseline.jsonl.gz",
+      "bytes": 3812617,
+      "sha256": "e87e32f56fcd2653daccdf75cd9a3a88bf7b1123b4b77c4bd71c8954c0bc7dfc"
+    },
+    {
+      "file": "baseline-shots.csv",
+      "bytes": 3816395,
+      "sha256": "351e0f2931a6e83ed3ad633446b92118a7c23a4de9ebbc8265dc02e4327ecc3e"
+    },
+    {
+      "file": "frozen/aim-control-baseline.cjs",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+    },
+    {
+      "file": "candidate.jsonl.gz",
+      "bytes": 3812590,
+      "sha256": "9b683cbeb571f76da80e204a4794bd575a222aa80aa6939773e808a2093e0b74"
+    },
+    {
+      "file": "candidate-shots.csv",
+      "bytes": 3826395,
+      "sha256": "bfc4772344f9f6f59623f49aba9a26d806a5c41343cf27bc536e1ac3d8606f01"
+    },
+    {
+      "file": "frozen/aim-control-candidate.cjs",
+      "bytes": 10467,
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c"
+    }
+  ],
+  "accounting": "Fresh 10000 actual projectiles per version, 20000 total. Calibration and historical evidence are separate. Zero-damage diagnostic shadows are not counted.",
+  "limits": "Scripted driver calls production MoveVehicles with camera-independent movement heading only during movement. Same emission axis, source Game projectiles and collisions. Analytic corners, no GPU/network; no engine positions/velocities in worker packets."
+}

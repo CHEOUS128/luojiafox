@@ -1,0 +1,1462 @@
+[
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "stationary",
+      3,
+      3
+    ],
+    "count": 199,
+    "predicted": 0.9950495049504955,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.004950495049504511,
+    "rounded_0_count": 0,
+    "rounded_100_count": 199,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 199,
+        "predicted": 0.9950495049504955,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "stationary",
+      3,
+      8
+    ],
+    "count": 200,
+    "predicted": 0.9952726626200298,
+    "actual": 1.0,
+    "signed_error": -0.004727337379970204,
+    "ece_10_probability_bins": 0.00472733737997022,
+    "rounded_0_count": 0,
+    "rounded_100_count": 200,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 200,
+        "predicted": 0.9952726626200298,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "fullspeed-reversal",
+      3,
+      3
+    ],
+    "count": 146,
+    "predicted": 0.33893443995946637,
+    "actual": 0.3561643835616438,
+    "signed_error": -0.017229943602177455,
+    "ece_10_probability_bins": 0.05559304308474203,
+    "rounded_0_count": 11,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 51,
+        "predicted": 0.028037217874361815,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 4,
+        "predicted": 0.3426520376586901,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 41,
+        "predicted": 0.4552466622004277,
+        "actual": 0.5609756097560976
+      },
+      {
+        "lower": 0.5,
+        "count": 50,
+        "predicted": 0.5603761764327468,
+        "actual": 0.58
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "fullspeed-reversal",
+      3,
+      5
+    ],
+    "count": 192,
+    "predicted": 0.35604115899458266,
+    "actual": 0.4427083333333333,
+    "signed_error": -0.08666717433875067,
+    "ece_10_probability_bins": 0.09229713672433491,
+    "rounded_0_count": 24,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 47,
+        "predicted": 0.011499497638640162,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 12,
+        "predicted": 0.38709701650860895,
+        "actual": 0.75
+      },
+      {
+        "lower": 0.4,
+        "count": 101,
+        "predicted": 0.4452042721061179,
+        "actual": 0.5544554455445545
+      },
+      {
+        "lower": 0.5,
+        "count": 32,
+        "predicted": 0.5690197017850804,
+        "actual": 0.625
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "fullspeed-reversal",
+      3,
+      8
+    ],
+    "count": 156,
+    "predicted": 0.28739136545371535,
+    "actual": 0.23076923076923078,
+    "signed_error": 0.05662213468448458,
+    "ece_10_probability_bins": 0.05662213468448455,
+    "rounded_0_count": 29,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 48,
+        "predicted": 0.014127180519170513,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 60,
+        "predicted": 0.37905032847569614,
+        "actual": 0.3
+      },
+      {
+        "lower": 0.4,
+        "count": 48,
+        "predicted": 0.4460818466107841,
+        "actual": 0.375
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "random-reversal",
+      3,
+      5
+    ],
+    "count": 195,
+    "predicted": 0.25909124878567813,
+    "actual": 0.17435897435897435,
+    "signed_error": 0.0847322744267038,
+    "ece_10_probability_bins": 0.10220208792605366,
+    "rounded_0_count": 43,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 89,
+        "predicted": 0.014569586334981876,
+        "actual": 0.033707865168539325
+      },
+      {
+        "lower": 0.3,
+        "count": 11,
+        "predicted": 0.38144709072720373,
+        "actual": 0.09090909090909091
+      },
+      {
+        "lower": 0.4,
+        "count": 72,
+        "predicted": 0.4435953083692448,
+        "actual": 0.3055555555555556
+      },
+      {
+        "lower": 0.5,
+        "count": 23,
+        "predicted": 0.5691878316873471,
+        "actual": 0.34782608695652173
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "spin",
+      3,
+      5
+    ],
+    "count": 172,
+    "predicted": 0.9414235032052937,
+    "actual": 0.9069767441860465,
+    "signed_error": 0.034446759019247035,
+    "ece_10_probability_bins": 0.04095147925871267,
+    "rounded_0_count": 0,
+    "rounded_100_count": 113,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.8,
+        "count": 59,
+        "predicted": 0.8387160761339755,
+        "actual": 0.7288135593220338
+      },
+      {
+        "lower": 0.9,
+        "count": 113,
+        "predicted": 0.9950495049504954,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "moving-jump",
+      3,
+      5
+    ],
+    "count": 165,
+    "predicted": 0.20988780076896998,
+    "actual": 0.12727272727272726,
+    "signed_error": 0.08261507349624268,
+    "ece_10_probability_bins": 0.08261507349624271,
+    "rounded_0_count": 30,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 91,
+        "predicted": 0.019556306668878844,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 9,
+        "predicted": 0.3738059824891385,
+        "actual": 0.2222222222222222
+      },
+      {
+        "lower": 0.4,
+        "count": 57,
+        "predicted": 0.43981237873451257,
+        "actual": 0.2982456140350877
+      },
+      {
+        "lower": 0.5,
+        "count": 8,
+        "predicted": 0.552287973717826,
+        "actual": 0.25
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "fullspeed-reversal",
+      4,
+      5
+    ],
+    "count": 190,
+    "predicted": 0.3211163671657296,
+    "actual": 0.39473684210526316,
+    "signed_error": -0.0736204749395336,
+    "ece_10_probability_bins": 0.08355249438193305,
+    "rounded_0_count": 23,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 52,
+        "predicted": 0.018145035519768267,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 36,
+        "predicted": 0.3754311115523626,
+        "actual": 0.4444444444444444
+      },
+      {
+        "lower": 0.4,
+        "count": 73,
+        "predicted": 0.4320259205090449,
+        "actual": 0.547945205479452
+      },
+      {
+        "lower": 0.5,
+        "count": 29,
+        "predicted": 0.5177639897039771,
+        "actual": 0.6551724137931034
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "stationary",
+      4,
+      5
+    ],
+    "count": 200,
+    "predicted": 0.9950495049504954,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.004950495049504622,
+    "rounded_0_count": 0,
+    "rounded_100_count": 200,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 200,
+        "predicted": 0.9950495049504954,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "fullspeed-reversal",
+      7,
+      5
+    ],
+    "count": 164,
+    "predicted": 0.30915885710736435,
+    "actual": 0.3048780487804878,
+    "signed_error": 0.004280808326876536,
+    "ece_10_probability_bins": 0.032790245647347234,
+    "rounded_0_count": 20,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 55,
+        "predicted": 0.017561540662478604,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 7,
+        "predicted": 0.3803180199602001,
+        "actual": 0.7142857142857143
+      },
+      {
+        "lower": 0.4,
+        "count": 84,
+        "predicted": 0.4426198667839487,
+        "actual": 0.44047619047619047
+      },
+      {
+        "lower": 0.5,
+        "count": 18,
+        "predicted": 0.5496596044221295,
+        "actual": 0.4444444444444444
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "spin",
+      7,
+      5
+    ],
+    "count": 200,
+    "predicted": 0.9534794419477481,
+    "actual": 1.0,
+    "signed_error": -0.046520558052252046,
+    "ece_10_probability_bins": 0.046520558052251824,
+    "rounded_0_count": 0,
+    "rounded_100_count": 134,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.8,
+        "count": 49,
+        "predicted": 0.8320653424761015,
+        "actual": 1.0
+      },
+      {
+        "lower": 0.9,
+        "count": 151,
+        "predicted": 0.9928787192597395,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "stationary",
+      1,
+      5
+    ],
+    "count": 200,
+    "predicted": 0.9950495049504954,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.004950495049504622,
+    "rounded_0_count": 0,
+    "rounded_100_count": 200,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 200,
+        "predicted": 0.9950495049504954,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "scene",
+      "targetRole",
+      "distance"
+    ],
+    "group": [
+      "spin",
+      1,
+      5
+    ],
+    "count": 151,
+    "predicted": 0.9259843281293884,
+    "actual": 0.8874172185430463,
+    "signed_error": 0.03856710958634162,
+    "ece_10_probability_bins": 0.09371188786045986,
+    "rounded_0_count": 0,
+    "rounded_100_count": 73,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.5,
+        "count": 17,
+        "predicted": 0.5874743710137372,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.8,
+        "count": 14,
+        "predicted": 0.8773837053327013,
+        "actual": 1.0
+      },
+      {
+        "lower": 0.9,
+        "count": 120,
+        "predicted": 0.9796099780470523,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-00-delay2"
+    ],
+    "count": 99,
+    "predicted": 0.9950495049504955,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.004950495049504511,
+    "rounded_0_count": 0,
+    "rounded_100_count": 99,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 99,
+        "predicted": 0.9950495049504955,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-00-delay5"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-01-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.9952835456690682,
+    "actual": 1.0,
+    "signed_error": -0.004716454330931877,
+    "ece_10_probability_bins": 0.0047164543309318185,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9952835456690682,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-01-delay5"
+    ],
+    "count": 100,
+    "predicted": 0.9952617795709913,
+    "actual": 1.0,
+    "signed_error": -0.004738220429008531,
+    "ece_10_probability_bins": 0.004738220429008733,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9952617795709913,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-02-delay2"
+    ],
+    "count": 68,
+    "predicted": 0.35079573709838846,
+    "actual": 0.35294117647058826,
+    "signed_error": -0.0021454393721998034,
+    "ece_10_probability_bins": 0.08616131820554497,
+    "rounded_0_count": 5,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.02006036002655245,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 2,
+        "predicted": 0.32121046045207313,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 6,
+        "predicted": 0.455445053132055,
+        "actual": 0.16666666666666666
+      },
+      {
+        "lower": 0.5,
+        "count": 36,
+        "predicted": 0.5554880622876854,
+        "actual": 0.6388888888888888
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-02-delay5"
+    ],
+    "count": 78,
+    "predicted": 0.32859382194091896,
+    "actual": 0.358974358974359,
+    "signed_error": -0.030380537033440024,
+    "ece_10_probability_bins": 0.12519785190437527,
+    "rounded_0_count": 6,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 27,
+        "predicted": 0.0351277581835257,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 2,
+        "predicted": 0.3640936148653071,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 35,
+        "predicted": 0.4552126523264344,
+        "actual": 0.6285714285714286
+      },
+      {
+        "lower": 0.5,
+        "count": 14,
+        "predicted": 0.5729456128057618,
+        "actual": 0.42857142857142855
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-03-delay2"
+    ],
+    "count": 96,
+    "predicted": 0.37631611063971365,
+    "actual": 0.4375,
+    "signed_error": -0.061183889360286424,
+    "ece_10_probability_bins": 0.06624511947182947,
+    "rounded_0_count": 15,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.010122460223086055,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 4,
+        "predicted": 0.3862534653611066,
+        "actual": 0.5
+      },
+      {
+        "lower": 0.4,
+        "count": 36,
+        "predicted": 0.4480489793747621,
+        "actual": 0.5555555555555556
+      },
+      {
+        "lower": 0.5,
+        "count": 32,
+        "predicted": 0.5690197017850804,
+        "actual": 0.625
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-03-delay5"
+    ],
+    "count": 96,
+    "predicted": 0.3357662073494518,
+    "actual": 0.4479166666666667,
+    "signed_error": -0.1121504593172149,
+    "ece_10_probability_bins": 0.11834915397684041,
+    "rounded_0_count": 9,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 23,
+        "predicted": 0.012936406246174882,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 8,
+        "predicted": 0.3875187920823602,
+        "actual": 0.875
+      },
+      {
+        "lower": 0.4,
+        "count": 65,
+        "predicted": 0.443628741926561,
+        "actual": 0.5538461538461539
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-04-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.3225002106049491,
+    "actual": 0.36,
+    "signed_error": -0.03749978939505092,
+    "ece_10_probability_bins": 0.046251458451342015,
+    "rounded_0_count": 14,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.018232643867273104,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 42,
+        "predicted": 0.3902145281487988,
+        "actual": 0.42857142857142855
+      },
+      {
+        "lower": 0.4,
+        "count": 34,
+        "predicted": 0.4536302183950236,
+        "actual": 0.5294117647058824
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-04-delay5"
+    ],
+    "count": 56,
+    "predicted": 0.22469699911222657,
+    "actual": 0.0,
+    "signed_error": 0.22469699911222657,
+    "ece_10_probability_bins": 0.22469699911222654,
+    "rounded_0_count": 15,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.010021717171067918,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 18,
+        "predicted": 0.35300052923845693,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 14,
+        "predicted": 0.4277500865633452,
+        "actual": 0.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-05-delay2"
+    ],
+    "count": 99,
+    "predicted": 0.2641935127368111,
+    "actual": 0.21212121212121213,
+    "signed_error": 0.052072300615598976,
+    "ece_10_probability_bins": 0.07534047370031231,
+    "rounded_0_count": 20,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 48,
+        "predicted": 0.018600594043224214,
+        "actual": 0.020833333333333332
+      },
+      {
+        "lower": 0.3,
+        "count": 2,
+        "predicted": 0.3634823945168649,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 27,
+        "predicted": 0.4427924784530343,
+        "actual": 0.48148148148148145
+      },
+      {
+        "lower": 0.5,
+        "count": 22,
+        "predicted": 0.5718167063456309,
+        "actual": 0.3181818181818182
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-05-delay5"
+    ],
+    "count": 96,
+    "predicted": 0.2538295390860723,
+    "actual": 0.13541666666666666,
+    "signed_error": 0.11841287241940564,
+    "ece_10_probability_bins": 0.16184584619141132,
+    "rounded_0_count": 23,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 41,
+        "predicted": 0.009850357798503044,
+        "actual": 0.04878048780487805
+      },
+      {
+        "lower": 0.3,
+        "count": 9,
+        "predicted": 0.38543924544061237,
+        "actual": 0.1111111111111111
+      },
+      {
+        "lower": 0.4,
+        "count": 45,
+        "predicted": 0.4440770063189712,
+        "actual": 0.2
+      },
+      {
+        "lower": 0.5,
+        "count": 1,
+        "predicted": 0.5113525892051027,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-06-delay2"
+    ],
+    "count": 84,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 84,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 84,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-06-delay5"
+    ],
+    "count": 88,
+    "predicted": 0.8902350469939649,
+    "actual": 0.8181818181818182,
+    "signed_error": 0.07205322881214665,
+    "ece_10_probability_bins": 0.07531605509477507,
+    "rounded_0_count": 0,
+    "rounded_100_count": 29,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.8,
+        "count": 59,
+        "predicted": 0.8387160761339755,
+        "actual": 0.7288135593220338
+      },
+      {
+        "lower": 0.9,
+        "count": 29,
+        "predicted": 0.9950495049504948,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-07-delay2"
+    ],
+    "count": 70,
+    "predicted": 0.17911197915317903,
+    "actual": 0.07142857142857142,
+    "signed_error": 0.1076834077246076,
+    "ece_10_probability_bins": 0.10768340772460762,
+    "rounded_0_count": 18,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 44,
+        "predicted": 0.014642646590486391,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 2,
+        "predicted": 0.3106397357209145,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 17,
+        "predicted": 0.4341131928308757,
+        "actual": 0.23529411764705882
+      },
+      {
+        "lower": 0.5,
+        "count": 7,
+        "predicted": 0.5560511915963452,
+        "actual": 0.14285714285714285
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-07-delay5"
+    ],
+    "count": 95,
+    "predicted": 0.2325647219595528,
+    "actual": 0.16842105263157894,
+    "signed_error": 0.06414366932797379,
+    "ece_10_probability_bins": 0.0741237651475908,
+    "rounded_0_count": 12,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 47,
+        "predicted": 0.0241563288699271,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 7,
+        "predicted": 0.3918534815657739,
+        "actual": 0.2857142857142857
+      },
+      {
+        "lower": 0.4,
+        "count": 40,
+        "predicted": 0.4422345327435582,
+        "actual": 0.325
+      },
+      {
+        "lower": 0.5,
+        "count": 1,
+        "predicted": 0.5259454485681924,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-08-delay2"
+    ],
+    "count": 96,
+    "predicted": 0.34813696701345753,
+    "actual": 0.4791666666666667,
+    "signed_error": -0.13102969965320918,
+    "ece_10_probability_bins": 0.13754626077924192,
+    "rounded_0_count": 8,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.013033122252065599,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 5,
+        "predicted": 0.39196511035973,
+        "actual": 0.8
+      },
+      {
+        "lower": 0.4,
+        "count": 38,
+        "predicted": 0.42456243805337796,
+        "actual": 0.6052631578947368
+      },
+      {
+        "lower": 0.5,
+        "count": 29,
+        "predicted": 0.5177639897039771,
+        "actual": 0.6551724137931034
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-08-delay5"
+    ],
+    "count": 94,
+    "predicted": 0.29352086093826274,
+    "actual": 0.30851063829787234,
+    "signed_error": -0.014989777359609619,
+    "ece_10_probability_bins": 0.028409924444255927,
+    "rounded_0_count": 15,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 28,
+        "predicted": 0.022526675463513415,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 31,
+        "predicted": 0.3727643375511743,
+        "actual": 0.3870967741935484
+      },
+      {
+        "lower": 0.4,
+        "count": 35,
+        "predicted": 0.44012913003234044,
+        "actual": 0.4857142857142857
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-09-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-09-delay5"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-10-delay2"
+    ],
+    "count": 67,
+    "predicted": 0.27120901800679476,
+    "actual": 0.1791044776119403,
+    "signed_error": 0.09210454039485438,
+    "ece_10_probability_bins": 0.0921045403948544,
+    "rounded_0_count": 12,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 31,
+        "predicted": 0.018114863978135252,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.4,
+        "count": 21,
+        "predicted": 0.44044789144170987,
+        "actual": 0.2857142857142857
+      },
+      {
+        "lower": 0.5,
+        "count": 15,
+        "predicted": 0.557335846857143,
+        "actual": 0.4
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-10-delay5"
+    ],
+    "count": 97,
+    "predicted": 0.33537163256858255,
+    "actual": 0.3917525773195876,
+    "signed_error": -0.056380944751005094,
+    "ece_10_probability_bins": 0.06471752110387372,
+    "rounded_0_count": 8,
+    "rounded_100_count": 0,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.0,
+        "count": 24,
+        "predicted": 0.016846831379755425,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.3,
+        "count": 7,
+        "predicted": 0.3803180199602001,
+        "actual": 0.7142857142857143
+      },
+      {
+        "lower": 0.4,
+        "count": 63,
+        "predicted": 0.4433438585646951,
+        "actual": 0.49206349206349204
+      },
+      {
+        "lower": 0.5,
+        "count": 3,
+        "predicted": 0.511278392247062,
+        "actual": 0.6666666666666666
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-11-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-11-delay5"
+    ],
+    "count": 100,
+    "predicted": 0.9119093789450011,
+    "actual": 1.0,
+    "signed_error": -0.08809062105499914,
+    "ece_10_probability_bins": 0.08809062105499922,
+    "rounded_0_count": 0,
+    "rounded_100_count": 34,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.8,
+        "count": 49,
+        "predicted": 0.8320653424761015,
+        "actual": 1.0
+      },
+      {
+        "lower": 0.9,
+        "count": 51,
+        "predicted": 0.9886222767288452,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-12-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-12-delay5"
+    ],
+    "count": 100,
+    "predicted": 0.9950495049504956,
+    "actual": 1.0,
+    "signed_error": -0.004950495049504955,
+    "ece_10_probability_bins": 0.0049504950495044,
+    "rounded_0_count": 0,
+    "rounded_100_count": 100,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.9,
+        "count": 100,
+        "predicted": 0.9950495049504956,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-13-delay2"
+    ],
+    "count": 100,
+    "predicted": 0.9677026471277957,
+    "actual": 1.0,
+    "signed_error": -0.03229735287220467,
+    "ece_10_probability_bins": 0.03229735287220433,
+    "rounded_0_count": 0,
+    "rounded_100_count": 55,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.8,
+        "count": 13,
+        "predicted": 0.8833077633955391,
+        "actual": 1.0
+      },
+      {
+        "lower": 0.9,
+        "count": 87,
+        "predicted": 0.9803133768808915,
+        "actual": 1.0
+      }
+    ]
+  },
+  {
+    "group_fields": [
+      "runId"
+    ],
+    "group": [
+      "test-13-delay5"
+    ],
+    "count": 51,
+    "predicted": 0.8441837026423148,
+    "actual": 0.6666666666666666,
+    "signed_error": 0.1775170359756481,
+    "ece_10_probability_bins": 0.21413254470017679,
+    "rounded_0_count": 0,
+    "rounded_100_count": 18,
+    "rounded_100_miss_count": 0,
+    "probability_bins": [
+      {
+        "lower": 0.5,
+        "count": 17,
+        "predicted": 0.5874743710137372,
+        "actual": 0.0
+      },
+      {
+        "lower": 0.8,
+        "count": 1,
+        "predicted": 0.8003709505158085,
+        "actual": 1.0
+      },
+      {
+        "lower": 0.9,
+        "count": 33,
+        "predicted": 0.9777555629396578,
+        "actual": 1.0
+      }
+    ]
+  }
+]

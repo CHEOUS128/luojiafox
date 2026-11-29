@@ -1,0 +1,25 @@
+最终输入与物理隔离审计（2026年11月29日）
+结论：未发现引擎自身/敌方位置、真实速度、未来轨迹或持久目标ID流入在线自瞄。
+前端显式构造观测，transport再次重建白名单；HTTP只加身份/生命周期上下文；桥只注入公开speed、gravity和delaySeconds；worker嵌套字段白名单拒绝额外内容。
+生成Solver保留原旋转稳定相机原点公式；Planner无引擎原点加减。物理采样只进入Ball初速和内部评分遥测，不出现在State玩家字段或GameAimContext。
+原autoaim与vendor跟踪文件未变；正式luojiamaster仅开发历史文档变更，源码和发布文件未改。
+新增收尾：仅用玩家已知自身low布尔改变viewKey；applyState在low变化时pauseAssist，保留R意图并清空旧质量/控制，关闭旧session，不传眼高或位置。27项真实game.js闭包+真实异步transport检查通过，覆盖旧结果晚到、快速切换、同姿态不重置和普通跳落不重置。
+本次没有运行新的浏览器；根agent需在最终候选实际操作C检查。
+
+具体文件与行号：
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\web\game.js:59 const observation={schema:o.schema,camera:o.camera,yaw:o.yaw,pitch:o.pitch,armors:o.armors,
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\web\game.js:69 const low=!!state && player(state,state.me)?.stance==='low';
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\web\game.js:255 if(!reset && oldMine && mine.lifeId===oldMine.lifeId &&
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\web\autoaim-client.js:25 return {schema:'whuga-observation-v1',time:value.time,camera,yaw:value.yaw,pitch:value.pitch,armors};
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\Host.cs:203 return autoAim.Step((Dictionary<string,object>)raw,context);
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\Game.cs:176 return new GameAimContext(phase,round,p.LifeId,p.Role,tick/(double)simulation.tickHz,
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\Game.cs:410 private void CapturePhysicalMotion()
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\Game.cs:427 private void ApplyShooterMotion(Player p,Ball ball)
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\GameSimulation.cs:99 internal sealed class GameAimContext
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\AutoAimLab.cs:139 Keys(data,"schema","session","seq","time","reset","camera","yaw","pitch","armors");
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\AutoAimLab.cs:157 payload["prediction"]=new { speed=game.projectile.speedMetresPerSecond,gravity=game.simulation.gravity,
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\autoaim_bridge\worker.cpp:121 keys(node, {"schema","session","seq","time","reset","camera","yaw","pitch","armors","prediction"});
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\autoaim_bridge\build-stage\generated\game_solver.cpp:89 armor.xyz_in_world = R_gimbal2world_ * armor.xyz_in_gimbal;
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\autoaim_bridge\build-stage\generated\game_planner.cpp:56 auto dist = xyza.head<2>().norm();
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\SeasonRules.cs:248 ApplyShooterMotion(p,ball);
+C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\src\GameShotTelemetry.cs:37 initialWorldVelocity=new[]{b.Dx*simulation.tickHz*terrain.MetresX,b.Vy,b.Dz*simulation.tickHz*terrain.MetresZ},

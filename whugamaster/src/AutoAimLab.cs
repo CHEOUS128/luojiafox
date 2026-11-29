@@ -136,7 +136,7 @@ internal sealed class AutoAimBridge : IDisposable
     }
     internal object Step(Dictionary<string, object> data, GameAimContext game)
     {
-        Keys(data,"schema","session","seq","time","reset","camera","yaw","pitch","armors","observer");
+        Keys(data,"schema","session","seq","time","reset","camera","yaw","pitch","armors");
         object schema, sessionValue, resetValue;
         if (!data.TryGetValue("schema",out schema) || !Equals(schema,"whuga-observation-v1") ||
             !data.TryGetValue("session",out sessionValue) || !(sessionValue is string) ||
@@ -146,17 +146,8 @@ internal sealed class AutoAimBridge : IDisposable
         if(Convert.ToDouble(data["seq"])!=seq)throw new ArgumentException("帧号须为整数。");
         double time=Number(data,"time",0,1000000);
         var payload=new Dictionary<string,object>(data);
-        object observerValue;
-        if(data.TryGetValue("observer",out observerValue)) {
-            var observer=observerValue as Dictionary<string,object>;Keys(observer,"position");
-            object coordinates;
-            if(!observer.TryGetValue("position",out coordinates) || !(coordinates is System.Collections.IList) || ((System.Collections.IList)coordinates).Count!=3)
-                throw new ArgumentException("缺少本机相机位置。");
-            foreach(object c in (System.Collections.IList)coordinates)Number(new Dictionary<string,object>{{"coordinate",c}},"coordinate",-1000,1000);
-        }
         if(game!=null) {
             if(!game.active)throw new InvalidOperationException("当前席位不能控制镜头。");
-            if(observerValue==null)throw new ArgumentException("正式游戏需要本机相机位置。");
             double age=game.time-time;
             if(age<-.017 || age>.5) {
                 var expired=new InvalidOperationException("观测已经过期，请重新获取。");
@@ -164,7 +155,7 @@ internal sealed class AutoAimBridge : IDisposable
                 throw expired;
             }
             payload["prediction"]=new { speed=game.projectile.speedMetresPerSecond,gravity=game.simulation.gravity,
-                delaySeconds=Math.Max(0,age),origin=game.cameraPosition };
+                delaySeconds=Math.Max(0,age) };
         }
         Number(data,"yaw",-1000,1000); Number(data,"pitch",-Math.PI/2,Math.PI/2);
         object raw;

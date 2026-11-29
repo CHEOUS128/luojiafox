@@ -1,0 +1,2 @@
+# Keep the source model identical to the byte-exact runtime configuration.
+hit-calibration.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

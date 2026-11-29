@@ -245,6 +245,7 @@ public sealed partial class Game
             Vy=speed*Math.Sin(pitch),
             Owner=p.Slot,Team=p.Team,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*simulation.tickHz),
             Value=IsSeason ? (heavy ? 200 : 20) : 25};
+        ApplyShooterMotion(p,ball);
         balls.Add(ball);
         RegisterShot(p,ball);
     }

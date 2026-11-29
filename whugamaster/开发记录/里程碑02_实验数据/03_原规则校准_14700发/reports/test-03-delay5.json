@@ -1,0 +1,136 @@
+{
+  "schema": "whuga-real-projectile-benchmark-v2",
+  "runId": "test-03-delay5",
+  "scene": "fullspeed-reversal",
+  "shooterMotion": "stationary",
+  "inputContract": "original",
+  "inheritMotion": false,
+  "projectileRule": "world-fixed-no-motion",
+  "projectileRuleDescription": "production: 22m/s world velocity, no inheritance",
+  "seed": 40306,
+  "split": "test",
+  "tracking": "baseline",
+  "motionGate": true,
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate"
+  ],
+  "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "fixtureSourceSha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2",
+  "distance": 5,
+  "targetRole": 3,
+  "fullSpeedMetresPerSecond": 2.6666666666666665,
+  "driverSourceSha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc",
+  "controllerSha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+  "controllerOptions": {
+    "pitchOffset": 0
+  },
+  "trajectorySha256": "047097f246d8ae87844d03fabfdce1be5ec9791e7c2273ca762a31d7d5a945a1",
+  "trajectorySummary": {
+    "shooterMin": [
+      0,
+      0.48,
+      0
+    ],
+    "shooterMax": [
+      0,
+      0.48,
+      0
+    ],
+    "targetMin": [
+      5.000000000000002,
+      0,
+      -1.5200532886551827
+    ],
+    "targetMax": [
+      5.000000000000002,
+      0,
+      1.5021689335670412
+    ]
+  },
+  "workerInputFrames": 824,
+  "workerInputSha256": "d236896311dc82fe2010965e763a380f472f7565a412a002aee44f8bb4806ad8",
+  "inputBoundary": "Only projected armor corners, frame time, optical yaw/pitch, configured intrinsics/geometry, speed/gravity/delay; no engine observer/origin/velocity",
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "durationSeconds": 50,
+  "uniformFrequencyHz": 2,
+  "observationTicks": 4,
+  "delayTicks": 5,
+  "noisePixels": 0,
+  "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+  "assumptions": "analytic visible-corner observations, no GPU occlusion or network; all engine positions confined to scripted driver, projection and scorer; test-only movement heading calls production MoveVehicles",
+  "visibleFrames": 824,
+  "trackedFrames": 582,
+  "trackingFraction": 0.7063106796116505,
+  "maxVisibleUntrackedSeconds": 0.3333333333333333,
+  "processingP50": 0.5872,
+  "processingP95": 0.9051,
+  "layers": {
+    "mpcAngle": {
+      "shots": 94,
+      "hits": 17,
+      "reasons": {
+        "terrain": 56,
+        "armor": 17,
+        "body_or_protected": 21
+      },
+      "hitRate": 0.18085106382978725,
+      "wilson95": [
+        0.1160934066167844,
+        0.2706696208033505
+      ],
+      "hitsPerSecond": 0.34
+    },
+    "referenceAngle": {
+      "shots": 94,
+      "hits": 17,
+      "reasons": {
+        "terrain": 56,
+        "armor": 17,
+        "body_or_protected": 21
+      },
+      "hitRate": 0.18085106382978725,
+      "wilson95": [
+        0.1160934066167844,
+        0.2706696208033505
+      ],
+      "hitsPerSecond": 0.34
+    },
+    "actual": {
+      "shots": 100,
+      "hits": 3,
+      "reasons": {
+        "terrain": 94,
+        "armor": 3,
+        "body_or_protected": 3
+      },
+      "hitRate": 0.03,
+      "wilson95": [
+        0.010254524024038925,
+        0.0845193642905276
+      ],
+      "hitsPerSecond": 0.06
+    }
+  },
+  "paired": {
+    "referenceAngle": {
+      "bothHit": 0,
+      "actualOnlyHit": 3,
+      "diagnosticOnlyHit": 17,
+      "bothMiss": 74,
+      "missing": 6
+    },
+    "mpcAngle": {
+      "bothHit": 0,
+      "actualOnlyHit": 3,
+      "diagnosticOnlyHit": 17,
+      "bothMiss": 74,
+      "missing": 6
+    }
+  },
+  "futureBoardCenterErrorP50": null,
+  "futureBoardCenterErrorP90": null,
+  "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+  "errors": []
+}

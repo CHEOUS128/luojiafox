@@ -21,7 +21,7 @@ function panel(center,theta=0,width=standard[0].width,height=standard[0].height,
   const right=[-Math.sin(theta),0,Math.cos(theta)];
   return {points:[[-1,1],[1,1],[1,-1],[-1,-1]].map(([r,u])=>project([center[0]+r*width*right[0]/2,center[1]+u*height/2,center[2]+r*width*right[2]/2])),color:'blue',number:role,type:role===1?'big':'small',width,height};
 }
-function frame(seq,time,armors){return {schema:'whuga-observation-v1',session,seq,time,reset:seq===1,camera,yaw:0,pitch:0,observer:{position:observer},armors};}
+function frame(seq,time,armors){return {schema:'whuga-observation-v1',session,seq,time,reset:seq===1,camera,yaw:0,pitch:0,armors};}
 function run(frames){
   const process=spawnSync(executable,{input:frames.map(JSON.stringify).join('\n')+'\n',encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:16*1024*1024});
   assert.ifError(process.error);assert.equal(process.status,0,process.stderr);
@@ -44,9 +44,9 @@ for(const dt of [.012,.02,.06,.1,.12]){
   const out=run(frames),last=out.at(-1);
   confirm(out,frames,`dt=${dt}`);
   close(last.velocity[0],0,.08,`dt=${dt}: no invented longitudinal velocity`);
-  close(last.velocity[1],-1,.08,`dt=${dt}: world lateral velocity uses seconds`);
+  close(last.velocity[1],-1,.08,`dt=${dt}: apparent lateral velocity uses seconds`);
   close(last.velocity[2],0,.04,`dt=${dt}: no invented vertical velocity`);
-  ok(dist(last.position,[4,.8-frames.at(-1).time,panelY])<.12,`dt=${dt}: observed plate position remains accurate`);
+  ok(dist(last.position,[4,.8-frames.at(-1).time,panelY-observer[1]])<.12,`dt=${dt}: observed relative plate position remains accurate`);
   summaries.push({scenario:'constant velocity',dt,velocity:last.velocity,firstTracking:out.find(o=>o.status==='tracking').time});
 }
 // Irregular render/network intervals must not change the units of velocity.
@@ -62,15 +62,18 @@ for(const dt of [.012,.02,.06,.1,.12]){
 {
   const frames=Array.from({length:30},(_,i)=>frame(i+1,(i+1)*.1,[panel([4,panelY,-.8+(i+1)*.05])]));
   const base=run(frames);
+  const initialObserver=observer.slice();
   for(const shift of [[-4,-panelY,0],[10,0,-6]]){
-    const shifted=run(frames.map(f=>({...f,observer:{position:observer.map((v,i)=>v+shift[i])}})));
-    const autoShift=[shift[0],-shift[2],shift[1]];
+    observer.splice(0,3,...initialObserver.map((v,i)=>v+shift[i]));
+    const shiftedFrames=Array.from({length:30},(_,i)=>frame(i+1,(i+1)*.1,[panel([4+shift[0],panelY+shift[1],-.8+(i+1)*.05+shift[2]])]));
+    const shifted=run(shiftedFrames);
     for(let i=0;i<base.length;i++){
       ok(shifted[i].status===base[i].status,'translated scene retains the same tracking state');
-      ok(dist(shifted[i].position.map((v,k)=>v-autoShift[k]),base[i].position)<.002,'translated map does not change estimated plate position');
+      ok(dist(shifted[i].position,base[i].position)<.002,'same visible relative geometry does not reveal the hidden map origin');
       ok(dist(shifted[i].velocity,base[i].velocity)<.002,'translated map does not change velocity');
     }
   }
+  observer.splice(0,3,...initialObserver);
   summaries.push({scenario:'map translation invariance',translations:2,includesTargetCrossingMapOrigin:true});
 }
 // Grace is measured from the last accepted observation in seconds. A gap of
@@ -118,7 +121,7 @@ for(const dt of [.02,.06,.1,.12,.2]){
   for(let i=1;i<=Math.ceil(6/dt);i++){const time=i*dt;frames.push(frame(i,time,spinning([4,standard[0].centerHeight,0],time*spinRate+.1)));}
   const out=run(frames);confirm(out,frames,`spin dt=${dt}`);
   const steady=out.filter(o=>o.time>=1);
-  const error=Math.max(...steady.map(o=>dist(o.center,[4,0,standard[0].centerHeight]))),speed=Math.max(...steady.map(o=>Math.hypot(...o.velocity)));
+  const error=Math.max(...steady.map(o=>dist(o.center,[4,0,standard[0].centerHeight-observer[1]]))),speed=Math.max(...steady.map(o=>Math.hypot(...o.velocity)));
   ok(error<.15,`spin dt=${dt}: switching visible plates does not move vehicle center (${error})`);
   ok(speed<.35,`spin dt=${dt}: stationary rotating vehicle has near-zero translation (${speed})`);
   summaries.push({scenario:'stationary spin',dt,maxCenterError:error,maxSpeed:speed});
@@ -129,7 +132,7 @@ for(const dt of [.06,.1,.12]){
   const frames=[],truth=[];
   for(let i=1;i<=Math.ceil(6/dt);i++){
     const time=i*dt,center=[4,standard[0].centerHeight,Math.sin(time)],phase=spinRate*Math.max(0,Math.min(time-1,2));
-    frames.push(frame(i,time,spinning(center,phase+.1)));truth.push([4,-Math.sin(time),standard[0].centerHeight]);
+    frames.push(frame(i,time,spinning(center,phase+.1)));truth.push([4,-Math.sin(time),standard[0].centerHeight-observer[1]]);
   }
   const out=run(frames);confirm(out,frames,`spin transitions dt=${dt}`);
   const error=Math.max(...out.map((o,i)=>dist(o.center,truth[i]))),speed=Math.max(...out.map(o=>Math.hypot(...o.velocity)));
@@ -145,7 +148,7 @@ for(const role of [4,7]){
   }
   for(let i=1;i<=100;i++)frames.push(frame(i,i*dt,spinning([4,panels[0].centerHeight,role===7?.8*Math.sin(i*dt):0],.1,role,true)));
   const out=run(frames);confirm(out,frames,`role ${role} low stance without Q`);
-  const error=Math.max(...out.map((o,i)=>dist(o.center,[4,role===7?-.8*Math.sin((i+1)*dt):0,panels[0].centerHeight])));
+  const error=Math.max(...out.map((o,i)=>dist(o.center,[4,role===7?-.8*Math.sin((i+1)*dt):0,panels[0].centerHeight-observer[1]])));
   ok(error<.15,`role ${role}: rigid low panel world centre remains accurate (${error})`);
   summaries.push({scenario:'rigid low posture, no Q',role,maxCenterError:error,geometry:panels});
 }

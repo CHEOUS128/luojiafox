@@ -10,8 +10,7 @@
   const fields=(value,names)=>Object.fromEntries(names.map(name=>[name,value[name]]));
   function observationCopy(value) {
     if(!value || !finite(value.time) || value.time<0 || !value.camera || !Array.isArray(value.armors) ||
-       !finite(value.yaw) || !finite(value.pitch) || !Array.isArray(value.observer?.position) ||
-       value.observer.position.length!==3 || !value.observer.position.every(finite))throw Error('游戏观测不完整。');
+       !finite(value.yaw) || !finite(value.pitch))throw Error('游戏观测不完整。');
     const camera=fields(value.camera,['width','height','fx','fy','cx','cy']);
     if(!Object.values(camera).every(finite))throw Error('游戏镜头参数不正确。');
     const armors=value.armors.map(armor=>{
@@ -21,8 +20,9 @@
          !Number.isInteger(armor.number) || !finite(armor.width) || !finite(armor.height))throw Error('板面类别或尺寸不正确。');
       return {...fields(armor,['color','number','type','width','height']),points:armor.points.map(point=>point.slice())};
     });
-    return {schema:'whuga-observation-v1',time:value.time,camera,yaw:value.yaw,pitch:value.pitch,
-      armors,observer:{position:value.observer.position.slice()}};
+    // Match the competition entry's observable inputs. Rendering diagnostics and
+    // engine positions must never cross the inference boundary.
+    return {schema:'whuga-observation-v1',time:value.time,camera,yaw:value.yaw,pitch:value.pitch,armors};
   }
   function randomSession() {
     const bytes=new Uint8Array(16);root.crypto.getRandomValues(bytes);

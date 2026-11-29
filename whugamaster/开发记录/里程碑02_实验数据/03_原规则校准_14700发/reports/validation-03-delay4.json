@@ -1,0 +1,136 @@
+{
+  "schema": "whuga-real-projectile-benchmark-v2",
+  "runId": "validation-03-delay4",
+  "scene": "fullspeed-reversal",
+  "shooterMotion": "stationary",
+  "inputContract": "original",
+  "inheritMotion": false,
+  "projectileRule": "world-fixed-no-motion",
+  "projectileRuleDescription": "production: 22m/s world velocity, no inheritance",
+  "seed": 30305,
+  "split": "validation",
+  "tracking": "baseline",
+  "motionGate": true,
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate"
+  ],
+  "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "fixtureSourceSha256": "0369b963ba30f15efe625b188b7bc0fb106d20e6936e7716ecacc986724acef2",
+  "distance": 5,
+  "targetRole": 3,
+  "fullSpeedMetresPerSecond": 2.6666666666666665,
+  "driverSourceSha256": "8fdde2473fc2251d89a9edec44315fa420f9a3650dd58b9c087dcebbfb2f38fc",
+  "controllerSha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+  "controllerOptions": {
+    "pitchOffset": 0
+  },
+  "trajectorySha256": "6ac850c60ee787c20a0c034da4eecca2ee6be82b1840e3dbb6480cd65ecdbfc3",
+  "trajectorySummary": {
+    "shooterMin": [
+      0,
+      0.48,
+      0
+    ],
+    "shooterMax": [
+      0,
+      0.48,
+      0
+    ],
+    "targetMin": [
+      5.000000000000002,
+      0,
+      -1.5155245767513037
+    ],
+    "targetMax": [
+      5.000000000000002,
+      0,
+      1.50669764547092
+    ]
+  },
+  "workerInputFrames": 824,
+  "workerInputSha256": "5c6eec76c1ed8eded5f1a87b5a70e368c30535266e060603923625cc32dfde6d",
+  "inputBoundary": "Only projected armor corners, frame time, optical yaw/pitch, configured intrinsics/geometry, speed/gravity/delay; no engine observer/origin/velocity",
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "durationSeconds": 50,
+  "uniformFrequencyHz": 2,
+  "observationTicks": 4,
+  "delayTicks": 4,
+  "noisePixels": 0,
+  "score": "actual production Game projectile nearest-contact outcomes; diagnostic shadow shots have zero damage",
+  "assumptions": "analytic visible-corner observations, no GPU occlusion or network; all engine positions confined to scripted driver, projection and scorer; test-only movement heading calls production MoveVehicles",
+  "visibleFrames": 824,
+  "trackedFrames": 582,
+  "trackingFraction": 0.7063106796116505,
+  "maxVisibleUntrackedSeconds": 0.3333333333333333,
+  "processingP50": 0.6105,
+  "processingP95": 0.9737,
+  "layers": {
+    "mpcAngle": {
+      "shots": 94,
+      "hits": 23,
+      "reasons": {
+        "terrain": 47,
+        "armor": 23,
+        "body_or_protected": 24
+      },
+      "hitRate": 0.24468085106382978,
+      "wilson95": [
+        0.16893461096432763,
+        0.34047581097178026
+      ],
+      "hitsPerSecond": 0.46
+    },
+    "referenceAngle": {
+      "shots": 94,
+      "hits": 23,
+      "reasons": {
+        "terrain": 47,
+        "armor": 23,
+        "body_or_protected": 24
+      },
+      "hitRate": 0.24468085106382978,
+      "wilson95": [
+        0.16893461096432763,
+        0.34047581097178026
+      ],
+      "hitsPerSecond": 0.46
+    },
+    "actual": {
+      "shots": 100,
+      "hits": 3,
+      "reasons": {
+        "terrain": 94,
+        "armor": 3,
+        "body_or_protected": 3
+      },
+      "hitRate": 0.03,
+      "wilson95": [
+        0.010254524024038925,
+        0.0845193642905276
+      ],
+      "hitsPerSecond": 0.06
+    }
+  },
+  "paired": {
+    "referenceAngle": {
+      "bothHit": 3,
+      "actualOnlyHit": 0,
+      "diagnosticOnlyHit": 20,
+      "bothMiss": 71,
+      "missing": 6
+    },
+    "mpcAngle": {
+      "bothHit": 3,
+      "actualOnlyHit": 0,
+      "diagnosticOnlyHit": 20,
+      "bothMiss": 71,
+      "missing": 6
+    }
+  },
+  "futureBoardCenterErrorP50": null,
+  "futureBoardCenterErrorP90": null,
+  "diagnosticInterpretation": "reference/MPC shadow shots use the held output at the same actual shot time; cached-reference timing differs from camera rate extrapolation, so rate differences alone do not isolate execution loss",
+  "errors": []
+}

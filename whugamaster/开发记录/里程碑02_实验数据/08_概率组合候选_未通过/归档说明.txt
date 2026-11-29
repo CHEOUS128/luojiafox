@@ -1,0 +1,7 @@
+概率组合候选归档（未通过，不部署）
+本目录为已有train/validation数据上的原8压缩特征树模型研究，没有新增发弹，不应把5774+3800条再次加入实验总发数。
+该研究未读取test；所有模型选择只使用训练及验证，分组标签只作评估而不进特征。
+整体Brier下降但分条件门限仍失败，模型validated=false。由此只能说原8压缩量候选未通过，不能证明原比赛全部可观测输入无法支持命中概率。
+原始逐发训练/验证及哈希见input-files-sha256.json；输入仍保留在外部whuga-milestone2-20261129/calibration-inherited并由里程碑数据包归档。
+fit_tree_candidate.py为实际执行版本，ROOT使用原维护机任务目录；calibrate-hit-rate.snapshot.py冻结了其调用的原拟合/评估函数。异机复查需先还原同哈希输入，并修改路径；不要直接把模型拷进正式bin。
+tree-candidate-v2.json为可读缩进JSON，文本114KB；紧凑等价编码约39.5KB。它仅供研究，不是已接入或已验证的正式模型。

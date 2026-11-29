@@ -1,0 +1,2694 @@
+{
+  "schema": "whuga-milestone02-final-delivery-v1",
+  "date": "2026-11-29",
+  "milestone": "02",
+  "status": "本轮已发布；可靠数值命中率和完整实玩验收仍未完成",
+  "repository": {
+    "branch": "whugamaster",
+    "baseCommit": "d3cb6068c2b2c4bbf2b9ed14ac551698cbb3ce84",
+    "committedByAssistant": false,
+    "pushedByAssistant": false
+  },
+  "runtime": [
+    {
+      "file": "whugamaster/whugamaster.exe",
+      "bytes": 5297664,
+      "sha256": "93f52b6a4834bc962ed1622a00acea52e5dc7b10f2d8bc948c9c1041c7a3a19a"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/bin/whuga-autoaim-game.exe",
+      "bytes": 1000960,
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/bin/game-source-manifest.json",
+      "bytes": 14629,
+      "sha256": "40fc576c772c1ea834a71c1e6d7d3ea8f0f9f42dd27efb59ca2e0b0f4b7135ae"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/bin/hit-calibration.json",
+      "bytes": 4318,
+      "sha256": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/bin/game-tracking.json",
+      "bytes": 249,
+      "sha256": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/bin/planner-standard3.yaml",
+      "bytes": 8585,
+      "sha256": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01"
+    },
+    {
+      "file": "whugamaster/autoaim_bridge/hit-calibration.json",
+      "bytes": 4318,
+      "sha256": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf"
+    },
+    {
+      "file": "whugamaster/simulation-profile.json",
+      "bytes": 338,
+      "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a"
+    }
+  ],
+  "workerVersion": "whuga-game-original-input-20261129-v6",
+  "inputContract": {
+    "profile": "competition-observation-v1",
+    "frame": "rotation-stabilized-camera-origin",
+    "allowed": "visible armor corners, frame time, known gimbal orientation, configuration and justified derived estimates",
+    "prohibited": [
+      "observer.position",
+      "prediction.origin",
+      "own engine velocity",
+      "target engine truth",
+      "future scripted motion"
+    ],
+    "unchanged": [
+      "original autoaim directory",
+      "vendor snapshot",
+      "formal luojiamaster source and executable"
+    ],
+    "remainingAdaptations": [
+      "Cartesian armor position/normal observation",
+      "ideal corner noise",
+      "game association/state time limits"
+    ]
+  },
+  "physics": {
+    "projectileRule": "muzzle-relative-with-motion",
+    "muzzleSpeed": 22,
+    "gravity": 9.7833,
+    "drag": 0,
+    "inheritedMotion": "previous completed physics step actual body XYZ displacement divided by dt; at most one tick transition",
+    "excluded": "C eye-height snap; no engine velocity passed to auto-aim"
+  },
+  "comparisons": {
+    "physicsOnly": {
+      "shotsPerRule": 10000,
+      "beforeHits": 5592,
+      "afterHits": 6819,
+      "differencePercentagePoints": 12.27,
+      "pairedRunBootstrap95PercentagePoints": [
+        11.53,
+        12.93
+      ],
+      "selfForeAftRegression": [
+        970,
+        800
+      ],
+      "interpretation": "same worker/controller/axes/shot times/routes; physical rule effect, not pure algorithm gain"
+    },
+    "controllerOldRule": {
+      "shotsPerVersion": 10000,
+      "beforeHits": 5592,
+      "afterHits": 5592
+    },
+    "controllerCurrentRule": {
+      "shotsPerVersion": 10000,
+      "beforeHits": 6819,
+      "afterHits": 6819
+    },
+    "historicalGain": {
+      "beforeHits": 309,
+      "afterHits": 408,
+      "shotsPerVersion": 1000,
+      "scope": "historical position-assisted adapter and old rule only; not v6 strict-input performance"
+    }
+  },
+  "probability": {
+    "validated": false,
+    "display": "-- / 校验未通过",
+    "publishedNumericProbability": null,
+    "rejectedCandidates": [
+      "old-rule logistic",
+      "inherited-rule logistic",
+      "8-feature shallow tree",
+      "13-feature legal geometry tree"
+    ],
+    "noTestRefit": true,
+    "noThresholdRelaxation": true,
+    "geometryResearchAdditionalShots": 0,
+    "source": "independent whole-run train/validation/test; 8/13 feature research reused only train/validation"
+  },
+  "counts": {
+    "historicalFormal": 16000,
+    "newFormalComparison": 40000,
+    "newCalibration": 29400,
+    "formalTotal": 85400,
+    "additionalExploration": 3140,
+    "totalUniqueEmissions": 88540,
+    "physicsTableAdditional": 0,
+    "csvViewerPosthocAdditional": 0,
+    "geometryResearchAdditional": 0,
+    "scope": "去重统计已归档逐发JSONL命中实验数据；物理/热控等单元回归内部发弹不作命中率样本，另保留回归日志"
+  },
+  "verification": {
+    "fullGameRegressionPassed": true,
+    "normalPublishedHttpChecks": 293,
+    "projectileAssertions": 1256,
+    "heatAssertions": 323192,
+    "shotTelemetryChecks": 197,
+    "hudAssertions": 33,
+    "postureLifecycleChecks": 27,
+    "drivingContractChecks": 5808,
+    "benchmarkClockChecks": 374,
+    "predictionAssertions": 1123,
+    "poseAssertions": 1921,
+    "trackingAssertions": 542,
+    "embeddedHttpAssetsMatched": 6,
+    "closedLoop": {
+      "cases": 15,
+      "requiredAccuracyPassed": 14,
+      "suddenReversalStressAccuracyPassed": false
+    },
+    "geometryParity": {
+      "validFrames": 924,
+      "checks": 8316,
+      "maxAbsoluteError": 1.78e-15
+    }
+  },
+  "limits": [
+    "Numerical hit probability did not pass validation and is intentionally unknown",
+    "New real game F11 verification stopped because Computer Use could not reliably determine current Windows page URL",
+    "HUD page fixture passed at 1280x720; actual new-game C interaction still requires player acceptance",
+    "Cross-computer WiFi, complete 1v1 play and official UA interface not validated",
+    "Perfect visible corners replace image detection; controlled virtual shots are not whole-match performance"
+  ],
+  "documents": [
+    {
+      "file": "whugamaster/开发记录/里程碑02_简短汇报.txt",
+      "bytes": 3882,
+      "sha256": "3a1b3898de26488b72045476d0e14bc0e97c3115605cd378e23c60409bcce4f4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_简短汇报.pdf",
+      "bytes": 231466,
+      "sha256": "f0f77af5995cc42f9d41d46791e5e8393879f429bcf0af80b0a9da0263e59afc"
+    },
+    {
+      "file": "whugamaster/开发记录/自瞄开发历史.txt",
+      "bytes": 54161,
+      "sha256": "5dcf6329494e9a85c930dd709d68f6e98eade7bb8f897d423c549731998f6f51"
+    },
+    {
+      "file": "whugamaster/开发记录/自瞄开发历史.pdf",
+      "bytes": 610009,
+      "sha256": "96bfe176093bc83b5826e619634e46ea0e152ceefad03c8f18a80af66e835644"
+    },
+    {
+      "file": "luojiamaster/开发记录/终端优化历史.txt",
+      "bytes": 15746,
+      "sha256": "51f11194e5af60070fd824b62de6c4a6e2064d5a241886eccc700cc700c8caf9"
+    },
+    {
+      "file": "luojiamaster/开发记录/终端优化历史.pdf",
+      "bytes": 372113,
+      "sha256": "bb894762e0dd6bfd5814a435785d81c7a59239291461b1fc20dcdef49a50eea5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/数据索引.txt",
+      "bytes": 5191,
+      "sha256": "6174385e6afe2ff93bcf1ed14eb90c261d1bc0b0b3c955d782324a5c2184a28c"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/.gitattributes",
+      "bytes": 141,
+      "sha256": "fd7a9bbf3ced85bab79e67e610217f17978fa2fbb82a67221231564c47c1f0ec"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/baseline-shots.csv",
+      "bytes": 3816395,
+      "sha256": "351e0f2931a6e83ed3ad633446b92118a7c23a4de9ebbc8265dc02e4327ecc3e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/baseline.jsonl.gz",
+      "bytes": 3812617,
+      "sha256": "e87e32f56fcd2653daccdf75cd9a3a88bf7b1123b4b77c4bd71c8954c0bc7dfc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/candidate-shots.csv",
+      "bytes": 3826395,
+      "sha256": "bfc4772344f9f6f59623f49aba9a26d806a5c41343cf27bc536e1ac3d8606f01"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/candidate.jsonl.gz",
+      "bytes": 3812590,
+      "sha256": "9b683cbeb571f76da80e204a4794bd575a222aa80aa6939773e808a2093e0b74"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/comparison-groups.csv",
+      "bytes": 781,
+      "sha256": "e1ca1347c456237b55eee155ee438ce865a06d990c96c41efd550ee8ce14495b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/comparison.json",
+      "bytes": 22430,
+      "sha256": "3d9ebf74fd3ccf1b9710ac7cbea81aeeb4f593d3936d0705c7e6ade708c56f62"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/frozen/aim-control-baseline.cjs",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/frozen/aim-control-candidate.cjs",
+      "bytes": 10467,
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-both-moving-5m.json",
+      "bytes": 44953,
+      "sha256": "7f624a97a1c6776449b6afeb56ab9f3026eb75609f8c9f31233e08f4ba836262"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-self-diagonal-5m.json",
+      "bytes": 44556,
+      "sha256": "c2420fbe4c295668986ff68dcc0a9a8ae2db7ca5b53eb0237152a5ce0ebd5c2b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-self-fore-aft-5m.json",
+      "bytes": 43958,
+      "sha256": "78e97093509280ab34cd7d1e99d5a5e97b1739ae4634193fcd79777cb76f5ef8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-self-lateral-5m.json",
+      "bytes": 44647,
+      "sha256": "c880bef9e9a755b4ece6d6c985ebb1411f77b5ca2b32b240bb33616a39420ebc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-static-3m.json",
+      "bytes": 41886,
+      "sha256": "e8d78908c641bd2f1c08b1a61ed1aafab1d945babc5ae3742aa21f0873e548b4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-static-5m.json",
+      "bytes": 41866,
+      "sha256": "bd57a11591b234eda9a46dab2b9edbc1ef937dc848c047063874781a83f27794"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-static-8m.json",
+      "bytes": 41547,
+      "sha256": "2de271d1f0d3c1beaf758f487cf2b6780def5056e757c0095ebe3cd0c23530fe"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-target-reversal-5m.json",
+      "bytes": 44970,
+      "sha256": "86d0fe72b71a18c97f95b51de6484a7bfc2bd7678d8c2decd547e215b66962f4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-target-reversal-8m.json",
+      "bytes": 44751,
+      "sha256": "f8d8b6be889b73d079c5d5668c97aa4f9fce952b19f2cc53b57b56fcf333688f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/baseline-target-spin-5m.json",
+      "bytes": 42317,
+      "sha256": "8c1b4695a6665dc9b676282c92b49b91a3a84f112e8a4830c579217442d3de6e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-both-moving-5m.json",
+      "bytes": 44953,
+      "sha256": "2a8626528cb664174580225e9327dc142f6f85532e887f2b8181436ecda22191"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-self-diagonal-5m.json",
+      "bytes": 44551,
+      "sha256": "9faaa010bf3dc53bafe2bce3cf73b5b29a363c8a6f17673afe69bcef9e8c1b7f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-self-fore-aft-5m.json",
+      "bytes": 43957,
+      "sha256": "d60d1be583ed7f3d174fdae25dbba2e6f8dba81b9d2eebc8efadf7685d999af8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-self-lateral-5m.json",
+      "bytes": 44645,
+      "sha256": "f6f735afec7e287705fca7c4a50e8e802fdd07028bd67cb008889f6c9e048547"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-static-3m.json",
+      "bytes": 41886,
+      "sha256": "3c96097a3ae64c10323d8ac6ed9cd97362df4149e94988bce345324807e2ce5e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-static-5m.json",
+      "bytes": 41869,
+      "sha256": "e86f80bec94b0b107b7b7cdab7e4da6617de0450dc0f3f9ff04bab1e643e1a26"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-static-8m.json",
+      "bytes": 41549,
+      "sha256": "3d3b8e2608c3682fccf6a6ac19116a4f1457b8b555b152e92f38453fc804d6b8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-target-reversal-5m.json",
+      "bytes": 44974,
+      "sha256": "2bd24c845e1e4f210766ec1ea37d6fa15c096e1437354381e7571721074940cf"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-target-reversal-8m.json",
+      "bytes": 44750,
+      "sha256": "6c9cafe8b2b6fbfccebbd59c3d4c5d79039518cdb87816960471de62657c583f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/reports/candidate-target-spin-5m.json",
+      "bytes": 42316,
+      "sha256": "384ce75ce227af6d20612b9c7b7a7f9904a47e98092bab94e37243e62b60a1a5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/02_原输入_旧弹丸规则_20000发/summary.json",
+      "bytes": 48000,
+      "sha256": "46d67b95e44b4b94c1ea3370165a7f0ac3dce1734e373a99d871dfa59f770348"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/calibration-candidate.json",
+      "bytes": 4671,
+      "sha256": "99503fc0f39e140950aca9f90d730414965a20a23f64c702909c825d20c667ff"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/calibration-report.json",
+      "bytes": 73020,
+      "sha256": "2e9b8ec3b3e246d6e607a40dbc78acbf5501dd0a409f931e65097a2edd0f1389"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/calibration-shots.csv",
+      "bytes": 5208151,
+      "sha256": "f6833c00596a0a77330b0f0e995843d3fe7283935a80eaddcb476a0a79ff0ab7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/collection-all.json",
+      "bytes": 91097,
+      "sha256": "44555bc478bb6d7f5dcdfbdcbd31760c7b0c00f840703d89c9f832cd810e18cb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/posthoc-calibration-shots.csv",
+      "bytes": 3920289,
+      "sha256": "93b4a20632325e610956e0bdb616677c400f10b26914a8de2b61f6b456282244"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/posthoc-export-report.json",
+      "bytes": 1617,
+      "sha256": "433b612701e79135f6293f39b4f0ec1f6240d1706c9dd86064871843dc9f2a8b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-00-delay2.json",
+      "bytes": 3657,
+      "sha256": "d8262beeec527b2feecffeafe999c71478e4fbb57baf9db70c4e33347ba893d9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-00-delay5.json",
+      "bytes": 3657,
+      "sha256": "6601f7fcf1e65bb218e75dbf3dd212e1d0f64fe7c2163a9d729b9c68a67cf686"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-01-delay2.json",
+      "bytes": 3623,
+      "sha256": "3b7aaf69ec8597edc989821feae55cb356cc52fd37e326162d36603c05bc1337"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-01-delay5.json",
+      "bytes": 3623,
+      "sha256": "b2a14f28e43fdb7b87b744c8231256119ff6af88acdbbe14ca96a06767abc960"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-02-delay2.json",
+      "bytes": 3933,
+      "sha256": "d46a514a6144b77a095fa29c70dd0babd47dcc3c5e3aa4581ac3973ee7044fd6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-02-delay5.json",
+      "bytes": 3936,
+      "sha256": "76e69149b63351e504bdc3d627d834a5fc77f2a702b33fdef4c4d6f6422966d5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-03-delay2.json",
+      "bytes": 3930,
+      "sha256": "4b4d81a78b2bfd0fed62dfe47468a10798ebd0a4fc9e46ca6dd98a61da53d1c0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-03-delay5.json",
+      "bytes": 3955,
+      "sha256": "dab1d3f2b1bfa290b105318926e487894cf10cd60ea3ac12018f37ab2bf30e5d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-04-delay2.json",
+      "bytes": 3901,
+      "sha256": "cb3ac9698e3472e79a6ae51da294c15be6a7158a08f47396486e0b5106677f6a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-04-delay5.json",
+      "bytes": 3902,
+      "sha256": "f901cf9ccdd43f1a5deee45df0252711e5885399cda211e2dda059955b1c7dd9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-05-delay2.json",
+      "bytes": 3928,
+      "sha256": "bd17511c4bff3692ef7c811a76a5b25c11dcd7c68f7608d31756195306ee47a5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-05-delay5.json",
+      "bytes": 3926,
+      "sha256": "64c7ff369f74ab17bb50abf6dd858da9b2d9214840aa3ad84b30212ea0702c98"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-06-delay2.json",
+      "bytes": 3649,
+      "sha256": "86567336463f0581282cb6dc583696a066fa2542ba330dc68b3071d0e7b04a03"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-06-delay5.json",
+      "bytes": 3700,
+      "sha256": "ffb31d558b7e00f0161b077de941245026cb578b36f67088d73852f809df3e5a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-07-delay2.json",
+      "bytes": 3942,
+      "sha256": "ed09b5bc179a3241861f34353310b96e37054061bab44d247fe4752ed6e6f0e6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-07-delay5.json",
+      "bytes": 3932,
+      "sha256": "be3f6f910a9340c8740961eb8147bec08c3df89be4e4ff71cdc52197fff132fa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-08-delay2.json",
+      "bytes": 3915,
+      "sha256": "76f37a0c7423c8cf879b5718fa50ef173524929ffef1365abd561f8bf16676be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-08-delay5.json",
+      "bytes": 3915,
+      "sha256": "e32a0d5b37caf4cc574c96319318c5bc9af47da0a254cd13ed51a197d9f919df"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-09-delay2.json",
+      "bytes": 3845,
+      "sha256": "f70f16027ef9341f3370de984c65201c97244c90ea2a4e637eadaa38c5cdb49a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-09-delay5.json",
+      "bytes": 3852,
+      "sha256": "f0ea69f8a1bbe88759570fc43a68441032f830f9b8135ddc59414a20ac6169b7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-10-delay2.json",
+      "bytes": 3878,
+      "sha256": "acd9a972167ffea356289a6243e7d89ccc1279a5c2398f62f413a4ff354c26ed"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-10-delay5.json",
+      "bytes": 3845,
+      "sha256": "d069236004ed32a77953b355f183f78f2c48113a16e76f06606c0d2da941e43f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-11-delay2.json",
+      "bytes": 3984,
+      "sha256": "b476047dc58b9bdfd00e5d285565fc3eb7a33d6e73d60ff40f18816f5601967a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-11-delay5.json",
+      "bytes": 3985,
+      "sha256": "11733969ea629c99db66dccbef89bdd5edb3b26ac565309fa98bb1cf19944df5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-12-delay2.json",
+      "bytes": 3825,
+      "sha256": "4c2d274505a11428996c81bf8be2a0172b616c674a287eea5a2cf7c057912c58"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-12-delay5.json",
+      "bytes": 3869,
+      "sha256": "bb20c2a6a206ddff99a0524b0e78552626159333233041d1f92d9ff78b100bb6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-13-delay2.json",
+      "bytes": 3956,
+      "sha256": "f6ae0a1d2625be74f33aab6c095cbf752fbaf74ae0dbf682c8d792e030cf8e9a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-13-delay5.json",
+      "bytes": 3931,
+      "sha256": "cb80ff99e357c89d58e280c4e4e50154aa2a4592625e482dda3e1096a26c49a3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-14-delay2.json",
+      "bytes": 3919,
+      "sha256": "05d757b2c69fa2912ac3fc1cc56e98150fa59fccad33fdab521b8b8b76261a5c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-14-delay5.json",
+      "bytes": 3937,
+      "sha256": "fe1fc309cd3bfb5039daa7df7d9f7167004a950cc154bb3d72682926c16a4f93"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-15-delay2.json",
+      "bytes": 3956,
+      "sha256": "3fa6932988ab6fda345d2154cb36ba2132415d9a7156a56421a5f328deb5f7fb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-15-delay5.json",
+      "bytes": 3934,
+      "sha256": "d5a6434d8355384a8e90d64b9af5f4cab0a4de50d03d4a282a67eee32b3042b8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-16-delay2.json",
+      "bytes": 3700,
+      "sha256": "c038bca255007e9bf010520606ca722f4705667058c0fc6fd0dcb2bc8f006c73"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-16-delay5.json",
+      "bytes": 3703,
+      "sha256": "a33fa23040252642425a097257f59d0aae64b9fbb2da46fe825be2ffac342749"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-17-delay2.json",
+      "bytes": 3914,
+      "sha256": "90fb09eda55fadf2ec8f3c0576c56421cbd604a93b6de39968ce6895ed6ce548"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-17-delay5.json",
+      "bytes": 3914,
+      "sha256": "addf20b3e08e710ee715485a2b374468c21d4b8493e516d78a1a7775fd8725d1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-18-delay2.json",
+      "bytes": 3655,
+      "sha256": "dd81a91bd77469660140afedaa339c714b9127259468800606d0e0ede24b2d83"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-18-delay5.json",
+      "bytes": 3655,
+      "sha256": "138337c55919b53956748b3bdf7f3cf31f55f2b6fb27413ebcbc55cc608302ea"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-19-delay2.json",
+      "bytes": 3725,
+      "sha256": "699066ecb3d222247afcdd90a93f5c712a3b0edc1ed84302a2fd334783d7ab86"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-19-delay5.json",
+      "bytes": 3703,
+      "sha256": "6557a8f2cbac88f9cacaf2fa3941e9f26aabf85aea90221e114859a440849d28"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-20-delay2.json",
+      "bytes": 3941,
+      "sha256": "4bfb51e9cacb3b7d82e80559b3a8c996a89087f1f78717f6aed622540a12b335"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/test-20-delay5.json",
+      "bytes": 3939,
+      "sha256": "6421c1cd6cb23190bb87e398c8191211f4353c8bf9c4e46ba06c10668b7f971a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-00-delay0.json",
+      "bytes": 3658,
+      "sha256": "4e62516b3a48e7ea83443e1132fcac02babec3a0446d47bb3b95ff651a72b3d3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-00-delay3.json",
+      "bytes": 3659,
+      "sha256": "45828412b0d860953e35de9ed5026c9a95c015e7e977d33a5c574c9dddfa53be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-00-delay6.json",
+      "bytes": 3659,
+      "sha256": "8e6f942eb972a61841e46e6d66114baf3cee80b7e8481702d02ccbbead9f6853"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-01-delay0.json",
+      "bytes": 3625,
+      "sha256": "a628a6e4cedd0b5cd9118d6fe7eb94a512c952c0fd3e60e16608ab95285040b8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-01-delay3.json",
+      "bytes": 3625,
+      "sha256": "1c162c1848a85d538112a6ade14fccfe1915d75b80e306f1d7d1c7bed0f86910"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-01-delay6.json",
+      "bytes": 3625,
+      "sha256": "49e0ec2152ad7d9b75e64c3204fcf9e40f2c225e5c717fa36f508a98215e3ee0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-02-delay0.json",
+      "bytes": 3934,
+      "sha256": "90a357f88c6e95fecefe622c863e07605dc97b54a44a732fe1f30f525b8278bd"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-02-delay3.json",
+      "bytes": 3929,
+      "sha256": "4f09aa34cb78ef7d74faaee3ca778a0797d7b41b41bffc2c439b85bb23738fa4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-02-delay6.json",
+      "bytes": 3935,
+      "sha256": "c7f6f34f93762885c70f75df8d02c2e696889bc0edf4e1c177a7f01d717b57e4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-03-delay0.json",
+      "bytes": 3929,
+      "sha256": "c2e0eec7479d4acb2962f8243b0ca606d002ec429995a60b25c824b693c19b2e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-03-delay3.json",
+      "bytes": 3934,
+      "sha256": "01a6dfca29193e4b3bcf980fb87f2b3c5ef19046dbeaca48cc6f7963a1789b5c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-03-delay6.json",
+      "bytes": 3900,
+      "sha256": "e736f4d1de7eab6f827cd9fd7978412535b0a428e796105744e9b2db6b1eeb2f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-04-delay0.json",
+      "bytes": 3867,
+      "sha256": "0ecb211a52bb29ec8bc7cfd2d05b93424fc4262ad133fa4f096a507ca3a7bd07"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-04-delay3.json",
+      "bytes": 3895,
+      "sha256": "aa889f3327218735a491364ca13e5b98911a8f18c8ef57b4db1e803f41552085"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-04-delay6.json",
+      "bytes": 3898,
+      "sha256": "efdcd4d105198d7f7b00cfc68df3a1978adf7e618b7a2a674b91cb8c7f3058b7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-05-delay0.json",
+      "bytes": 3931,
+      "sha256": "6c463069a1f391423e0fdb9643c10e16a4df90055585bf40a4e4e006b8904574"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-05-delay3.json",
+      "bytes": 3932,
+      "sha256": "d04bb47000aefc93f75fdf84282b2bb4f14ddb65bdce7274f47c66d37891df5c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-05-delay6.json",
+      "bytes": 3927,
+      "sha256": "95e3455ab2cc50f7dc569aedf3b627a4f8234bb7759d67ec5e9761ef83a0ed35"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-06-delay0.json",
+      "bytes": 3702,
+      "sha256": "bb8db6904e83cdb9ab774ee21daf7687c7ae5bfa0111bbf0b603f941418e4eb8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-06-delay3.json",
+      "bytes": 3759,
+      "sha256": "2e44a7bc5e4ff7807548dc976898148f45f9ec4256170ad1949a61ee1b3208d4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-06-delay6.json",
+      "bytes": 3705,
+      "sha256": "ce73a7962c7dd2c00b520ad71f57472af3665e88e94b40263bdcc36f855f64a9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-07-delay0.json",
+      "bytes": 3946,
+      "sha256": "7574958b18894fabcd97c36dca5bc51ffa82b94860d6b4781fce559da97b630d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-07-delay3.json",
+      "bytes": 3948,
+      "sha256": "350aae89251fe617cc32bfcce09cc03706aded01f3fedf0db4e485fd4dd174f9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-07-delay6.json",
+      "bytes": 3943,
+      "sha256": "c2cd6374dddcfae22055b695af2db7939d59da7459e3b770b47c660dda67dc40"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-08-delay0.json",
+      "bytes": 3907,
+      "sha256": "a93559432da95f34458d67c49a710a945fe0b52ffbcdfae851a5f33ed8607edc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-08-delay3.json",
+      "bytes": 3910,
+      "sha256": "28f61085d683b5597c95383985ded9e0aba157a4e3d22f3550cb471d9362d633"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-08-delay6.json",
+      "bytes": 3915,
+      "sha256": "fa4fda4cdeef2fe54217662529ad87ba4e15fb4b012a7a775cfa45d9251fe07e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-09-delay0.json",
+      "bytes": 3847,
+      "sha256": "a398749e74eb43d76af5b0453bcc32a393c3c7e387145db7f1dd155852a7f39b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-09-delay3.json",
+      "bytes": 3850,
+      "sha256": "3325c055b0c3f44cc225615cfb59c2811a16336db0e02962a099cf620b74b88f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-09-delay6.json",
+      "bytes": 3852,
+      "sha256": "c08fa4438fd855d522bcbbc149e2359b1012f3e467eb9946f494ec667e2643c4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-10-delay0.json",
+      "bytes": 3880,
+      "sha256": "bc2ae7be27e2c613a29529e6c0a204aab9e1a2868998294cffebf40c33a7d967"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-10-delay3.json",
+      "bytes": 3922,
+      "sha256": "59ce79d2be603dac60329c6c9230e86b1fb119b446040ff95e20ed45d5028bae"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-10-delay6.json",
+      "bytes": 3817,
+      "sha256": "a43c7a86532c4b54320b289ec7be3c46fa1112fea41b263a32cbfb15c1ed58c8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-11-delay0.json",
+      "bytes": 3984,
+      "sha256": "200d4daffcfba9fc4272cd3de303a489078cc03fbfbb6b2bb8103e004229900b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-11-delay3.json",
+      "bytes": 3986,
+      "sha256": "ca4748463084345a77f589e09be6fea4835a6816e17d650ac76c22d86f355a91"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-11-delay6.json",
+      "bytes": 3984,
+      "sha256": "16cb8de901e087eeaf523cb89f00d0d30e1fffcdb5d1f896b225664b3c3de916"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-12-delay0.json",
+      "bytes": 3838,
+      "sha256": "66e47fed9f1c06c5d8b4fa367db6c2df88434d1c791fd0b58139e790f5dc8277"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-12-delay3.json",
+      "bytes": 3906,
+      "sha256": "a0979a238fab5f2e704bcc3cae870d1d7a6bfa54cc8df113af1555937cac05e8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-12-delay6.json",
+      "bytes": 3908,
+      "sha256": "28c9a2e918b47c8589da3b2e42419122365a9566c59d40bfef5e32663360d978"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-13-delay0.json",
+      "bytes": 3902,
+      "sha256": "dbfe3d61a8ea95c713ad9b7b60d536fb6f4f35b8870f7e83682e713441d2136f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-13-delay3.json",
+      "bytes": 3936,
+      "sha256": "9da7bc35130683dbd00771cd7f7bb4a11f939dec6cf97c5c3b56db2092d06c8c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-13-delay6.json",
+      "bytes": 3933,
+      "sha256": "6b1820cb3fd1aacd930bf7b542459af92039e10f220102672c32a49397413374"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-14-delay0.json",
+      "bytes": 3909,
+      "sha256": "f0cea71ce692bb4a79d86a8012a132e901287bd74510e832a781c7ebf03b8686"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-14-delay3.json",
+      "bytes": 3919,
+      "sha256": "332d7baf2c09c7e6ce0d4c8706495e077605ac0202963bf241aca2faee7f9582"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-14-delay6.json",
+      "bytes": 3915,
+      "sha256": "5342729e05b349b3ce4a085179103a838c85bd5225829594c9942b7fe1c9cd8b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-15-delay0.json",
+      "bytes": 3934,
+      "sha256": "04c685d73fefdcad455151b5eb55584b1046041c4abed1b97a511e584fb3b99f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-15-delay3.json",
+      "bytes": 3933,
+      "sha256": "1da424ab65898ab288a1b07d531e47efaa4d02a87e7fb44821dc7ba67db2b66e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-15-delay6.json",
+      "bytes": 3954,
+      "sha256": "181b2b423b9a47dc904133dda1a38c4e7150bdecf3617c18b7ac9cda92f14c93"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-16-delay0.json",
+      "bytes": 3728,
+      "sha256": "58f913a10196e3b7aa1778c503a9432def91d90875d71396f689665b5edd0d1c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-16-delay3.json",
+      "bytes": 3758,
+      "sha256": "2f3289b5be57736b4cd5cbf55bf8bbc994abcf44d45e7a2f1c8cb77db351a7f1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-16-delay6.json",
+      "bytes": 3650,
+      "sha256": "110c000bbb40ceac2f7a9904f828a8fb669dd354991cbe6c639a1f03f7f0b13e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-17-delay0.json",
+      "bytes": 3909,
+      "sha256": "2499a267ad52f0467ca5cf597c0cdb9805b9be0786cdb695c9fcda2ad693c873"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-17-delay3.json",
+      "bytes": 3911,
+      "sha256": "91ec5b3633b6309d9001b9d413bb16bfc9890790682661544b5ae8dae83c05b9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-17-delay6.json",
+      "bytes": 3915,
+      "sha256": "31698d5cc0a5986c50590bacb151200d2996c18f35de57becfb769d551a89800"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-18-delay0.json",
+      "bytes": 3657,
+      "sha256": "c46a9e687df4150161a30bda72ee570826b0cae8c2f7ce3f46e3d251feaecd5d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-18-delay3.json",
+      "bytes": 3657,
+      "sha256": "74ccb298dc8c15327ffc53c0ed6d626c08c6c2bbd40e53bf197fa621999506e2"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-18-delay6.json",
+      "bytes": 3657,
+      "sha256": "87acd783d0c5b1d821b264417004c931b7b75d596226b443a5a483ea90260a63"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-19-delay0.json",
+      "bytes": 3705,
+      "sha256": "4ed7629bab1a9e7183c88652996fcd77d1ce8cb01b1e33f7e6150bb8b203d683"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-19-delay3.json",
+      "bytes": 3695,
+      "sha256": "1d0c07b9261ac74e1ae21afd98008d5f62eb49b0ba369c024fe44ecd7558275d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-19-delay6.json",
+      "bytes": 3760,
+      "sha256": "fc70564402ee1a57d0ea4317a4fe21102394fa175ac5a0a60e684840bc332c9a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-20-delay0.json",
+      "bytes": 3915,
+      "sha256": "9df8332a5a5db06557e1470e94281b5102cabe889257f5e4daba37d1cc789fed"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-20-delay3.json",
+      "bytes": 3943,
+      "sha256": "c82a86b74fcffe09c7fc81ea6ac0a2d738074d5f0de60cf6f53c004652bcd1f0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/train-20-delay6.json",
+      "bytes": 3941,
+      "sha256": "e4f65bd8cd8e2b88a408098bb5eb3e870572ffd048ab33584fc6d325b25af47b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-00-delay1.json",
+      "bytes": 3669,
+      "sha256": "72f12a45961b87c25dd4490e92619866259c8c723cf07cb72419c49694a95118"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-00-delay4.json",
+      "bytes": 3669,
+      "sha256": "547dea53439561def798d0839fb7b3a9c4686d5b1911223650a46da3d36aa2a8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-01-delay1.json",
+      "bytes": 3634,
+      "sha256": "40a65bdc5331af2f69d7cdb59905f09574b0e2b49150fa6906c0a5073064b0a0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-01-delay4.json",
+      "bytes": 3635,
+      "sha256": "f573431e702927494ac6b26ffd9723480e0ff53f9b76f1751a7f1603d205c4e0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-02-delay1.json",
+      "bytes": 3942,
+      "sha256": "49e85e38a273960c5c4818d4d589d578235b1f697639715bbb0d41f90be9088c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-02-delay4.json",
+      "bytes": 3945,
+      "sha256": "3a45338dcac1d5ab6a8850e589437050ca4d68a1aa9f4bf680de0d8cfe8e6b66"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-03-delay1.json",
+      "bytes": 3945,
+      "sha256": "a165349a1e3c1faf6778c6a702004f8c3a174177d313ec342e79545cc3e711e8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-03-delay4.json",
+      "bytes": 3969,
+      "sha256": "df4fc7fe6cdcb0f45f3fcdaf3ae4b11350b995c0a85ddd38373eb012db431d18"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-04-delay1.json",
+      "bytes": 3933,
+      "sha256": "aee844c6307c91b36dd99ea95bf384d0ebaa63e61655015320bbe3f2bb16729a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-04-delay4.json",
+      "bytes": 3912,
+      "sha256": "468d3c50d1acc40da1dc957d3933ae820d073d808a82f2a71a32e9b6c5510ac4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-05-delay1.json",
+      "bytes": 3936,
+      "sha256": "350204e8a0f2abbfd59b579852d51db24eccbd37e67f90e856f7ae21c814d3dc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-05-delay4.json",
+      "bytes": 3965,
+      "sha256": "f5fe5d6bd65852c93b45def8f0bd5caef9ba430a39e8392f653bf7a926055229"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-06-delay1.json",
+      "bytes": 3759,
+      "sha256": "8a2d70329c9bbb8107fcf47b3f96906842e9fb206d908e482bd60af620f79632"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-06-delay4.json",
+      "bytes": 3715,
+      "sha256": "6a479c11d1b45012d7a031a1e19794c7ed0a26385c96ff2c14b521c8bcc44584"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-07-delay1.json",
+      "bytes": 3975,
+      "sha256": "baa86cc4c7c442d2318113c21a5eaae9736eacb2db3749e264f0dd3b4d1874d7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-07-delay4.json",
+      "bytes": 3953,
+      "sha256": "178b1d2303f3655b8c975760a950474a5233aa81d859b440e73b917a8581cb42"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-08-delay1.json",
+      "bytes": 3919,
+      "sha256": "8f6058d6306477b81d67a0a5834641f0eb2c9bde17c02d0e9381162ec6ba6d80"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-08-delay4.json",
+      "bytes": 3920,
+      "sha256": "7c99f76c17ca70dc11e1cc4b2719731d8bae3c7dc1bacde4b9019ece3502b6da"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-09-delay1.json",
+      "bytes": 3855,
+      "sha256": "1654eabc6f108fab61a08cda6f7375a9293577237f77d2d4e8b43066fe9f5993"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-09-delay4.json",
+      "bytes": 3864,
+      "sha256": "17cd8c3609bac0ce574e5a277753bc331f6f89f0bedb0f5a07e6290960cf7082"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-10-delay1.json",
+      "bytes": 3877,
+      "sha256": "3f099f631a9ffddff536a4c0cd2f98e4e99ae717e6897b4e3cae48462320f441"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-10-delay4.json",
+      "bytes": 3848,
+      "sha256": "694e2ae767a19bee70471f24b926dc2f0ede22b377f7e328ea1c3124bcc0aec4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-11-delay1.json",
+      "bytes": 3996,
+      "sha256": "8a9e41c4f224b1c5f7f3e76491c91c1ecda9c2ad9cb69b27eecefe831e23fcf5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-11-delay4.json",
+      "bytes": 3996,
+      "sha256": "a30f04e06fda1547f921fbe1b5b41a44997f4fc75af3f3e078f1fc95e4762f1f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-12-delay1.json",
+      "bytes": 3923,
+      "sha256": "fbbc24399ab5eba9e33ff85bf89994d3582452374f7a065ee1223eb8d5a5128c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-12-delay4.json",
+      "bytes": 3918,
+      "sha256": "7f653756ce54b6dc8400a8c17cd77652bf2cdc33e5c480f591e8062a41dfd25e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-13-delay1.json",
+      "bytes": 3937,
+      "sha256": "358a1c1d4af24477e2fe98ff567e199e5f831c90e2d5d8083b6fcece3913725a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-13-delay4.json",
+      "bytes": 3946,
+      "sha256": "495d9e10084f16d44d25bcad32db1688bcc4215d8b4f8d7e424fe090d897f3ed"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-14-delay1.json",
+      "bytes": 3923,
+      "sha256": "d1726438f4bd5db4579171b138986d7c39a2ed225923d0423981100144f82904"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-14-delay4.json",
+      "bytes": 3921,
+      "sha256": "0ed9c78a9c613367bb9935b5106180163ce401113e9695a4cd99e326094ce49f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-15-delay1.json",
+      "bytes": 3943,
+      "sha256": "e98c65b5452ec20c8ecc61e6963dba51f9842631de36464ee582528ae337f809"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-15-delay4.json",
+      "bytes": 3936,
+      "sha256": "93bc156ec7558527ae8fc381969128d2312b1268bad3640c2fd1c9a5fc8e337b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-16-delay1.json",
+      "bytes": 3715,
+      "sha256": "391d12553fbb66c691e229764167ea41db3f5161f0486f139cd1f4b2ad647846"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-16-delay4.json",
+      "bytes": 3715,
+      "sha256": "9853aac64dbfcc58f851f1bd89632d809d43b6c9fb818767a081f54027daf104"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-17-delay1.json",
+      "bytes": 3919,
+      "sha256": "246d906c6bcffc72a9829124720529f6f80495db5e73610ac83aa58dc63b4e4a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-17-delay4.json",
+      "bytes": 3921,
+      "sha256": "e9ea46cd80b4a36e36ceb331753e748129696b14db7cccf84e5806862351178b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-18-delay1.json",
+      "bytes": 3666,
+      "sha256": "88bc5e2d7b242e4080b7894a4a285bf777f050d94b531a2e8e51b276c3c62826"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-18-delay4.json",
+      "bytes": 3667,
+      "sha256": "2ee9fe600b51068c31892d55e9de06c49a197116de6214e74d893cb9c18c4b63"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-19-delay1.json",
+      "bytes": 3658,
+      "sha256": "d2a011f5d26e843a92ed02ab3a39b3d8c4eeb87a528826fc62774f9c0d62bede"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-19-delay4.json",
+      "bytes": 3661,
+      "sha256": "73db7a2515b1966af9738771ef57e4b250c611b17174da7d5e4d4b02d673c470"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-20-delay1.json",
+      "bytes": 3921,
+      "sha256": "1c0eb4ca9803b9b39f9964b1aa8e5b0d07b92b9400fcbcd8a5a625b47b613262"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/reports/validation-20-delay4.json",
+      "bytes": 3919,
+      "sha256": "c272fed44fea5969de90c641e40cbe068ac97c509489d1e0fcbceebe501bfee8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/summary.json",
+      "bytes": 2027,
+      "sha256": "b12735569180e84d093a066a35438e90f89569aab605fa266770f06c35b1d1fd"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/test.jsonl.gz",
+      "bytes": 1701417,
+      "sha256": "914f3d5383957b637408005442f378e2dc1462d7488114ea5f44d86e292b8e13"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/train.jsonl.gz",
+      "bytes": 2538337,
+      "sha256": "f0fba993b052c7470a3ba8ed816d32190c46de6b738c2e48b5b74ba8c836df3c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/03_原规则校准_14700发/validation.jsonl.gz",
+      "bytes": 1690914,
+      "sha256": "c7f085c793de66173857144ae1b84ce1bfda56a2726cd48d4cdc37bac4a060c4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/baseline-shots.csv",
+      "bytes": 3871545,
+      "sha256": "20a32cd17123494193347bfff41cd4fc4092532a1acf280968bfe7340fea3c7b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/baseline.jsonl.gz",
+      "bytes": 4137684,
+      "sha256": "aca22a75f2a05eac6eafc0b050f391e06ba08defcd6882bb08f026ca91c2c8a8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/candidate-shots.csv",
+      "bytes": 3881545,
+      "sha256": "22c5b7cf455c78f169afd7eec49e01cb85aace5bb27433a503702e89683ed0ac"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/candidate.jsonl.gz",
+      "bytes": 4137734,
+      "sha256": "4da5cb19decd02f0cf1b78149be816261a015fc28036ce05c812e6cc63e6f434"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/comparison-groups.csv",
+      "bytes": 795,
+      "sha256": "12e256cf314b122c036b93c534b443b4f1a46048c93c7882d7e33fdb03b7870f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/comparison.json",
+      "bytes": 22504,
+      "sha256": "0624191b5bfc30f1eb5741fbd4848d3b6bbfcfbdc5ffdecd2109b51aafb6a348"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/aim-control-baseline.cjs",
+      "bytes": 8590,
+      "sha256": "30d9918160a070603ecb3c02232aeb900eff90d5bef531e770a78939dd827adb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/aim-control-candidate.cjs",
+      "bytes": 10467,
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/simulation-profile.json",
+      "bytes": 338,
+      "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/src/Game.cs",
+      "bytes": 21829,
+      "sha256": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/src/GameShotTelemetry.cs",
+      "bytes": 4320,
+      "sha256": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/src/GameSimulation.cs",
+      "bytes": 5741,
+      "sha256": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/src/SeasonRules.cs",
+      "bytes": 19818,
+      "sha256": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/tests/hit-benchmark-clock.cjs",
+      "bytes": 1189,
+      "sha256": "62124ad65bdc10ba13b64c438c062859921908e62e8d7d8ae539aa14ef569f14"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/tests/HitBenchmarkProcess.cs",
+      "bytes": 9823,
+      "sha256": "9b3a7a1e127e6da99a63d839ccfa5a5ae4ec0729dfc51cfa5e1de657f9e3e5e3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/tests/HitRateBenchmark.cjs",
+      "bytes": 19811,
+      "sha256": "c0cf7ef524536564f8985f1ea4e31940336c8b2b65220ed06a64ec5f500db245"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/tests/MilestoneHitSuite.cjs",
+      "bytes": 8978,
+      "sha256": "268ea30125398eb8812e407dfa3fd711a009cd26d01e167fca59e8497c0be61f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/web/aim-quality.js",
+      "bytes": 6498,
+      "sha256": "403302e1290781cb6dc6464953e620d6b692ffb34b3fb5b56f788d0f0525224a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-baseline/whuga-autoaim-game.exe",
+      "bytes": 1000960,
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/simulation-profile.json",
+      "bytes": 338,
+      "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/src/Game.cs",
+      "bytes": 21829,
+      "sha256": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/src/GameShotTelemetry.cs",
+      "bytes": 4320,
+      "sha256": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/src/GameSimulation.cs",
+      "bytes": 5741,
+      "sha256": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/src/SeasonRules.cs",
+      "bytes": 19818,
+      "sha256": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/tests/hit-benchmark-clock.cjs",
+      "bytes": 1189,
+      "sha256": "62124ad65bdc10ba13b64c438c062859921908e62e8d7d8ae539aa14ef569f14"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/tests/HitBenchmarkProcess.cs",
+      "bytes": 9823,
+      "sha256": "9b3a7a1e127e6da99a63d839ccfa5a5ae4ec0729dfc51cfa5e1de657f9e3e5e3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/tests/HitRateBenchmark.cjs",
+      "bytes": 19811,
+      "sha256": "c0cf7ef524536564f8985f1ea4e31940336c8b2b65220ed06a64ec5f500db245"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/tests/MilestoneHitSuite.cjs",
+      "bytes": 8978,
+      "sha256": "268ea30125398eb8812e407dfa3fd711a009cd26d01e167fca59e8497c0be61f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/web/aim-quality.js",
+      "bytes": 6498,
+      "sha256": "403302e1290781cb6dc6464953e620d6b692ffb34b3fb5b56f788d0f0525224a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/frozen/source-candidate/whuga-autoaim-game.exe",
+      "bytes": 1000960,
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-both-moving-5m.json",
+      "bytes": 51969,
+      "sha256": "8cfc686baff7eaf0941ce9ae5cd910463646822b1c5a67a2a4d01fdb8c948c45"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-self-diagonal-5m.json",
+      "bytes": 51814,
+      "sha256": "ae67fb78f7616d35ac783585b2993c23794d98a5ff6623d59a2638702678ffdd"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-self-fore-aft-5m.json",
+      "bytes": 50614,
+      "sha256": "6d87f3237483abfd137600b1bbea890a98ac40b766d060f67e86584eee539018"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-self-lateral-5m.json",
+      "bytes": 51769,
+      "sha256": "2f2b7bf05314e954c05471ba26e4f6763ac82155660aa5152ab0fe464d1c9aee"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-static-3m.json",
+      "bytes": 48548,
+      "sha256": "acf70cb83abc724fd621e0dea6d7f817416333ab283e170e281175c49f15654c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-static-5m.json",
+      "bytes": 48525,
+      "sha256": "32513312a6792bd8891913444a47e9be61bac3e0ba419d5b41943c863c7cc422"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-static-8m.json",
+      "bytes": 48207,
+      "sha256": "299faf28e5dbd48d33731fd38729ab46e63082ec0c3b565fefd02ec62b8b399d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-target-reversal-5m.json",
+      "bytes": 51631,
+      "sha256": "d9536e8431a56b5d7f64932e38421a6d38af16d330aa6d15b4840dde0de4da24"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-target-reversal-8m.json",
+      "bytes": 51411,
+      "sha256": "6ed4a0e42459bbdb6ac756abd5f17bfe385b05720dc480b941dabd591e741261"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/baseline-target-spin-5m.json",
+      "bytes": 48978,
+      "sha256": "8081edd0505df759737554d8d96fe6ee496aabfeb8cac62b78052f367b08bd3e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-both-moving-5m.json",
+      "bytes": 51971,
+      "sha256": "2115cca2ed03a0196d38a1cbd90243f8941a940844000a9e37b19e8fce3589a3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-self-diagonal-5m.json",
+      "bytes": 51816,
+      "sha256": "119f2474eade7b881bcc78d2408ca3c25711c862537eb621b7762133c398a496"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-self-fore-aft-5m.json",
+      "bytes": 50619,
+      "sha256": "5dc9606781ca77a49581443515895a937b4e3920f2a11e2ef531a0e9c699c9f9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-self-lateral-5m.json",
+      "bytes": 51764,
+      "sha256": "0cad2f4f487b5c406478a91937b9664f60159974091e8e160e94c8d6baf8462d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-static-3m.json",
+      "bytes": 48547,
+      "sha256": "a387c3e7254acb41bdf9edf20131c8078df530ceb77994bcf313c0e2a10a3aaa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-static-5m.json",
+      "bytes": 48523,
+      "sha256": "c4cf60d77f2a7f4946921c8e379b0fcce551192916e38e2642c25a01946afedb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-static-8m.json",
+      "bytes": 48208,
+      "sha256": "8a7d4f8422dd6e2313e8219c4fb5ab7a824cf4427b0237438b75d8eba0122e32"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-target-reversal-5m.json",
+      "bytes": 51633,
+      "sha256": "33f7674be973ee4248fd8b87a8eabd4801f7670df9e50f5b3a76ba6e3dd6a53d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-target-reversal-8m.json",
+      "bytes": 51410,
+      "sha256": "42f1c95c00f809f3a50e2becc873f83ac20aefb502a71811a692413eaf2a5bad"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/reports/candidate-target-spin-5m.json",
+      "bytes": 48975,
+      "sha256": "37d22664c737644c886d81ab3f7d6a93e7e6b011dd1cfe302e263e970b5ccc24"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/04_原输入_继承规则_20000发/summary.json",
+      "bytes": 50537,
+      "sha256": "e998eb78ee66c299258b2d0dd95abe835d0acdaf9ded6f53dc6f99f6ffb731d3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/calibration-candidate.json",
+      "bytes": 4128,
+      "sha256": "05e1494525aa5215d9757e3d7e110b462fc8221f0cd2925de6b81c703ee72afe"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/calibration-report.json",
+      "bytes": 69385,
+      "sha256": "a32f00558a8cc63342401ae679a7cad33dcc7a5b05731157edeb28e2cf6818be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/calibration-shots.csv",
+      "bytes": 5296075,
+      "sha256": "f87c6b17da1b03c991f28faacb4ae72ed767d6990900c34dfbfc37f783d5483c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/collection-all.json",
+      "bytes": 92343,
+      "sha256": "6ae437df7e4cb9be6e133213799d9e0812ec81fbe7b1177ba6266e2910b71514"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/simulation-profile.json",
+      "bytes": 338,
+      "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/src/Game.cs",
+      "bytes": 21829,
+      "sha256": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/src/GameSimulation.cs",
+      "bytes": 5741,
+      "sha256": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/src/SeasonRules.cs",
+      "bytes": 19818,
+      "sha256": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/tests/CollectHitCalibration.cjs",
+      "bytes": 5472,
+      "sha256": "52f42f7229fe3811a818923a787fadabb99b6c6f995750761faa8c246c87ce6c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/tests/hit-benchmark-clock.cjs",
+      "bytes": 1189,
+      "sha256": "62124ad65bdc10ba13b64c438c062859921908e62e8d7d8ae539aa14ef569f14"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/tests/HitBenchmarkProcess.cs",
+      "bytes": 9823,
+      "sha256": "9b3a7a1e127e6da99a63d839ccfa5a5ae4ec0729dfc51cfa5e1de657f9e3e5e3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/tests/HitRateBenchmark.cjs",
+      "bytes": 19811,
+      "sha256": "c0cf7ef524536564f8985f1ea4e31940336c8b2b65220ed06a64ec5f500db245"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/web/aim-control.js",
+      "bytes": 10467,
+      "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/web/aim-quality.js",
+      "bytes": 6498,
+      "sha256": "403302e1290781cb6dc6464953e620d6b692ffb34b3fb5b56f788d0f0525224a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/frozen/source/whuga-autoaim-game.exe",
+      "bytes": 1000960,
+      "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/posthoc-calibration-shots.csv",
+      "bytes": 4070251,
+      "sha256": "6ddb35a021bdd1b58bf913ad02be177c47fdb60aa8efc971c1c932777e4ee768"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/posthoc-export-report.json",
+      "bytes": 1670,
+      "sha256": "e5eb4f63641caef18644713d00f4dab35cbd8f026f1b63b889a58c00e3de0ba3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-00-delay2.json",
+      "bytes": 4219,
+      "sha256": "6202ca6487d527205a0ae593d291c2153eae7e9288062dbf57ef02533be4942a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-00-delay5.json",
+      "bytes": 4219,
+      "sha256": "aa0233ef2a1bb37ac3a78b31f10a412a0ca17a7ad6a9717583b7b4f379772633"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-01-delay2.json",
+      "bytes": 4184,
+      "sha256": "d1de3d34389655cc8d6f95a9f7620f5b804c709793dabf0d30f1a5fc0e76d545"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-01-delay5.json",
+      "bytes": 4185,
+      "sha256": "0d68e1e26bd4d070112121f6d8711361b0f662d207cbebe215f8008ae69cfebb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-02-delay2.json",
+      "bytes": 4498,
+      "sha256": "ddaa8e479b29f2d4cb331c3629ede90ef1bcafb73fd734825a35b5486e953417"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-02-delay5.json",
+      "bytes": 4493,
+      "sha256": "a06025b0432b0d673a76988ab24156ae91527de5e1007f24381107f339e9b455"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-03-delay2.json",
+      "bytes": 4489,
+      "sha256": "7446db3ee9a32d842f4d6efd91ba7bc3bfc055764ddceb16aa9dde0e64d63f7d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-03-delay5.json",
+      "bytes": 4496,
+      "sha256": "fe8a6b60ce7dc18a896262c07ac239189ce82a9fae3cad7e2928f600456f37b3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-04-delay2.json",
+      "bytes": 4451,
+      "sha256": "2e6d61a3e2bf347859e09c59553980227e1a544e94660797b4c49b68f4839ac4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-04-delay5.json",
+      "bytes": 4458,
+      "sha256": "a5fcdfbb76e6d18ea9cde288ef4f3aa25abb499a7404e0a5465914388464bc20"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-05-delay2.json",
+      "bytes": 4490,
+      "sha256": "81262be070d7e8fade249dc820ecf98e76cd0f2ee7284a452c621128cc564cf4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-05-delay5.json",
+      "bytes": 4489,
+      "sha256": "58ed9bab5089ee0e0b18512bdfd7ac3004687051674216b213f3e7584e07c367"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-06-delay2.json",
+      "bytes": 4211,
+      "sha256": "91f511bdc740c96f617d7b9e348c86f92b6df8f06f4f22680ee0266ff318f523"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-06-delay5.json",
+      "bytes": 4265,
+      "sha256": "4b462d065c42dcaf5ff10e220d24631f44e0777c8685e6d8d288238efe08e409"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-07-delay2.json",
+      "bytes": 4508,
+      "sha256": "33ed2563225f0d7e52ad4c4db8f34351d0b93e01f6d8ce0ddc802c299f43cbc3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-07-delay5.json",
+      "bytes": 4504,
+      "sha256": "63bb8e07799082e104da5833749367931cebd7969cd68c8ef92fd877e9fdbd18"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-08-delay2.json",
+      "bytes": 4505,
+      "sha256": "50905407ddfb49846820d7f230fe89e33b2cee85a50695f1d178ce38c18ec868"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-08-delay5.json",
+      "bytes": 4510,
+      "sha256": "07e41318a4aaa88f69fba942479d417bf4de9e3bfd8011007a6aabe5d5fd2361"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-09-delay2.json",
+      "bytes": 4410,
+      "sha256": "7aa809174f24aac90d1767355b0e6771b952458c594b17fc03c340b622b2bb4e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-09-delay5.json",
+      "bytes": 4432,
+      "sha256": "6d2c444ca7ad667620995e26d203b031aaaa36c85c1fd820b5800e28bab298e8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-10-delay2.json",
+      "bytes": 4484,
+      "sha256": "576fe4c40b7b59d25fcc9b64900079a921e7c101978c18e3f62ff57e3a21eccb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-10-delay5.json",
+      "bytes": 4511,
+      "sha256": "ad33772fdfe78ac3e22fa677dbb083875d204c655341d86b7194c4c6112358a2"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-11-delay2.json",
+      "bytes": 4540,
+      "sha256": "cfe4605417bb32effc26eca5e22cb767f977d13e75214c998c97aeb9e5cee76b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-11-delay5.json",
+      "bytes": 4550,
+      "sha256": "2674d067a3ff607584728da431058db5b4db35093cb9c547365008df7619b570"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-12-delay2.json",
+      "bytes": 4476,
+      "sha256": "bdffb6e8c0f0e25dfcf24532d5db3ac06ac3b33375ad7313e01f546450d2ff80"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-12-delay5.json",
+      "bytes": 4475,
+      "sha256": "760870392cab7a43491290daf5952e98e7ded702430ad3e9cae67543101f3ee5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-13-delay2.json",
+      "bytes": 4518,
+      "sha256": "101aec5e3d4059638c1e8cbbc3083f42926011184e6b0bf320ec535667540491"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-13-delay5.json",
+      "bytes": 4499,
+      "sha256": "1ccb41e6d41f059955b5d6356bb1dca509fa6771cdfa745b0b56aea3b48b6447"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-14-delay2.json",
+      "bytes": 4507,
+      "sha256": "6ff25f554ffe468e84197cc4eee27e1639b8b9322f994ab84db96001ec24809f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-14-delay5.json",
+      "bytes": 4478,
+      "sha256": "627eda1ab92240aec47faeaf1c410c8521d47b0bf698c5089dec8434b0d464fc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-15-delay2.json",
+      "bytes": 4519,
+      "sha256": "adc7770a12f9fa256f210addb78ae6bc2159d636f5efada65bce6464ad19164f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-15-delay5.json",
+      "bytes": 4494,
+      "sha256": "fadad4ee19c32efb57f01cdda6cd3aa1719912ecbe59c59cca7a6e12d2b2fa27"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-16-delay2.json",
+      "bytes": 4318,
+      "sha256": "4a92f794447a58bc11a9b71e65246ea57df6cb3be454ab2e1ae452cb52e6fb9d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-16-delay5.json",
+      "bytes": 4211,
+      "sha256": "02916b23256adaf4fbf4ee0dcfd4b4af32574937315c774b2cdcae9aa8e34bd5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-17-delay2.json",
+      "bytes": 4505,
+      "sha256": "ce5627d3f8fbfbdd193357feae6588c9a82a29a7ec2aec90eb5580de0a1252bb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-17-delay5.json",
+      "bytes": 4510,
+      "sha256": "d1811eac0d0801c72bb6e48275b9cf720fe305828c0986b199e337ee5b7038a3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-18-delay2.json",
+      "bytes": 4217,
+      "sha256": "3aae82fd06472bdd5664d15a927e06d0741d4715550ab67b99c23a2932945919"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-18-delay5.json",
+      "bytes": 4217,
+      "sha256": "ed5526b3d56168108f64b461dcce2d7e7d751ec22e392a02e4e1c41468d7ed54"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-19-delay2.json",
+      "bytes": 4210,
+      "sha256": "ba548af17f8030a69b163032809ace7ceb3934d579dcf885fa04d3cbaaedd01e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-19-delay5.json",
+      "bytes": 4319,
+      "sha256": "a09b670566332da7bdfe9124189d1b1e00335ee84d755350966d3a9f489437a1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-20-delay2.json",
+      "bytes": 4497,
+      "sha256": "b76718313d2a1be6ea652a47cfde9a7afaf93494d9a7ad24d0c81c32fb9f4528"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/test-20-delay5.json",
+      "bytes": 4508,
+      "sha256": "cbc644bc756a5d897de9f88b15a85bfda28277a8b6192933cc7c1644572fd560"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-00-delay0.json",
+      "bytes": 4221,
+      "sha256": "d222f55f232301e80b28d8658d107d27340ba375cb435b866ed1596e352f2b23"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-00-delay3.json",
+      "bytes": 4221,
+      "sha256": "2a20b112427086f78e99cc299698cbfbcb1b20dd446c8fbd26224a152b525593"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-00-delay6.json",
+      "bytes": 4221,
+      "sha256": "cff85581b90c952f368e6120006033d4772dfc542b8fbdf44dfd6ca0b8d548aa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-01-delay0.json",
+      "bytes": 4186,
+      "sha256": "bc8109d50ee2b12e6f511e8df4ea868fe35782f1012c83687d0d1b0577f06489"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-01-delay3.json",
+      "bytes": 4187,
+      "sha256": "5daa2a4f18cd82404f5a2c935bed1abd0ddd999a48df50a2e332fb7c3a5360a7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-01-delay6.json",
+      "bytes": 4187,
+      "sha256": "f20dcda5ad743c02d148bdc0541c3ffd8d0191c6cc9bd4118805dc9d904a8f73"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-02-delay0.json",
+      "bytes": 4497,
+      "sha256": "d6e9267fcaff394b6742d33442f44ab8d5924e19fc873a5facf0c155a6e3f544"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-02-delay3.json",
+      "bytes": 4498,
+      "sha256": "36d7d4518edd0bdc403087fb701a9e8e4f9ea592e8dd9e55fe1ae219026b957a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-02-delay6.json",
+      "bytes": 4496,
+      "sha256": "14a3574c60d476ee99e583d46c6254eeab28961f3cfd5814fef7ddfcf45cddde"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-03-delay0.json",
+      "bytes": 4499,
+      "sha256": "6926027f4b07aa8eca086cf169bb9ebba5100abf115ae17b3519e71f312dd338"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-03-delay3.json",
+      "bytes": 4524,
+      "sha256": "ae94ac595cf77e67ef1168126cd6a1df8c585b75852c901e6aa4b5cd32c4d3a0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-03-delay6.json",
+      "bytes": 4496,
+      "sha256": "c81e2f1b432e12eda73f6234b2d4a9764d61619cf1e7a3036b9ae80c06ffa16a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-04-delay0.json",
+      "bytes": 4485,
+      "sha256": "5751402fda95273314d68d1bd329ae7c5e9a3e9f8e7079357f61a37c957b908d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-04-delay3.json",
+      "bytes": 4466,
+      "sha256": "09a7d052437e74dc027b7be11c085702dc67276d4562b445b92511240e744633"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-04-delay6.json",
+      "bytes": 4428,
+      "sha256": "3ecee48c889b55b11a0ecaf39261dff6229cbca63acf8a739ee7baa6c52cf8a4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-05-delay0.json",
+      "bytes": 4489,
+      "sha256": "7d2634f582c790ebbc466da97f43cbdc5ddaae9d303300546ec53939533daedb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-05-delay3.json",
+      "bytes": 4489,
+      "sha256": "3884d762234c6ece1bfc3a98afab2460b7d98900aed8a3808da8b9235cd0f44d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-05-delay6.json",
+      "bytes": 4487,
+      "sha256": "b351036ec808509260b1e6cf61ca6ae3bd772dcfdd715d3f02e2878bd3623ba0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-06-delay0.json",
+      "bytes": 4267,
+      "sha256": "ebea38852c170fb2e07b8f2347395608ac5d4dd03d8d35bcb1ff10c90c371f3b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-06-delay3.json",
+      "bytes": 4256,
+      "sha256": "bbd79fb20b9efa69b41cb488da3ae60f897ccfbaedbf3162f1e3b86345b1fd84"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-06-delay6.json",
+      "bytes": 4213,
+      "sha256": "9975486d754ec114efc0940c18608567301f272aff1ca4ae2757d3e67b70b94d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-07-delay0.json",
+      "bytes": 4507,
+      "sha256": "0df3a558c995c43528cbd9694d5dbb9ee06c85d6fe4e0d9c65b605d0b0f20082"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-07-delay3.json",
+      "bytes": 4509,
+      "sha256": "cdd9ab3ad57bf2bdf9936cf791cce4009b636dd884cf500b418f26c79088ef96"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-07-delay6.json",
+      "bytes": 4502,
+      "sha256": "cdfae5e3248feb91a2c83f39131f1fd25250f6734d0963783ccbf0cd79c6687a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-08-delay0.json",
+      "bytes": 4513,
+      "sha256": "a7bdcb2b86217735202909bb626050a0712e09eb985e58e4ae37101d72356287"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-08-delay3.json",
+      "bytes": 4510,
+      "sha256": "205b20017f52dc723324cec124697c33f293c81761860428887a5adcac063fd2"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-08-delay6.json",
+      "bytes": 4510,
+      "sha256": "5414f4282be98e61895df79c972116c00516c33e92c0c83d6dd0ea93e574924d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-09-delay0.json",
+      "bytes": 4408,
+      "sha256": "746127135031921de6be99b6cd7995964981ba6482b2985e95dc1e7be64671cb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-09-delay3.json",
+      "bytes": 4412,
+      "sha256": "b78d6126823565806b68db25b452f0f8d2a9d5f5be27692192378650fb65837f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-09-delay6.json",
+      "bytes": 4433,
+      "sha256": "c9d71a0b84da86cb60ebd7e51cddfe8b135de1e59596b951f957603a7541f8d7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-10-delay0.json",
+      "bytes": 4517,
+      "sha256": "18b9a9a60a99cbe16b3309e2b8d94efdb6a48f365f5e96cce265f71d6532617b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-10-delay3.json",
+      "bytes": 4484,
+      "sha256": "2f79cae274a4b10ad37e01081f1f00fc0795ba3dc92f78983b445f3595cd7883"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-10-delay6.json",
+      "bytes": 4516,
+      "sha256": "33deb3950539d71d5fb733507cb9136e5cbb64e07bc2a8d54ce34139546b8f6c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-11-delay0.json",
+      "bytes": 4548,
+      "sha256": "abfc3ed2981fed8b0607b16aaf62c0ef0ab0df735f8b8280ca83075dda16e4d9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-11-delay3.json",
+      "bytes": 4555,
+      "sha256": "0c17ccfba289d71d95b1d8d59e8269038eb6b5f1628e3bdf0fd943e3de5892c6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-11-delay6.json",
+      "bytes": 4550,
+      "sha256": "a06d2d6f13502c4ec770447659edf6a0dd619c072168d0ef0a3609ba66f4f367"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-12-delay0.json",
+      "bytes": 4480,
+      "sha256": "81f2726d5694fb1ea860bcc61656344364e3fde03227ea700e1de24e5015dae5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-12-delay3.json",
+      "bytes": 4477,
+      "sha256": "8ac7528ecbf7f4b77bdd497c3333017f1d3f70545f2b9cc68666743cc6fa0878"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-12-delay6.json",
+      "bytes": 4480,
+      "sha256": "2fd6335728250f00fb3a7fe1dd04ae213c3f454b8a9cb52f36411906a6c8fc27"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-13-delay0.json",
+      "bytes": 4498,
+      "sha256": "7fd76819eaa048f7293ad574c4e3be05036cafa2261bdcbd74f1f3265f6c0140"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-13-delay3.json",
+      "bytes": 4498,
+      "sha256": "ad4ea0d44ac97647c6acfcd774a5ef9f31df299b00ab9859d8598d6a0839d576"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-13-delay6.json",
+      "bytes": 4460,
+      "sha256": "b06adbbcdbe095669090e80ae6d161ff8970f91cb618849a3c2d11aec43c421c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-14-delay0.json",
+      "bytes": 4511,
+      "sha256": "50af0422ed9951e20099e46d0a0c82963fcd35cec6f3d8c15f09907e23693b3b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-14-delay3.json",
+      "bytes": 4512,
+      "sha256": "c15513de205f4933ac0e6703b39842b3d4f03d464e93d6e4675ef560d752793c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-14-delay6.json",
+      "bytes": 4507,
+      "sha256": "d852dd9d0a99dd101adc77f341a2e5afc382ec648f3170cb94cb4015d307b256"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-15-delay0.json",
+      "bytes": 4464,
+      "sha256": "b4220e336585d7d776bfa8babbfbb39fa701a7cd05836abb1fb93756b17d19d3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-15-delay3.json",
+      "bytes": 4523,
+      "sha256": "161560322fb72f3ef4817c34d002ef9fb9da76f071e042ec3c8e23b4b2591260"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-15-delay6.json",
+      "bytes": 4497,
+      "sha256": "eda35463eb9455049a2335014b524b52ab7621efe9c9d05508e6b462a8373ef9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-16-delay0.json",
+      "bytes": 4213,
+      "sha256": "13f29923853e0ffd372c4699c5bb6ba038f704b6cfd6666d5a596422e1e2f916"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-16-delay3.json",
+      "bytes": 4213,
+      "sha256": "6bc401bd42fe27497dbccd7fe10ace29c8f6bb5ada76c69ec094cad545850030"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-16-delay6.json",
+      "bytes": 4322,
+      "sha256": "52a095e81ce5e92bd024e532986b5a0264182fabcccfd647649c9b0b118bc226"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-17-delay0.json",
+      "bytes": 4513,
+      "sha256": "e8b566e179262b8fb8d35e0d39bb5149a5b02127297e26bd7621275e3f232e79"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-17-delay3.json",
+      "bytes": 4512,
+      "sha256": "e88a968e6e3555a45169022a55e341979b25ce0c3b7b176245139756c7de03dd"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-17-delay6.json",
+      "bytes": 4511,
+      "sha256": "6eb28c5181ba477e0859fc68b20c5f9c9c14700307dcbb05a99467ab395dfe4e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-18-delay0.json",
+      "bytes": 4219,
+      "sha256": "a8ce4fe6dda06184a85e81385683b92cf78462f1a3ef6cb047999d1725a7ef28"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-18-delay3.json",
+      "bytes": 4218,
+      "sha256": "b31b78f179ad55e304c7fa3cdf55a5f76dedccb8010359ef35b76c3ab3270a41"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-18-delay6.json",
+      "bytes": 4219,
+      "sha256": "fa23660789631f0499b69b29028cfc08b1f9624ec85419e2022e4b643ba658a8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-19-delay0.json",
+      "bytes": 4322,
+      "sha256": "6db222bcc0be4705e765db8c2e169df6a07162e9610e03862868daad76f6bc86"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-19-delay3.json",
+      "bytes": 4256,
+      "sha256": "42e223a0e39ea36909049bf0feaea3a9f8fda0763710e68db2f97b108540d4de"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-19-delay6.json",
+      "bytes": 4213,
+      "sha256": "80b0b31e53a43a9e6cc4cbe57649d399588fc2c1949edd0ced2705cdfe16de5e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-20-delay0.json",
+      "bytes": 4473,
+      "sha256": "db7bf7de30796dbb240576c5eef884e0a380bc144d284c15cd5d819b6103eb42"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-20-delay3.json",
+      "bytes": 4514,
+      "sha256": "4ebae4463efd233a8983f90ab3d8c90e7f09a92bfa39b661c424f41ef470718f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/train-20-delay6.json",
+      "bytes": 4505,
+      "sha256": "920ebb86928c519e2a4095befa9f3bbef172ae37834ae8b28da611febaba1d77"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-00-delay1.json",
+      "bytes": 4231,
+      "sha256": "291a8c58af392b8781a3a1cdc58bfc4d87a6a708f227985718db8fe94520b602"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-00-delay4.json",
+      "bytes": 4231,
+      "sha256": "7c92159edff03933160734f5622eed12d43852c2006b0ffd9df1ada000de6a02"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-01-delay1.json",
+      "bytes": 4197,
+      "sha256": "e8c83caf54f92d73653ffea57cf1e80af13db263ce184fd0cf55be95f00ec475"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-01-delay4.json",
+      "bytes": 4197,
+      "sha256": "81a324306b95b33b8833f662dc5cc5ae01a2aff12c677ab11251cbc2ef94cdaf"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-02-delay1.json",
+      "bytes": 4508,
+      "sha256": "66f42d4ca4c1ff22bbc247a205a5ba00b08cd5172177cfe911ca5a6bb7c4737f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-02-delay4.json",
+      "bytes": 4510,
+      "sha256": "a4efcb083ad7e1e10fc990215b9463ce5570bb87148d771d28544e8d71e24d68"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-03-delay1.json",
+      "bytes": 4507,
+      "sha256": "6d6ebc27fdc66a1ae3b38634f7f8e194328df8541813587d9c4585f3e37fc8ee"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-03-delay4.json",
+      "bytes": 4499,
+      "sha256": "501e24651833e0003588e836cdefd27ad302c95b25dd7fe15322f8d8636726d1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-04-delay1.json",
+      "bytes": 4499,
+      "sha256": "78111d4765f1d7748b9ac42acd9f0b061ada4c58ec6e694236d967690fcc03d6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-04-delay4.json",
+      "bytes": 4469,
+      "sha256": "929d38f6b0493d6004b46173989aa902a3397b60a72684fa74f6bd86f5eee5d9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-05-delay1.json",
+      "bytes": 4503,
+      "sha256": "27a54fb1787fcc97d1c4fa8289e819f699ec7fb80957a1e842bb190d37cfd4de"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-05-delay4.json",
+      "bytes": 4496,
+      "sha256": "61b0d01257d618cec843282a5589e8949a0f08a2a7fb3da78804189e0fbc1653"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-06-delay1.json",
+      "bytes": 4267,
+      "sha256": "f0dcb11a33d4426ef2a1a48ba5dfb1ddbf77b9f7aab657c1bf9ce0dd5418fda7"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-06-delay4.json",
+      "bytes": 4276,
+      "sha256": "66db14f68231092f5a1044b26621f9d75927a7f18c8067a16c37a7731bc5e1d5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-07-delay1.json",
+      "bytes": 4520,
+      "sha256": "98473e98dd340ca8078647a2dc99a5f343b32cfcc4c308f5765bd315aa54c45e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-07-delay4.json",
+      "bytes": 4519,
+      "sha256": "496acc96b4527037e661eb0bd3a8a99decd4ed93dc5c077e29f33b69ea9e67f9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-08-delay1.json",
+      "bytes": 4488,
+      "sha256": "c46c51a63bd9571bd0113fc22f7b334e8b30100acf24174c6722ced421673a7a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-08-delay4.json",
+      "bytes": 4520,
+      "sha256": "e7de9fe8e12671f3f5388789599fc1f0ee886630d8204720d79a3b75b68bcde6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-09-delay1.json",
+      "bytes": 4422,
+      "sha256": "59223a3661fea8060a1b88c837c4801d4c2bd03100acfbc59348602d6f3aa943"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-09-delay4.json",
+      "bytes": 4422,
+      "sha256": "5909a02880cb1d69b82eae1b16c8c6d6470d699a8166930ae8fa501d1f0e9928"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-10-delay1.json",
+      "bytes": 4526,
+      "sha256": "4d0e3137229437b9865baf28af368a831a059e3acd015b3e7353571ea609c38b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-10-delay4.json",
+      "bytes": 4495,
+      "sha256": "06ebba40dbdcfae58517adeaa1bd84bf36a0afbb57d5ef1cd5cefa8af12f0c63"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-11-delay1.json",
+      "bytes": 4536,
+      "sha256": "4dfbb98b7a84053d44f847995d96bcacbcb1b95cbc51f85a387419b4bd2eea5d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-11-delay4.json",
+      "bytes": 4562,
+      "sha256": "a9d6bb907f762695859b800f9034a2481cfa73c4dbf40c0cc9723843e1b970de"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-12-delay1.json",
+      "bytes": 4487,
+      "sha256": "589738a78ccfb420c15f793f6c0af2383f65d1eb81f6cb374dd734b3f4c88047"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-12-delay4.json",
+      "bytes": 4487,
+      "sha256": "8be33db53de98d51b12c5ae289c61f05a53087d4670b601ee78c3a821c97f45e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-13-delay1.json",
+      "bytes": 4528,
+      "sha256": "317229c17848e95d3969a65c53b0ea2c07de7fd0738d8562870aedc64d79b3ac"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-13-delay4.json",
+      "bytes": 4508,
+      "sha256": "007e3fffb3aa301020dd721252143abbe7c87c8e412e87aeebf626b3c321d87b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-14-delay1.json",
+      "bytes": 4519,
+      "sha256": "d6da95c4be1862f3f8ca9d5819c85f430b62a1f6c3e1e32608106f0cede621c2"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-14-delay4.json",
+      "bytes": 4522,
+      "sha256": "d3896ac80f47af5177058beb737615fd43363556fcd6006e9b1ad93fbd404d04"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-15-delay1.json",
+      "bytes": 4533,
+      "sha256": "3f260f99d3d162058881dbe68fd259f53c73e95f9c1c3668e2461b79e4668397"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-15-delay4.json",
+      "bytes": 4474,
+      "sha256": "c32d30036ca8061cac86e9f6968701126887180863d422fa08cf7d2682058a26"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-16-delay1.json",
+      "bytes": 4266,
+      "sha256": "37ffb27ca550011bb3c7cfdee3e67ab0a60eda20f3949f71c3b0009419b4ed6d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-16-delay4.json",
+      "bytes": 4330,
+      "sha256": "33c5e8c14d587790e8a3d47ef7f37d7a0f746d9aec7156003514cff62ce4dc46"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-17-delay1.json",
+      "bytes": 4489,
+      "sha256": "29aea67dbe093698830c7f2dd6d26b15922e25929dd3cedff1304e3188106a80"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-17-delay4.json",
+      "bytes": 4520,
+      "sha256": "18079ba4a1e80f90c096cedd2269ed229e3cc316e293fd9a9aae476a24bfcd89"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-18-delay1.json",
+      "bytes": 4229,
+      "sha256": "8770a9a3a50aef12a7e1fb536ef060139e255feff9afa6f00c4b4a7132f9b3cc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-18-delay4.json",
+      "bytes": 4229,
+      "sha256": "36551ba0485cb147f0e8a8871db73469cd18b36acfba818e3b972fa222ebc051"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-19-delay1.json",
+      "bytes": 4222,
+      "sha256": "b518ede6d4ce14fffd79825b51cdae483c488adff74f770ea0c04da23f34df3c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-19-delay4.json",
+      "bytes": 4223,
+      "sha256": "a088e0bf518eb70f46b90bde34128a1cfc2a78e1278b0a0a3451effe3d842620"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-20-delay1.json",
+      "bytes": 4493,
+      "sha256": "ad520be5dd71f845bf369d49328f3585ca70274b3a1fcc19bb1b8892b70f350c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/reports/validation-20-delay4.json",
+      "bytes": 4484,
+      "sha256": "10f47334678708d53bb957b92e44ea5010e64b43d68c71941f4c541962661007"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/summary.json",
+      "bytes": 1979,
+      "sha256": "d4897c8203628825d79c33234d628484300218624d0ea400ecd308acee95d316"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/test.jsonl.gz",
+      "bytes": 1841517,
+      "sha256": "b89ed5ed9e0faa1dd17bcdc11f1b17f2e2df7ba5ea6e76e1c158397e98284b30"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/train.jsonl.gz",
+      "bytes": 2731834,
+      "sha256": "aa6f7aa514bc6d4dcafc79e1da4533f15cf6a34874291fc8bc1748f3606b4df2"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/05_继承规则校准_14700发/validation.jsonl.gz",
+      "bytes": 1828523,
+      "sha256": "c1837691f87a3991c9a5b426d994ddfb12b0d8885661439b35f071431cc9950e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/06_物理规则配对_复用数据/baseline-shots.csv",
+      "bytes": 3596028,
+      "sha256": "38b48a7b893b6ed23f00c2099d1241030f8eea58d10986255548663fab3b4600"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/06_物理规则配对_复用数据/candidate-shots.csv",
+      "bytes": 3661178,
+      "sha256": "418013470e56ef1f7cf584ebacdd39228ab3ec7f4d5f97f10e603d2a4caaa95b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/06_物理规则配对_复用数据/comparison-groups.csv",
+      "bytes": 832,
+      "sha256": "379c6bc49e5042465cc889400dee4ad85cf4a1c76a01786c4aa0f127e6aab338"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/06_物理规则配对_复用数据/comparison.json",
+      "bytes": 24177,
+      "sha256": "0506a69c322ae2aee85ce4b5ff1f65f3a437da58986109e1b34b6d3169f0c915"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/06_物理规则配对_复用数据/summary.json",
+      "bytes": 32018,
+      "sha256": "374fcef54d6bbfd80b76f3f9233932db650ece33b37877f6e62be4a2266daf67"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/experiment-catalog.csv",
+      "bytes": 2056,
+      "sha256": "f1cf2bf539379f5228d5340190a44874582b7229983426077c0d813f586cb209"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/exploratory-shots.csv",
+      "bytes": 283950,
+      "sha256": "01d0f8ffb1903665908be5580357b373816d28314c8ee5b545a7cd790e22236d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/original-exploration-files.zip",
+      "bytes": 3373778,
+      "sha256": "08010c621f78343e88e522e0f9c7f2245e2f9c09253134d90c9d7cf5ecba4e50"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-0-baseline.jsonl.gz",
+      "bytes": 80631,
+      "sha256": "2960dfd71c0ea3de7abb481889ea1429dbacde7f7d7c4bd526e296da17d121e6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-0-candidate.jsonl.gz",
+      "bytes": 80632,
+      "sha256": "c54e66ce884235c45f208b5b9f21937071e2400c97b143dd9eafa9c94054c251"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-0.3-baseline.jsonl.gz",
+      "bytes": 80631,
+      "sha256": "39140be44cf05f4734abc7ef6dff3bf9945e9662a64458f4c05b044d24c45614"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-0.3-candidate.jsonl.gz",
+      "bytes": 80694,
+      "sha256": "ca10e1d6dc526ea4ec531595b2ad5a9f56b708b4f65eae66a9fa2ecb9a99342b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-1-baseline.jsonl.gz",
+      "bytes": 80644,
+      "sha256": "a92b6603279ed330d824ab3b6e753481c2344ffe6be39ce8c71e72a48b2cd42f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/blend-1-candidate.jsonl.gz",
+      "bytes": 80837,
+      "sha256": "e677114e8d90f594cba3b74c1616440ae4fdbbd69f41e11861c021db698efdac"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/initial-self-new.jsonl.gz",
+      "bytes": 8643,
+      "sha256": "d94fcc1350acf00ea19d2464645e8a1b1a006ab2621f3d2957cde34811ff4b3a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/initial-self-old.jsonl.gz",
+      "bytes": 8658,
+      "sha256": "fd0576c713a70c77cc40bc55bcd42593a49c5b0b4a3c482a5be520d5fb314db3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/production-off-reproduction-1000.jsonl.gz",
+      "bytes": 438937,
+      "sha256": "a1e7d29f34cda7f2d74c95a1f17d2057ca7dc49b618a635c530f3b93efbfe685"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/production-on-self-100.jsonl.gz",
+      "bytes": 41532,
+      "sha256": "96483ae535539071c4a5a6e41b2649e77924c2eb27b465bd832ea6c8eb59b9f1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/smoke-baseline.jsonl.gz",
+      "bytes": 78531,
+      "sha256": "8d3f7900a875fba3315996ee68b010d469e5b9a534604450078f28900ee010c4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/smoke-candidate.jsonl.gz",
+      "bytes": 78749,
+      "sha256": "c07a2787b70b8d37532a475ef0d134a4da15bb9fe2078b67781fc12f92d56aa4"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/test-physics-self-off.jsonl.gz",
+      "bytes": 37868,
+      "sha256": "1fe116e54027e76d2a3e22e400e2bc65a3d069d2b3809ea869f8fd911e84d07f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/test-physics-self-on.jsonl.gz",
+      "bytes": 37930,
+      "sha256": "e67a14959ddaf16f7e358fc7fa72eb9b2d328b2e84b5eb3414c2445d1fb53c33"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/test-physics-target-off.jsonl.gz",
+      "bytes": 42666,
+      "sha256": "1d874dc696ef4d79f388056ac0249dc3ec8b0cca4f2d2de54a1c01fbc597a022"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/raw/test-physics-target-on.jsonl.gz",
+      "bytes": 42680,
+      "sha256": "83c3975e45edd2d76b88144af34c22ad1f20e5d7a0d5c5979675484fadc04a98"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/07_探索与失败试验/summary.json",
+      "bytes": 4041,
+      "sha256": "0d9106224dd89079038bdf75e1316d0e187c2bb6c65577f31d5d6c9e35d47888"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/archive-manifest.json",
+      "bytes": 2630,
+      "sha256": "67817f04898a6091a9504411caf60126426b96bf86e1f5af78879c73188195bd"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/archive_geometry.py",
+      "bytes": 7506,
+      "sha256": "5892e0473e115ca9ddba0c25137684cdbf16a6d2ca2be7737794747a227a0ab5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/calibrate-hit-rate.snapshot.py",
+      "bytes": 14932,
+      "sha256": "0aba41e4b5952714ef6034446ac13a0800bc7cf65b82503ef810e828efcb82d8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/extraction-audit.json",
+      "bytes": 330,
+      "sha256": "ad730999a250c40b886e0f9eab3a39280006bf30d2ca52fafc375b60f9ef7144"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/feature-sources.json",
+      "bytes": 2063,
+      "sha256": "bf23f9122672d9ebf4d6ecc0f2330990e8b8f21d181a4e883dd9c43c699925e0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/features-train.jsonl",
+      "bytes": 7747337,
+      "sha256": "492f61125eeced2407d7624baa61f77a1a698c95532fb29fa28480c4fff664b5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/features-validation.jsonl",
+      "bytes": 5160470,
+      "sha256": "d821c9273b87728c4690ffe409cab3b92be3d5cf2aff3a518dac0284dc1f39fa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/fit_geometry_candidate.py",
+      "bytes": 11244,
+      "sha256": "80f892286c0b079676fdab2b0a7c5d6205c49e34336d683403f8e5007a06aaeb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/geometry-check.log",
+      "bytes": 1428,
+      "sha256": "84c9a25e253fb064f4b5bb7e3d22421aa41b8270d1d6408f4e2d46c052058e2d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/geometry-equivalence-cases.jsonl",
+      "bytes": 1993936,
+      "sha256": "a25649a6b88a6489d9a00d76f05ec2641231399c41abcc6b19542bca61dc9f1c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/geometry-equivalence-report.json",
+      "bytes": 2035,
+      "sha256": "959b6c138761348aaba784fbc328794a2b9f3e760dd295cd033e88a224f1dc32"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/geometry-features.cjs",
+      "bytes": 2649,
+      "sha256": "c777a407a6ae91cedd13a7c281366cf8b411c12fbd61fccdf4cf5e4a3339a760"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/geometry_features.py",
+      "bytes": 4577,
+      "sha256": "fc3e4bd16cd4a1e21528a4c6bf8555ddc96cf9e5f08610f97b3d5d88925d87d6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/prepare_extended.py",
+      "bytes": 895,
+      "sha256": "91d7f5e1e1d47d732b6615c178711b4605f3eb11c87ecb453f37a3dbaaee8de9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/python-geometry-equivalence.json",
+      "bytes": 282,
+      "sha256": "46c26ade11e6f6fd0c74d9137812b0036881903ed702012b1e7b5e920244964b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/research.log",
+      "bytes": 945,
+      "sha256": "02e7899f9933299ca6668a47b82224e6d3d204f6c30eb3d199fd83dfef5e5c6d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/RESEARCH_RESULT.txt",
+      "bytes": 4933,
+      "sha256": "632202287f9c12a7b8ae48ae8ee00100517013bb8a0e08fdd0e1de5a0e46b363"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/tree-candidate-v2.json",
+      "bytes": 113329,
+      "sha256": "d04c6b6e77270c51a952f690be7e7717d225195f9e14350dca00f96ed07e35e9"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/tree-validation-report.json",
+      "bytes": 267326,
+      "sha256": "d74b07dfc2f3a9fd8e99f10e13c76b9bd42ea2ed0a92a413b8ee62c038e09478"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/validation-predictions.jsonl",
+      "bytes": 505793,
+      "sha256": "b356236818ad689fe137cad1468546effbabe64292c4d8269180938c0f7fd9aa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/13项几何扩展_未通过/verify_geometry.cjs",
+      "bytes": 5458,
+      "sha256": "a0a936dac74706105c098e3092ca18c59b1d9710d8063d294fb9849085b6b198"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/calibrate-hit-rate.snapshot.py",
+      "bytes": 14932,
+      "sha256": "0aba41e4b5952714ef6034446ac13a0800bc7cf65b82503ef810e828efcb82d8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/fit_tree_candidate.py",
+      "bytes": 10928,
+      "sha256": "35cb9bbbaaf657886a4f176a03d4ac4a155b3f5d9d6e5ffc6f441dc04bb78703"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/input-files-sha256.json",
+      "bytes": 1226,
+      "sha256": "4d403608db1ac08850073cd707c403b8f4d46840dbaf5762a3104c071a1dd00a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/research.log",
+      "bytes": 1128,
+      "sha256": "560a095533c223b509b42733da41d0af0c67918a2990898293d294d841332568"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/RESEARCH_RESULT.txt",
+      "bytes": 2041,
+      "sha256": "bded25c457d190ee4a5165700242ef6b13b5c142149a67362c5c5461d390efea"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/tree-candidate-v2.json",
+      "bytes": 114730,
+      "sha256": "49ff8a4aa8163afe768fe91bffae3fff902220747aa07fe1bcbaa5dafe22e31e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/tree-validation-report.json",
+      "bytes": 289780,
+      "sha256": "3c6e9ef6c89e6626b5d9a9d12c047d43ddba7ecf78c79289612824ba447c94fc"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/validation-predictions.jsonl",
+      "bytes": 505859,
+      "sha256": "870305ab18fd38627d5c4db0499a0fc1e3978d185dc278797dadbaed9094ca7d"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/08_概率组合候选_未通过/归档说明.txt",
+      "bytes": 1090,
+      "sha256": "0a52b6a15b3043541e8ecef90fed2c5636bc52726cd016105d3c389800b7730a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/documents-brief-qa.json",
+      "bytes": 679,
+      "sha256": "153c0bd770e00915ee2dd45ca6449409fc4048da607fb9921fd820ce72bc9218"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/documents-final-qa.json",
+      "bytes": 9457,
+      "sha256": "f362d71c862d9aaa08a9f0486cab7c8d4888eaa9d06038704b91705da8ef98fb"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/documents-manual-qa.txt",
+      "bytes": 1163,
+      "sha256": "77edf96e0ca575e4d95e3a9b41376cdb4ed4bee167154bcda6645d17d15dc4e8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/game-regression-inherit.log",
+      "bytes": 10499,
+      "sha256": "6740be4a6b14713799c178f9e11750fada74b5e77edc843ae3cd2166ea23ac5c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/http-final-delivery.log",
+      "bytes": 476,
+      "sha256": "e40f645cd54429afbcee5a183e3da0d827290551bdcd4939fed5e83f006e3b47"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/http-normal-final-delivery.log",
+      "bytes": 475,
+      "sha256": "c1f9131f3243a4bd7419162a366f8e49d9a6b1718d15022144b3190f9eb8a697"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/http-original-input-inherited.log",
+      "bytes": 476,
+      "sha256": "3a9817c52a18383a25302be9fc5adde395c38c8a69c004f281fa33b701510527"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/hud-final.log",
+      "bytes": 32,
+      "sha256": "b92ffa2fa3c2cbdf0dce25af982d232aadb2ea647c95d93f8d4e269e40a724c5"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/normal-published-assets.json",
+      "bytes": 970,
+      "sha256": "47e4e61e5261c92653c093f6d96001755a883741caabdf87f99464b4744cafe1"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/final-input-physics-audit.json",
+      "bytes": 7250,
+      "sha256": "6dd373d5ae1096940260d03e50fa0f614cde37056d25d589130f3252100648af"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/final-input-physics-audit.txt",
+      "bytes": 3517,
+      "sha256": "9ef1d119c6ea038bce360d31cb8394644adb659f489e1a31d52bd0ed43db20d6"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/physics-source-freeze.json",
+      "bytes": 790,
+      "sha256": "ad50fbf53dd7baa01e9877c6a00e3ef0bcada949ca712ee3cc5cf328f540f737"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/posture-aim-lifecycle.log",
+      "bytes": 165,
+      "sha256": "d2b4ca0f0d28cab92ee9a17d217beb81b93f6b6d1be815336ec94f7a024d438b"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/projectile-tests.log",
+      "bytes": 145,
+      "sha256": "f1a85d9924fbd637858e62482a9c2aae59e50b9c7101b69677f23475601f824a"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/ProjectileTest.exe",
+      "bytes": 129536,
+      "sha256": "af2cb15c232d5f3738cfe9af44cf264af44117e626d1ceec42bed24e91139a13"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/shot-telemetry-tests.log",
+      "bytes": 57,
+      "sha256": "70e2a5981f89ea952b80a9dc68966a7a758d6c9b62946121f893499bf68fa0e3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/physics-production/ShotTelemetryTest.exe",
+      "bytes": 118784,
+      "sha256": "bca0c9eeb17f89e00deae38d90b6afdda1d12350b05a0351208fa501c9d20d58"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/posture-final.log",
+      "bytes": 166,
+      "sha256": "ea7bc0cc2a7ab333a59385cadb7690db94c9ea192b4f08b36625f6141a8734a3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/quality-final.log",
+      "bytes": 104,
+      "sha256": "e608db9f51621b39a36c974586edf4d1640d511aaaadf5510d1328371db5fe49"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/v6-closed-loop.json",
+      "bytes": 4359956,
+      "sha256": "296dfeffdfc244856e1acd8559095e521fcc17b05a709fd449222b4758555aee"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/v6-closed-loop.log",
+      "bytes": 22174,
+      "sha256": "2c2e2085c2e5a76984a1ddf63c513213ce67320de64accfc953fd6315b450e9e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/09_验收与输入审计/v6-core-tests.log",
+      "bytes": 534,
+      "sha256": "fa01c193e2f9791522ea1d0f3e457a5a4991de277a075c36728a22fc726d0d05"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史分组汇总.csv",
+      "bytes": 12963,
+      "sha256": "8c91a50c6ff2a96da16ffc04f5502706412bcf32a7a3c5131055a2a8971529fa"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史实验.zip",
+      "bytes": 5541258,
+      "sha256": "c45e2bbf56789eba184a578ed20e3b97b8f30cc3367bcb246bbb41d1fbe80dc8"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史实验_manifest.json",
+      "bytes": 112116,
+      "sha256": "ed82bc89d82bdd06226c461283bc0080f2ef8cfac90f1de666284f28fc636c53"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史实验_校验结果.json",
+      "bytes": 813,
+      "sha256": "59c34be3d03b1930e75a9a41d4db72efece12142bb800e38e6d5209285780d10"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史数据说明.txt",
+      "bytes": 4463,
+      "sha256": "22a3b97646e8d71c0880dd4cf16083b66008d9eac946a142a03874e7c574dc3e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/历史逐发数据.csv",
+      "bytes": 4597582,
+      "sha256": "3503c25ef1f01cfa1ed61e33f704bc36c9191a42abf12b3f611d18bfa7a385a3"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/弹丸规则_逐发查询.html",
+      "bytes": 8050888,
+      "sha256": "63184d24097232243317c6bc1985bfa15031a702fce04f1beab8c4974151a9d0"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/数据独立校验.json",
+      "bytes": 1633,
+      "sha256": "bf28979ed7b3ac5ffb86b33499d75b0cbb8aa5706f858b8e828feb037666018f"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/数据索引.txt",
+      "bytes": 5191,
+      "sha256": "6174385e6afe2ff93bcf1ed14eb90c261d1bc0b0b3c955d782324a5c2184a28c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/旧弹丸规则_镜头对照逐发查询.html",
+      "bytes": 8068866,
+      "sha256": "80b647c35f9144fe954f145664b1431e2c441dd1035690f31b27b5c07a6e116e"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/本轮数据清单.json",
+      "bytes": 86974,
+      "sha256": "5f44bd080fcc705d2c889c8a2b0d1346bab10c856a3b23ab95d7c3ce5a12b19c"
+    },
+    {
+      "file": "whugamaster/开发记录/里程碑02_实验数据/现行规则_镜头对照逐发查询.html",
+      "bytes": 8061381,
+      "sha256": "f33a94d140c4438f5749301b5130568dcd46fd7c005cf5c274bd935bcd57e2cc"
+    }
+  ],
+  "evidenceFileCount": 495,
+  "evidenceBytes": 137325182,
+  "rollback": "Maintenance computer: whuga-milestone2-20261129/release-baseline; original old lab retained"
+}

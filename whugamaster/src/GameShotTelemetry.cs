@@ -10,7 +10,11 @@ public sealed partial class Game
         public long shotId;
         public string kind,reason,panel;
         public int tick,owner,role,target;
-        public double time,yaw,pitch,speed;
+        // speed is the historical nominal field; muzzleSpeed names its meaning.
+        // World velocity and inherited body motion are scorer-only diagnostics.
+        public double time,yaw,pitch,speed,muzzleSpeed;
+        public double[] initialWorldVelocity,inheritedShooterVelocity;
+        public bool isInheritingShooterMotion;
         public bool hit;
         public object diagnostic;
     }
@@ -29,6 +33,10 @@ public sealed partial class Game
         if(ShotEventSink!=null) ShotEventSink(new ShotEvent {shotId=b.ShotId,kind="fired",tick=tick,
             time=(tick-1)/(double)Hz,owner=p.Slot,role=p.Role,target=-1,yaw=p.Yaw,
             pitch=p.Pitch-5*Math.PI/180,speed=simulation.ForRole(p.Role).speedMetresPerSecond,
+            muzzleSpeed=simulation.ForRole(p.Role).speedMetresPerSecond,
+            initialWorldVelocity=new[]{b.Dx*simulation.tickHz*terrain.MetresX,b.Vy,b.Dz*simulation.tickHz*terrain.MetresZ},
+            inheritedShooterVelocity=simulation.inheritShooterMotion?new[]{p.PhysicsVx,p.PhysicsVy,p.PhysicsVz}:new[]{0.0,0.0,0.0},
+            isInheritingShooterMotion=simulation.inheritShooterMotion,
             diagnostic=b.ShotDiagnostic});
     }
     private void ResolveShot(Ball b,bool hit,string reason,Player target,string panel)

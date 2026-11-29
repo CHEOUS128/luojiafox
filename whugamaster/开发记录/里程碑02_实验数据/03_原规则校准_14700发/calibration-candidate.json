@@ -1,0 +1,217 @@
+{
+  "schema": "whuga-hit-calibration-v1",
+  "profileId": "whuga-v6-original-input-world-fixed-20261129",
+  "featureNames": [
+    "uncertaintyNorm",
+    "aimYawNorm",
+    "aimPitchNorm",
+    "observationAge",
+    "innovationNorm",
+    "switchRecency",
+    "speedFlightNorm",
+    "turnRateAbs"
+  ],
+  "validated": false,
+  "probabilityMeaning": "next emitted virtual projectile hits the current target's damageable armor",
+  "sampleCount": 13466,
+  "runCount": 147,
+  "inputFiles": [
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-original\\train.jsonl",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-original\\validation.jsonl",
+    "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster自定义客户端开发\\whuga-milestone2-20261129\\calibration-original\\test.jsonl"
+  ],
+  "conditions": {
+    "domain": "whugamaster-original-input-v2",
+    "targetNumbers": [
+      1,
+      3,
+      4,
+      7
+    ],
+    "speed": 22,
+    "gravity": 9.7833,
+    "trackingMode": "baseline",
+    "workerBuild": "whuga-game-original-input-20261129-v6",
+    "motionGate": true,
+    "inputProfile": "competition-observation-v1",
+    "projectileRule": "world-fixed-no-motion"
+  },
+  "mean": [
+    9.628997092048428,
+    4.543701021955764,
+    0.25794143391370566,
+    0.07171682430495914,
+    0.31374245000494655,
+    0.1809567557829404,
+    2.707999768931572,
+    0.49650757007188145
+  ],
+  "scale": [
+    4.875278121569309,
+    9.069812078843533,
+    1.2372296271032877,
+    0.044705386411577765,
+    0.8835950782254522,
+    0.30289988080220254,
+    2.19561834218781,
+    0.8451915209824618
+  ],
+  "coefficients": [
+    0.18778006969610095,
+    -4.1738109123340825,
+    -0.33951384729854234,
+    -0.15393390952419023,
+    0.32601577712495405,
+    0.037333072932176525,
+    -1.3477866295771956,
+    -0.25932712374395456
+  ],
+  "intercept": -1.6136929900653392,
+  "bounds": [
+    [
+      2.0999744022483515,
+      26.284648051351617
+    ],
+    [
+      2.784778922579643e-10,
+      58.702800575388686
+    ],
+    [
+      5.6410955452679676e-08,
+      18.80413256404638
+    ],
+    [
+      0.0,
+      0.133333333333335
+    ],
+    [
+      0.0,
+      5.824750432904718
+    ],
+    [
+      9.744054288580636e-150,
+      1.0
+    ],
+    [
+      0.0,
+      11.577950511959493
+    ],
+    [
+      0.0,
+      2.9337936652572942
+    ]
+  ],
+  "penalty": 0.01,
+  "validation": {
+    "count": 3842,
+    "hits": 1678,
+    "observedRate": 0.4367516918271733,
+    "brier": 0.13059617168611762,
+    "ece": 0.06055336075448748,
+    "bins": [
+      {
+        "lower": 0.0,
+        "count": 906,
+        "predicted": 0.01079534037122328,
+        "actual": 0.018763796909492272
+      },
+      {
+        "lower": 0.1,
+        "count": 183,
+        "predicted": 0.16002454639640437,
+        "actual": 0.2185792349726776
+      },
+      {
+        "lower": 0.2,
+        "count": 239,
+        "predicted": 0.24326292399312005,
+        "actual": 0.19246861924686193
+      },
+      {
+        "lower": 0.3,
+        "count": 503,
+        "predicted": 0.35960907046554946,
+        "actual": 0.3260437375745527
+      },
+      {
+        "lower": 0.4,
+        "count": 485,
+        "predicted": 0.4347975392385897,
+        "actual": 0.3979381443298969
+      },
+      {
+        "lower": 0.5,
+        "count": 121,
+        "predicted": 0.5618710553815806,
+        "actual": 0.14049586776859505
+      },
+      {
+        "lower": 0.6,
+        "count": 208,
+        "predicted": 0.6434761486758485,
+        "actual": 0.4567307692307692
+      },
+      {
+        "lower": 0.7,
+        "count": 73,
+        "predicted": 0.7614066023609,
+        "actual": 0.7671232876712328
+      },
+      {
+        "lower": 0.8,
+        "count": 851,
+        "predicted": 0.8515791344854242,
+        "actual": 0.9400705052878966
+      },
+      {
+        "lower": 0.9,
+        "count": 273,
+        "predicted": 0.9240225764471137,
+        "actual": 0.9157509157509157
+      }
+    ]
+  },
+  "heldoutCoverage": 0.9987002859370938,
+  "supportedProbabilityBins": [
+    [
+      0.0,
+      0.1
+    ],
+    [
+      0.1,
+      0.2
+    ],
+    [
+      0.2,
+      0.3
+    ],
+    [
+      0.3,
+      0.4
+    ],
+    [
+      0.4,
+      0.5
+    ],
+    [
+      0.5,
+      0.6
+    ],
+    [
+      0.6,
+      0.7
+    ],
+    [
+      0.7,
+      0.8
+    ],
+    [
+      0.8,
+      0.9
+    ],
+    [
+      0.9,
+      1.0
+    ]
+  ]
+}

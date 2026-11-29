@@ -58,10 +58,6 @@ async function close(session){
   const result=await success('/api/aim/close',{session,game:true});same(result.closed,true,'Game session close acknowledged');sessions.delete(session);
 }
 function owner(state){const me=state.players.find(player=>player.slot===state.me);check(Boolean(me),'Snapshot identifies own seat');return me;}
-function ownCamera(state){
-  const me=owner(state),sx=state.mode==='league'?12.6/100:.28,sz=(state.mode==='league'?8.6:16)/60;
-  return [(me.x-50)*sx,me.y+me.eyeHeight,(me.z-30)*sz];
-}
 function armor(team){
   // Independent upright virtual rectangle, four metres ahead of this fixture's
   // camera. No enemy position, velocity, identity or prediction is sent.
@@ -79,9 +75,9 @@ async function packet(session,token,{visible=false,reset=false}={}){
   const me=owner(state);session.seq++;session.time=time;
   const payload={token,round:state.round,lifeId:me.lifeId,observation:{schema:'whuga-observation-v1',
     session:session.id,seq:session.seq,time,reset:reset||session.seq===1,camera:{...camera},
-    yaw:0,pitch:0,observer:{position:ownCamera(state)},armors:visible?[armor(me.team)]:[]}};
+    yaw:0,pitch:0,armors:visible?[armor(me.team)]:[]}};
   same(Object.keys(payload).sort(),['token','round','lifeId','observation'].sort(),'Request contains identity and observations only');
-  same(Object.keys(payload.observation).sort(),['schema','session','seq','time','reset','camera','yaw','pitch','observer','armors'].sort(),
+  same(Object.keys(payload.observation).sort(),['schema','session','seq','time','reset','camera','yaw','pitch','armors'].sort(),
     'Public flight configuration is never supplied by the client');
   return {payload,state};
 }
@@ -130,8 +126,9 @@ async function identityAndInput(first,second){
     ['outer prediction',p=>{p.prediction={speed:99};},400],
     ['client prediction',p=>{p.observation.prediction={speed:99,gravity:0,delaySeconds:0,origin:[0,0,0]};},400],
     ['target truth',p=>{p.observation.truth={position:[1,2,3]};},400],
-    ['missing observer',p=>{delete p.observation.observer;},400],
-    ['observer truth',p=>{p.observation.observer.enemyPosition=[1,2,3];},400]
+    ['observer position',p=>{p.observation.observer={position:[1,2,3]};},400],
+    ['own velocity',p=>{p.observation.ownVelocity=[1,2,3];},400],
+    ['camera hidden position',p=>{p.observation.camera.position=[1,2,3];},400]
   ]){const changed=clone(payload);change(changed);await rejected(changed,code,label);}
   await close(fixture.id);
   const future=newSession(),futurePacket=(await packet(future,second)).payload;futurePacket.observation.time+=1;
@@ -163,8 +160,10 @@ async function hostPrediction(token){
   const session=newSession(),{payload,state}=await packet(session,token,{visible:true});
   const result=await success('/api/aim/game',payload);echo(result,payload);
   const me=owner(state),profile=state.simulation;
+  same(profile.inheritShooterMotion,true,'Normal public game profile inherits shooter motion only inside game physics');
   same(result.source,'luojiafox-cpp-game-geometry-planner','Formal game invokes the original Planner');
-  same(result.coordinateFrame,'fixed-auto-world','Observer translation is enabled');
+  same(result.coordinateFrame,'rotation-stabilized-camera-origin','Original rotation-only origin semantics');
+  same(result.inputProfile,'competition-observation-v1','Original input contract is explicit');
   same(result.predictionApplied,true,'Host requested game prediction');same(result.planControl,true,'Known reachable fixture has a plan');
   same(result.valid,true,'Known reachable fixture controls the virtual view');
   near(result.projectileSpeed,profile.roles[String(me.role)].speedMetresPerSecond,1e-9,'Speed comes from this role in host configuration');
@@ -176,6 +175,7 @@ async function hostPrediction(token){
     const expected=JSON.parse(fs.readFileSync(calibrationFile,'utf8'));
     same(result.quality?.calibration?.profileId,expected.profileId,'Calibration profile survives the actual worker/Host transport');
     same(result.quality?.calibration?.inputFiles,expected.inputFiles,'UTF-8 provenance paths survive without ANSI corruption or invalid JSON escapes');
+    if(expected.validated===false)same(result.quality?.probability,null,'Rejected calibration never transports a numerical probability');
   }
   // Independently integrate the returned ideal angle using the public game rules.
   // The reference rectangle is generated here; no enemy state was read for it.

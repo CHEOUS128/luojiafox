@@ -20,6 +20,9 @@ const calibrated=quality.evaluate({...base,calibration:model},view);
 assert.ok(Math.abs(calibrated.probability-1/(1+Math.exp(-(1-result.features[1]))))<1e-12,
   'same frozen model evaluates the emitted angle, not a cached observation angle');
 assert.equal(quality.evaluate({...base,calibration:{...model,validated:false}},view).probability,null);
+const rejected=quality.evaluate({...base,calibration:{...model,validated:false,rejectionReasons:['heldout_motion_error']}},view);
+assert.equal(rejected.reason,'calibration_rejected');assert.equal(rejected.probability,null);
+assert.deepEqual(rejected.features,result.features,'a rejected model changes no legal feature values or aim control');
 assert.equal(quality.evaluate({...base,targetNumber:7,calibration:model},view).reason,'outside_calibration');
 const invalid={...model,bounds:model.bounds.map(a=>a.slice())};invalid.bounds[1]=[0,.1];
 assert.equal(quality.evaluate({...base,calibration:invalid},view).reason,'outside_calibration');
@@ -31,4 +34,12 @@ assert.equal(quality.evaluate({...base,calibration:{...model,calibrationPoints:[
 assert.equal(quality.evaluate({...base,calibration:{...model,supportedProbabilityBins:[[.8,1]]}},view).reason,'insufficient_calibration_support');
 assert.equal(quality.evaluate({...base,calibration:{...model,supportedProbabilityBins:[[0,1]]}},view).calibrated,true);
 assert.equal(quality.evaluate({...base,features:[NaN]},view).valid,false);
+const original={...base,domain:'whugamaster-original-input-v2',inputProfile:'competition-observation-v1'};
+const originalView={...view,projectileRule:'world-fixed-no-motion'};
+const originalModel={...model,sampleCount:100,conditions:{...model.conditions,domain:original.domain,inputProfile:original.inputProfile,projectileRule:originalView.projectileRule}};
+assert.equal(quality.evaluate({...original,calibration:originalModel},originalView).calibrated,true);
+assert.equal(quality.evaluate({...original,calibration:originalModel},{...originalView,projectileRule:'muzzle-relative-with-motion'}).reason,'outside_physics_profile');
+assert.equal(quality.evaluate({...original,calibration:model},view).probability,null,'previous position-assisted mapping cannot authorize the original-input profile');
+assert.equal(quality.evaluate({...original,inputProfile:'position-assisted',calibration:originalModel},view).reason,'outside_input_profile');
+assert.equal(quality.evaluate({...original,calibration:{...originalModel,sampleCount:99}},originalView).probability,null);
 console.log('PASS aim quality: actual-view projection, wrap, age, immutable basis, calibrated/unknown/domain states');

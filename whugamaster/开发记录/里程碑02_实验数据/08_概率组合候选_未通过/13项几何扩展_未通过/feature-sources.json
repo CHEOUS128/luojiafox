@@ -1,0 +1,53 @@
+{
+  "schema": "whuga-legal-geometry-feature-sources-v1",
+  "testDataRead": false,
+  "newProjectiles": 0,
+  "allowedFeatures": [
+    "uncertaintyNorm",
+    "aimYawNorm",
+    "aimPitchNorm",
+    "observationAge",
+    "innovationNorm",
+    "switchRecency",
+    "speedFlightNorm",
+    "turnRateAbs",
+    "estimatedRange",
+    "observedPanelWidth",
+    "observedPanelHeight",
+    "plannedFutureSeconds",
+    "estimatedIncidenceCos"
+  ],
+  "sourceTable": [
+    {
+      "feature": "uncertaintyNorm / aimYawNorm / aimPitchNorm / observationAge / innovationNorm / switchRecency / speedFlightNorm / turnRateAbs",
+      "path": "quality.features[0:8]",
+      "meaning": "既有原输入观测、跟踪估计、时间和当前云台角派生，沿用原8项定义。"
+    },
+    {
+      "feature": "estimatedRange",
+      "path": "norm(evaluation.estimatedImpactPosition)",
+      "meaning": "这是worker预测的装甲板三维点，不是评分器真值；线上等于quality.distance。"
+    },
+    {
+      "feature": "observedPanelWidth / observedPanelHeight",
+      "path": "min(observation.armors[].width / height)",
+      "meaning": "原输入装甲尺寸配置；线上等于quality.panelWidth / panelHeight。"
+    },
+    {
+      "feature": "plannedFutureSeconds",
+      "path": "output.flightTime + output.predictionDelaySeconds",
+      "meaning": "仅有效当前匹配帧，lastMatchAge=0；等于quality.futureSeconds。不再加入HUD年龄，不重复加入delay。"
+    },
+    {
+      "feature": "estimatedIncidenceCos",
+      "path": "abs(dot(pointXY - futureCenterXY, pointXY)) / (norm(pointXY - futureCenterXY) * norm(pointXYZ))",
+      "meaning": "point是worker预测装甲点；futureCenter=output.center+output.velocity*plannedFutureSeconds。线上由4块对称预测装甲板均值得中心，非4块或无值为unknown。"
+    }
+  ],
+  "omittedUnreconstructableFeatures": [
+    "referenceYawRate",
+    "referencePitchRate"
+  ],
+  "engineTruthFeatures": false,
+  "onlineFourArmorRequired": true
+}

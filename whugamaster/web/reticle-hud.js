@@ -27,13 +27,19 @@
         else if(quality?.valid&&quality.calibrated===true&&typeof quality.profileId==='string'&&quality.profileId.length&&
           finite(quality.probability)&&quality.probability>=0&&quality.probability<=1){
           reason='calibrated';caption='估计命中';probability=quality.probability;
-        }else if(['out_of_domain','outside_calibration'].includes(quality?.reason)){reason='out_of_domain';caption='超出标定范围';}
+        }else if(['out_of_domain','outside_calibration','outside_profile'].includes(quality?.reason)){reason='out_of_domain';caption='超出标定范围';}
+        else if(quality?.reason==='outside_input_profile'){reason='input_profile';caption='输入版本未标定';}
+        else if(quality?.reason==='outside_physics_profile'){reason='physics_profile';caption='弹丸规则未标定';}
+        else if(quality?.reason==='calibration_rejected'){reason='calibration_rejected';caption='校验未通过';}
+        else if(quality?.reason==='ambiguous_motion'){reason='ambiguous';caption='运动依据不足';}
+        else if(quality?.reason==='insufficient_calibration_support'){reason='unsupported';caption='样本不足';}
+        else if(quality?.reason==='stale'){reason='stale';caption='数据过期';}
       }
     }
     return {heatValid,heatRatio:ratio,heatColor:heatColor(ratio),heatWait,
       heatText:heatValid?Math.ceil(player.heat)+' / '+player.heatLimit:'热量 --',
       waitText:heatWait?'冷却等待':player.heatLocked?'异常过热':'',
-      probability,probabilityText:probability===null?'--':Math.round(probability*100)+'%',reason,caption};
+      probability,probabilityText:probability===null?'--':probability<.01?'<1%':probability>.99?'>99%':Math.round(probability*100)+'%',reason,caption};
   }
   function create(element){
     if(!element)throw Error('Reticle telemetry root is missing');

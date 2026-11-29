@@ -1,0 +1,14 @@
+{
+  "schema": "whuga-python-js-worker-geometry-equivalence-v1",
+  "newProjectiles": 0,
+  "probeFrames": 924,
+  "maxAbsoluteErrors": [
+    8.881784197001252e-16,
+    0.0,
+    0.0,
+    0.0,
+    1.6653345369377348e-15
+  ],
+  "tolerance": 1e-09,
+  "testDataRead": false
+}

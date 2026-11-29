@@ -1,0 +1,98 @@
+{
+  "schema": "whuga-reconstructed-geometry-equality-v1",
+  "newProjectiles": 0,
+  "features": [
+    "estimatedRange",
+    "observedPanelWidth",
+    "observedPanelHeight",
+    "plannedFutureSeconds",
+    "estimatedIncidenceCos"
+  ],
+  "checks": 8316,
+  "validFrames": 924,
+  "tolerance": 1e-9,
+  "maxAbsoluteErrors": [
+    0,
+    0,
+    0,
+    0,
+    1.7763568394002505e-15
+  ],
+  "maxHorizonError": 2.7755575615628914e-17,
+  "scenarios": [
+    {
+      "scene": "stationary",
+      "delay": 0,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "stationary",
+      "delay": 0.05,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "stationary",
+      "delay": 0.1,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "translation",
+      "delay": 0,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "translation",
+      "delay": 0.05,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "translation",
+      "delay": 0.1,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "spin",
+      "delay": 0,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "spin",
+      "delay": 0.05,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "spin",
+      "delay": 0.1,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "moving-observer",
+      "delay": 0,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "moving-observer",
+      "delay": 0.05,
+      "inputFrames": 80,
+      "validFrames": 77
+    },
+    {
+      "scene": "moving-observer",
+      "delay": 0.1,
+      "inputFrames": 80,
+      "validFrames": 77
+    }
+  ],
+  "sourceMeaning": "worker-derived quality geometry equals reconstruction from recorded estimated state; no engine state as features",
+  "limitations": "Proof uses matched four-board original-input states; unsupported or non-four-board basis returns unknown."
+}

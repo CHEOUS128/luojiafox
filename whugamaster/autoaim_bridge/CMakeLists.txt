@@ -72,15 +72,6 @@ if(PITCH_MATCH EQUAL -1)
   message(FATAL_ERROR "Original Solver board inclination changed; review the game adaptation")
 endif()
 guarded_replace(GAME_SOLVER "${ORIGINAL_BOARD_PITCH}" "  const double pitch = 0.0;  // whugamaster's upright game panels" 1)
-guarded_replace(GAME_SOLVER
-  "armor.xyz_in_world = R_gimbal2world_ * armor.xyz_in_gimbal;"
-  "armor.xyz_in_world = whuga::world_position(R_gimbal2world_ * armor.xyz_in_gimbal);" 2)
-guarded_replace(GAME_SOLVER
-  "const Eigen::Vector3d & t_armor2world = xyz_in_world;"
-  "const Eigen::Vector3d t_armor2world = whuga::camera_relative_position(xyz_in_world);" 2)
-guarded_replace(GAME_SOLVER
-  "Eigen::Vector3d t_world2camera = -R_camera2gimbal_.transpose() * t_camera2gimbal_;"
-  "Eigen::Vector3d t_world2camera = -R_world2camera * whuga::observer_position() - R_camera2gimbal_.transpose() * t_camera2gimbal_;" 1)
 string(FIND "${GAME_SOLVER}" "void Solver::optimize_yaw(Armor & armor) const" YAW_BEGIN)
 string(FIND "${GAME_SOLVER}" "double Solver::armor_reprojection_error" YAW_END)
 if(YAW_BEGIN LESS 0 OR YAW_END LESS YAW_BEGIN)
@@ -91,19 +82,16 @@ string(SUBSTRING "${GAME_SOLVER}" ${YAW_BEGIN} ${YAW_LENGTH} OLD_YAW)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/game_yaw.inc" GAME_YAW_BODY)
 guarded_replace(GAME_SOLVER "${OLD_YAW}" "void Solver::optimize_yaw(Armor & armor) const\n{\n${GAME_YAW_BODY}}\n\n" 1)
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_solver.cpp" CONTENT "// Generated geometry and observer-translation game adaptation.\n${GAME_SOLVER}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_solver.cpp" CONTENT "// Generated geometry adaptation; original rotation-only camera origin retained.\n${GAME_SOLVER}")
 
-# Original prediction/MPC equations, with distances relative to the game origin.
-# Target velocity remains in the fixed world. Guard the original unchecked first
-# flight_time before predicting. No wall-clock prediction overload is used.
+# Original prediction/MPC equations in the original rotating camera-origin
+# convention. No game translation is injected. Guard the original unchecked
+# first flight_time. No wall-clock prediction overload is used.
 file(READ "${AUTOAIM_ROOT}/tools/trajectory.cpp" TRAJECTORY_SOURCE)
 guarded_replace(TRAJECTORY_SOURCE "constexpr double g = 9.7833;" "constexpr double g = 9.7833;" 1)
 file(READ "${AUTOAIM_ROOT}/tasks/auto_aim/planner/planner.cpp" GAME_PLANNER)
 string(REPLACE "\r\n" "\n" GAME_PLANNER "${GAME_PLANNER}")
 guarded_replace(GAME_PLANNER "#include \"planner.hpp\"" "#include \"game_planner.hpp\"\n#include \"game_geometry.hpp\"" 1)
-guarded_replace(GAME_PLANNER "auto dist = xyza.head<2>().norm();"
-  "const Eigen::Vector3d relative = whuga::planning_position(xyza.head<3>());\n    auto dist = relative.head<2>().norm();" 2)
-guarded_replace(GAME_PLANNER "xyz = xyza.head<3>();" "xyz = relative;" 2)
 guarded_replace(GAME_PLANNER
   "  auto bullet_traj = tools::Trajectory(bullet_speed, min_dist, xyz.z());\n  target.predict(bullet_traj.fly_time);"
   "  if (!std::isfinite(min_dist) || min_dist < 1e-6) return {false};\n  auto bullet_traj = tools::Trajectory(bullet_speed, min_dist, xyz.z());\n  if (bullet_traj.unsolvable || !std::isfinite(bullet_traj.fly_time)) return {false};\n  whuga::record_flight_time(bullet_traj.fly_time);\n  target.predict(bullet_traj.fly_time);" 1)
@@ -115,9 +103,13 @@ file(READ "${AUTOAIM_ROOT}/tasks/auto_aim/planner/planner.hpp" GAME_PLANNER_HEAD
 string(REPLACE "\r\n" "\n" GAME_PLANNER_HEADER "${GAME_PLANNER_HEADER}")
 guarded_replace(GAME_PLANNER_HEADER "  Planner(const std::string & config_path);"
   "  Planner(const std::string & config_path);\n  ~Planner();\n  Planner(const Planner &) = delete;\n  Planner & operator=(const Planner &) = delete;" 1)
+guarded_replace(GAME_PLANNER_HEADER "  float target_pitch;"
+  "  float target_pitch;\n  float target_yaw_vel;\n  float target_pitch_vel;" 1)
+guarded_replace(GAME_PLANNER "  plan.target_pitch = traj(2, HALF_HORIZON);"
+  "  plan.target_pitch = traj(2, HALF_HORIZON);\n  plan.target_yaw_vel = traj(1, HALF_HORIZON);\n  plan.target_pitch_vel = traj(3, HALF_HORIZON);" 1)
 string(APPEND GAME_PLANNER "\nnamespace auto_aim {\nPlanner::~Planner() {\n  for (auto * solver : {yaw_solver_, pitch_solver_}) {\n    if (!solver) continue;\n    delete solver->solution; delete solver->cache; delete solver->settings;\n    delete solver->work; delete solver;\n  }\n}\n}\n")
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_planner.hpp" CONTENT "// Generated ownership-only header adaptation.\n${GAME_PLANNER_HEADER}")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_planner.cpp" CONTENT "// Generated game-origin and numerical-guard adaptation.\n${GAME_PLANNER}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated/game_planner.cpp" CONTENT "// Generated ownership and numerical-guard adaptation; original coordinates.\n${GAME_PLANNER}")
 
 add_executable(whuga-autoaim-game
   worker.cpp game_geometry.cpp logger.cpp
