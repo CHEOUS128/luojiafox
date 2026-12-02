@@ -1,0 +1,13 @@
+{
+  "schema": "whuga-local-runtime-package-v1",
+  "fileName": "whugamaster-20261202-windows-x64.zip",
+  "bytes": 43258644,
+  "sha256": "9b1d94b9caf50dbb7240f4b576789c776b7cb36487648a92e6cf22df567ce3cc",
+  "hostSha256": "40160a29380a75493751ec7be9db1864150d68bb7d789f3f5d7ecf914acdce9d",
+  "workerSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "buildingAssetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "implementationCommit": "e23ff29e2463f809be0512d0d2e1a80b5db1c3cc",
+  "distribution": "local QQ transfer only; ZIP not uploaded; no GitHub Release",
+  "filesVerifiedByBuilder": 83
+}

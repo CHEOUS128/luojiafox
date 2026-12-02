@@ -1,0 +1,2 @@
+# Keep exported reports byte-for-byte and exclude them from text diffs.
+*.pdf binary

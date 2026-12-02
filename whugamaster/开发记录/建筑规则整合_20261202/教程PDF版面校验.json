@@ -1,0 +1,22 @@
+{
+  "pdf": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\docs\\运行包与源码教程.pdf",
+  "pages": 5,
+  "extractedTextChars": 5358,
+  "allPagesRendered": true,
+  "boundsChecked": true,
+  "violations": [],
+  "contactSheets": [
+    "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\建筑规则整合_20261202\\tutorial-pdf-preview\\contact-01.png"
+  ],
+  "manualVisualReview": "最终5页已逐页查看全尺寸PNG及拼图；默认模式、整EXE重启、开局换游戏弹量、本地ZIP导入和来源边界清楚，无缺字/裁边/重叠。",
+  "sourceDocuments": [
+    {
+      "path": "docs/01_运行包新手教程.md",
+      "sha256": "7984684cf76d16499cea72b6e151ed3b06354cf6654d67c74493b3a5a2e5ec45"
+    },
+    {
+      "path": "docs/02_GitHub源码与构建.md",
+      "sha256": "d3972b4607f2d43e4a04d3f8c453d1ac32bec4ce9657b454a86be3bbcaab69ad"
+    }
+  ]
+}

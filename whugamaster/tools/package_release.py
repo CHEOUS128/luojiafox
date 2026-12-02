@@ -38,7 +38,7 @@ def package(output, crt):
         copy(ROOT / 'whugamaster.exe', 'whugamaster.exe')
         for source in (ROOT / 'autoaim_bridge/bin').rglob('*'):
             relative = source.relative_to(ROOT / 'autoaim_bridge/bin')
-            if source.is_file() and 'runtime' not in relative.parts and source.name != '.gitattributes':
+            if source.is_file() and 'runtime' not in relative.parts and source.name not in ['.gitattributes', 'whuga-autoaim-worker.exe', 'source-manifest.json']:
                 copy(source, Path('autoaim_bridge/bin') / relative)
         for name in ['msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll',
                      'vcruntime140.dll', 'vcruntime140_1.dll', 'concrt140.dll']:
@@ -61,7 +61,7 @@ def package(output, crt):
         # The player package contains finished reading material, not work-in-
         # progress checkpoints, diagnostic fixture snapshots or old experiments.
         report_folder = records / '建筑规则整合_20261202'
-        for name in ['阶段汇报.txt', '阶段汇报.pdf', '发布记录.txt',
+        for name in ['阶段汇报.txt', '阶段汇报.pdf', '给老师的简短汇报.txt', '发布记录.txt',
                      '文档整理清单.txt', '文档保留校验.json', '教程链接检查.json', '集成验收.json']:
             copy(report_folder / name, Path('开发记录/建筑规则整合_20261202') / name)
         (folder / '先看这里.txt').write_text(
@@ -77,7 +77,7 @@ def package(output, crt):
             '地图和依赖已附带，保留 arena/NOTICE.md 与 autoaim_bridge/bin/licenses。\n'
             '更多操作、规则、开发及接入边界见 docs 文件夹（先读 README.md）。\n'
             '大量历史实验逐发数据只在 GitHub 源码中保留，未塞进这个运行包。\n'
-            '更新前先关闭旧房间，建立新房后浏览器 Ctrl+F5 刷新。\n', encoding='utf-8-sig')
+            '更新前完全退出房主EXE，再更换资源并重新打开；建立新房后浏览器 Ctrl+F5 刷新。\n', encoding='utf-8-sig')
         (folder / '运行库说明.txt').write_text(
             '算法进程使用 Microsoft Visual C++ 2015–2022 x64 应用本地运行库。\n'
             '这些 DLL 来自维护电脑 Visual Studio 的 VC/Redist/MSVC/x64/Microsoft.VC143.CRT，'

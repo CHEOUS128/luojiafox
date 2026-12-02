@@ -1,0 +1,156 @@
+{
+  "schema": "whuga-building-documents-final-v1",
+  "sourceImplementationCommit": "e23ff29e2463f809be0512d0d2e1a80b5db1c3cc",
+  "implementationUploaded": true,
+  "freezePoint": "before QQ package creation/unpack; no ZIP hash inside packaged reports",
+  "publicGeometryIncluded": false,
+  "excludedFromOwnHashIndex": [
+    "文档最终索引.json",
+    "阶段PDF版面校验.json",
+    "教程PDF版面校验.json",
+    "*-pdf-preview"
+  ],
+  "files": [
+    {
+      "path": "autoaim_bridge/README.md",
+      "bytes": 19420,
+      "sha256": "04da9ac191a649bfe251c49725ffaaf98a764380c13f6354691fa00ecd78f01c"
+    },
+    {
+      "path": "docs/01_运行包新手教程.md",
+      "bytes": 6109,
+      "sha256": "7984684cf76d16499cea72b6e151ed3b06354cf6654d67c74493b3a5a2e5ec45"
+    },
+    {
+      "path": "docs/02_GitHub源码与构建.md",
+      "bytes": 5582,
+      "sha256": "d3972b4607f2d43e4a04d3f8c453d1ac32bec4ce9657b454a86be3bbcaab69ad"
+    },
+    {
+      "path": "docs/03_建筑规则与当前实现.md",
+      "bytes": 10882,
+      "sha256": "23d1ab5a6cf5fad9725b013f7014921dc934d446d8be5ab720a415f06bcc63d9"
+    },
+    {
+      "path": "docs/04_数据边界与自瞄研究.md",
+      "bytes": 6677,
+      "sha256": "9ae9cee8023298fd117683334e7cf175a8524bfcc63850903b4e744a464c5ca6"
+    },
+    {
+      "path": "docs/05_飞镖与空中系统对接边界.md",
+      "bytes": 5721,
+      "sha256": "5dc76849a7eacec98111ffa19541674dd31133a489d07ae2ec7bd41dfbd18dac"
+    },
+    {
+      "path": "docs/06_历史资料索引.md",
+      "bytes": 4667,
+      "sha256": "b00c22c2e248be39741b15689d1a2f8ff014666e71c40b3e6cbf85ae59da77b3"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 1545,
+      "sha256": "746f86fcbc4505b9c714e3910196c4719440d69226e2e74f31f0aca27d83952d"
+    },
+    {
+      "path": "docs/运行包与源码教程.pdf",
+      "bytes": 162861,
+      "sha256": "d3ad2833e9d2d557f8aa640f6ec64dc71342b3c493820d1ded53880f933cd89f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 44033,
+      "sha256": "6f775c97da2ab4617802a5b6a4d29bfc694b45b654c95294ed8d3529065293a0"
+    },
+    {
+      "path": "开发记录/README.md",
+      "bytes": 2137,
+      "sha256": "96d9ef46efa1eac9c4e9d99562aac2e50c7dcf7b961ac5197fac29053b5f9cc0"
+    },
+    {
+      "path": "开发记录/建筑开发历史.pdf",
+      "bytes": 183054,
+      "sha256": "24a63462e2f6aea0853b19a470320ce1d76cd9952a2191f826c4817680ac01fb"
+    },
+    {
+      "path": "开发记录/建筑开发历史.txt",
+      "bytes": 12099,
+      "sha256": "950c033e8e19c58f126d3036d5b3bced0594b572f8d312769455321f6aac227b"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/发布记录.txt",
+      "bytes": 1813,
+      "sha256": "9b8c93ecd6bdae46be21c7c0006f97e7fae3d82680e8f96a6df236a76c13adba"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/教程链接检查.json",
+      "bytes": 4867,
+      "sha256": "c9790d444908f0fa32553ec0f455510e2af0272d4f37b9c8b886bed315243bb6"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/文档保留校验.json",
+      "bytes": 1300,
+      "sha256": "28534444b2535d7b02abdb771781a3b2cdae6458988f29bb999f337dd3e1087e"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/文档整理清单.txt",
+      "bytes": 949,
+      "sha256": "30f9b182c6f8fc2c8e9945c0c4d0c10da5ef5ba5c3202d8da1a8534001d609ab"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/本轮未完成状态.txt",
+      "bytes": 5685,
+      "sha256": "67879e57574fee79396fcad02d7ca54bed417be5b3a9a0d5360a6277ce363ecc"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/给老师的简短汇报.txt",
+      "bytes": 1047,
+      "sha256": "adec8836bbdd6e98d4fd744a5fad482d5931c3cd6bc846f23960cb884b1d48f6"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/规则独立复核_初查.txt",
+      "bytes": 8666,
+      "sha256": "e0c98e91a3d2df3e108cdd4635831035190b34f3ed56ae5bd5e018148b6c07ed"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/阶段报告资料.json",
+      "bytes": 17541,
+      "sha256": "0bd2b831e3ed466b08a0718ed4feae7e74e833dea99e4c0e3bfa65ec19487d4a"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/阶段汇报.pdf",
+      "bytes": 1158692,
+      "sha256": "64e624b9b0676bdf17d4161c82e59227b318d6f319980202b88f64a6ae40a809"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/阶段汇报.txt",
+      "bytes": 14838,
+      "sha256": "eccae36c91b8fc5e5c9c5a8d5c9130f6ac41796ed4b5d65978cf23d790c89f92"
+    }
+  ],
+  "sourceEvidenceAtReportBuild": [
+    {
+      "path": "开发记录/建筑规则整合_20261202/集成验收.json",
+      "sha256": "81818eaffebd70830d43192ef0ba200dfff0b742b536f60f5b4700fffdbb6bae"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/前端验收/final-render-binding.json",
+      "sha256": "53febf8b8db58d81cd6f9d80e4a1f412a6cd53c1880f504ba76bd86468b418f8"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/backend-tests/backend-stable-state.json",
+      "sha256": "09914500cc0404fca990e80ceaccdd5542ae5b09e4ef9d460f669db00b6565de"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/正常入口验收/normal-entry.json",
+      "sha256": "b26b9da36e1543617fac4dd152686cb40981f16208e6a5339d779a634cb50d1d"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/正常入口验收/final-normal-browser/browser-report.json",
+      "sha256": "09f08896c18b43c6e5049c838ee312f8f39aeae95f23f3f4ae17519d35fc7c62"
+    },
+    {
+      "path": "开发记录/建筑规则整合_20261202/正常入口验收/final-state-render/render-review.json",
+      "sha256": "79d749b111954ff26f38c10d9a8b109d914d77acae6c05f1e3830b287f1f1153"
+    }
+  ]
+}

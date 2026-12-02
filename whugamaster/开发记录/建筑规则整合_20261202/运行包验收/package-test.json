@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "archive": "C:\\Users\\CH\\Desktop\\whugamaster分享包\\whugamaster-20261202-windows-x64.zip",
+  "sha256": "9b1d94b9caf50dbb7240f4b576789c776b7cb36487648a92e6cf22df567ce3cc",
+  "bytes": 43258644,
+  "manifestFilesVerified": 83,
+  "runtimeCriticalFilesMatch": true,
+  "rooms": [
+    {
+      "mode": "outpost",
+      "passed": true,
+      "seats": 2,
+      "browserAndWorkerChecked": true
+    },
+    {
+      "mode": "league",
+      "passed": true,
+      "seats": 4,
+      "browserAndWorkerChecked": false
+    },
+    {
+      "mode": "duel",
+      "passed": true,
+      "seats": 2,
+      "browserAndWorkerChecked": false
+    }
+  ],
+  "sourceImportPassed": true,
+  "headless": true,
+  "freshDirectory": "C:\\Users\\CH\\AppData\\Local\\luojiafox\\whugamaster\\buildings-20261202\\package-clean-final\\unpacked\\whugamaster",
+  "crossComputerTested": false,
+  "cleanOperatingSystemTested": false,
+  "note": "Two local browser seats; packaged normal R worker startup/response only, no new accuracy experiment. No visible desktop automation."
+}

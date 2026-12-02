@@ -1,0 +1,18 @@
+建筑规则整合发布记录（打包前冻结）
+日期：2026-12-02
+
+已完成：实现/验证证据已真实上传GitHub whugamaster，工程提交 e23ff29e2463f809be0512d0d2e1a80b5db1c3cc
+地址：https://github.com/CHEOUS128/luojiafox/commit/e23ff29e2463f809be0512d0d2e1a80b5db1c3cc
+main独立；随后文档/清单提交另记，不影响已上传实现。
+
+正常EXE SHA256：40160a29380a75493751ec7be9db1864150d68bb7d789f3f5d7ecf914acdce9d
+worker SHA256：e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b
+最终外置建筑资产SHA256：c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc
+实际受测几何版本：53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae；最终仅审核元数据变化，深比较同几何并显式重绑定。
+
+已检：最终资产119项Edge、52局部与站/低姿联合检查；新进程正常EXE c416本机两席、正常页面R请求；18构造State视图。真实原生F11发生于同EXE ba99候选，1920×1080，本机两席；最终模型未再次原生F11。原生R实际跟踪/跨电脑WiFi/真人整局未验。
+
+QQ包计划本地路径：C:\Users\CH\Desktop\whugamaster分享包\whugamaster-20261202-windows-x64.zip
+本文件与包内报告于打包前冻结，不声称包已生成或解包通过。ZIP最终大小/SHA与解包/资源导入结果由根线程写在包外独立清单、ZIP旁.sha256.txt和源码runtime-package.json。包内不写自身ZIP SHA，避免自引用。QQ ZIP不上传、不建Release。
+
+GitHub只上传工程。完整官方CAD、派生mesh/完整建筑JSON不提交、不嵌入生产EXE；本地QQ包保留资源来源NOTICE。源码运行用准备游戏资源.cmd选择本地同版QQ ZIP，核SHA导入arena与DLL，无下载URL。更新后完整退出EXE重开，不能只关房。

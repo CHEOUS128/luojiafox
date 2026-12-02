@@ -1,0 +1,27 @@
+{
+  "deletedFiles": [],
+  "files": [
+    {
+      "preservedSuffixSha256": "2e925f14f29d54d6e066ae0b9ec21b3611d3abc56f1a1921a89cad2d64e7eaae",
+      "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\README.md",
+      "originalBytes": 40533,
+      "originalSha256": "2e925f14f29d54d6e066ae0b9ec21b3611d3abc56f1a1921a89cad2d64e7eaae",
+      "prefixBytes": 3500,
+      "exactOriginalSuffixPreserved": true
+    },
+    {
+      "preservedSuffixSha256": "86baa7f89b739a3d8f32bc893af53be441bc933d5f8ca2aeafb63a33cb8b0869",
+      "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\README.md",
+      "originalBytes": 17417,
+      "originalSha256": "86baa7f89b739a3d8f32bc893af53be441bc933d5f8ca2aeafb63a33cb8b0869",
+      "prefixBytes": 2003,
+      "exactOriginalSuffixPreserved": true
+    }
+  ],
+  "method": "UTF-8 prefix concatenated with exact original bytes; no original content moved or deleted",
+  "generatedAt": "2026-12-02",
+  "movedFiles": [],
+  "checkedAfterCurrentPrefaceEdit": true,
+  "lineEndingRecovery": "A later documentation write converted the preserved LF suffix to CRLF. Restored only after normalization reproduced the original recorded byte length and SHA256 exactly; current prefaces retained.",
+  "finalDocumentationFrozen": true
+}

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-02",
-  "status": "implementation_validated_package_pending",
+  "status": "implementation_and_local_package_validated",
   "scope": "whugamaster virtual game buildings and packaging; not an aim improvement experiment",
   "checks": [
     {
@@ -106,11 +106,47 @@
       "fixtureStates": 9,
       "file": "正常入口验收/final-state-render/render-review.json",
       "note": "Actual normal EXE renderer/assets with explicit constructed snapshots and inspection cameras. Not a natural game, hit-rate experiment or second F11 check."
+    },
+    {
+      "name": "engineering_github_verified",
+      "passed": true,
+      "commit": "e23ff29e2463f809be0512d0d2e1a80b5db1c3cc",
+      "evidence": "工程远端校验.json",
+      "releaseCreated": false,
+      "qqArchiveUploaded": false
+    },
+    {
+      "name": "clean_directory_qq_runtime_package",
+      "passed": true,
+      "evidence": "运行包验收/package-test.json",
+      "sha256": "9b1d94b9caf50dbb7240f4b576789c776b7cb36487648a92e6cf22df567ce3cc",
+      "bytes": 43258644,
+      "manifestFilesVerified": 83,
+      "rooms": [
+        {
+          "mode": "outpost",
+          "passed": true,
+          "seats": 2,
+          "browserAndWorkerChecked": true
+        },
+        {
+          "mode": "league",
+          "passed": true,
+          "seats": 4,
+          "browserAndWorkerChecked": false
+        },
+        {
+          "mode": "duel",
+          "passed": true,
+          "seats": 2,
+          "browserAndWorkerChecked": false
+        }
+      ],
+      "sourceImportPassed": true,
+      "note": "Fresh directory on this Windows PC, actual pinned runtime-package.json; no second-PC or clean-OS claim."
     }
   ],
   "pending": [
-    "clean-directory QQ runtime package",
-    "current implementation GitHub push and remote checksum",
     "cross-computer WiFi and teammate playtest"
   ]
 }

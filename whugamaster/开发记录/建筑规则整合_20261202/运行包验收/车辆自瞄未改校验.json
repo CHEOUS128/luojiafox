@@ -1,0 +1,22 @@
+[
+  {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+    "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+    "unchanged": true
+  },
+  {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-control.js",
+    "sha256": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+    "unchanged": true
+  },
+  {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\web\\aim-quality.js",
+    "sha256": "ddf3ee6a7812090d4879e07c7fa3ea3a425699bcdb24d5570451d38e42629833",
+    "unchanged": true
+  },
+  {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\simulation-profile.json",
+    "sha256": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a",
+    "unchanged": true
+  }
+]

@@ -1,0 +1,182 @@
+{
+  "check": "final-document-local-links",
+  "checked": 35,
+  "missing": [],
+  "checks": [
+    {
+      "file": "docs/01_运行包新手教程.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/02_GitHub源码与构建.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/02_GitHub源码与构建.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/02_GitHub源码与构建.md",
+      "link": "../autoaim_bridge/README.md",
+      "exists": true
+    },
+    {
+      "file": "docs/03_建筑规则与当前实现.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/03_建筑规则与当前实现.md",
+      "link": "05_飞镖与空中系统对接边界.md",
+      "exists": true
+    },
+    {
+      "file": "docs/03_建筑规则与当前实现.md",
+      "link": "../开发记录/建筑规则整合_20261202/阶段汇报.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/03_建筑规则与当前实现.md",
+      "link": "../开发记录/建筑开发历史.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/03_建筑规则与当前实现.md",
+      "link": "04_数据边界与自瞄研究.md",
+      "exists": true
+    },
+    {
+      "file": "docs/04_数据边界与自瞄研究.md",
+      "link": "../autoaim_bridge/README.md#进程协议",
+      "exists": true
+    },
+    {
+      "file": "docs/05_飞镖与空中系统对接边界.md",
+      "link": "03_建筑规则与当前实现.md#模型来源与名义适配",
+      "exists": true
+    },
+    {
+      "file": "docs/05_飞镖与空中系统对接边界.md",
+      "link": "04_数据边界与自瞄研究.md",
+      "exists": true
+    },
+    {
+      "file": "docs/05_飞镖与空中系统对接边界.md",
+      "link": "03_建筑规则与当前实现.md",
+      "exists": true
+    },
+    {
+      "file": "docs/05_飞镖与空中系统对接边界.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "../README.md",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "../开发记录/建筑开发历史.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "01_运行包新手教程.md",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "../开发记录/README.md",
+      "exists": true
+    },
+    {
+      "file": "docs/06_历史资料索引.md",
+      "link": "02_GitHub源码与构建.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "运行包与源码教程.pdf",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "01_运行包新手教程.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "02_GitHub源码与构建.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "03_建筑规则与当前实现.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "04_数据边界与自瞄研究.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "05_飞镖与空中系统对接边界.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "06_历史资料索引.md",
+      "exists": true
+    },
+    {
+      "file": "docs/README.md",
+      "link": "../开发记录/建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "建筑规则整合_20261202/阶段汇报.txt",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "建筑规则整合_20261202/阶段汇报.pdf",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "建筑规则整合_20261202/发布记录.txt",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "建筑开发历史.txt",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "建筑开发历史.pdf",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "../docs/README.md",
+      "exists": true
+    },
+    {
+      "file": "开发记录/README.md",
+      "link": "../docs/06_历史资料索引.md",
+      "exists": true
+    }
+  ]
+}
