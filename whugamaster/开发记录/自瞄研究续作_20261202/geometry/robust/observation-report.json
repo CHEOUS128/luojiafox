@@ -1,0 +1,1879 @@
+{
+  "schema": "whuga-observation-research-v1",
+  "date": "2026-12-02",
+  "moduleChecksPassed": true,
+  "promotion": "not_evaluated",
+  "profile": "robust",
+  "baselineParityFrames": 560,
+  "variants": {
+    "baseline": [],
+    "pixel": [
+      "--measurement=pixel"
+    ],
+    "mahalanobis": [
+      "--measurement=pixel",
+      "--association=mahalanobis"
+    ],
+    "huber": [
+      "--measurement=pixel",
+      "--robust=huber"
+    ],
+    "mahalanobisHuber": [
+      "--measurement=pixel",
+      "--association=mahalanobis",
+      "--robust=huber"
+    ]
+  },
+  "workerSha256": "4f2ae174234161aa8c73937ed616927e0d6bedd62a27ac330e2438245b9d0af5",
+  "productionSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "cases": [
+    {
+      "scene": "frontal",
+      "noisePixels": 0,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 80,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 80,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 237,
+          "positionRejected": 79,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 0.38073,
+            "p50": 0.311,
+            "p95": 0.4126,
+            "max": 5.029
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 80,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 80,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 237,
+          "positionRejected": 79,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 0.4434262500000001,
+            "p50": 0.3712,
+            "p95": 0.4783,
+            "max": 4.9944
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07837625000000002,
+            "p50": 0.0748,
+            "p95": 0.0974,
+            "max": 0.133
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 80,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 80,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 237,
+          "positionRejected": 79,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 237,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 0.44458000000000003,
+            "p50": 0.3689,
+            "p95": 0.4874,
+            "max": 5.4706
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.0767625,
+            "p50": 0.0744,
+            "p95": 0.0892,
+            "max": 0.1106
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 80,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 80,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 237,
+          "positionRejected": 79,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 0.42873374999999997,
+            "p50": 0.3645,
+            "p95": 0.4067,
+            "max": 4.9999
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07561625000000005,
+            "p50": 0.0745,
+            "p95": 0.0834,
+            "max": 0.1017
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 80,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 80,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 237,
+          "positionRejected": 79,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 237,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.00000878593483305538,
+            "p50": 0.000008785934833055389,
+            "p95": 0.000008785934833055389,
+            "max": 0.000008785934833055389
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 0.456215,
+            "p50": 0.3846,
+            "p95": 0.4718,
+            "max": 5.4578
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07558250000000004,
+            "p50": 0.0747,
+            "p95": 0.0839,
+            "max": 0.1033
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "frontal",
+      "noisePixels": 0.5,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 45,
+          "tracking": 7,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 244,
+          "angleRejected": 208,
+          "positionRejected": 158,
+          "noMatch": 35,
+          "accepted": 26,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 61,
+            "mean": 0.1976874434501874,
+            "p50": 0.16587745680696242,
+            "p95": 0.41753514432843464,
+            "max": 0.6898134793217597
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.1816445498288311,
+            "p50": 0.15363120071322237,
+            "p95": 0.3662797225964129,
+            "max": 0.5773876303459878
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.302653750000001,
+            "p50": 4.1106,
+            "p95": 5.582,
+            "max": 8.8524
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 6,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 228,
+          "angleRejected": 202,
+          "positionRejected": 130,
+          "noMatch": 34,
+          "accepted": 23,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 58,
+            "mean": 0.2566832095661693,
+            "p50": 0.21893899163456365,
+            "p95": 0.5016082995727047,
+            "max": 0.5773876303459878
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.1816445498288311,
+            "p50": 0.15363120071322237,
+            "p95": 0.3662797225964129,
+            "max": 0.5773876303459878
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.2704612499999985,
+            "p50": 4.1718,
+            "p95": 4.9688,
+            "max": 8.7414
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08922875000000002,
+            "p50": 0.0826,
+            "p95": 0.0965,
+            "max": 0.4304
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 78,
+          "tracking": 75,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 270,
+          "positionRejected": 257,
+          "noMatch": 2,
+          "accepted": 77,
+          "mahalanobisRejected": 239,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.13026635868353142,
+            "p50": 0.10578466790140793,
+            "p95": 0.2928506955344488,
+            "max": 0.414197312705866
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.1816445498288311,
+            "p50": 0.15363120071322237,
+            "p95": 0.3662797225964129,
+            "max": 0.5773876303459878
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.317975,
+            "p50": 4.2298,
+            "p95": 4.5802,
+            "max": 10.6361
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08016875000000004,
+            "p50": 0.0789,
+            "p95": 0.0883,
+            "max": 0.1039
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 6,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 228,
+          "angleRejected": 202,
+          "positionRejected": 130,
+          "noMatch": 34,
+          "accepted": 23,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 58,
+            "mean": 0.2566832095661693,
+            "p50": 0.21893899163456365,
+            "p95": 0.5016082995727047,
+            "max": 0.5773876303459878
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.1816445498288311,
+            "p50": 0.15363120071322237,
+            "p95": 0.3662797225964129,
+            "max": 0.5773876303459878
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.077905,
+            "p50": 3.9636,
+            "p95": 4.5947,
+            "max": 9.2592
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07974375000000003,
+            "p50": 0.0757,
+            "p95": 0.1079,
+            "max": 0.1247
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 77,
+          "tracking": 74,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 271,
+          "positionRejected": 256,
+          "noMatch": 3,
+          "accepted": 76,
+          "mahalanobisRejected": 240,
+          "robustUpdates": 9,
+          "downweightedComponents": 10,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.11782945449140128,
+            "p50": 0.09509501296516935,
+            "p95": 0.261138539183493,
+            "max": 0.414197312705866
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.1816445498288311,
+            "p50": 0.15363120071322237,
+            "p95": 0.3662797225964129,
+            "max": 0.5773876303459878
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.250736250000001,
+            "p50": 4.1252,
+            "p95": 4.6296,
+            "max": 8.5579
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08099375000000006,
+            "p50": 0.0767,
+            "p95": 0.1054,
+            "max": 0.1538
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "oblique",
+      "noisePixels": 0.5,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 2,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 216,
+          "angleRejected": 163,
+          "positionRejected": 143,
+          "noMatch": 34,
+          "accepted": 20,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 54,
+            "mean": 0.7727401600320315,
+            "p50": 0.1998450243888329,
+            "p95": 3.9433629251429867,
+            "max": 4.604221816939332
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.19331238489561783,
+            "p50": 0.17146053702748473,
+            "p95": 0.45424654283834803,
+            "max": 0.6694120988592323
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 3.9120275000000007,
+            "p50": 3.8743,
+            "p95": 4.2336,
+            "max": 9.2696
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 5,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 220,
+          "angleRejected": 165,
+          "positionRejected": 144,
+          "noMatch": 34,
+          "accepted": 21,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 56,
+            "mean": 0.1941092361798833,
+            "p50": 0.15954294253655826,
+            "p95": 0.4555299722054239,
+            "max": 0.6694120988592323
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.19331238489561783,
+            "p50": 0.17146053702748473,
+            "p95": 0.45424654283834803,
+            "max": 0.6694120988592323
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.023462499999998,
+            "p50": 3.9365,
+            "p95": 4.4115,
+            "max": 9.1466
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.0795375,
+            "p50": 0.0758,
+            "p95": 0.098,
+            "max": 0.1607
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 43,
+          "tracking": 37,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 312,
+          "angleRejected": 234,
+          "positionRejected": 208,
+          "noMatch": 37,
+          "accepted": 41,
+          "mahalanobisRejected": 271,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 79,
+            "mean": 0.20033028623330235,
+            "p50": 0.1609063499678163,
+            "p95": 0.5024819058456839,
+            "max": 0.6875656691573148
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.19331238489561783,
+            "p50": 0.17146053702748473,
+            "p95": 0.45424654283834803,
+            "max": 0.6694120988592323
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.360161250000001,
+            "p50": 4.1846,
+            "p95": 4.9266,
+            "max": 9.101
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08074750000000003,
+            "p50": 0.0776,
+            "p95": 0.0977,
+            "max": 0.1285
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 5,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 220,
+          "angleRejected": 165,
+          "positionRejected": 144,
+          "noMatch": 34,
+          "accepted": 21,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 56,
+            "mean": 0.1941092361798833,
+            "p50": 0.15954294253655826,
+            "p95": 0.4555299722054239,
+            "max": 0.6694120988592323
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.19331238489561783,
+            "p50": 0.17146053702748473,
+            "p95": 0.45424654283834803,
+            "max": 0.6694120988592323
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.284876249999999,
+            "p50": 4.1638,
+            "p95": 5.0831,
+            "max": 8.7144
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08582375000000003,
+            "p50": 0.0819,
+            "p95": 0.1054,
+            "max": 0.2304
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 40,
+          "tracking": 34,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 312,
+          "angleRejected": 239,
+          "positionRejected": 204,
+          "noMatch": 40,
+          "accepted": 38,
+          "mahalanobisRejected": 274,
+          "robustUpdates": 4,
+          "downweightedComponents": 4,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 79,
+            "mean": 0.14886129203290127,
+            "p50": 0.12007307199525076,
+            "p95": 0.33336498075661974,
+            "max": 0.45640309656765893
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.19331238489561783,
+            "p50": 0.17146053702748473,
+            "p95": 0.45424654283834803,
+            "max": 0.6694120988592323
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.1961825,
+            "p50": 4.0959,
+            "p95": 4.5137,
+            "max": 9.0591
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07996375000000001,
+            "p50": 0.076,
+            "p95": 0.0971,
+            "max": 0.1486
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "radial",
+      "noisePixels": 0.5,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 47,
+          "tracking": 1,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 200,
+          "angleRejected": 172,
+          "positionRejected": 128,
+          "noMatch": 33,
+          "accepted": 17,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 51,
+            "mean": 0.31091258587109866,
+            "p50": 0.22753664772178195,
+            "p95": 0.7933638670829335,
+            "max": 1.313612001683431
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.28521455779684624,
+            "p50": 0.23020227410039446,
+            "p95": 0.7546458660832747,
+            "max": 1.1226023240888667
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 3.958143749999999,
+            "p50": 3.8977,
+            "p95": 4.346,
+            "max": 8.4084
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 47,
+          "tracking": 3,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 208,
+          "angleRejected": 183,
+          "positionRejected": 129,
+          "noMatch": 33,
+          "accepted": 19,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 53,
+            "mean": 0.29655617144795465,
+            "p50": 0.2401694300357505,
+            "p95": 0.7546458660832747,
+            "max": 1.1029331778690112
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.28521455779684624,
+            "p50": 0.23020227410039446,
+            "p95": 0.7546458660832747,
+            "max": 1.1226023240888667
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.021576249999999,
+            "p50": 3.9659,
+            "p95": 4.5303,
+            "max": 8.8173
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07902,
+            "p50": 0.0759,
+            "p95": 0.0863,
+            "max": 0.2162
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 75,
+          "tracking": 72,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 273,
+          "positionRejected": 226,
+          "noMatch": 5,
+          "accepted": 74,
+          "mahalanobisRejected": 242,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.22688619011823302,
+            "p50": 0.1388384719574623,
+            "p95": 0.8298553079690348,
+            "max": 1.073320964775459
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.28521455779684624,
+            "p50": 0.23020227410039446,
+            "p95": 0.7546458660832747,
+            "max": 1.1226023240888667
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.39213875,
+            "p50": 4.2621,
+            "p95": 4.9628,
+            "max": 8.4825
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08269125000000001,
+            "p50": 0.0798,
+            "p95": 0.1114,
+            "max": 0.1472
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 47,
+          "tracking": 3,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 208,
+          "angleRejected": 183,
+          "positionRejected": 129,
+          "noMatch": 33,
+          "accepted": 19,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 53,
+            "mean": 0.29655617144795465,
+            "p50": 0.2401694300357505,
+            "p95": 0.7546458660832747,
+            "max": 1.1029331778690112
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.28521455779684624,
+            "p50": 0.23020227410039446,
+            "p95": 0.7546458660832747,
+            "max": 1.1226023240888667
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.208068750000001,
+            "p50": 4.1305,
+            "p95": 4.7811,
+            "max": 9.3907
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.082395,
+            "p50": 0.0786,
+            "p95": 0.1067,
+            "max": 0.1264
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 74,
+          "tracking": 71,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 278,
+          "positionRejected": 212,
+          "noMatch": 6,
+          "accepted": 73,
+          "mahalanobisRejected": 243,
+          "robustUpdates": 8,
+          "downweightedComponents": 8,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.21913285563081378,
+            "p50": 0.12832348501631086,
+            "p95": 0.7439387489948578,
+            "max": 1.073320964775459
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.28521455779684624,
+            "p50": 0.23020227410039446,
+            "p95": 0.7546458660832747,
+            "max": 1.1226023240888667
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.482551249999998,
+            "p50": 4.3247,
+            "p95": 5.2554,
+            "max": 8.6642
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08579999999999999,
+            "p50": 0.0821,
+            "p95": 0.1182,
+            "max": 0.1506
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "yaw-jump",
+      "noisePixels": 0.5,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 6,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 236,
+          "angleRejected": 200,
+          "positionRejected": 152,
+          "noMatch": 34,
+          "accepted": 25,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 59,
+            "mean": 0.570399716274608,
+            "p50": 0.2261306334835251,
+            "p95": 3.413098474964453,
+            "max": 3.6317382085421435
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.16953882061439077,
+            "p50": 0.13053707033553277,
+            "p95": 0.4078325521516878,
+            "max": 0.467668606079145
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.0227075,
+            "p50": 3.9303,
+            "p95": 4.5191,
+            "max": 9.4361
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 8,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 236,
+          "angleRejected": 201,
+          "positionRejected": 155,
+          "noMatch": 34,
+          "accepted": 25,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 60,
+            "mean": 0.22210891951284653,
+            "p50": 0.16675260614365586,
+            "p95": 0.4933572817961757,
+            "max": 0.6217702544583708
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.16953882061439077,
+            "p50": 0.13053707033553277,
+            "p95": 0.4078325521516878,
+            "max": 0.467668606079145
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.1381137500000005,
+            "p50": 4.0129,
+            "p95": 5.3238,
+            "max": 8.6232
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.0805425,
+            "p50": 0.0767,
+            "p95": 0.1022,
+            "max": 0.1207
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 61,
+          "tracking": 55,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 312,
+          "angleRejected": 270,
+          "positionRejected": 247,
+          "noMatch": 19,
+          "accepted": 59,
+          "mahalanobisRejected": 253,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 79,
+            "mean": 0.2461834530055225,
+            "p50": 0.21958036341761747,
+            "p95": 0.5963773506745416,
+            "max": 0.7926635094738771
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.16953882061439077,
+            "p50": 0.13053707033553277,
+            "p95": 0.4078325521516878,
+            "max": 0.467668606079145
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.224570000000003,
+            "p50": 4.1171,
+            "p95": 4.6258,
+            "max": 8.6652
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08122250000000002,
+            "p50": 0.0767,
+            "p95": 0.0998,
+            "max": 0.2136
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 46,
+          "tracking": 8,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 236,
+          "angleRejected": 201,
+          "positionRejected": 155,
+          "noMatch": 34,
+          "accepted": 25,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 60,
+            "mean": 0.22210891951284653,
+            "p50": 0.16675260614365586,
+            "p95": 0.4933572817961757,
+            "max": 0.6217702544583708
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.16953882061439077,
+            "p50": 0.13053707033553277,
+            "p95": 0.4078325521516878,
+            "max": 0.467668606079145
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.055080000000002,
+            "p50": 4.0018,
+            "p95": 4.4145,
+            "max": 8.78
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07842500000000001,
+            "p50": 0.0749,
+            "p95": 0.0915,
+            "max": 0.153
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 60,
+          "tracking": 54,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 312,
+          "angleRejected": 276,
+          "positionRejected": 217,
+          "noMatch": 20,
+          "accepted": 58,
+          "mahalanobisRejected": 254,
+          "robustUpdates": 7,
+          "downweightedComponents": 7,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 79,
+            "mean": 0.18070595266089864,
+            "p50": 0.13794722460223438,
+            "p95": 0.3954179031448219,
+            "max": 0.5786171432064047
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.16953882061439077,
+            "p50": 0.13053707033553277,
+            "p95": 0.4078325521516878,
+            "max": 0.467668606079145
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.219354999999998,
+            "p50": 4.1051,
+            "p95": 4.5788,
+            "max": 8.9882
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08036125000000002,
+            "p50": 0.076,
+            "p95": 0.1078,
+            "max": 0.1518
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "corner-outlier",
+      "noisePixels": 0.2,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 53,
+          "tracking": 25,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 276,
+          "angleRejected": 232,
+          "positionRejected": 169,
+          "noMatch": 27,
+          "accepted": 42,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 70,
+            "mean": 0.08355023783073644,
+            "p50": 0.06354740957757776,
+            "p95": 0.17139036329385232,
+            "max": 0.45470030980096054
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.09877920926916246,
+            "p50": 0.06390933490955995,
+            "p95": 0.2338265221944584,
+            "max": 0.7074161602266743
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.21883375,
+            "p50": 4.0826,
+            "p95": 5.0188,
+            "max": 8.57
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 54,
+          "tracking": 42,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 304,
+          "angleRejected": 254,
+          "positionRejected": 219,
+          "noMatch": 26,
+          "accepted": 50,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 77,
+            "mean": 0.05983756832584443,
+            "p50": 0.050549732387759616,
+            "p95": 0.12995271254654486,
+            "max": 0.1544756157333195
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.09877920926916246,
+            "p50": 0.06390933490955995,
+            "p95": 0.2338265221944584,
+            "max": 0.7074161602266743
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.40832375,
+            "p50": 4.247,
+            "p95": 5.113,
+            "max": 9.4502
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08685875000000003,
+            "p50": 0.0817,
+            "p95": 0.1135,
+            "max": 0.2013
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 74,
+          "tracking": 71,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 261,
+          "positionRejected": 213,
+          "noMatch": 6,
+          "accepted": 73,
+          "mahalanobisRejected": 243,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.10165479744884294,
+            "p50": 0.05448632631708795,
+            "p95": 0.3379010555595013,
+            "max": 0.7622156297524545
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.09877920926916246,
+            "p50": 0.06390933490955995,
+            "p95": 0.2338265221944584,
+            "max": 0.7074161602266743
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.24553875,
+            "p50": 4.1527,
+            "p95": 4.5348,
+            "max": 9.5402
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08098750000000002,
+            "p50": 0.0772,
+            "p95": 0.1116,
+            "max": 0.1425
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 54,
+          "tracking": 42,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 304,
+          "angleRejected": 254,
+          "positionRejected": 219,
+          "noMatch": 26,
+          "accepted": 50,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 77,
+            "mean": 0.05983756832584443,
+            "p50": 0.050549732387759616,
+            "p95": 0.12995271254654486,
+            "max": 0.1544756157333195
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.09877920926916246,
+            "p50": 0.06390933490955995,
+            "p95": 0.2338265221944584,
+            "max": 0.7074161602266743
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.251716249999999,
+            "p50": 4.0815,
+            "p95": 4.9862,
+            "max": 9.7228
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08213875000000001,
+            "p50": 0.076,
+            "p95": 0.108,
+            "max": 0.2542
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 74,
+          "tracking": 71,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 262,
+          "positionRejected": 216,
+          "noMatch": 6,
+          "accepted": 73,
+          "mahalanobisRejected": 243,
+          "robustUpdates": 3,
+          "downweightedComponents": 3,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.10269667329186424,
+            "p50": 0.05484507554163961,
+            "p95": 0.3320762501580969,
+            "max": 0.7599072775531679
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.09877920926916246,
+            "p50": 0.06390933490955995,
+            "p95": 0.2338265221944584,
+            "max": 0.7074161602266743
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.225892500000001,
+            "p50": 4.1645,
+            "p95": 4.5769,
+            "max": 8.6119
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.07687750000000003,
+            "p50": 0.075,
+            "p95": 0.0834,
+            "max": 0.1024
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    {
+      "scene": "smooth-motion",
+      "noisePixels": 0.2,
+      "variants": {
+        "baseline": {
+          "frames": 80,
+          "matched": 54,
+          "tracking": 26,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 0,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 276,
+          "angleRejected": 233,
+          "positionRejected": 158,
+          "noMatch": 26,
+          "accepted": 43,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 70,
+            "mean": 0.08143739213466984,
+            "p50": 0.06226514808468988,
+            "p95": 0.17401578255169678,
+            "max": 0.4875322851539648
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.06950093328298042,
+            "p50": 0.05721157546950394,
+            "p95": 0.14911162294143893,
+            "max": 0.23223007207509178
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.042854999999999,
+            "p50": 3.9945,
+            "p95": 4.3348,
+            "max": 9.2829
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          }
+        },
+        "pixel": {
+          "frames": 80,
+          "matched": 47,
+          "tracking": 32,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 292,
+          "angleRejected": 252,
+          "positionRejected": 198,
+          "noMatch": 33,
+          "accepted": 40,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 74,
+            "mean": 0.07575245075231456,
+            "p50": 0.08296674399793388,
+            "p95": 0.13379777871498846,
+            "max": 0.15315288397981783
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.06950093328298042,
+            "p50": 0.05721157546950394,
+            "p95": 0.14911162294143893,
+            "max": 0.23223007207509178
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.121712499999999,
+            "p50": 4.0685,
+            "p95": 4.391,
+            "max": 9.1719
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08104250000000005,
+            "p50": 0.0765,
+            "p95": 0.1102,
+            "max": 0.1961
+          }
+        },
+        "mahalanobis": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 253,
+          "positionRejected": 226,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 237,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.05845558949444496,
+            "p50": 0.053343990556235746,
+            "p95": 0.1409842993718581,
+            "max": 0.15315288397981783
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.06950093328298042,
+            "p50": 0.05721157546950394,
+            "p95": 0.14911162294143893,
+            "max": 0.23223007207509178
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.487330000000001,
+            "p50": 4.2388,
+            "p95": 6.0794,
+            "max": 9.5797
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08579500000000001,
+            "p50": 0.079,
+            "p95": 0.1208,
+            "max": 0.221
+          }
+        },
+        "huber": {
+          "frames": 80,
+          "matched": 47,
+          "tracking": 32,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 292,
+          "angleRejected": 252,
+          "positionRejected": 198,
+          "noMatch": 33,
+          "accepted": 40,
+          "mahalanobisRejected": 0,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 74,
+            "mean": 0.07575245075231456,
+            "p50": 0.08296674399793388,
+            "p95": 0.13379777871498846,
+            "max": 0.15315288397981783
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.06950093328298042,
+            "p50": 0.05721157546950394,
+            "p95": 0.14911162294143893,
+            "max": 0.23223007207509178
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.36954375,
+            "p50": 4.2437,
+            "p95": 5.0363,
+            "max": 9.3992
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08751875000000002,
+            "p50": 0.0825,
+            "p95": 0.1025,
+            "max": 0.4095
+          }
+        },
+        "mahalanobisHuber": {
+          "frames": 80,
+          "matched": 80,
+          "tracking": 77,
+          "yawEvaluations": 30480,
+          "localAccepted": 0,
+          "globalFallbacks": 0,
+          "rawFastReturns": 0,
+          "covarianceComputed": 80,
+          "covarianceDegenerate": 0,
+          "covarianceMissing": 0,
+          "associationHypotheses": 316,
+          "angleRejected": 253,
+          "positionRejected": 226,
+          "noMatch": 0,
+          "accepted": 79,
+          "mahalanobisRejected": 237,
+          "robustUpdates": 0,
+          "downweightedComponents": 0,
+          "invalidInnovationCovariance": 0,
+          "trackedPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.05845558949444496,
+            "p50": 0.053343990556235746,
+            "p95": 0.1409842993718581,
+            "max": 0.15315288397981783
+          },
+          "rawPnpPositionErrorMetres": {
+            "count": 80,
+            "mean": 0.06950093328298042,
+            "p50": 0.05721157546950394,
+            "p95": 0.14911162294143893,
+            "max": 0.23223007207509178
+          },
+          "workerMsDiagnostic": {
+            "count": 80,
+            "mean": 4.53327125,
+            "p50": 4.162,
+            "p95": 4.4435,
+            "max": 34.665
+          },
+          "covarianceMsDiagnostic": {
+            "count": 80,
+            "mean": 0.08029250000000002,
+            "p50": 0.0769,
+            "p95": 0.0952,
+            "max": 0.1446
+          }
+        }
+      },
+      "boundedObjectiveLossInternalPixelSum": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    }
+  ],
+  "jacobianStepSensitivity": [
+    {
+      "stepScale": 0.5,
+      "relativeVarianceChange": {
+        "count": 84,
+        "mean": 0.007380291754272444,
+        "p50": 0.005538405345131161,
+        "p95": 0.01812816693973697,
+        "max": 0.029919958707185713
+      }
+    },
+    {
+      "stepScale": 2,
+      "relativeVarianceChange": {
+        "count": 84,
+        "mean": 0.003219280517485149,
+        "p50": 0.002439246219244632,
+        "p95": 0.009513140410616757,
+        "max": 0.013872957493716614
+      }
+    }
+  ],
+  "pixelSigmaScalingRatioAfterFloors": {
+    "count": 80,
+    "mean": 4,
+    "p50": 4,
+    "p95": 4.000000000000001,
+    "max": 4.000000000000003
+  },
+  "data": {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\geometry\\robust\\observation-frames.jsonl.gz",
+    "rows": 560,
+    "sha256": "37c8f2dd66b8fca683bbb00ff4ea1dd0d9802fcdc64a79ee17f9d88efc7c89d3"
+  },
+  "limitations": [
+    "C4 is a local upright-panel projection approximation to R, not a statistically calibrated covariance of PnP translation plus yaw refinement.",
+    "C3 acceptance threshold is an engineering residual gate; the independent residual loss relative to the full baseline search is reported.",
+    "Costs are diagnostics under potentially shared CPU load, not speed acceptance. No hit-rate test, RGB detector, F11 or original-entry migration was performed.",
+    "All candidate prior pixel sigmas are fixed public settings independent of the fixture noise label. Truth is used only after worker output.",
+    "Position error is for the observed fixture board and does not by itself prove prediction, control or hit accuracy."
+  ],
+  "sourceSha256": "cd7a48fb061f9397e7fda951a656293287b2f6ed6f178e418ce2633ebb9cc60b"
+}

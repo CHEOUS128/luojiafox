@@ -1,0 +1,27 @@
+UV worker/CMake integration (root owns shared-file edits)
+
+CMake option WHUGA_RESEARCH_UV default OFF; add to mutually exclusive research mode count.
+Reject reserved production/other research output directories as existing guards do.
+Before include(game_tracking.cmake): if(WHUGA_RESEARCH_UV) include(game_uv_research.cmake) endif().
+In game_tracking.cmake before file(GENERATE ...game_tracker.cpp):
+if(WHUGA_RESEARCH_UV)
+  whuga_uv_tracker_adaptation()
+endif()
+In game_innovation.cmake before file(GENERATE ...game_target.cpp):
+if(WHUGA_RESEARCH_UV)
+  whuga_uv_target_adaptation()
+endif()
+For worker target: if(WHUGA_RESEARCH_UV) target_compile_definitions(... PRIVATE WHUGA_RESEARCH_UV=1) endif().
+Add EXCLUDE_FROM_ALL target whuga-uv-model-test from tests/uv_model_test.cpp; includes current source and _deps/eigen-3.4.0, /utf-8 /EHsc on MSVC.
+
+Worker include under dedicated macro: #include "game_uv_research.hpp".
+worker_build(): if(whuga::uv::config.enabled) return "whuga-game-uv-research-20261202-v1" (dedicated macro guarded).
+Process before track(): whuga::uv::begin_frame(frame.camera.width,frame.camera.height,frame.camera.fx,frame.camera.fy,frame.camera.cx,frame.camera.cy,frame.yaw,frame.pitch).
+CLI under dedicated macro:
+--uv=baseline => config.enabled=false; --uv=pixel => true.
+--uv-sigma-pixels= numeric strict parsed => config.sigmaPixels.
+Validate whuga::uv::valid_config() after CLI; default sigma .75 original-image pixels. No frame noise/config truth input.
+Output extra uvDiagnostics in research build: mode, sigmaPixels, pnpCalls, associations, rejected, updates,lastNis,lastRmsPixels,selectedEstimatedBoard. Definitions in header.
+The legacy mode does not change observation/Target/Planner numeric behaviour. Extra diagnostics are excluded from parity comparison.
+
+Stats reset each frame. Pixel update count and PnP count cannot both be positive in an accepted non-reset frame. Initialization uses PnP, not an EKF update of the same pixels. Lost/reacquire calls set_target again. No observations results in prediction/state-machine only.

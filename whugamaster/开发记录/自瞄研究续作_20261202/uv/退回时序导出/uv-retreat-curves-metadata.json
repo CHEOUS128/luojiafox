@@ -1,0 +1,97 @@
+{
+  "schema": "whuga-archived-UV-retreat-curves-v1",
+  "newProjectileEmissions": 0,
+  "sourceCampaign": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\uv-fixed-screen",
+  "runs": [
+    {
+      "run": "self-fore-aft-5m-403003-baseline",
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "archivedShots": 100,
+      "archivedHits": 35,
+      "rows": 484,
+      "missingPlanning": 296,
+      "missingIdeal": 0,
+      "sourceHashes": {
+        "report": "6cf3c3edbb7683007dc9dca20ba01a5a9530d3470d087158ddcd0043aebdf616",
+        "frames": "5fe047c3d0c464b5306eca75acef1a2ad162794727ad13a5fe02d320184ab334",
+        "truth": "5be371a683434b2d26c09b98e3b25a307d0f552a09542093bc83058f0e495c2b"
+      },
+      "radius1M": {
+        "n": 484,
+        "p50": 0.19999999999999998,
+        "p95": 0.2897625894125855,
+        "max": 0.4000000000000002
+      },
+      "radius2M": {
+        "n": 484,
+        "p50": 0.2,
+        "p95": 0.2903605002109082,
+        "max": 0.4000000000000003
+      },
+      "turnRateAbsRadS": {
+        "n": 43,
+        "p50": 2.31529661268342,
+        "p95": 7.588810213595072,
+        "max": 12.109426134161222
+      },
+      "referenceErrorRad": {
+        "n": 484,
+        "p50": 0.014254419779785232,
+        "p95": 0.0698741774337974,
+        "max": 0.7337118766562757
+      }
+    },
+    {
+      "run": "self-fore-aft-5m-403003-uv",
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "archivedShots": 100,
+      "archivedHits": 4,
+      "rows": 780,
+      "missingPlanning": 0,
+      "missingIdeal": 0,
+      "sourceHashes": {
+        "report": "91d16ba09f1f161dcb4f198f1c77db901e39a83626dfc10567f4d70fc36ab39d",
+        "frames": "3086f58a0e1c2147bbe59d8cd94704484befc93853de2dfbd3ae207ecbf94a92",
+        "truth": "bfbb9e8ea50ed44d1e705197e7fd33e5aa1ed328e5c9ce6f6ba0543322971c83"
+      },
+      "radius1M": {
+        "n": 780,
+        "p50": 0.12166472733107773,
+        "p95": 0.13383714815087416,
+        "max": 0.19999999999999982
+      },
+      "radius2M": {
+        "n": 780,
+        "p50": 0.39907164087721103,
+        "p95": 0.4,
+        "max": 0.4000000000000002
+      },
+      "turnRateAbsRadS": {
+        "n": 778,
+        "p50": 0.9681225675994642,
+        "p95": 2.1329899131112775,
+        "max": 11.414285592146477
+      },
+      "referenceErrorRad": {
+        "n": 780,
+        "p50": 0.062042278849252126,
+        "p95": 0.11278573904662514,
+        "max": 0.14113363294542697
+      }
+    }
+  ],
+  "columns": [
+    "run",
+    "time",
+    "estimatedTurnRateRadS",
+    "radius1M",
+    "radius2M",
+    "referenceErrorRad"
+  ],
+  "turnRateMeaning": "estimatedTurnRateRadS stores ABS(w), because archived quality.features[7] is turnRateAbs. Missing quality stays blank; do not draw an invented signed estimate.",
+  "timeMeaning": "actual response.planningTime; truth joined at the exact same 60Hz tick, not capture time or response apply time",
+  "referenceErrorMeaning": "hypot(wrap(predictedTargetYaw-idealYaw),predictedTargetPitch-idealPitch), same small-angle 2-axis norm used in the prior report; not a new hit probability",
+  "scorerBoundary": "front geometry and planning-time observer pose/velocity are scorer-only; no recorded truth goes to an algorithm; no future own acceleration or future position is used",
+  "geometryMeaning": "Archived role3 front damageable panel under Catalog SHA b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06",
+  "experimentCounting": "Only two existing fixed-screen seed403003 runs; 100 historical shots each. This export does not replay a controller and is not a new closed-loop comparison."
+}

@@ -1,0 +1,2488 @@
+{
+  "schema": "whuga-causal-v2-offline-acceptance-v1",
+  "passed": true,
+  "executedAt": "2026-12-02T10:52:10.830Z",
+  "profile": "sensor",
+  "declaredCoverage": {
+    "controlDisabled": true,
+    "publicFront": true,
+    "acquisitionOffset": true
+  },
+  "protocolSha256": "50d517ed831e834ea309e33495cd3047cb74c02d5991b3ab49e7c998027c944c",
+  "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "validatorSha256": "e356977cf40fd18924fa89f2cdbdf3dd3708155461f5236c2e08170032aea00a",
+  "checkedRuns": 84,
+  "disabledPairs": 4,
+  "publicFrontRuns": 4,
+  "totalExistingEmissions": 2520,
+  "newEmissions": 0,
+  "wallTimestampResults": 0,
+  "missingWallTimestampResults": 21808,
+  "realtimeWallAlignedResults": 0,
+  "results": [
+    {
+      "scene": "nominal",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.37341311992856235,
+        "pitch": 0.004820879325640108
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 308,
+      "multiObservationFrames": 53,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.11956726892896072,
+        "pitch": 0.018759554233148956
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 309,
+      "multiObservationFrames": 54,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.1165726027251318,
+        "pitch": 0.008332369205104896
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 313,
+      "multiObservationFrames": 58,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.16500389377348768,
+        "pitch": 0.009159467715697346
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "1080p",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 421,
+      "multiObservationFrames": 167,
+      "errorCount": 1,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.4999581138608604,
+        "pitch": 0.02334750676306013
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "1080p",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 427,
+      "multiObservationFrames": 172,
+      "errorCount": 1,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.4542429855494374,
+        "pitch": 0.02075582202321497
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "1080p",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 425,
+      "multiObservationFrames": 170,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.27256464950789233,
+        "pitch": -0.0002112656414365067
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "1080p",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 423,
+      "multiObservationFrames": 168,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.022970785471459622,
+        "pitch": 0.008795095103196728
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-minus3",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.11690231071556062,
+        "pitch": 0.007681902195608315
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-minus3",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 308,
+      "multiObservationFrames": 53,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.0005044360809221306,
+        "pitch": 0.013907290973172816
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-minus3",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.45673306201365166,
+        "pitch": -0.00837289956173986
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-minus3",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.21998321393541093,
+        "pitch": 0.0073391849057106145
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-plus3",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 312,
+      "multiObservationFrames": 57,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.3795270503890511,
+        "pitch": 0.007119859559327446
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-plus3",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 310,
+      "multiObservationFrames": 55,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.35867405085203136,
+        "pitch": 0.020205075607470837
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-plus3",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.13219734031468638,
+        "pitch": 0.013127818743581748
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "focal-plus3",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 313,
+      "multiObservationFrames": 58,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.16174397066716228,
+        "pitch": 0.010825768382536042
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-minus5",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 309,
+      "multiObservationFrames": 54,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.09743586679839553,
+        "pitch": 0.007601657604808455
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-minus5",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 309,
+      "multiObservationFrames": 54,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.31197535289911327,
+        "pitch": 0.029413489104812156
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-minus5",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 306,
+      "multiObservationFrames": 51,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.11152746826914413,
+        "pitch": 0.005116547550704931
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-minus5",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.30992007450305437,
+        "pitch": 0.006683468939309149
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-plus5",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.2719428542000673,
+        "pitch": 0.009776738046826682
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-plus5",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.030817538591013348,
+        "pitch": 0.0326847352580655
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 6,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-plus5",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.12269472601163738,
+        "pitch": 0.011369959417870144
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "size-plus5",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 313,
+      "multiObservationFrames": 58,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.16064013897855967,
+        "pitch": 0.01133397870065685
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pose-bias",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.01,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.38945861082411,
+        "pitch": 0.004810987923726866
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pose-bias",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 308,
+      "multiObservationFrames": 53,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.01,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.0969543742903245,
+        "pitch": 0.018907639509674876
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pose-bias",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 308,
+      "multiObservationFrames": 53,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.01,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.0965648907018499,
+        "pitch": 0.008318895231135109
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pose-bias",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 313,
+      "multiObservationFrames": 58,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.01,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.18185412357155695,
+        "pitch": 0.009147046866622351
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pixel-noise1",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 320,
+      "multiObservationFrames": 65,
+      "errorCount": 8,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.17296384638242693,
+        "pitch": 0.011159838756650055
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pixel-noise1",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 320,
+      "multiObservationFrames": 65,
+      "errorCount": 7,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.41070987412422705,
+        "pitch": 0.029457702203465327
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pixel-noise1",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 328,
+      "multiObservationFrames": 74,
+      "errorCount": 13,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.26847443693683515,
+        "pitch": 0.007673743112132059
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "pixel-noise1",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 330,
+      "multiObservationFrames": 75,
+      "errorCount": 13,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.07149512933836447,
+        "pitch": -0.0011426346162066432
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "board-correlated",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.38956892361155115,
+        "pitch": -0.012254616947294291
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "board-correlated",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 306,
+      "multiObservationFrames": 51,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.026788600009662104,
+        "pitch": 0.025932939904766653
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "board-correlated",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 310,
+      "multiObservationFrames": 55,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.2153719548456366,
+        "pitch": 0.005823406614361128
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "board-correlated",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 310,
+      "multiObservationFrames": 55,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.26717392353547104,
+        "pitch": 0.00952436566209414
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "one-point-outlier",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 322,
+      "multiObservationFrames": 67,
+      "errorCount": 6,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.0002735260809720358,
+        "pitch": 0.027333637146570406
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "one-point-outlier",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 321,
+      "multiObservationFrames": 66,
+      "errorCount": 6,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.27087654274692247,
+        "pitch": 0.01183641211608636
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "one-point-outlier",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 316,
+      "multiObservationFrames": 61,
+      "errorCount": 15,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.22797570693283978,
+        "pitch": 0.09834900507202596
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "one-point-outlier",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 317,
+      "multiObservationFrames": 62,
+      "errorCount": 12,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.12490141481296663,
+        "pitch": -0.004302899083499688
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "drop15",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 260,
+      "multiObservationFrames": 43,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.05119885171394484,
+        "pitch": 0.0212750432736274
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "drop15",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 261,
+      "multiObservationFrames": 44,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.40121190337220547,
+        "pitch": 0.004249690129909112
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "drop15",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 265,
+      "multiObservationFrames": 45,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.2418451764188937,
+        "pitch": 0.009709559919365018
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "drop15",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 264,
+      "multiObservationFrames": 44,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.15676568309396882,
+        "pitch": -0.0048154356951255325
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion100",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 304,
+      "multiObservationFrames": 55,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.18907522669320373,
+        "pitch": 0.007854994991632773
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion100",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 299,
+      "multiObservationFrames": 50,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.3187121263984844,
+        "pitch": 0.027829958631523034
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion100",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 298,
+      "multiObservationFrames": 49,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.12353629841576551,
+        "pitch": 0.006497410811603824
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion100",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 305,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.13410396463956537,
+        "pitch": 0.00914502907483768
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion300",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 279,
+      "multiObservationFrames": 48,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.16808824846645667,
+        "pitch": 0.007910646026817592
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion300",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 277,
+      "multiObservationFrames": 46,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.4659115379717539,
+        "pitch": 0.030925632272195837
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion300",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 279,
+      "multiObservationFrames": 48,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.2935104481275245,
+        "pitch": 0.010875876597663392
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion300",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 277,
+      "multiObservationFrames": 46,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.23459652071217543,
+        "pitch": 0.008988134378479975
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion600",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 247,
+      "multiObservationFrames": 44,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.06707808188009828,
+        "pitch": 0.008839782141102074
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion600",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 247,
+      "multiObservationFrames": 44,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.4595630901074703,
+        "pitch": 0.023296109658475644
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 3,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion600",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 243,
+      "multiObservationFrames": 40,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.5361571736743713,
+        "pitch": 0.023561264841594223
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "occlusion600",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 248,
+      "multiObservationFrames": 45,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.05495150329051795,
+        "pitch": 0.009775716705953796
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "jitter100",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 206,
+      "resultCount": 206,
+      "observations": 249,
+      "multiObservationFrames": 43,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 4,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.14702898511819767,
+        "pitch": 0.019378547137986212
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 206,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "jitter100",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 206,
+      "resultCount": 206,
+      "observations": 251,
+      "multiObservationFrames": 45,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 4,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.1767542603119237,
+        "pitch": 0.01559809410853069
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 206,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "jitter100",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 204,
+      "resultCount": 204,
+      "observations": 242,
+      "multiObservationFrames": 38,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 4,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.21454383169031027,
+        "pitch": -0.006845060510818157
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 204,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "jitter100",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 204,
+      "resultCount": 204,
+      "observations": 246,
+      "multiObservationFrames": 42,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 4,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.031248931221194102,
+        "pitch": 0.013007225508846124
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 204,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal-size-all-faces",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 311,
+      "multiObservationFrames": 56,
+      "errorCount": 0,
+      "publicSizes": {
+        "3/small/blue": {
+          "width": 0.14629999999999999,
+          "height": 0.10366399999999999
+        }
+      },
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.43575792045003486,
+        "pitch": 0.004658156433578104
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal-size-all-faces",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 307,
+      "multiObservationFrames": 52,
+      "errorCount": 0,
+      "publicSizes": {
+        "3/small/blue": {
+          "width": 0.14629999999999999,
+          "height": 0.10366399999999999
+        }
+      },
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.0006657230284034253,
+        "pitch": 0.01956904257616311
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal-size-all-faces",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 309,
+      "multiObservationFrames": 54,
+      "errorCount": 0,
+      "publicSizes": {
+        "3/small/blue": {
+          "width": 0.14629999999999999,
+          "height": 0.10366399999999999
+        }
+      },
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.11758899493040456,
+        "pitch": 0.006671503751744679
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 4,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "nominal-size-all-faces",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 309,
+      "multiObservationFrames": 54,
+      "errorCount": 0,
+      "publicSizes": {
+        "3/small/blue": {
+          "width": 0.14629999999999999,
+          "height": 0.10366399999999999
+        }
+      },
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.1848550856679128,
+        "pitch": 0.00899571766670107
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "extra-compute100",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 147,
+      "resultCount": 147,
+      "observations": 183,
+      "multiObservationFrames": 36,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.5367187060191903,
+        "pitch": 0.012360307544454302
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 147,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "extra-compute100",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 147,
+      "resultCount": 147,
+      "observations": 183,
+      "multiObservationFrames": 36,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.3384674026642948,
+        "pitch": 0.012928572421798989
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 147,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "extra-compute100",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 147,
+      "resultCount": 147,
+      "observations": 184,
+      "multiObservationFrames": 37,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.518224972061549,
+        "pitch": -0.010784330551817812
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 147,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "extra-compute100",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 147,
+      "resultCount": 147,
+      "observations": 178,
+      "multiObservationFrames": 31,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 147,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "30hz",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 510,
+      "resultCount": 510,
+      "observations": 617,
+      "multiObservationFrames": 107,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.03630832340242991,
+        "pitch": 0.020357230588408635
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 510,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "30hz",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 510,
+      "resultCount": 510,
+      "observations": 623,
+      "multiObservationFrames": 113,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.5077833339965425,
+        "pitch": 0.018418023971172346
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 510,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "30hz",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 510,
+      "resultCount": 510,
+      "observations": 613,
+      "multiObservationFrames": 103,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0.17024945629458663,
+        "pitch": 0.0396023691046076
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 510,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "30hz",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 510,
+      "resultCount": 510,
+      "observations": 615,
+      "multiObservationFrames": 105,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": -0.03542260845814631,
+        "pitch": 0.030411593151952774
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 510,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-static",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 30,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-static",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 30,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-static",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 30,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-static",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 30,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-radial",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 19,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-radial",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 19,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-radial",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 18,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "control-off-radial",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 255,
+      "multiObservationFrames": 0,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": false,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "lastPose": {
+        "yaw": 0,
+        "pitch": 0
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 18,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "acquisition-offset",
+      "seed": 440001,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 312,
+      "multiObservationFrames": 57,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.15,
+        "pitch": 0.03
+      },
+      "lastPose": {
+        "yaw": 0.37775741544624697,
+        "pitch": 0.0048269992302021865
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 1,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "acquisition-offset",
+      "seed": 440001,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 310,
+      "multiObservationFrames": 55,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.15,
+        "pitch": 0.03
+      },
+      "lastPose": {
+        "yaw": -0.11930203110734587,
+        "pitch": 0.01876811429925923
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 5,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "acquisition-offset",
+      "seed": 440002,
+      "variant": "uv",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 308,
+      "multiObservationFrames": 53,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.15,
+        "pitch": 0.03
+      },
+      "lastPose": {
+        "yaw": -0.11657231337627968,
+        "pitch": 0.008335354855717292
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 2,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    },
+    {
+      "scene": "acquisition-offset",
+      "seed": 440002,
+      "variant": "original",
+      "requestCount": 255,
+      "resultCount": 255,
+      "observations": 306,
+      "multiObservationFrames": 51,
+      "errorCount": 0,
+      "publicSizes": {},
+      "controlEnabled": true,
+      "initialCaptureTick": 0,
+      "firstPose": {
+        "yaw": 0.15,
+        "pitch": 0.03
+      },
+      "lastPose": {
+        "yaw": 0.3143647259759641,
+        "pitch": 0.00883098253713999
+      },
+      "undeliveredAtCutoff": 0,
+      "hits": 0,
+      "shots": 30,
+      "clock": "measured",
+      "wallTimestampResults": 0,
+      "missingWallTimestampResults": 255,
+      "realtimeWallAlignedResults": 0,
+      "wallCoverage": "Legacy fields: scheduler cost/order checked; absolute wall-origin alignment not checked for missing records"
+    }
+  ],
+  "limitations": [
+    "Offline consistency checks of existing raw evidence; no new worker or projectile execution.",
+    "Wall-origin alignment is checked only where the newly recorded fields exist. Older logs receive explicit reduced coverage.",
+    "Frame logs and wall-origin fields come from the host; these are not independent hardware timestamps.",
+    "Public-front checks uniform declared geometry, not RGB classification or a calibrated physical size measurement.",
+    "Truth separation also requires source review; legal pixel values inherently depend on the rendered scene.",
+    "Input and snapshot hashes detect inconsistent stored records; they are not a signed independent witness."
+  ]
+}

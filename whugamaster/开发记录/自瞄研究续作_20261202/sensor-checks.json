@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "checks": 65,
+  "scope": "sensor-only synthetic geometry/calibration stress; no RGB detector validation",
+  "protected": "true velocities, future tags, scoring metadata do not alter packet; public-front does not select physical face identity"
+}

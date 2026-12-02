@@ -1,0 +1,314 @@
+{
+  "schema": "whuga-campaign-manifest-v2",
+  "protocolSha256": "c2d865ab1387bc4abfea205c9bb560af8ec8b329c7391286dc85e0c26f4b8e70",
+  "workerSha256": "b0d94867238202a8ef92be5a4a5fc457c7678958fff48344fd2cd51de043d47e",
+  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-uv-plate\\whuga-autoaim-game.exe",
+  "startedAt": "2026-12-02T09:26:44.121Z",
+  "concurrency": 1,
+  "reason": "paired scene scripts and seeded sensor process, alternating variant order",
+  "finishedAt": "2026-12-02T09:31:43.087Z",
+  "totalEmissions": 7200,
+  "promotion": false,
+  "totals": [
+    {
+      "scene": "static-3m",
+      "variants": {
+        "original": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-nearest": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-face": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-observed": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        }
+      }
+    },
+    {
+      "scene": "static-5m",
+      "variants": {
+        "original": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-nearest": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-face": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-observed": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        }
+      }
+    },
+    {
+      "scene": "static-8m",
+      "variants": {
+        "original": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-nearest": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-face": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        },
+        "uv-observed": {
+          "hits": 150,
+          "shots": 150,
+          "hitRate": 1
+        }
+      }
+    },
+    {
+      "scene": "target-reversal-5m",
+      "variants": {
+        "original": {
+          "hits": 51,
+          "shots": 150,
+          "hitRate": 0.34
+        },
+        "uv-nearest": {
+          "hits": 11,
+          "shots": 150,
+          "hitRate": 0.07333333333333333
+        },
+        "uv-face": {
+          "hits": 15,
+          "shots": 150,
+          "hitRate": 0.1
+        },
+        "uv-observed": {
+          "hits": 20,
+          "shots": 150,
+          "hitRate": 0.13333333333333333
+        }
+      }
+    },
+    {
+      "scene": "target-reversal-8m",
+      "variants": {
+        "original": {
+          "hits": 55,
+          "shots": 150,
+          "hitRate": 0.36666666666666664
+        },
+        "uv-nearest": {
+          "hits": 12,
+          "shots": 150,
+          "hitRate": 0.08
+        },
+        "uv-face": {
+          "hits": 9,
+          "shots": 150,
+          "hitRate": 0.06
+        },
+        "uv-observed": {
+          "hits": 16,
+          "shots": 150,
+          "hitRate": 0.10666666666666667
+        }
+      }
+    },
+    {
+      "scene": "spin-5m",
+      "variants": {
+        "original": {
+          "hits": 118,
+          "shots": 150,
+          "hitRate": 0.7866666666666666
+        },
+        "uv-nearest": {
+          "hits": 118,
+          "shots": 150,
+          "hitRate": 0.7866666666666666
+        },
+        "uv-face": {
+          "hits": 125,
+          "shots": 150,
+          "hitRate": 0.8333333333333334
+        },
+        "uv-observed": {
+          "hits": 134,
+          "shots": 150,
+          "hitRate": 0.8933333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-lateral-5m",
+      "variants": {
+        "original": {
+          "hits": 42,
+          "shots": 150,
+          "hitRate": 0.28
+        },
+        "uv-nearest": {
+          "hits": 36,
+          "shots": 150,
+          "hitRate": 0.24
+        },
+        "uv-face": {
+          "hits": 33,
+          "shots": 150,
+          "hitRate": 0.22
+        },
+        "uv-observed": {
+          "hits": 33,
+          "shots": 150,
+          "hitRate": 0.22
+        }
+      }
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "variants": {
+        "original": {
+          "hits": 113,
+          "shots": 150,
+          "hitRate": 0.7533333333333333
+        },
+        "uv-nearest": {
+          "hits": 41,
+          "shots": 150,
+          "hitRate": 0.2733333333333333
+        },
+        "uv-face": {
+          "hits": 41,
+          "shots": 150,
+          "hitRate": 0.2733333333333333
+        },
+        "uv-observed": {
+          "hits": 41,
+          "shots": 150,
+          "hitRate": 0.2733333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-diagonal-5m",
+      "variants": {
+        "original": {
+          "hits": 109,
+          "shots": 150,
+          "hitRate": 0.7266666666666667
+        },
+        "uv-nearest": {
+          "hits": 75,
+          "shots": 150,
+          "hitRate": 0.5
+        },
+        "uv-face": {
+          "hits": 78,
+          "shots": 150,
+          "hitRate": 0.52
+        },
+        "uv-observed": {
+          "hits": 83,
+          "shots": 150,
+          "hitRate": 0.5533333333333333
+        }
+      }
+    },
+    {
+      "scene": "both-moving-5m",
+      "variants": {
+        "original": {
+          "hits": 40,
+          "shots": 150,
+          "hitRate": 0.26666666666666666
+        },
+        "uv-nearest": {
+          "hits": 36,
+          "shots": 150,
+          "hitRate": 0.24
+        },
+        "uv-face": {
+          "hits": 41,
+          "shots": 150,
+          "hitRate": 0.2733333333333333
+        },
+        "uv-observed": {
+          "hits": 36,
+          "shots": 150,
+          "hitRate": 0.24
+        }
+      }
+    },
+    {
+      "scene": "random-reversal-5m",
+      "variants": {
+        "original": {
+          "hits": 22,
+          "shots": 150,
+          "hitRate": 0.14666666666666667
+        },
+        "uv-nearest": {
+          "hits": 12,
+          "shots": 150,
+          "hitRate": 0.08
+        },
+        "uv-face": {
+          "hits": 18,
+          "shots": 150,
+          "hitRate": 0.12
+        },
+        "uv-observed": {
+          "hits": 14,
+          "shots": 150,
+          "hitRate": 0.09333333333333334
+        }
+      }
+    },
+    {
+      "scene": "variable-spin-5m",
+      "variants": {
+        "original": {
+          "hits": 129,
+          "shots": 150,
+          "hitRate": 0.86
+        },
+        "uv-nearest": {
+          "hits": 123,
+          "shots": 150,
+          "hitRate": 0.82
+        },
+        "uv-face": {
+          "hits": 126,
+          "shots": 150,
+          "hitRate": 0.84
+        },
+        "uv-observed": {
+          "hits": 124,
+          "shots": 150,
+          "hitRate": 0.8266666666666667
+        }
+      }
+    }
+  ]
+}

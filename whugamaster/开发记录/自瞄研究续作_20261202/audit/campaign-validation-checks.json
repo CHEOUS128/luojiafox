@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "checks": 8,
+  "cases": [
+    {
+      "name": "valid",
+      "expectedValid": true,
+      "passed": true
+    },
+    {
+      "name": "changed-protocol",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "unregistered-seed",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "unregistered-options",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "different-runtime",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "actual-cli-mismatch",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "hidden-compute-cost",
+      "expectedValid": false,
+      "passed": true
+    },
+    {
+      "name": "duplicate-run",
+      "expectedValid": false,
+      "passed": true
+    }
+  ],
+  "scope": "synthetic metadata validator fixtures only; zero real projectiles or worker runs"
+}

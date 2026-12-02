@@ -1,0 +1,76 @@
+独立审计与原入口帧绑定候选说明
+日期：2026年12月2日；仅记录本续作，不覆盖上一轮报告。
+
+一、上一轮8400发的独立复核
+
+审计对象固定为上一轮四套主筛选：screen-intercept-fixed-v2（4800发）、screen-intercept-measured（1200发）、screen-pnp-measured（1200发）、screen-measurement-measured（1200发）。不使用本轮正在变化的新宿主替旧源码作解释。
+
+AuditPreviousStage.cjs按旧report记录的SHA读取harness-source-revisions。120个run、8400条逐发结果、66600次请求及66600次结果通过复核。1907990是内部断言数，不是新增发弹，也不是1907990个独立样本。
+
+核对内容：逐文件已记录源码哈希；每帧captureTick/time、startTick及实际delaySeconds；结果dueTick/applyTick；每发2秒预热后0.5秒间隔及唯一结算；逐发命中总数；配对参数、输入时序和每个场景的完整轮重采样。四套比较的均值及95%区间与原comparison.json逐数吻合。
+
+审计没有用另一个独立物理引擎重算弹丸碰撞；它核对的是已保存逐发标签、汇总和评分源码契约，不能把它称为碰撞模型的独立再证明。
+
+使用对应冻结runtime，取每次采集tick的评分端位置、该请求自带yaw/pitch及同样的噪声事件键，重新生成可见角点；与提交给worker的角点最大差为0像素。评分真值仅用于这次离线核对，不向算法回传。未在合法packet中发现真实自己/敌方位置、速度、世界ID或未来脚本。
+
+结果：
+固定延迟E1：等权平均-0.083333个百分点，区间[-1.125,+0.791667]个百分点。
+measured E1：+0.833333个百分点，区间[-1.666667,+3.333333]个百分点。
+measured SQPnP：+1个百分点，区间[-0.333333,+2.5]个百分点。
+measured固定R：+3.333333个百分点，区间[+0.833333,+5.833333]个百分点。
+这些依旧是探索性筛选。固定R未达到原预登记幅度与完整保护/保留集要求；四组都没有由此晋级。不能事后只选改善场景或把不同批次合成一次进步。
+
+二、时序审计的明确边界
+
+measured把worker RPC从调用到返回的实际墙钟成本安排到未来逻辑tick，期间逻辑Game继续运动；没有发现新结果回填到采图时刻。packet预测delay是start-capture；控制器扣除已经补偿的这段，再处理结果返回后的剩余年龄，未发现简单重复补偿。
+
+但measured不是完整墙钟部署：传感生成、同步日志、Game RPC、渲染和真实检测的成本并非全部计入。它应称“实际worker服务成本的事件时间闭环”。真实墙钟长尾与正式生产HTTP必须另验。
+
+测试宿主的独立view在控制步积分后用于下一次角点投影，packet姿态也来自同一个view。Game快照保存的是上一次已应用输入轴，因此与capture view最多差一个控制步；本批最大yaw差约0.05235988弧度。这个差不等于图像/姿态错帧：独立投影使用的光轴与packet姿态一致。
+
+Game在Step先增加tick，但RegisterShot明确以(tick-1)/60标记发射时刻，目标与弹丸随后推进同一区间。所以不能只看tick++便误报发射时刻错一帧。本次复算逐发发射时刻均符合固定安排。
+
+三、来源追溯的一个缺口
+
+已记录的所有sourceHashes均找到相同字节快照，不推翻上轮“已记录哈希全部匹配”的结论。可是某些早期报告没有记录全部传递依赖，例如canonical合同、geometry helper、ExportBodyCatalog、ArcadeBody中的一部分。133份报告的记录项匹配，不代表完整依赖闭包都在每次运行时冻结。
+
+previous-stage-audit.json逐run列出检查到的缺项。补充基线清单和后期快照有帮助，但不能把推断的旧依赖伪装成当时已记录的字段。新宿主应在开跑前保存实际字节，并覆盖用于编译和传感生成的依赖；未匹配项保持显式缺失。
+
+四、原参赛完整入口的实际问题
+
+standard_mpc.cpp读取当前图像及frame_start，取得gimbal.q(frame_start)，随后yolo.detect(img,0)。实际YOLO包装器当前走V5；V5双缓冲在当前调用提交current_idx，却等待prev_idx的CUDA event，并用mFrameBuf_[prev_idx]构造装甲。
+
+原调用链没有把上一完成槽的采集时刻和采集姿态返回。Tracker却接当前frame_start，Solver使用当前gimbal_q。因此在图像变化、帧率波动或自身旋转时存在明确的帧绑定风险，不应归结为“所有预测时间由FPS简单计算”。
+
+不能只把frame_start减去1/FPS，也不能把frame_count-1当作真实帧身份：输入可能丢失、提交失败、帧间隔不同；原主循环的frame_count还用于每秒FPS统计并会清零。
+
+五、A1候选实际做了什么
+
+候选位于../migration/candidate，原参赛目录未改。A1-frame-slot-candidate.patch可由GenerateA1Candidate.py重新生成。
+
+1. 新增FrameStamp：独立递增frame_id、原有capture_time、原有pose_at_capture。不加入自己平移、里程计或敌方数据。
+2. 新增detect_stamped返回接口，贯穿YOLO包装器及V5；旧detect接口保留，其他调用者不被强制改变。
+3. 每个接受的图像/CUDA槽，在成功记录event后才提交同槽元数据；完成prev_idx时取同一个槽的图像、调试帧编号与stamp。提交失败不会靠“当前帧减一”制造元数据。
+4. 完成但识别到0块板是一个真实的空观测；第一帧预热或未完成提交则返回无已完成观测，二者分开。
+5. standard_mpc仅在有已完成结果时，用该stamp.pose_at_capture设置Solver，用stamp.capture_time调用Tracker。Planner仍用原来的已有目标时间处理，不额外手工重复增加一帧延迟。
+6. capture_frame_id独立于FPS计数。unsupported后端明确无已完成观测，不将它包装成当前时刻空识别。
+
+这不是把变量名机械换掉：改动跨越完整入口、YOLO包装器、V5运行路径、同槽元数据与结果类型。仍须完整CUDA编译及实际异步运行确认。
+
+六、验证、阻塞与适用限制
+
+git apply --check --ignore-space-change通过；它只检查候选能应用，实际没有应用到原目录。
+候选manifest记录7个新增/修改文件的前后SHA。VerifyA1Candidate.py的26条来源与接口检查通过；相关原文件字节保持未变。
+CPU实际编译新元数据头和原FrameStamp类型，2000次模拟输入中1712次接受、288次在提交前拒绝；8809条检查通过，包含245次完成空观测、1711次“错误使用当前stamp”的负对照。原始slot-contract-result.json保留。
+
+CPU测试没有运行TensorRT/CUDA，也没有实际解码图像；假完成槽不能代替真实event先后验证。本机检查不到可用nvcc/CUDA+TensorRT完整工具链，WSL也没有可运行Linux环境，因此没有把完整yolov5.cu/standard_mpc构建记为通过。没有安装SDK、没有启动任何设备接口，没有新增发弹。
+
+过程中的可复核堵塞：首次执行生成器命令的工作目录少了whugamaster前缀，随后更正；首次patch拼接碰到原文件EOF无换行，已加入标准No newline标记，重新git apply检查通过；首次CPU编译候选overlay找不到未复制的原Armor头，增加只读原源目录include后编译通过。前两次失败的控制台转录存在本对话工具记录，未伪造单独的原始日志文件。后续验证入口与最终文件均可重跑。
+
+七、迁回步骤与下一轮复核
+
+在可用Linux CUDA/TensorRT环境复制原项目，先核对candidate-manifest原始SHA。仅对副本git apply --check，再应用候选；原项目继续保留。
+先编译原完整入口和候选完整入口，确认实际V5引擎、TensorRT版本、OpenCV CUDA模块及现有接口一致。失败要按依赖、编译或运行分层记录。
+回放同一组带唯一帧号、采集时刻、已有姿态的图像。记录submit_slot/completed_slot/source_frame_id/capture_time/pose及解码图像身份。用变间隔、丢帧、提交失败、预热、空识别和结束未flush覆盖路径。
+比较原绑定与正确绑定造成的解算/状态差，之后再跑同条件闭环；不把CPU8809断言或补丁可应用称为命中提升。
+当前仅交付候选补丁、源码overlay及CPU/静态证据，不修改原目录，不宣称完整入口修复已经验收。

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "samples": 20,
+  "cases": [
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\04bb6bf94f508a0c5deeb550b49f4ac075be2643bab468142e42d17d72a4bde8\\CupProps.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153\\GameSimulation.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\25b59c9f09cdd715ca2170e1c72dae1ddbe34d49a6bc7419d2ae81de5d2a7e41\\GamePings.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b\\GameShotTelemetry.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\49f9962cc8efc762cfbb200b06819a3f74d94c728ca81213dbc05ebff3b48433\\ArenaTerrain.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d\\SeasonRules.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\5a24e31e4c722ce37bc9af6263c67e530685b0aec911f7def8bf62955e5d32b9\\game-body-geometry.cjs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\6a9be93e44f25ca670835018f5a9e27f37087029e14742324084e1267c3ced08\\HitResearchProcess.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be\\Game.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\82cdd29393eec4812edfee18373f99b5a8b2e0aad8543e7107ead68b586a65fc\\aim-research-runtime-v2.cjs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\94b8bcc7ec2aa5b3964f4657261fb26ee3c6ede84975ee2a2f765d6e3700ea39\\aim-research-clock.cjs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\94f14644d56b8c4217ea743b68a6ece794fec21083bf0a595aea395b40c62bae\\VehicleContact.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\a17173ee18f7a0a128ba53e2cc350b3771e7b6355d323c0c6e79615847fc36d6\\CausalHitBenchmarkV2.cjs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06\\ArcadeBody.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\d0bc15698d3faf11f748d711216a26b359251445a1454c5490bd046b2193ed1f\\CupBattle.cs",
+    "开发记录\\自瞄研究续作_20261202\\smoke-variable-spin\\sources\\dd1a958e43246f8c62dea8015933f3bee5ba3c93de3b80aee3180fb19bf8b750\\aim-research-contract.cjs",
+    "开发记录\\自瞄研究续作_20261202\\huber-measured-screen\\self-fore-aft-5m-413001-pixel-mahal\\sources\\04bb6bf94f508a0c5deeb550b49f4ac075be2643bab468142e42d17d72a4bde8\\CupProps.cs",
+    "开发记录\\自瞄研究续作_20261202\\huber-measured-screen\\self-fore-aft-5m-413001-pixel-mahal\\sources\\10044d7d29fde422ed688bc63ab08611cd66b0beb22da40110f068611f8477c0\\ExportBodyCatalog.cs",
+    "开发记录\\自瞄研究续作_20261202\\huber-measured-screen\\self-fore-aft-5m-413001-pixel-mahal\\sources\\237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153\\GameSimulation.cs",
+    "开发记录\\自瞄研究续作_20261202\\huber-measured-screen\\self-fore-aft-5m-413001-pixel-mahal\\sources\\25b59c9f09cdd715ca2170e1c72dae1ddbe34d49a6bc7419d2ae81de5d2a7e41\\GamePings.cs"
+  ],
+  "meaning": "Git clean filters preserve sampled archived source bytes; stage-local -text overrides core.autocrlf for all evidence."
+}

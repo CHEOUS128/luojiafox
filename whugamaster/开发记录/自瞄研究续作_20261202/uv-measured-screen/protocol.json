@@ -1,0 +1,62 @@
+{
+  "name": "uv-measured-screen-v1",
+  "split": "screen",
+  "worker": "autoaim_bridge/bin-research-uv/whuga-autoaim-game.exe",
+  "runs": 6,
+  "shots": 100,
+  "seed": 400001,
+  "common": {
+    "clock": "measured",
+    "noise-pixels": 0.5,
+    "transport-ms": 20
+  },
+  "variants": [
+    {
+      "name": "baseline",
+      "options": [
+        "--uv=baseline"
+      ]
+    },
+    {
+      "name": "uv",
+      "options": [
+        "--uv=pixel",
+        "--uv-sigma-pixels=.75"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "name": "target-reversal-5m",
+      "options": {
+        "motion": "fullspeed-reversal",
+        "shooter-motion": "stationary",
+        "distance": 5
+      }
+    },
+    {
+      "name": "target-reversal-8m",
+      "options": {
+        "motion": "fullspeed-reversal",
+        "shooter-motion": "stationary",
+        "distance": 8
+      }
+    },
+    {
+      "name": "self-lateral-5m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "lateral",
+        "distance": 5
+      }
+    },
+    {
+      "name": "self-fore-aft-5m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "fore-aft",
+        "distance": 5
+      }
+    }
+  ]
+}

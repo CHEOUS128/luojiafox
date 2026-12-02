@@ -1,0 +1,261 @@
+{
+  "schema": "whuga-uv-joint-replay-v1",
+  "passed": true,
+  "checks": 14307,
+  "projectileEmissions": 0,
+  "baseline": "original UV pixel branch",
+  "originalUVSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "candidateSha256": "d8e68f09efd5e749264c490ae82fc82ae812b7a2de7450cbe4465ae61ec7c8e1",
+  "cases": [
+    {
+      "scenario": "static",
+      "inputFrames": 90,
+      "inputSha256": "51a409bf4a29759d6ad8ca6fdd1de0d389a2f2c453ce5582d801cb765fe94d42",
+      "arms": {
+        "baseline": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 0,
+          "maximumBoards": 0
+        },
+        "joint": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 89,
+          "maximumBoards": 1
+        },
+        "schmidt": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 0,
+          "maximumBoards": 1
+        },
+        "both": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 89,
+          "maximumBoards": 1
+        }
+      }
+    },
+    {
+      "scenario": "radial",
+      "inputFrames": 90,
+      "inputSha256": "954f3a432d368c334a1f4a8e4b7a8d89c9ea99bc95655ac22e1dd07eacb7e56b",
+      "arms": {
+        "baseline": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 0,
+          "maximumBoards": 0
+        },
+        "joint": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 89,
+          "maximumBoards": 1
+        },
+        "schmidt": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 0,
+          "maximumBoards": 1
+        },
+        "both": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 89,
+          "maximumBoards": 1
+        }
+      }
+    },
+    {
+      "scenario": "lateral",
+      "inputFrames": 90,
+      "inputSha256": "d1d99140267419e63e022a90319ad8e80ebf21ee8b7f8a5f25824c9bf6847f9d",
+      "arms": {
+        "baseline": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 0,
+          "maximumBoards": 0
+        },
+        "joint": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 89,
+          "maximumBoards": 1
+        },
+        "schmidt": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 0,
+          "maximumBoards": 1
+        },
+        "both": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 89,
+          "maximumBoards": 1
+        }
+      }
+    },
+    {
+      "scenario": "camera-pose",
+      "inputFrames": 90,
+      "inputSha256": "23c75b1d86fce3ca8bacf917002bef3176ce0af17925b458abab0cf22461f6fb",
+      "arms": {
+        "baseline": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 0,
+          "maximumBoards": 0
+        },
+        "joint": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 89,
+          "maximumBoards": 1
+        },
+        "schmidt": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 0,
+          "maximumBoards": 1
+        },
+        "both": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 89,
+          "maximumBoards": 1
+        }
+      }
+    },
+    {
+      "scenario": "noisy",
+      "inputFrames": 90,
+      "inputSha256": "1004b27283691388bada1a6d3fb5667eb6f8903807cbcdd373d6ff841f2ec1be",
+      "arms": {
+        "baseline": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 0,
+          "maximumBoards": 0
+        },
+        "joint": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 0,
+          "joint": 89,
+          "maximumBoards": 1
+        },
+        "schmidt": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 0,
+          "maximumBoards": 1
+        },
+        "both": {
+          "frames": 90,
+          "valid": 90,
+          "updates": 89,
+          "schmidt": 89,
+          "joint": 89,
+          "maximumBoards": 1
+        }
+      }
+    }
+  ],
+  "invalidCliRefusals": 6,
+  "multiBoardReplay": {
+    "source": "开发记录\\自瞄研究续作_20261202\\uv-measured-screen\\self-lateral-5m-402001-uv\\frames.jsonl",
+    "sourceSha256": "e86eda5e60dd646a7f2646d03393fcf538395da70ca9e3c56a098bc36fb7148c",
+    "frames": 120,
+    "multiBoardUpdates": 10,
+    "maximumBoards": 2,
+    "duplicateFrames": 119,
+    "orderingInvariant": true,
+    "duplicateEstimateInvariant": true
+  },
+  "sources": [
+    {
+      "path": "autoaim_bridge/game_uv_joint.hpp",
+      "sha256": "3e728da4af731a195dd1c466f98e79998661ee776db04b89c8cf4ce817760b88"
+    },
+    {
+      "path": "autoaim_bridge/game_uv_joint_target.inc",
+      "sha256": "63b141f11b09f9a67e7b56706a3335e21cc293e1bf2e2bfb9e60224c4776890e"
+    },
+    {
+      "path": "autoaim_bridge/game_uv_research.cmake",
+      "sha256": "b88a1fa9083106225b448de70ae940423719f5f96e7224254f397d07c7411280"
+    },
+    {
+      "path": "autoaim_bridge/game_tracking.cmake",
+      "sha256": "95a8f577f74e4fd466806ab18c612c192cd9237694b895d7633255944fede2e2"
+    },
+    {
+      "path": "autoaim_bridge/game_innovation.cmake",
+      "sha256": "5c78a096afad1ad6b4484ffb7819655dfaa85d4a184872489dacd64e7974a805"
+    },
+    {
+      "path": "autoaim_bridge/worker.cpp",
+      "sha256": "47bfdcc46067ded97f2abe6a85e67127146e895541ecd80814be349047398e79"
+    },
+    {
+      "path": "autoaim_bridge/CMakeLists.txt",
+      "sha256": "4a8f09bbc994ebfe2f5e1e817755fb49fd01a12d8bdf678adc6fe6848cde918a"
+    },
+    {
+      "path": "autoaim_bridge/build-research-uv-joint.cmd",
+      "sha256": "0c6ce26bb2d64f22923a8ccc52cabb2a3e973d893ef85cd9995a5582246fdf10"
+    },
+    {
+      "path": "autoaim_bridge/tests/uv_joint_model_test.cpp",
+      "sha256": "b1f8b4f0f161bc7e863445f5837365260d55a33da7be17126cddff56e0c89173"
+    }
+  ],
+  "limitations": [
+    "Same-input synthetic legal-corner replay; no detector, no shot count, no performance conclusion.",
+    "Multi-board numerical/association/duplicate/clutter controls are in the independent C++ model test.",
+    "Single-vehicle model cannot establish true identity when different same-class vehicles project near-identical observations.",
+    "D3/C6 remain candidates; all four arms require separate closed-loop hit validation."
+  ]
+}

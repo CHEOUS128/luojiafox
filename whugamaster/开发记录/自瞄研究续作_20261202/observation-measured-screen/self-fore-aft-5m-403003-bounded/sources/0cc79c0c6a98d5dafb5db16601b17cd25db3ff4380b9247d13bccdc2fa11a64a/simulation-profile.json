@@ -1,0 +1,14 @@
+{
+  "schema": "whuga-game-simulation-v1",
+  "model": "vacuum",
+  "gravity": 9.7833,
+  "lifetimeSeconds": 3,
+  "tickHz": 60,
+  "inheritShooterMotion": true,
+  "roles": {
+    "1": { "speedMetresPerSecond": 22 },
+    "3": { "speedMetresPerSecond": 22 },
+    "4": { "speedMetresPerSecond": 22 },
+    "7": { "speedMetresPerSecond": 22 }
+  }
+}

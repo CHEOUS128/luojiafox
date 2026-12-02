@@ -1,0 +1,30 @@
+{
+  "schema": "whuga-post-collected-portable-index-v1",
+  "collectedAt": "2026-12-02T11:07:38.557Z",
+  "newEmissions": 0,
+  "newWorkerRuns": 0,
+  "newCppBuilds": 0,
+  "sharedDll": {
+    "path": "autoaim_bridge/bin/opencv_world4120.dll",
+    "sha256": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781",
+    "copied": false
+  },
+  "archives": [
+    {
+      "archive": "开发记录/自瞄研究续作_20261202/geometry/portable-final-observation",
+      "workerSha256": "3efdcb6e717d2549349e60db4c300d4e47532a517f3d74b053ef644546a6a932",
+      "files": 35,
+      "manifestSha256": "cf4d43457736ea67a5b6f2742b9122d793163d2fc0bf8afd86a54ab99887a114",
+      "bytes": 1996026,
+      "completeCompilationTimeSourceClosureProven": false
+    },
+    {
+      "archive": "开发记录/自瞄研究续作_20261202/geometry/portable-pnp-hypothesis",
+      "workerSha256": "2d342bf0caf5e0637fab8d1470d73a7b9b485f6c4d5b2471d8b02c835020631f",
+      "files": 40,
+      "manifestSha256": "d9bc1d1eddb1fb04941e812880d0d3c703712360cd1b8f3f6a23f67f0f55b52c",
+      "bytes": 2001418,
+      "completeCompilationTimeSourceClosureProven": false
+    }
+  ]
+}

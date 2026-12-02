@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "baselineSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "candidateSha256": "683e150fc9d71884ee3dbd5b86c39920ecf472877dae81e22af3c034819cdb5f",
+  "parityFrames": 600,
+  "checks": 613,
+  "cases": [
+    {
+      "input": "radial--1-lateral-0-input.jsonl",
+      "frames": 120,
+      "passed": true
+    },
+    {
+      "input": "radial--1-lateral-0.5-input.jsonl",
+      "frames": 120,
+      "passed": true
+    },
+    {
+      "input": "radial-0-lateral-0-input.jsonl",
+      "frames": 120,
+      "passed": true
+    },
+    {
+      "input": "radial-0-lateral-0.5-input.jsonl",
+      "frames": 120,
+      "passed": true
+    },
+    {
+      "input": "radial-1-lateral-0-input.jsonl",
+      "frames": 120,
+      "passed": true
+    }
+  ],
+  "rejected": [
+    "--uv=pixel",
+    "--uv-joint=stacked",
+    "--uv-geometry=schmidt",
+    "--plate-choice=face-on",
+    "--motion-model=imm",
+    "--pnp-choice=history",
+    "--yaw-search=bounded",
+    "--measurement=pixel",
+    "--robust=huber",
+    "--association=mahalanobis",
+    "--intercept=iterative",
+    "--pnp=sqpnp",
+    "--measurement=scaled"
+  ],
+  "scope": "all nine research macros OFF, full old output equality except measured processing duration; zero projectiles"
+}

@@ -20,6 +20,33 @@
 #include "game_adaptive.hpp"
 #include "game_quality.hpp"
 #include "game_planner.hpp"
+#ifdef WHUGA_RESEARCH_OBSERVATION
+#include "game_observation_research.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+#include "game_pnp_hypothesis.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_UV
+#include "game_uv_research.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_UV_IMM
+#include "game_uv_imm.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_UV_JOINT
+#include "game_uv_joint.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_UV_PLATE
+#include "game_plate_choice.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_MEASUREMENT
+#include "game_measurement_research.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+#include "game_solver_research.hpp"
+#endif
+#ifdef WHUGA_RESEARCH_INTERCEPT
+#include "game_intercept.hpp"
+#endif
 #include "tasks/auto_aim/solver.hpp"
 #include "tasks/auto_aim/tracker.hpp"
 
@@ -28,6 +55,40 @@ namespace fs = std::filesystem;
 namespace {
 constexpr const char* kSchema = "whuga-observation-v1";
 constexpr const char* kBuild = "whuga-game-original-input-20261129-v6";
+const char* worker_build() {
+#ifdef WHUGA_RESEARCH_UV_JOINT
+  if(whuga::uvjoint::config.joint||whuga::uvjoint::config.schmidt)return "whuga-game-uv-joint-research-20261202-v1";
+#endif
+#ifdef WHUGA_RESEARCH_UV_PLATE
+  if(whuga::plate::mode==whuga::plate::Mode::face_on)return "whuga-game-uv-face-on-research-20261202-v2";
+  if(whuga::plate::mode==whuga::plate::Mode::observed_visible)return "whuga-game-uv-observed-visible-research-20261202-v2";
+#endif
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+  if(whuga::research::use_pnp_hypotheses)return "whuga-game-pnp-hypotheses-20261202-v1";
+#endif
+#ifdef WHUGA_RESEARCH_UV_IMM
+  if(whuga::imm::config.enabled)return "whuga-game-uv-imm-research-20261202-v3";
+#endif
+#ifdef WHUGA_RESEARCH_OBSERVATION
+  return whuga::research::observation_build();
+#endif
+#ifdef WHUGA_RESEARCH_UV
+  if(whuga::uv::config.enabled)return "whuga-game-uv-research-20261202-v1";
+#endif
+#ifdef WHUGA_RESEARCH_MEASUREMENT
+  if (whuga::research::measurement_config.scaled)
+    return "whuga-game-measurement-research-20261202-v1";
+#endif
+#ifdef WHUGA_RESEARCH_INTERCEPT
+  if (whuga::research::iterative_intercept)
+    return "whuga-game-intercept-research-20261202-v1";
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+  if (whuga::research::use_sqpnp)
+    return "whuga-game-pnp-sqpnp-research-20261202-v1";
+#endif
+  return kBuild;
+}
 constexpr const char* kInputProfile = "competition-observation-v1";
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kWidth = 1280, kHeight = 1024;
@@ -234,6 +295,9 @@ class Worker {
     planner_ = std::make_unique<auto_aim::Planner>("game-planner.yaml");
   }
   void configure(const Frame& frame, auto_aim::Color color) {
+#ifdef WHUGA_RESEARCH_OBSERVATION
+    whuga::research::reset_observation_history();
+#endif
     tracker_.reset();
     solver_.reset();
     YAML::Node config;
@@ -266,6 +330,22 @@ class Worker {
 public:
   Json process(const Frame& frame) {
     const auto start = std::chrono::steady_clock::now();
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+    whuga::research::begin_pnp_hypothesis_frame();
+#endif
+#ifdef WHUGA_RESEARCH_OBSERVATION
+    whuga::research::begin_observation_frame(frame.time,frame.camera.width,frame.camera.height);
+#endif
+#ifdef WHUGA_RESEARCH_UV
+    whuga::uv::begin_frame(frame.camera.width,frame.camera.height,frame.camera.fx,frame.camera.fy,
+      frame.camera.cx,frame.camera.cy,frame.yaw,frame.pitch);
+#endif
+#ifdef WHUGA_RESEARCH_UV_JOINT
+    whuga::uvjoint::begin_frame();
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+    whuga::research::begin_solver_frame();
+#endif
     if (!session_.empty() && session_ != frame.session && !frame.reset) throw std::runtime_error("session change requires reset");
     if (session_ == frame.session && !frame.reset && (frame.seq <= last_seq_ || frame.time <= last_time_)) throw std::runtime_error("seq and simulated time must increase");
     const auto color = frame.observations.empty() ? color_ : frame.observations.front().color;
@@ -290,7 +370,7 @@ public:
     const auto targets = tracker_->track(armors, time);
     last_seq_ = frame.seq;
     last_time_ = frame.time;
-    Json result = {{"schema", kSchema}, {"build", kBuild}, {"source", "luojiafox-cpp-game-geometry"}, {"seq", frame.seq}, {"time", frame.time},
+    Json result = {{"schema", kSchema}, {"build", worker_build()}, {"source", "luojiafox-cpp-game-geometry"}, {"seq", frame.seq}, {"time", frame.time},
       {"status", tracker_->state()}, {"valid", false}, {"observationCount", frame.observations.size()}};
     result["inputProfile"] = kInputProfile;
     result["coordinateFrame"] = "rotation-stabilized-camera-origin";
@@ -302,10 +382,26 @@ public:
     result["controlEligible"] = false;
     result["trackingMode"] = whuga::adaptive_config.enabled ? "adaptive" : "baseline";
     result["motionGate"] = whuga::adaptive_config.motion_gate;
+#ifdef WHUGA_RESEARCH_MEASUREMENT
+    result["measurementDiagnostics"] = {
+      {"version", "fixed-measurement-research-v1"},
+      {"mode", whuga::research::measurement_config.scaled ? "scaled" : "baseline"},
+      {"positionSigmaMetres", whuga::research::measurement_position_sigma()},
+      {"yawSigmaDegrees", whuga::research::measurement_yaw_sigma() * 180. / kPi},
+      {"meaning", "fixed R ablation; not pixel covariance propagation or true noise input"}};
+#endif
     result["quality"] = {{"valid",false},{"calibrated",false},{"probability",nullptr},
       {"level","unknown"},{"reason","not_tracking"},{"profileId",""}};
     if (!targets.empty()) {
       const auto& target = targets.front();
+#ifdef WHUGA_RESEARCH_UV_IMM
+      result["motionDiagnostics"]={{"model",whuga::imm::config.enabled?"two-CV-IMM":"UV-CV-baseline"},
+        {"weights",target.uv_imm_weights()},{"geometryResets",target.uv_imm_geometry_resets()},
+        {"invalidBranches",target.uv_imm_invalid_branches()},{"allBranchesInvalid",target.uv_imm_all_branches_invalid()},
+        {"lastUpdateValid",target.uv_imm_last_update_valid()},
+        {"turnRateConstraints",target.uv_imm_turn_rate_constraints()},
+        {"lowQ",whuga::imm::config.lowQ},{"highQ",whuga::imm::config.highQ},{"switchRatePerSecond",whuga::imm::config.switchRate}};
+#endif
       const auto state = target.ekf_x();
       const auto positions = target.armor_xyza_list();
       if (!state.allFinite() || positions.empty()) throw std::runtime_error("non-finite or empty target estimate");
@@ -330,14 +426,48 @@ public:
       if (frame.prediction) {
         ensure_planner();
         auto planning_target = target;
+#ifdef WHUGA_RESEARCH_UV_IMM
+        if(whuga::imm::config.enabled)planning_target.use_forecast_only();
+#endif
         planning_target.predict(frame.prediction->delay);
         whuga::begin_planning();
+#ifdef WHUGA_RESEARCH_UV_PLATE
+        whuga::plate::begin_plan(frame.reset||whuga::uv::stats.pnpCalls>0);
+#endif
+#ifdef WHUGA_RESEARCH_INTERCEPT
+        whuga::research::reset_planner_diagnostics();
+#endif
         auto_aim::Plan plan{};
         {
           PlannerStderr stderr_scope;
           // Use the by-value overload: optional<Target> would read wall time.
           plan = planner_->plan(planning_target, frame.prediction->speed);
         }
+#ifdef WHUGA_RESEARCH_UV_PLATE
+        const auto & plate_trace=whuga::plate::trace;
+        result["plateChoiceDiagnostics"]={{"mode",whuga::plate::mode_name()},
+          {"previousReferenceBoard",plate_trace.previousReferenceBoard},{"observedBoard",plate_trace.observedBoard},
+          {"referenceBoard",plate_trace.referenceBoard},
+          {"sampleBoards",std::vector<int>(plate_trace.boards.begin(),plate_trace.boards.begin()+plate_trace.sampleCount)},
+          {"sampleFacings",std::vector<double>(plate_trace.facings.begin(),plate_trace.facings.begin()+plate_trace.sampleCount)},
+          {"sampleAnchorUsed",std::vector<bool>(plate_trace.anchorUsed.begin(),plate_trace.anchorUsed.begin()+plate_trace.sampleCount)}};
+#endif
+#ifdef WHUGA_RESEARCH_INTERCEPT
+        const auto & pd = whuga::research::planner_diagnostics;
+        result["plannerDiagnostics"] = {
+          {"schema", "whuga-planner-research-v1"},
+          {"interceptMode", whuga::research::iterative_intercept ? "iterative" : "baseline"},
+          {"interceptConverged", pd.intercept.converged}, {"interceptReason", pd.intercept.reason},
+          {"interceptIterations", pd.intercept.iterations},
+          {"initialFlightSeconds", pd.initialFlightSeconds},
+          {"interceptSeconds", pd.intercept.seconds},
+          {"interceptResidualSeconds", pd.intercept.residualSeconds},
+          {"referenceFlightResidualSeconds", pd.referenceFlightResidualSeconds},
+          {"interceptEstimatedBoard", pd.interceptBoard},
+          {"referenceEstimatedBoard", pd.referenceBoard},
+          {"referenceSampleBoards", std::vector<int>(pd.referenceBoards.begin(), pd.referenceBoards.begin() + pd.sampleCount)},
+          {"identitySource", "estimated Target geometry; not Tracker::last_id or engine identity"}};
+#endif
         result["source"] = "luojiafox-cpp-game-geometry-planner";
         result["predictionApplied"] = true;
         result["predictionDelaySeconds"] = frame.prediction->delay;
@@ -358,6 +488,10 @@ public:
           result["predictionStatus"] = "ready";
           result["flightTime"] = whuga::planning_flight_time();
           result["flightTimeSource"] = "game wrapper records original Planner initial Trajectory estimate; not a Plan field";
+#ifdef WHUGA_RESEARCH_INTERCEPT
+          if (whuga::research::iterative_intercept)
+            result["flightTimeSource"] = "research fixed-estimated-board intercept iteration; actual reference board also diagnosed";
+#endif
           double width = 10, height = 10;
           for (const auto& observation:frame.observations) {
             width=std::min(width,observation.width);height=std::min(height,observation.height);
@@ -374,7 +508,7 @@ public:
           result["quality"]["coordinateFrame"] = "rotation-stabilized-camera-origin";
           result["quality"]["trackingMode"] = whuga::adaptive_config.enabled ? "adaptive" : "baseline";
           result["quality"]["motionGate"] = whuga::adaptive_config.motion_gate;
-          result["quality"]["workerBuild"] = kBuild;
+          result["quality"]["workerBuild"] = worker_build();
           result["quality"]["targetNumber"] = game_number(target.name);
           result["quality"]["projectileSpeed"] = frame.prediction->speed;
           result["quality"]["gravity"] = frame.prediction->gravity;
@@ -398,6 +532,72 @@ public:
     result["controlEligible"] = result["valid"].get<bool>() &&
       (tracker_->state() == "tracking" || (tracker_->state() == "temp_lost" && match_age <= .18));
     result["processingMs"] = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+#ifdef WHUGA_RESEARCH_OBSERVATION
+    const auto & obs_stats=whuga::research::observation_stats;
+    result["researchObservation"]={{"version","observation-research-v1"},
+      {"gateCounterMeaning","candidate board hypotheses; angle/position counts are legacy-bound exceedances, not final frame rejections in Mahalanobis mode"},
+      {"boundedYaw",whuga::research::observation_config.boundedYaw},
+      {"pixelCovariance",whuga::research::observation_config.pixelCovariance},
+      {"mahalanobis",whuga::research::observation_config.mahalanobis},{"huber",whuga::research::observation_config.huber},
+      {"pixelSigma",whuga::research::observation_config.pixelSigma},
+      {"jacobianStepScale",whuga::research::observation_config.jacobianStepScale},
+      {"covarianceMeaning","approximate R from local upright-panel projection; not calibrated PnP/yaw estimator covariance"},
+      {"yawEvaluations",obs_stats.yawEvaluations},{"localAccepted",obs_stats.localAccepted},
+      {"globalFallbacks",obs_stats.globalFallbacks},{"rawFastReturns",obs_stats.rawFastReturns},
+      {"covarianceComputed",obs_stats.covarianceComputed},{"covarianceDegenerate",obs_stats.covarianceDegenerate},
+      {"covarianceMissing",obs_stats.covarianceMissing},{"covarianceMs",obs_stats.covarianceMs},
+      {"associationHypotheses",obs_stats.associationHypotheses},{"angleRejected",obs_stats.angleRejected},
+      {"positionRejected",obs_stats.positionRejected},{"noMatch",obs_stats.noMatch},{"accepted",obs_stats.accepted},
+      {"usedVariance",obs_stats.usedVariance},{"finalUsedVariance",obs_stats.finalUsedVariance},
+      {"solvedPoses",obs_stats.solvedPoses},{"conditions",obs_stats.conditions},{"gateNis",obs_stats.gateNis},
+      {"mahalanobisRejected",obs_stats.mahalanobisRejected},{"robustUpdates",obs_stats.robustUpdates},
+      {"downweightedComponents",obs_stats.downweightedComponents},{"invalidInnovationCovariance",obs_stats.invalidInnovationCovariance}};
+#endif
+#ifdef WHUGA_RESEARCH_UV
+    const auto & uv_stats=whuga::uv::stats;
+    result["uvDiagnostics"]={{"mode",whuga::uv::config.enabled?"pixel":"baseline"},
+      {"sigmaPixels",whuga::uv::config.sigmaPixels},{"pnpCalls",uv_stats.pnpCalls},
+      {"associations",uv_stats.associations},{"rejected",uv_stats.rejected},{"updates",uv_stats.updates},
+      {"lastNis",uv_stats.lastNis},{"lastRmsPixels",uv_stats.lastRmsPixels},{"selectedEstimatedBoard",uv_stats.selectedEstimatedBoard}};
+#endif
+#ifdef WHUGA_RESEARCH_UV_JOINT
+    const auto& joint_stats=whuga::uvjoint::stats;
+    result["uvJointDiagnostics"]={{"joint",whuga::uvjoint::config.joint},{"schmidt",whuga::uvjoint::config.schmidt},
+      {"sharedPoseRadians",whuga::uvjoint::config.sharedPoseRadians},{"sharedFocalRelative",whuga::uvjoint::config.sharedFocalRelative},
+      {"sharedPrincipalPixels",whuga::uvjoint::config.sharedPrincipalPixels},{"inputObservations",joint_stats.inputObservations},
+      {"duplicates",joint_stats.duplicates},{"ambiguousDuplicates",joint_stats.ambiguousDuplicates},
+      {"hypotheses",joint_stats.hypotheses},{"rejected",joint_stats.rejected},{"assignedBoards",joint_stats.assignedBoards},
+      {"usedBoards",joint_stats.usedBoards},{"uniquePixels",joint_stats.uniquePixels},{"dimensions",joint_stats.dimensions},
+      {"jointUpdates",joint_stats.jointUpdates},{"schmidtUpdates",joint_stats.schmidtUpdates},
+      {"independentGeometryRank",joint_stats.independentGeometryRank},{"nis",joint_stats.nis},{"rmsPixels",joint_stats.rmsPixels}};
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+    const auto & geometry_stats=whuga::research::solver_frame_stats;
+    result["researchGeometry"]={{"version","geometry-research-v1"},
+      {"pnpMethod",whuga::research::use_sqpnp ? "sqpnp" : "baseline-ippe"},
+      {"fallbackMethod","iterative"},{"pnpCalls",geometry_stats.pnpCalls},
+      {"fallbackCalls",geometry_stats.fallbackCalls},{"yawCalls",geometry_stats.yawCalls},
+      {"solverCalls",geometry_stats.solverCalls},{"pnpMs",geometry_stats.pnpMs},
+      {"yawMs",geometry_stats.yawMs},{"solverMs",geometry_stats.solverMs},
+      {"pnpPoses",geometry_stats.pnpPoses}};
+#endif
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+    result["pnpHypothesisDiagnostics"]={{"mode",whuga::research::use_pnp_hypotheses?"history":"baseline"},
+      {"pixelCostMargin",4.},{"historyPositionScaleMetres",.25},{"historyYawScaleDegrees",20.},
+      {"baselineRawPoses",whuga::research::baseline_pnp_poses},{"sets",Json::array()}};
+    for(const auto & record:whuga::research::pnp_hypothesis_records) {
+      Json row={{"selected",record.selected},{"minReprojection",record.minReprojection},
+        {"historyUsed",record.historyUsed},{"ambiguous",record.ambiguous},{"baselineFallback",record.baselineFallback},
+        {"fallbackValid",record.fallbackValid},{"fallbackPose",record.fallbackPose},
+        {"reason",record.reason},{"candidates",Json::array()}};
+      for(const auto & candidate:record.candidates)row["candidates"].push_back({{"index",candidate.index},
+        {"finite",candidate.finite},{"positiveDepth",candidate.positiveDepth},{"pose",candidate.pose},
+        {"pixelRmsInternal",candidate.pixelRms},{"normalizedPixelCost",candidate.pixelCost},
+        {"historyDistance",candidate.historyDistance},{"historyYawDifference",candidate.historyYawDifference},
+        {"rankScore",candidate.rankScore}});
+      result["pnpHypothesisDiagnostics"]["sets"].push_back(std::move(row));
+    }
+#endif
     return result;
   }
   void discard() {tracker_.reset(); solver_.reset();}
@@ -409,6 +609,30 @@ int main(int argc, char** argv) {
     std::cout << kBuild << "\nGame-only JSON-lines stdin/stdout: " << kSchema
       << "\nOriginal rotation-only camera origin; no observer position or velocity inputs; original Planner/TinyMPC/Trajectory."
       << "\nOnly virtual camera angles; no cameras, networking, serial ports or firing output.\n";
+#ifdef WHUGA_RESEARCH_INTERCEPT
+    std::cout << "Research-only build: --intercept=baseline|iterative (baseline default).\n"
+      << "Planner diagnostics distinguish actual reference-board selection from Tracker::last_id.\n";
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+    std::cout << "Research-only build: --pnp=baseline|sqpnp (baseline default); geometry stage costs are diagnostics.\n";
+#endif
+#ifdef WHUGA_RESEARCH_OBSERVATION
+    std::cout << "Research-only: --yaw-search=baseline|bounded --measurement=baseline|pixel --pixel-sigma=0.5 (fixed original-image pixel prior).\n"
+      << "--association=baseline|mahalanobis --robust=baseline|huber --jacobian-step-scale=1.\n";
+#endif
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+    std::cout << "Research-only: --pnp-choice=baseline|history; planar IPPE hypotheses, public geometry and past observed poses only.\n";
+#endif
+#ifdef WHUGA_RESEARCH_UV
+    std::cout << "Research-only: --uv=baseline|pixel --uv-sigma-pixels=0.75.\n";
+#endif
+#ifdef WHUGA_RESEARCH_UV_PLATE
+    std::cout << "Research-only: --plate-choice=nearest|face-on|observed-visible; non-nearest requires --uv=pixel.\n";
+#endif
+#ifdef WHUGA_RESEARCH_UV_JOINT
+    std::cout << "Research-only: --uv-joint=baseline|stacked --uv-geometry=baseline|schmidt (both default baseline).\n"
+      << "Shared sensor priors (default zero): --uv-shared-pose-deg=0 --uv-shared-focal-relative=0 --uv-shared-principal-pixels=0.\n";
+#endif
     return 0;
   }
   try {
@@ -428,6 +652,89 @@ int main(int argc, char** argv) {
     for(int i=1;i<argc;++i) {
       const std::string option=argv[i];
       if(option=="--tracking=baseline")whuga::adaptive_config.enabled=false;
+#ifdef WHUGA_RESEARCH_UV_JOINT
+      else if(option=="--uv-joint=baseline")whuga::uvjoint::config.joint=false;
+      else if(option=="--uv-joint=stacked")whuga::uvjoint::config.joint=true;
+      else if(option=="--uv-geometry=baseline")whuga::uvjoint::config.schmidt=false;
+      else if(option=="--uv-geometry=schmidt")whuga::uvjoint::config.schmidt=true;
+      else if(option.rfind("--uv-shared-pose-deg=",0)==0||option.rfind("--uv-shared-focal-relative=",0)==0||option.rfind("--uv-shared-principal-pixels=",0)==0){
+        const auto equals=option.find('=');const auto text=option.substr(equals+1);
+        std::size_t end=0;const double value=std::stod(text,&end);
+        if(end!=text.size())throw std::runtime_error("invalid shared sensor prior");
+        if(option.rfind("--uv-shared-pose-deg=",0)==0)whuga::uvjoint::config.sharedPoseRadians=value*kPi/180.;
+        else if(option.rfind("--uv-shared-focal-relative=",0)==0)whuga::uvjoint::config.sharedFocalRelative=value;
+        else whuga::uvjoint::config.sharedPrincipalPixels=value;
+      }
+#endif
+#ifdef WHUGA_RESEARCH_UV_PLATE
+      else if(option=="--plate-choice=nearest")whuga::plate::mode=whuga::plate::Mode::nearest;
+      else if(option=="--plate-choice=face-on")whuga::plate::mode=whuga::plate::Mode::face_on;
+      else if(option=="--plate-choice=observed-visible")whuga::plate::mode=whuga::plate::Mode::observed_visible;
+#endif
+#ifdef WHUGA_RESEARCH_PNP_HYPOTHESIS
+      else if(option=="--pnp-choice=baseline")whuga::research::use_pnp_hypotheses=false;
+      else if(option=="--pnp-choice=history")whuga::research::use_pnp_hypotheses=true;
+#endif
+#ifdef WHUGA_RESEARCH_UV_IMM
+      else if(option=="--motion-model=baseline")whuga::imm::config.enabled=false;
+      else if(option=="--motion-model=imm")whuga::imm::config.enabled=true;
+#endif
+#ifdef WHUGA_RESEARCH_OBSERVATION
+      else if(option=="--yaw-search=baseline")whuga::research::observation_config.boundedYaw=false;
+      else if(option=="--yaw-search=bounded")whuga::research::observation_config.boundedYaw=true;
+      else if(option=="--measurement=baseline")whuga::research::observation_config.pixelCovariance=false;
+      else if(option=="--measurement=pixel")whuga::research::observation_config.pixelCovariance=true;
+      else if(option=="--association=baseline")whuga::research::observation_config.mahalanobis=false;
+      else if(option=="--association=mahalanobis")whuga::research::observation_config.mahalanobis=true;
+      else if(option=="--robust=baseline")whuga::research::observation_config.huber=false;
+      else if(option=="--robust=huber")whuga::research::observation_config.huber=true;
+      else if(option.rfind("--pixel-sigma=",0)==0) {
+        const auto text=option.substr(std::string("--pixel-sigma=").size());
+        std::size_t end=0;const double value=std::stod(text,&end);
+        if(end!=text.size())throw std::runtime_error("invalid pixel sigma");
+        whuga::research::observation_config.pixelSigma=value;
+      }
+      else if(option.rfind("--jacobian-step-scale=",0)==0) {
+        const auto text=option.substr(std::string("--jacobian-step-scale=").size());
+        std::size_t end=0;const double value=std::stod(text,&end);
+        if(end!=text.size())throw std::runtime_error("invalid Jacobian step scale");
+        whuga::research::observation_config.jacobianStepScale=value;
+      }
+#endif
+#ifdef WHUGA_RESEARCH_UV
+      else if(option=="--uv=baseline")whuga::uv::config.enabled=false;
+      else if(option=="--uv=pixel")whuga::uv::config.enabled=true;
+      else if(option.rfind("--uv-sigma-pixels=",0)==0) {
+        const auto text=option.substr(std::string("--uv-sigma-pixels=").size());
+        std::size_t end=0;const double value=std::stod(text,&end);
+        if(end!=text.size())throw std::runtime_error("invalid UV pixel sigma");
+        whuga::uv::config.sigmaPixels=value;
+      }
+#endif
+#ifdef WHUGA_RESEARCH_MEASUREMENT
+      else if(option=="--measurement=baseline")whuga::research::measurement_config.scaled=false;
+      else if(option=="--measurement=scaled")whuga::research::measurement_config.scaled=true;
+      else if(option.rfind("--measurement-position-sigma=",0)==0) {
+        const auto text=option.substr(std::string("--measurement-position-sigma=").size());
+        std::size_t end=0; const double value=std::stod(text,&end);
+        if(end!=text.size()) throw std::runtime_error("invalid measurement position sigma");
+        whuga::research::measurement_config.positionSigmaMetres=value;
+      }
+      else if(option.rfind("--measurement-yaw-sigma-deg=",0)==0) {
+        const auto text=option.substr(std::string("--measurement-yaw-sigma-deg=").size());
+        std::size_t end=0; const double value=std::stod(text,&end);
+        if(end!=text.size()) throw std::runtime_error("invalid measurement yaw sigma");
+        whuga::research::measurement_config.yawSigmaDegrees=value;
+      }
+#endif
+#ifdef WHUGA_RESEARCH_GEOMETRY
+      else if(option=="--pnp=baseline")whuga::research::use_sqpnp=false;
+      else if(option=="--pnp=sqpnp")whuga::research::use_sqpnp=true;
+#endif
+#ifdef WHUGA_RESEARCH_INTERCEPT
+      else if(option=="--intercept=baseline")whuga::research::iterative_intercept=false;
+      else if(option=="--intercept=iterative")whuga::research::iterative_intercept=true;
+#endif
       else if(option=="--tracking=adaptive")whuga::adaptive_config.enabled=true;
       else if(option=="--motion-gate")whuga::adaptive_config.motion_gate=true;
       else if(option=="--no-motion-gate")whuga::adaptive_config.motion_gate=false;
@@ -437,6 +744,29 @@ int main(int argc, char** argv) {
       else if(option.rfind("--q-recovery=",0)==0)whuga::adaptive_config.recovery=std::stod(option.substr(13));
       else throw std::runtime_error("unsupported worker option");
     }
+#ifdef WHUGA_RESEARCH_MEASUREMENT
+    if(!whuga::research::valid_measurement_config())
+      throw std::runtime_error("measurement noise settings outside limits");
+#endif
+#ifdef WHUGA_RESEARCH_OBSERVATION
+    if(!whuga::research::valid_observation_config())throw std::runtime_error("pixel prior outside limits");
+#endif
+#ifdef WHUGA_RESEARCH_UV
+    if(!whuga::uv::valid_config())throw std::runtime_error("UV settings outside limits");
+#endif
+#ifdef WHUGA_RESEARCH_UV_IMM
+    if(whuga::imm::config.enabled&&!whuga::uv::config.enabled)throw std::runtime_error("IMM requires --uv=pixel");
+#endif
+#ifdef WHUGA_RESEARCH_UV_PLATE
+    if(whuga::plate::mode!=whuga::plate::Mode::nearest&&!whuga::uv::config.enabled)throw std::runtime_error("non-nearest plate choice requires --uv=pixel");
+#endif
+#ifdef WHUGA_RESEARCH_UV_JOINT
+    if(!whuga::uvjoint::valid_config())throw std::runtime_error("UV joint settings outside limits");
+    const bool joint_active=whuga::uvjoint::config.joint||whuga::uvjoint::config.schmidt;
+    if(joint_active&&!whuga::uv::config.enabled)throw std::runtime_error("UV joint/Schmidt requires --uv=pixel");
+    if(!joint_active&&(whuga::uvjoint::config.sharedPoseRadians>0||whuga::uvjoint::config.sharedFocalRelative>0||whuga::uvjoint::config.sharedPrincipalPixels>0))
+      throw std::runtime_error("Shared sensor priors require an active UV joint/Schmidt experiment");
+#endif
     const auto& adaptive=whuga::adaptive_config;
     if(!std::isfinite(adaptive.maximum)||adaptive.maximum<1||adaptive.maximum>128||
        !std::isfinite(adaptive.gain)||adaptive.gain<0||adaptive.gain>64||
@@ -454,7 +784,7 @@ int main(int argc, char** argv) {
         std::cout << worker.process(parse_frame(input)).dump() << '\n' << std::flush;
       } catch (const std::exception& error) {
         worker.discard();
-        Json response = {{"schema", kSchema}, {"build", kBuild}, {"status", "error"}, {"valid", false},
+        Json response = {{"schema", kSchema}, {"build", worker_build()}, {"status", "error"}, {"valid", false},
           {"error", error.what()}, {"processingMs", 0}};
         if (input.is_object()) {
           if (input.contains("seq")) response["seq"] = input["seq"];

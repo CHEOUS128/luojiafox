@@ -1,0 +1,60 @@
+{
+  "schema": "whuga-research-pdf-check-v1",
+  "documents": [
+    {
+      "pdf": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\实施与验收报告.pdf",
+      "pages": 7,
+      "extractedTextChars": 7940,
+      "allPagesRendered": true,
+      "boundsChecked": true,
+      "violations": [],
+      "contactSheets": [
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\pdf-preview\\report\\contact-01.png"
+      ],
+      "manualVisualReview": "completed",
+      "manualReviewMethod": "Latest contact sheets cover every page; report pages 3/5 and history page 15 also inspected at full size; root independently reviewed contact sheets and report page 3. No visible glyph corruption, overlap or bounds defects.",
+      "reviewedPages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "pdf": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄开发历史.pdf",
+      "pages": 16,
+      "extractedTextChars": 27017,
+      "allPagesRendered": true,
+      "boundsChecked": true,
+      "violations": [],
+      "contactSheets": [
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\pdf-preview\\history\\contact-01.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\pdf-preview\\history\\contact-02.png"
+      ],
+      "manualVisualReview": "completed",
+      "manualReviewMethod": "Latest contact sheets cover every page; report pages 3/5 and history page 15 also inspected at full size; root independently reviewed contact sheets and report page 3. No visible glyph corruption, overlap or bounds defects.",
+      "reviewedPages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    }
+  ],
+  "meaning": "Every page rendered and text bounds checked; contact sheets require visual inspection before delivery."
+}

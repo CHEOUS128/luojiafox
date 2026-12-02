@@ -1,0 +1,225 @@
+--- a/autoaim/my_lf_INF_20261025/src/standard_mpc.cpp
++++ b/autoaim/my_lf_INF_20261025/src/standard_mpc.cpp
+@@ -2,6 +2,7 @@
+ #include <iostream>
+ #include <atomic>
+ #include <chrono>
++#include <cstdint>
+ #include <memory>
+ #include <optional>
+ #include <thread>
+@@ -121,6 +122,7 @@
+     double fps = 0.0;
+     auto last_frame_time = std::chrono::steady_clock::now();
+     int frame_count = 0;
++    std::uint64_t capture_frame_id = 0;  // independent of the FPS counter
+     constexpr double fps_update_interval = 1.0;
+     constexpr int kVideoPacketsPerCycle = 16;  // 每主循环最多发的视频包数（兜底）
+ 
+@@ -177,18 +179,23 @@
+         // -------------------- 云台状态 --------------------
+         wd->stage = 2;
+         Eigen::Quaterniond gimbal_q = gimbal.q(frame_start);
+-        solver.set_R_gimbal2world(gimbal_q);
++        // The Solver orientation is set from the completed detection slot below.
+         auto gs = gimbal.state();
+ 
+         // -------------------- 自瞄核心 --------------------
+         wd->stage = 3;
+-        auto armors = yolo.detect(img, 0);
+-        auto targets = tracker.track(armors, frame_start);
+-
++        const auto detection = yolo.detect_stamped(
++            img, auto_aim::FrameStamp{++capture_frame_id, frame_start, gimbal_q});
+         std::optional<auto_aim::Target> target = std::nullopt;
+-        if (!targets.empty()) {
+-            target = targets.front();
+-        }
++        if (detection) {
++            // All three originate from the same completed GPU/image slot.
++            // No current-frame pose or inferred frame_count-1 is substituted.
++            solver.set_R_gimbal2world(detection->stamp.pose_at_capture);
++            auto targets = tracker.track(detection->armors, detection->stamp.capture_time);
++            if (!targets.empty()) target = targets.front();
++        }
++        // Warmup or failed submission has no completed observation. It is not
++        // passed to Tracker as a fake empty frame at the current timestamp.
+ 
+         // 使用下位机发送的弹速作为最终弹速，并启用 Planner(MPC) 输出
+         auto plan = planner.plan(target, gs.bullet_speed);
+--- a/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.hpp
++++ b/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.hpp
+@@ -6,6 +6,8 @@
+ #include <string>
+ 
+ #include "armor.hpp"
++#include "detection_frame.hpp"
++#include <optional>
+ // #include "yolos/yolo11.hpp" // 暂时禁用
+ #include "yolos/yolov5.hpp"
+ // #include "yolos/yolov8.hpp" // 暂时禁用
+@@ -17,6 +19,7 @@
+ public:
+   explicit YOLO(const std::string & config_path);
+   std::list<Armor> detect(const cv::Mat & raw_img, int frame_count);
++  std::optional<StampedArmors> detect_stamped(const cv::Mat& raw_img, const FrameStamp& stamp);
+ 
+ private:
+   std::string yolo_type_;
+--- a/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.cpp
++++ b/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.cpp
+@@ -26,4 +26,9 @@
+   else
+     return std::list<Armor>();
+ }
++std::optional<StampedArmors> YOLO::detect_stamped(const cv::Mat& raw_img, const FrameStamp& stamp)
++{
++  if (yolo_type_ == "yolov5") return yolov5_->detect_stamped(raw_img, stamp);
++  return std::nullopt;  // unsupported backend is not an observed empty frame
++}
+ }  // namespace auto_aim
+\ No newline at end of file
+--- a/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.hpp
++++ b/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.hpp
+@@ -14,6 +14,8 @@
+ #include "tasks/auto_aim/yolos/trt_logger.hpp"
+ #include "tasks/auto_aim/yolos/trt_utils.hpp"
+ #include "tasks/auto_aim/armor.hpp"
++#include "tasks/auto_aim/detection_frame.hpp"
++#include "tools/detection_slot_metadata.hpp"
+ #include "tasks/auto_aim/detector.hpp"
+ 
+ namespace auto_aim
+@@ -43,8 +45,18 @@
+   ~YOLOV5();
+ 
+   std::list<Armor> detect(const cv::Mat & raw_img, int frame_count);
++  std::optional<StampedArmors> detect_stamped(const cv::Mat& raw_img, const FrameStamp& stamp);
+ 
+ private:
++  struct DetectionRun {
++    std::list<Armor> armors;
++    std::optional<FrameStamp> stamp;
++    bool completed = false;
++  };
++  DetectionRun detect_impl(const cv::Mat& raw_img, int frame_count,
++                           const std::optional<FrameStamp>& stamp);
++  tools::DetectionSlotMetadata<FrameStamp> slot_metadata_;
++  int mFrameCountBuf_[2] = {-1, -1};
+   std::list<Armor> buildArmorsFromDecoded(
+     const std::vector<GpuDecodedArmor> & decoded,
+     const cv::Mat & bgr_img,
+--- a/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.cu
++++ b/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.cu
+@@ -394,7 +394,22 @@
+   }
+ }
+ 
+-std::list<Armor> YOLOV5::detect(const cv::Mat & raw_img, int frame_count)
++std::list<Armor> YOLOV5::detect(const cv::Mat& raw_img, int frame_count)
++{
++  return detect_impl(raw_img, frame_count, std::nullopt).armors;
++}
++
++std::optional<StampedArmors> YOLOV5::detect_stamped(const cv::Mat& raw_img, const FrameStamp& stamp)
++{
++  // Debug frame label is bounded independently of the monotonic 64-bit frame ID.
++  const int label = stamp.frame_id <= 2147483647ULL ? static_cast<int>(stamp.frame_id) : -1;
++  auto result = detect_impl(raw_img, label, stamp);
++  if (!result.completed || !result.stamp) return std::nullopt;
++  return StampedArmors{*result.stamp, std::move(result.armors)};
++}
++
++YOLOV5::DetectionRun YOLOV5::detect_impl(
++  const cv::Mat& raw_img, int frame_count, const std::optional<FrameStamp>& stamp)
+ {
+   if (raw_img.empty()) {
+     if (debug_) tools::logger()->warn("YOLOV5::detect empty image");
+@@ -524,8 +539,12 @@
+     current_stream));
+ 
+   CHECK_CUDA(cudaEventRecord(mEvents[current_idx], current_stream));
+-
+-  std::list<Armor> armors;
++  // Commit metadata to exactly the accepted image/inference slot, never by
++  // frame_count-1. Failed or skipped submissions above do not advance a stamp.
++  slot_metadata_.submit(current_idx, stamp);
++  mFrameCountBuf_[current_idx] = frame_count;
++
++  DetectionRun result;
+ 
+   if (mFirstFrame) {
+     mFirstFrame = false;
+@@ -544,15 +563,18 @@
+         sizeof(GpuDecodedArmor) * static_cast<size_t>(num));
+     }
+ 
+-    armors = buildArmorsFromDecoded(decoded, mFrameBuf_[prev_idx], frame_count - 1);
++    result.armors = buildArmorsFromDecoded(
++      decoded, mFrameBuf_[prev_idx], mFrameCountBuf_[prev_idx]);
++    result.stamp = slot_metadata_.take(prev_idx);
++    result.completed = true;
+ 
+     if (debug_) {
+-      draw_detections(mFrameBuf_[prev_idx], armors, frame_count - 1);
++      draw_detections(mFrameBuf_[prev_idx], result.armors, mFrameCountBuf_[prev_idx]);
+     }
+   }
+ 
+   mBufferIdx = prev_idx;
+-  return armors;
++  return result;
+ }
+ 
+ float YOLOV5::iouRect(const cv::Rect & a, const cv::Rect & b)
+--- /dev/null
++++ b/autoaim/my_lf_INF_20261025/tools/detection_slot_metadata.hpp
+@@ -0,0 +1,25 @@
++#pragma once
++#include <array>
++#include <optional>
++#include <cstddef>
++#include <utility>
++
++namespace tools {
++// Metadata must be submitted only after the matching inference/event submit
++// succeeds. A rejected input does not consume a slot or invent a timestamp.
++template<class Stamp>
++class DetectionSlotMetadata {
++ public:
++  void submit(std::size_t slot, std::optional<Stamp> stamp) {
++    stamps_.at(slot) = std::move(stamp);
++  }
++  std::optional<Stamp> take(std::size_t slot) {
++    auto stamp = std::move(stamps_.at(slot));
++    stamps_.at(slot).reset();
++    return stamp;
++  }
++  void reset() { for (auto& stamp : stamps_) stamp.reset(); }
++ private:
++  std::array<std::optional<Stamp>, 2> stamps_{};
++};
++}  // namespace tools
+--- /dev/null
++++ b/autoaim/my_lf_INF_20261025/tasks/auto_aim/detection_frame.hpp
+@@ -0,0 +1,20 @@
++#pragma once
++#include <chrono>
++#include <cstdint>
++#include <list>
++#include <Eigen/Geometry>
++#include "tasks/auto_aim/armor.hpp"
++
++namespace auto_aim {
++// Existing capture time and existing orientation only. No observer translation,
++// odometry, target identity, target state or future input is introduced.
++struct FrameStamp {
++  std::uint64_t frame_id;
++  std::chrono::steady_clock::time_point capture_time;
++  Eigen::Quaterniond pose_at_capture;
++};
++struct StampedArmors {
++  FrameStamp stamp;
++  std::list<Armor> armors;  // empty is still a completed observed frame
++};
++}  // namespace auto_aim

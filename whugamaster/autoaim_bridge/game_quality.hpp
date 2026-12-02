@@ -7,6 +7,10 @@
 #include <nlohmann/json.hpp>
 #include "tasks/auto_aim/target.hpp"
 #include "probability_mapping.hpp"
+#ifdef WHUGA_RESEARCH_UV_PLATE
+#include "game_plate_choice.hpp"
+#include "game_uv_research.hpp"
+#endif
 
 namespace whuga {
 using QualityJson = nlohmann::json;
@@ -90,6 +94,9 @@ inline QualityJson estimate_quality(const auto_aim::Target& live, int selected,
     return q;
   }
   auto future = live;
+#ifdef WHUGA_RESEARCH_UV_IMM
+  if(whuga::imm::config.enabled)future.use_forecast_only();
+#endif
   future.predict(age + flight);
   // The original Planner::aim chooses the minimum planar-distance armor at
   // the reference time. Match that selection, not the last observed board ID.
@@ -99,6 +106,25 @@ inline QualityJson estimate_quality(const auto_aim::Target& live, int selected,
     const double planar=future_armors[i].head<2>().squaredNorm();
     if(planar<nearest){nearest=planar;selected=static_cast<int>(i);}
   }
+#ifdef WHUGA_RESEARCH_UV_PLATE
+  // Re-evaluate the *same* policy at this exact age+flight estimate. A board ID
+  // from another time is insufficient: its facing and even its validity change.
+  // Keep the nearest path byte-for-byte equivalent when the opt-in policy is off.
+  if(whuga::plate::mode!=whuga::plate::Mode::nearest) {
+    const auto choice=whuga::plate::choose(future_armors,live.last_id,
+      whuga::uv::context.boardPitchRadians);
+    q["selectionPolicy"]=whuga::plate::mode_name();
+    q["selectionBasis"]="same policy re-evaluated at exact age plus flight estimate";
+    if(choice.board<0||choice.facing<=1e-6) {
+      q["reason"]="selected_plate_quality_unavailable";
+      q["selectedFutureArmor"]=nullptr;q["predictedImpactPosition"]=nullptr;
+      return q;
+    }
+    selected=choice.board;
+    q["selectedFutureFacing"]=choice.facing;
+    q["selectedFutureAnchorUsed"]=choice.anchorUsed;
+  }
+#endif
   distance=future_armors.at(selected).head<3>().norm();
   const auto x = future.ekf_x();
   const auto& p = future.ekf().P;
@@ -142,6 +168,10 @@ inline QualityJson estimate_quality(const auto_aim::Target& live, int selected,
     q["estimatedFutureArmorsAuto"].push_back({armor[0],armor[1],armor[2]});
   q["predictedImpactPosition"]=q["estimatedFutureArmorsAuto"].at(selected);
   q["impactPositionBasis"]="minimum-planar-distance estimated armor at delay plus initial Planner flight time; rotation-stabilized camera-origin reference";
+#ifdef WHUGA_RESEARCH_UV_PLATE
+  if(whuga::plate::mode!=whuga::plate::Mode::nearest)
+    q["impactPositionBasis"]="selected estimated armor under the active research policy at exact age plus initial Planner flight time; rotation-stabilized camera-origin reference";
+#endif
   return q;
 }
 }

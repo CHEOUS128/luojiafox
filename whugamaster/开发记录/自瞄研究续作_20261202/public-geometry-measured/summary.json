@@ -1,0 +1,254 @@
+{
+  "schema": "whuga-campaign-manifest-v2",
+  "protocolSha256": "967f4140eda70f9046a4a531dfca2941651ac87a14951b1436b2b3f6b9e8584d",
+  "workerSha256": "90698adaeb4b6c28f90f121052be7e14f7016831a63ead41ca37668dbca092bf",
+  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-uv-imm-v3\\whuga-autoaim-game.exe",
+  "startedAt": "2026-12-02T10:46:38.406Z",
+  "concurrency": 1,
+  "reason": "paired scene scripts and seeded sensor process, alternating variant order",
+  "finishedAt": "2026-12-02T10:51:10.115Z",
+  "totalEmissions": 5400,
+  "promotion": false,
+  "totals": [
+    {
+      "scene": "static-3m",
+      "variants": {
+        "original": {
+          "hits": 62,
+          "shots": 150,
+          "hitRate": 0.41333333333333333
+        },
+        "uv": {
+          "hits": 129,
+          "shots": 150,
+          "hitRate": 0.86
+        },
+        "uv-imm": {
+          "hits": 144,
+          "shots": 150,
+          "hitRate": 0.96
+        }
+      }
+    },
+    {
+      "scene": "static-5m",
+      "variants": {
+        "original": {
+          "hits": 35,
+          "shots": 150,
+          "hitRate": 0.23333333333333334
+        },
+        "uv": {
+          "hits": 126,
+          "shots": 150,
+          "hitRate": 0.84
+        },
+        "uv-imm": {
+          "hits": 131,
+          "shots": 150,
+          "hitRate": 0.8733333333333333
+        }
+      }
+    },
+    {
+      "scene": "static-8m",
+      "variants": {
+        "original": {
+          "hits": 8,
+          "shots": 150,
+          "hitRate": 0.05333333333333334
+        },
+        "uv": {
+          "hits": 73,
+          "shots": 150,
+          "hitRate": 0.4866666666666667
+        },
+        "uv-imm": {
+          "hits": 85,
+          "shots": 150,
+          "hitRate": 0.5666666666666667
+        }
+      }
+    },
+    {
+      "scene": "target-reversal-5m",
+      "variants": {
+        "original": {
+          "hits": 7,
+          "shots": 150,
+          "hitRate": 0.04666666666666667
+        },
+        "uv": {
+          "hits": 17,
+          "shots": 150,
+          "hitRate": 0.11333333333333333
+        },
+        "uv-imm": {
+          "hits": 24,
+          "shots": 150,
+          "hitRate": 0.16
+        }
+      }
+    },
+    {
+      "scene": "target-reversal-8m",
+      "variants": {
+        "original": {
+          "hits": 5,
+          "shots": 150,
+          "hitRate": 0.03333333333333333
+        },
+        "uv": {
+          "hits": 6,
+          "shots": 150,
+          "hitRate": 0.04
+        },
+        "uv-imm": {
+          "hits": 10,
+          "shots": 150,
+          "hitRate": 0.06666666666666667
+        }
+      }
+    },
+    {
+      "scene": "spin-5m",
+      "variants": {
+        "original": {
+          "hits": 35,
+          "shots": 150,
+          "hitRate": 0.23333333333333334
+        },
+        "uv": {
+          "hits": 69,
+          "shots": 150,
+          "hitRate": 0.46
+        },
+        "uv-imm": {
+          "hits": 66,
+          "shots": 150,
+          "hitRate": 0.44
+        }
+      }
+    },
+    {
+      "scene": "self-lateral-5m",
+      "variants": {
+        "original": {
+          "hits": 5,
+          "shots": 150,
+          "hitRate": 0.03333333333333333
+        },
+        "uv": {
+          "hits": 42,
+          "shots": 150,
+          "hitRate": 0.28
+        },
+        "uv-imm": {
+          "hits": 44,
+          "shots": 150,
+          "hitRate": 0.29333333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "variants": {
+        "original": {
+          "hits": 26,
+          "shots": 150,
+          "hitRate": 0.17333333333333334
+        },
+        "uv": {
+          "hits": 24,
+          "shots": 150,
+          "hitRate": 0.16
+        },
+        "uv-imm": {
+          "hits": 29,
+          "shots": 150,
+          "hitRate": 0.19333333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-diagonal-5m",
+      "variants": {
+        "original": {
+          "hits": 0,
+          "shots": 150,
+          "hitRate": 0
+        },
+        "uv": {
+          "hits": 36,
+          "shots": 150,
+          "hitRate": 0.24
+        },
+        "uv-imm": {
+          "hits": 51,
+          "shots": 150,
+          "hitRate": 0.34
+        }
+      }
+    },
+    {
+      "scene": "both-moving-5m",
+      "variants": {
+        "original": {
+          "hits": 16,
+          "shots": 150,
+          "hitRate": 0.10666666666666667
+        },
+        "uv": {
+          "hits": 17,
+          "shots": 150,
+          "hitRate": 0.11333333333333333
+        },
+        "uv-imm": {
+          "hits": 21,
+          "shots": 150,
+          "hitRate": 0.14
+        }
+      }
+    },
+    {
+      "scene": "random-reversal-5m",
+      "variants": {
+        "original": {
+          "hits": 4,
+          "shots": 150,
+          "hitRate": 0.02666666666666667
+        },
+        "uv": {
+          "hits": 5,
+          "shots": 150,
+          "hitRate": 0.03333333333333333
+        },
+        "uv-imm": {
+          "hits": 11,
+          "shots": 150,
+          "hitRate": 0.07333333333333333
+        }
+      }
+    },
+    {
+      "scene": "variable-spin-5m",
+      "variants": {
+        "original": {
+          "hits": 47,
+          "shots": 150,
+          "hitRate": 0.31333333333333335
+        },
+        "uv": {
+          "hits": 88,
+          "shots": 150,
+          "hitRate": 0.5866666666666667
+        },
+        "uv-imm": {
+          "hits": 89,
+          "shots": 150,
+          "hitRate": 0.5933333333333334
+        }
+      }
+    }
+  ]
+}

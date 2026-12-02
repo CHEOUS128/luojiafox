@@ -1,0 +1,14 @@
+{
+  "schema": "whuga-uv-joint-build-guards-v1",
+  "passed": true,
+  "checks": 6,
+  "projectileEmissions": 0,
+  "cases": [
+    "bin",
+    "bin-research-uv",
+    "bin-research-uv-imm",
+    "bin-research-uv-plate",
+    "bin-research-observation",
+    "combined-joint-imm"
+  ]
+}

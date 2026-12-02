@@ -1,0 +1,39 @@
+D3/C6 独立接入片段（由shared owner统一实施）
+
+新文件：game_uv_joint.hpp / game_uv_joint_target.inc / tests/uv_joint_model_test.cpp。
+建议新宏WHUGA_RESEARCH_UV_JOINT，仅能与基础WHUGA_RESEARCH_UV组成一个独立目标；与IMM、OBS、PNP_HYPOTHESIS、E2等其他研究宏互斥。新build-research-uv-joint及bin-research-uv-joint，不覆盖任何旧bin或production。
+
+worker：在UV include下按宏include game_uv_joint.hpp。
+begin_frame：whuga::uv::begin_frame后按宏whuga::uvjoint::begin_frame()。
+CLI（仅该宏可接受）：
+--uv-joint=baseline|stacked -> config.joint=false|true
+--uv-geometry=baseline|schmidt -> config.schmidt=false|true
+--uv-shared-pose-deg=0 -> config.sharedPoseRadians=degrees*pi/180
+--uv-shared-focal-relative=0 -> config.sharedFocalRelative
+--uv-shared-principal-pixels=0 -> config.sharedPrincipalPixels
+验证范围由valid_config覆盖；非零D3/C6必须--uv=pixel。共享误差非零只在研究路径开启，默认均为0，另作R假设消融，不能悄悄混到D3本身。
+build身份：joint或schmidt开时 whuga-game-uv-joint-research-20261202-v1，flags全关仍保留UV原build输出，保证semantic parity。
+
+game_uv_research.cmake：
+在whuga_uv_target_adaptation追加原UV方法以后，如果WHUGA_RESEARCH_UV_JOINT：
+ - GAME_TARGET include game_uv_joint.hpp；
+ - GAME_TARGET_HEADER uv_update后加 bool uv_joint_update(const std::list<Armor>& armors);
+ - 读取game_uv_joint_target.inc，append GAME_TARGET。
+在Tracker UV分支的原逐板best_armor循环之前插入：
+  #ifdef WHUGA_RESEARCH_UV_JOINT
+  if(whuga::uvjoint::config.joint||whuga::uvjoint::config.schmidt)
+    return target_.uv_joint_update(armors);
+  #endif
+此插入位置必须在target_.predict(t)之后、原逐板循环之前。两flag关闭不得调用新observe，不额外更新一次像素。
+Tracker生成代码 include game_uv_joint.hpp时也用宏保护。
+
+worker诊断：uvJointDiagnostics记录flags、shared sigmas、inputObservations、duplicates、ambiguousDuplicates、hypotheses、rejected、assignedBoards、usedBoards、uniquePixels、dimensions、jointUpdates、schmidtUpdates、independentGeometryRank、nis、rmsPixels。NIS维数是实际残差行数，不再假称8维。shared项默认0基于当前ideal姿态/标定假设，不声称真实误差为零。
+
+数学约定：
+D3对最多4个估计模型板ID做一对一分配，ID由算法推断。完整观测按像素排序，动态规划优先有效板数，再最小化逐板NIS；只用已看到的四角，不含引擎ID。精确重复板去重；同像素但冲突尺寸假设主动放弃；堆叠阶段精确重复像素只保留一次。
+R = sigmaPixels² I + G diag(sharedVar) G^T。G含相机小角旋转、相对fx/fy、共同主点偏差。它处理同帧相关性，但不估计跨帧恒定bias；若错误在时间上相关，此模型仍非完整描述，压力结果须单列。
+几何保护只在本帧一对一有效分配仅1板且局部独立几何秩<3时触发。先将r/l/h雅可比投影到消除中心xyz和相位后的空间；白化R后用相对秩阈值1e-6。单板瞬时半径/高度与中心存在混淆，因此通常会触发；这不是宣称多帧转动没有几何信息。
+Schmidt只把K的8/9/10行置0，保留完整创新S和交叉协方差，并用完整Joseph式。均值r/l/h与Pgg维持先验，不读真半径，也不人为缩小未知不确定性。代价是暂时放弃仅由单板历史提供的部分几何学习能力，必须用旋转保护组检验。
+联合门为原8维门按实际维数线性扩展的保守工程门，不宣称经校准卡方概率。保留runtime PSD特征值检查；不通过直接拒绝，不偷偷修P或回填真值。
+
+建议消融：UV基线、仅D3、仅C6、D3+C6；共享误差非零另设D3-shared，避免将R假设的收益记到联合观测。先模块与parity，不跑性能结论，后独占资源闭环。

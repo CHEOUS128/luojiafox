@@ -10,3 +10,17 @@
 /tests/integration-bot-mode.txt
 /tests/integration-room-logs/
 autoaim_bridge/build-utf8/
+autoaim_bridge/build-research*/
+autoaim_bridge/bin-research*/
+# Local uncompressed evidence remains available; gzip copies and their index
+# are versioned for transfer. Fixture EXEs/meshes are reproducible test outputs.
+/开发记录/自瞄研究_20261202/**/*.jsonl
+/开发记录/自瞄研究_20261202/**/fixture/
+/开发记录/自瞄研究_20261202/smoke-static/*.exe
+/开发记录/自瞄研究_20261202/smoke-static/*.mesh
+/开发记录/自瞄研究_20261202/smoke-static/Game.benchmark.cs
+/开发记录/自瞄研究续作_20261202/**/*.jsonl
+/开发记录/自瞄研究续作_20261202/**/fixture/
+# Deliberate experiment/build failure evidence is part of the requested handoff.
+!/开发记录/自瞄研究_20261202/**/*.log
+!/开发记录/自瞄研究续作_20261202/**/*.log

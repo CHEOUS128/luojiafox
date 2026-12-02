@@ -1,0 +1,164 @@
+{
+  "schema": "whuga-campaign-manifest-v2",
+  "protocolSha256": "e500e369f421e858b3c9f5d423cbf2580128c81f82b4aa4c1af599e4b9c7309b",
+  "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-uv\\whuga-autoaim-game.exe",
+  "startedAt": "2026-12-02T09:44:54.682Z",
+  "concurrency": 1,
+  "reason": "paired scene scripts and seeded sensor process, alternating variant order",
+  "finishedAt": "2026-12-02T09:47:30.911Z",
+  "totalEmissions": 3600,
+  "promotion": false,
+  "totals": [
+    {
+      "scene": "noisy-reversal",
+      "variants": {
+        "uv075": {
+          "hits": 21,
+          "shots": 150,
+          "hitRate": 0.14
+        },
+        "uv005": {
+          "hits": 7,
+          "shots": 150,
+          "hitRate": 0.04666666666666667
+        },
+        "uv025": {
+          "hits": 4,
+          "shots": 150,
+          "hitRate": 0.02666666666666667
+        },
+        "uv05": {
+          "hits": 23,
+          "shots": 150,
+          "hitRate": 0.15333333333333332
+        }
+      }
+    },
+    {
+      "scene": "noisy-radial",
+      "variants": {
+        "uv075": {
+          "hits": 34,
+          "shots": 150,
+          "hitRate": 0.22666666666666666
+        },
+        "uv005": {
+          "hits": 92,
+          "shots": 150,
+          "hitRate": 0.6133333333333333
+        },
+        "uv025": {
+          "hits": 20,
+          "shots": 150,
+          "hitRate": 0.13333333333333333
+        },
+        "uv05": {
+          "hits": 33,
+          "shots": 150,
+          "hitRate": 0.22
+        }
+      }
+    },
+    {
+      "scene": "noisy-spin",
+      "variants": {
+        "uv075": {
+          "hits": 100,
+          "shots": 150,
+          "hitRate": 0.6666666666666666
+        },
+        "uv005": {
+          "hits": 58,
+          "shots": 150,
+          "hitRate": 0.38666666666666666
+        },
+        "uv025": {
+          "hits": 40,
+          "shots": 150,
+          "hitRate": 0.26666666666666666
+        },
+        "uv05": {
+          "hits": 49,
+          "shots": 150,
+          "hitRate": 0.32666666666666666
+        }
+      }
+    },
+    {
+      "scene": "clean-reversal",
+      "variants": {
+        "uv075": {
+          "hits": 12,
+          "shots": 150,
+          "hitRate": 0.08
+        },
+        "uv005": {
+          "hits": 12,
+          "shots": 150,
+          "hitRate": 0.08
+        },
+        "uv025": {
+          "hits": 12,
+          "shots": 150,
+          "hitRate": 0.08
+        },
+        "uv05": {
+          "hits": 25,
+          "shots": 150,
+          "hitRate": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "scene": "clean-radial",
+      "variants": {
+        "uv075": {
+          "hits": 41,
+          "shots": 150,
+          "hitRate": 0.2733333333333333
+        },
+        "uv005": {
+          "hits": 92,
+          "shots": 150,
+          "hitRate": 0.6133333333333333
+        },
+        "uv025": {
+          "hits": 71,
+          "shots": 150,
+          "hitRate": 0.47333333333333333
+        },
+        "uv05": {
+          "hits": 40,
+          "shots": 150,
+          "hitRate": 0.26666666666666666
+        }
+      }
+    },
+    {
+      "scene": "clean-spin",
+      "variants": {
+        "uv075": {
+          "hits": 124,
+          "shots": 150,
+          "hitRate": 0.8266666666666667
+        },
+        "uv005": {
+          "hits": 124,
+          "shots": 150,
+          "hitRate": 0.8266666666666667
+        },
+        "uv025": {
+          "hits": 125,
+          "shots": 150,
+          "hitRate": 0.8333333333333334
+        },
+        "uv05": {
+          "hits": 124,
+          "shots": 150,
+          "hitRate": 0.8266666666666667
+        }
+      }
+    }
+  ]
+}

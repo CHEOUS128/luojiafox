@@ -1,0 +1,283 @@
+{
+  "schema": "whuga-first-screen-offline-diagnosis-v1",
+  "inputScope": "Two complete recorded runs only; no emissions, worker calls or algorithm changes in this analysis.",
+  "coordinateConversion": "At each captureTick: auto=(worldX-observerX, -(worldZ-observerZ), worldY-observerY). Original pose compensation already rotates estimates into these axes, so no second view-yaw rotation.",
+  "geometrySource": "Role 3 dimensions derived from src/ArcadeBody.cs and autoaim_bridge/tests/game-body-geometry.cjs; truth only in scorer.",
+  "sourceFiles": {
+    "ArcadeBody": "b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06",
+    "geometry": "5a24e31e4c722ce37bc9af6263c67e530685b0aec911f7def8bf62955e5d32b9"
+  },
+  "analyses": [
+    {
+      "run": "target-reversal-5m-200001-baseline",
+      "sourceHashes": {
+        "frames.jsonl": "a41bcd6020b382eefec25fad4d48bd65f253f418f86c5aaa1b197077260b84a9",
+        "scorer-truth.jsonl": "8f90b126d1b6bd12152bd872828659e526c376012d5ea56fbcb7c83282faff68",
+        "shots.jsonl": "eae460fc8d8c8604c00b2244c60ef0c3eaf7b0051cc91d4ac6e598554cd32fd4",
+        "report.json": "87e261614992bacb20856942973c5267dd750958e7e41132abf51b0311266c0e"
+      },
+      "results": 780,
+      "statuses": {
+        "detecting": 360,
+        "tracking": 64,
+        "temp_lost": 74,
+        "lost": 282
+      },
+      "matchedResults": 424,
+      "matchedFraction": 0.5435897435897435,
+      "eligibleResults": 138,
+      "eligibleFraction": 0.17692307692307693,
+      "invalidResults": 282,
+      "parseErrors": 0,
+      "lostTransitions": 282,
+      "ageMs": {
+        "count": 780,
+        "p50": 33.333333333333336,
+        "p95": 33.333333333333336,
+        "max": 33.333333333333336
+      },
+      "ageOver200ms": 0,
+      "matchedPriorNis": {
+        "count": 142,
+        "p50": 0.10374528043042967,
+        "p95": 43.73116658769035,
+        "max": 283.2954496721241
+      },
+      "apparentSpeedMps": {
+        "count": 498,
+        "p50": 0,
+        "p95": 4.633811722900036,
+        "max": 10.816738959544681
+      },
+      "sameTrackedModelBoardHeadingJumpRad": {
+        "count": 113,
+        "p50": 0.10448477022032382,
+        "p95": 0.277416157161744,
+        "max": 0.3002352623332225
+      },
+      "sameTrackedModelBoardHeadingJumpsOver17deg": 1,
+      "nearestEstimatedBoardPositionErrorM": {
+        "count": 498,
+        "p50": 0.24685356360266286,
+        "p95": 0.7542799448654519,
+        "max": 2.6436488052706792
+      },
+      "estimatedCenterErrorM": {
+        "count": 498,
+        "p50": 0.32753921438935124,
+        "p95": 0.9542549602980038,
+        "max": 2.7797733265991087
+      },
+      "estimatedCenterVelocityErrorMps": {
+        "count": 497,
+        "p50": 2.666666666666684,
+        "p95": 4.902338539650155,
+        "max": 10.816738959544681
+      },
+      "estimatedInwardHeadingErrorRad": {
+        "count": 498,
+        "p50": 0.33537692902284394,
+        "p95": 2.0348302826419435,
+        "max": 3.1345676773630795
+      },
+      "plannerReferenceBoardChanges": 43,
+      "trackerBoardChanges": 21,
+      "shots": 100,
+      "hits": 6,
+      "shotControlReasons": {
+        "confirming": 52,
+        "lost": 35,
+        "short_loss": 8,
+        "matched": 5
+      },
+      "shotOutputStatuses": {
+        "detecting": 52,
+        "lost": 35,
+        "temp_lost": 8,
+        "tracking": 5
+      },
+      "shotResolveReasons": {
+        "terrain": 89,
+        "body_or_protected": 5,
+        "armor": 6
+      },
+      "activeControlShots": 13,
+      "activeControlHits": 2,
+      "inactiveControlHits": 4,
+      "activeShotReferenceFollowErrorRad": {
+        "count": 13,
+        "p50": 0.13512877259494757,
+        "p95": 0.6792341869826514,
+        "max": 0.6792341869826514
+      },
+      "eventExamples": [
+        {
+          "frameId": 334,
+          "captureTick": 1332,
+          "estimatedHeadingJumpRad": 0.3002352623332225,
+          "trueBodyYaw": 3.141592653589793,
+          "boardPositionErrorM": 0.4197953484216871,
+          "nis": 0.1146312751374839
+        }
+      ],
+      "lossTransitionCategories": {
+        "matchedButLost": 0,
+        "unmatchedWhileConfirming": 254,
+        "unmatchedAfterTracking": 28,
+        "other": 0
+      },
+      "observedBoundingBoxMedianPixels": {
+        "width": 9.892254043909986,
+        "height": 7.240754364749279
+      }
+    },
+    {
+      "run": "target-reversal-5m-200001-iterative",
+      "sourceHashes": {
+        "frames.jsonl": "ff89d5eb80a74f7b4b4db9ca7a016a8b89aaae86bb377378b09a2ab9f49ab238",
+        "scorer-truth.jsonl": "96ad67050721810fcdd166c23eda11650039ff1ab3f8fc7ec68383b7ef5b98bd",
+        "shots.jsonl": "0ccbc45a724d04cec16c78c14138e6e9943fa35ae896c6d3ead803e839cb0eb2",
+        "report.json": "18cc085309d6ff36000c1e9367fec5b680263519f6209de12d80ac18021141dd"
+      },
+      "results": 780,
+      "statuses": {
+        "detecting": 357,
+        "tracking": 64,
+        "temp_lost": 76,
+        "lost": 283
+      },
+      "matchedResults": 421,
+      "matchedFraction": 0.5397435897435897,
+      "eligibleResults": 127,
+      "eligibleFraction": 0.16282051282051282,
+      "invalidResults": 296,
+      "parseErrors": 0,
+      "lostTransitions": 283,
+      "ageMs": {
+        "count": 780,
+        "p50": 33.333333333333336,
+        "p95": 33.333333333333336,
+        "max": 33.333333333333336
+      },
+      "ageOver200ms": 0,
+      "matchedPriorNis": {
+        "count": 138,
+        "p50": 0.10939761428335407,
+        "p95": 20.49638480255103,
+        "max": 287.2654053595917
+      },
+      "apparentSpeedMps": {
+        "count": 497,
+        "p50": 0,
+        "p95": 4.899298334470519,
+        "max": 11.031125198740284
+      },
+      "sameTrackedModelBoardHeadingJumpRad": {
+        "count": 106,
+        "p50": 0.11854973031519242,
+        "p95": 0.2809491416342364,
+        "max": 0.30711339774029783
+      },
+      "sameTrackedModelBoardHeadingJumpsOver17deg": 3,
+      "nearestEstimatedBoardPositionErrorM": {
+        "count": 497,
+        "p50": 0.23847803835826997,
+        "p95": 0.6840707538203616,
+        "max": 2.2921918816701603
+      },
+      "estimatedCenterErrorM": {
+        "count": 497,
+        "p50": 0.3391269631096214,
+        "p95": 0.824206422161021,
+        "max": 2.593059855458712
+      },
+      "estimatedCenterVelocityErrorMps": {
+        "count": 496,
+        "p50": 2.666666666666684,
+        "p95": 4.7541693790478226,
+        "max": 10.86533377017147
+      },
+      "estimatedInwardHeadingErrorRad": {
+        "count": 497,
+        "p50": 0.3294717096284508,
+        "p95": 2.061017235643249,
+        "max": 3.1371831603052134
+      },
+      "plannerReferenceBoardChanges": 53,
+      "trackerBoardChanges": 18,
+      "shots": 100,
+      "hits": 9,
+      "shotControlReasons": {
+        "confirming": 51,
+        "lost": 34,
+        "short_loss": 7,
+        "matched": 7,
+        "temp_lost": 1
+      },
+      "shotOutputStatuses": {
+        "detecting": 51,
+        "lost": 34,
+        "temp_lost": 8,
+        "tracking": 7
+      },
+      "shotResolveReasons": {
+        "terrain": 85,
+        "body_or_protected": 6,
+        "armor": 9
+      },
+      "activeControlShots": 14,
+      "activeControlHits": 3,
+      "inactiveControlHits": 6,
+      "activeShotReferenceFollowErrorRad": {
+        "count": 14,
+        "p50": 0.15351212494946956,
+        "p95": 0.7839663640369822,
+        "max": 0.7839663640369822
+      },
+      "eventExamples": [
+        {
+          "frameId": 334,
+          "captureTick": 1332,
+          "estimatedHeadingJumpRad": 0.30198152589598215,
+          "trueBodyYaw": 3.141592653589793,
+          "boardPositionErrorM": 0.4204049258457332,
+          "nis": 0.11580799669988824
+        },
+        {
+          "frameId": 428,
+          "captureTick": 1708,
+          "estimatedHeadingJumpRad": 0.30711339774029783,
+          "trueBodyYaw": 3.141592653589793,
+          "boardPositionErrorM": 0.13953636620563653,
+          "nis": 0.1203757454906767
+        },
+        {
+          "frameId": 762,
+          "captureTick": 3044,
+          "estimatedHeadingJumpRad": 0.30104187081803224,
+          "trueBodyYaw": 3.141592653589793,
+          "boardPositionErrorM": 0.17182535033514432,
+          "nis": 32.378756453609654
+        }
+      ],
+      "lossTransitionCategories": {
+        "matchedButLost": 0,
+        "unmatchedWhileConfirming": 256,
+        "unmatchedAfterTracking": 27,
+        "other": 0
+      },
+      "observedBoundingBoxMedianPixels": {
+        "width": 9.959034626675702,
+        "height": 7.298359587189395
+      }
+    }
+  ],
+  "limitations": [
+    "No per-frame raw Solver/PnP candidate or rejection-reason log is available; cannot separate geometry error from motion mismatch as sole root cause.",
+    "NIS is counted only on matched current-frame updates; unmatched frames can retain prior NIS.",
+    "Nearest board error is an offline distance, not proof of correct online association.",
+    "Centre velocity comparison uses central difference and includes reversal instants; no online model selection uses this truth.",
+    "Active-shot follow error compares held MPC angle with same-output derivative extrapolated no more than120ms, not an exact reconstruction of controller internal coasting/reference.",
+    "Changes of estimated board number across tracker resets do not imply true plate switches."
+  ]
+}

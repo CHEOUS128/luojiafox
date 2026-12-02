@@ -1,0 +1,156 @@
+{
+  "schema": "whuga-causal-benchmark-v1",
+  "runId": "target-reversal-8m-401002",
+  "config": {
+    "clock": "fixed",
+    "shots": 100,
+    "seed": 401002,
+    "motion": "fullspeed-reversal",
+    "shooterMotion": "stationary",
+    "distance": 8,
+    "role": 3,
+    "observationTicks": 4,
+    "transportMs": 20,
+    "extraComputeMs": 0,
+    "noisePixels": 0.5,
+    "intercept": "baseline",
+    "pnp": "baseline",
+    "measurement": "baseline",
+    "measurementPositionSigma": 0.05,
+    "measurementYawSigmaDeg": 5,
+    "workerOptions": [
+      "--uv=baseline"
+    ],
+    "cameraScale": 1,
+    "focalScale": 1,
+    "sizeScale": 1,
+    "geometryMode": "ideal",
+    "poseYawBias": 0,
+    "correlatedPixels": 0,
+    "outlierPixels": 0,
+    "dropRate": 0,
+    "occlusionMs": 0,
+    "split": "screen",
+    "runId": "target-reversal-8m",
+    "shuffle": true
+  },
+  "hits": 2,
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "hitRate": 0.02,
+  "hitsPerSecond": 0.04,
+  "clock": {
+    "captured": 780,
+    "replaced": 0,
+    "started": 780,
+    "completed": 780,
+    "delivered": 780
+  },
+  "workerFrames": 780,
+  "visibleFrames": 777,
+  "eligibleResults": 28,
+  "deliveredResults": 780,
+  "workerErrors": 1,
+  "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "fixtureSha256": "f390d8969f2b86b06b122fdcfa1bd2a11e1fdd9e0d081eefc69c06b6bc730cf3",
+  "sourceHashes": {
+    "src/ArcadeBody.cs": "b934058c13e07fbecddc77c59683f105f03229607fbd137c922d8136e79b7d06",
+    "src/ArenaTerrain.cs": "49f9962cc8efc762cfbb200b06819a3f74d94c728ca81213dbc05ebff3b48433",
+    "src/Game.cs": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be",
+    "src/GameSimulation.cs": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153",
+    "src/SeasonRules.cs": "4f836cf59bc3df859f2bcf1b117534e04bc3fe3e391922c6bbb1f2e8589d049d",
+    "src/VehicleContact.cs": "94f14644d56b8c4217ea743b68a6ece794fec21083bf0a595aea395b40c62bae",
+    "src/GamePings.cs": "25b59c9f09cdd715ca2170e1c72dae1ddbe34d49a6bc7419d2ae81de5d2a7e41",
+    "src/CupProps.cs": "04bb6bf94f508a0c5deeb550b49f4ac075be2643bab468142e42d17d72a4bde8",
+    "src/CupBattle.cs": "d0bc15698d3faf11f748d711216a26b359251445a1454c5490bd046b2193ed1f",
+    "src/GameShotTelemetry.cs": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b",
+    "simulation-profile.json": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a",
+    "web/aim-control.js": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+    "tests/CausalHitBenchmarkV2.cjs": "a17173ee18f7a0a128ba53e2cc350b3771e7b6355d323c0c6e79615847fc36d6",
+    "tests/aim-research-clock.cjs": "94b8bcc7ec2aa5b3964f4657261fb26ee3c6ede84975ee2a2f765d6e3700ea39",
+    "tests/aim-research-runtime-v2.cjs": "82cdd29393eec4812edfee18373f99b5a8b2e0aad8543e7107ead68b586a65fc",
+    "tests/aim-research-contract.cjs": "dd1a958e43246f8c62dea8015933f3bee5ba3c93de3b80aee3180fb19bf8b750",
+    "tests/HitResearchProcess.cs": "6a9be93e44f25ca670835018f5a9e27f37087029e14742324084e1267c3ced08",
+    "autoaim_bridge/tests/game-body-geometry.cjs": "5a24e31e4c722ce37bc9af6263c67e530685b0aec911f7def8bf62955e5d32b9"
+  },
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate",
+    "--uv=baseline"
+  ],
+  "inputSha256": "155d1825864c4afe4cecc4258488c73e569d991dbe1c2dcd9a1e84a047e97133",
+  "publicSimulationProfile": {
+    "schema": "whuga-game-simulation-v1",
+    "model": "vacuum",
+    "gravity": 9.7833,
+    "lifetimeSeconds": 3,
+    "tickHz": 60,
+    "inheritShooterMotion": true,
+    "roles": {
+      "1": {
+        "role": 1,
+        "speedMetresPerSecond": 22
+      },
+      "3": {
+        "role": 3,
+        "speedMetresPerSecond": 22
+      },
+      "4": {
+        "role": 4,
+        "speedMetresPerSecond": 22
+      },
+      "7": {
+        "role": 7,
+        "speedMetresPerSecond": 22
+      }
+    }
+  },
+  "timing": {
+    "workerMs": {
+      "p50": 3.8997,
+      "p95": 4.5438,
+      "p99": 6.3572,
+      "count": 780
+    },
+    "rpcMs": {
+      "p50": 4.12259999999992,
+      "p95": 4.828000000000429,
+      "p99": 6.831700000000183,
+      "count": 780
+    },
+    "captureToApplyMs": {
+      "p50": 33.333333333333336,
+      "p95": 33.333333333333336,
+      "p99": 33.333333333333336,
+      "count": 780
+    },
+    "physicsWallLagMs": {
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "count": 0
+    }
+  },
+  "wallElapsedSeconds": 4.3515918000000005,
+  "simulatedSeconds": 55,
+  "observationTier": "ideal-corners-known-class-and-actual-panel-geometry; NOT RGB recognition or transfer acceptance",
+  "timingMeaning": "uniform injected service cost; measured CPU ignored explicitly",
+  "limitations": [
+    "no actual detector/GPU occlusion/network",
+    "fixture uses known geometry/class only in sensor generation",
+    "physics tick quantization 16.67ms",
+    "not official whole-program entry acceptance"
+  ],
+  "files": {
+    "shots": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\uv-fixed-screen\\target-reversal-8m-401002-baseline\\shots.jsonl",
+    "frames": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\uv-fixed-screen\\target-reversal-8m-401002-baseline\\frames.jsonl",
+    "scorerTruth": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\uv-fixed-screen\\target-reversal-8m-401002-baseline\\scorer-truth.jsonl"
+  },
+  "errors": [
+    {
+      "frameId": 353,
+      "time": 23.466666666666665,
+      "error": "degenerate or unordered four points"
+    }
+  ]
+}

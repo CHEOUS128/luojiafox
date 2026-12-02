@@ -1,0 +1,9 @@
+{
+  "mode": "baseline",
+  "motionGate": true,
+  "qMax": 16,
+  "gain": 2,
+  "attackSeconds": 0.025,
+  "recoverySeconds": 0.2,
+  "note": "Measured release: original translation Q retained; game motion gate enabled. Adaptive Q remains experimental."
+}

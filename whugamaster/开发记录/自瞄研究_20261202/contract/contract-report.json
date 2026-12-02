@@ -1,0 +1,317 @@
+{
+  "schema": "whuga-aim-research-contract-v1",
+  "date": "2026-12-02",
+  "passed": true,
+  "rawPermutationFixturePassed": true,
+  "worker": {
+    "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+    "sha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+    "build": "whuga-game-original-input-20261129-v6",
+    "args": [
+      "--tracking=baseline",
+      "--motion-gate"
+    ]
+  },
+  "checks": 68,
+  "results": [
+    {
+      "name": "legal fixture has only approved observation inputs",
+      "passed": true
+    },
+    {
+      "name": "fixture establishes a valid relative track",
+      "passed": true
+    },
+    {
+      "name": "camera-origin and apparent relative-velocity semantics are explicit",
+      "passed": true
+    },
+    {
+      "name": "replay deterministic after omitting only wall-time costs",
+      "passed": true
+    },
+    {
+      "name": "scoring envelopes are rejected at the observation boundary",
+      "passed": true
+    },
+    {
+      "name": "poisoning scoring truth and motion labels leaves packet bytes unchanged",
+      "passed": true
+    },
+    {
+      "name": "poisoning scoring truth leaves all algorithm semantic outputs unchanged",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.observer",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.observer",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.position",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.position",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.ownVelocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.ownVelocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.targetVelocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.targetVelocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.targetPosition",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.targetPosition",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.futurePath",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.futurePath",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.targetId",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.targetId",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.scene",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.scene",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.seed",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.seed",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects frame.scorerOnly",
+      "passed": true
+    },
+    {
+      "name": "worker rejects frame.scorerOnly",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects camera.position",
+      "passed": true
+    },
+    {
+      "name": "worker rejects camera.position",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects camera.velocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects camera.velocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects camera.depth",
+      "passed": true
+    },
+    {
+      "name": "worker rejects camera.depth",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.id",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.id",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.panelId",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.panelId",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.objectId",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.objectId",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.worldPosition",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.worldPosition",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.velocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.velocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.futurePosition",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.futurePosition",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects armor.lowPosture",
+      "passed": true
+    },
+    {
+      "name": "worker rejects armor.lowPosture",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects prediction.origin",
+      "passed": true
+    },
+    {
+      "name": "worker rejects prediction.origin",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects prediction.ownVelocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects prediction.ownVelocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects prediction.targetVelocity",
+      "passed": true
+    },
+    {
+      "name": "worker rejects prediction.targetVelocity",
+      "passed": true
+    },
+    {
+      "name": "research boundary rejects prediction.futurePath",
+      "passed": true
+    },
+    {
+      "name": "worker rejects prediction.futurePath",
+      "passed": true
+    },
+    {
+      "name": "indistinguishable own/target translation has identical algorithm outputs",
+      "passed": true
+    },
+    {
+      "name": "canonicalization uses pixels and legal fields and is permutation invariant",
+      "passed": true
+    },
+    {
+      "name": "canonicalized list permutations produce identical worker outputs",
+      "passed": true
+    },
+    {
+      "name": "canonicalization never mutates original observations",
+      "passed": true
+    },
+    {
+      "name": "worker rejects duplicate sequence",
+      "passed": true
+    },
+    {
+      "name": "worker rejects duplicate capture time",
+      "passed": true
+    },
+    {
+      "name": "worker rejects old capture time",
+      "passed": true
+    },
+    {
+      "name": "worker rejects old sequence",
+      "passed": true
+    },
+    {
+      "name": "worker rejects session changed without reset",
+      "passed": true
+    },
+    {
+      "name": "explicit new session reset discards earlier motion estimate",
+      "passed": true
+    },
+    {
+      "name": "same-session explicit posture/lifecycle reset discards earlier motion estimate",
+      "passed": true
+    },
+    {
+      "name": "worker recovers with clean confirmation after malformed input",
+      "passed": true
+    },
+    {
+      "name": "unobserved frame cannot remain control eligible beyond the grace interval",
+      "passed": true
+    }
+  ],
+  "findings": [
+    {
+      "name": "raw-worker-list-permutation",
+      "passed": true,
+      "firstDifference": null,
+      "meaning": "No list-order dependence found in this fixture; this does not prove all associations are invariant."
+    }
+  ],
+  "inputProfile": "ideal-corners-with-declared-nominal-geometry",
+  "evidenceScope": "Synthetic interface/geometry replay only; no projectile emissions, normal EXE/F11, detector, or official competition acceptance.",
+  "assumptions": [
+    "Fixture supplies known nominal plate dimensions and correct class/color to isolate the back-end. This is the explicit ideal-input tier.",
+    "A transfer-required RGB tier must obtain class/geometry hypotheses from the detector and public configuration, not from the hidden actual panel.",
+    "Truth poisoning proves this test envelope/observation boundary, not operating-system process isolation or absence of all possible leakage.",
+    "Canonical ordering is research-only adaptation; production worker and EXE are unchanged.",
+    "Lifecycle reset compares exact tracker position/center/velocity and all other semantic numbers at 1e-7 absolute tolerance because the original Planner workspace is retained.",
+    "The raw permutation finding covers this fixture only, and is separate from the canonical research-boundary check. It is not proof of invariance for all associations."
+  ],
+  "sourceSha256": "79bd8c08c70f58a057317a0967f1523c5bc2dd148a881058bd2e1315cdba4c3d",
+  "dataFiles": [
+    {
+      "path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\contract\\contract-inputs.jsonl",
+      "rows": 129,
+      "sha256": "b235302406474660ce46ddbe4034540944d06f3f098b08b863635d750f1207c6",
+      "description": "Synthetic input packets; rejected-fields group deliberately contains forbidden fields and must never pass the observation boundary."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+第二版因果测试宿主独立复核（2026-12-02）
+
+结论
+本次只读复核没有发现会使正在运行的 joint measured 命中记录立即作废的硬性真值泄露、用目标真坐标初始化视角、把同一段时间重复计入计划等问题。这个结论覆盖源码检查和一个完成轮次的前缀抽样，不替代整组验收。正常游戏、worker、原参赛入口和现有测试宿主均未修改；本次没有编译 C++、运行 worker 或增加发弹。
+
+检查范围
+tests/CausalHitBenchmarkV2.cjs、aim-research-clock-v2.cjs、aim-research-clock.cjs、aim-research-runtime-v2.cjs、CompareCausalCampaign.cjs、CausalCampaign.cjs、HitResearchProcess.cs、GameShotTelemetry.cs、aim-control.js，以及现有 Queue/Sensor/CampaignValidation 单元检查和协议。
+
+一、初始视角不是从对手真位置算的
+CausalHitBenchmarkV2.cjs:22、73 将初始 yaw/pitch 取自独立配置，默认均为 0。初始化游戏只设置场景，没有从 state.target.position 回填镜头。127、129 行把同一个 view 用于生成像素和采集姿态，143 行在本次物理推进之后计算下一步镜头；141—143 行实际发弹使用当前 view。
+这仍是已知目标大致在初始正前方的受控场景。不是全场自主搜索验收。新协议 acquisition-offset 明确加入初始偏移，尚需该组结果。
+注意 scorer-truth 的 observer.yaw 是游戏最近一次 step 保存的姿态，可能比独立视角变量晚一个控制步。重投影核对必须采用该 request 的 yaw/pitch，不能把 truth 日志中的旧姿态误当同一张图的采集姿态；这不构成真值传给算法。
+
+二、禁用控制的阴性对照设计成立，实际整组还待验
+V2:87—88 在 controlEnabled=false 时只 reset 控制器，不 accept 可控输出；aim-control.js 的 step 在 inactive 时保留当前视角。因此 worker 仍可计算、仍可 eligible，但没有权限转动镜头。
+必须验实际弹丸，而不能仅看 eligibleRatio。新的离线验收脚本会核对：每个禁控 request 姿态恒定；每发 yaw/pitch 恒定；control.active=false；两算法同 seed 的逐发初速度、继承速度、命中/原因/板面完全一致。命中数不要求为 0，因为固定朝向也可能偶然命中。
+当前 joint-screen 本身没有禁控条件，不应把该层写成已验证。sensor-pressure-v2 已登记 control-off-static 与 control-off-radial，待跑完单独验收。
+
+三、public-front 降低了尺寸身份假设，但仍是合成视觉
+runtime-v2:68—72 中，ideal 用实际面 p 的尺寸；public-front 则对同一公开分类的所有面统一使用 panels[0] 尺寸。它不会通过尺寸字段选择真实侧板身份。number、color、type 仍按理想分类提供，不能称已验证真实 RGB 识别。
+正在跑的 joint-screen protocol 未设置 geometry-mode，抽样 report 的 geometryMode=ideal，observationTier 也明确写实际板尺寸和已知分类。报告应保留这项假设，不能把它写成 public-front 层或原程序迁回验收。
+新脚本将检查 public-front 在同一分类跨帧、跨观测的 width/height 均一致，同时严格拒绝额外 ID/observer/真速度字段。该检查验证“统一声明尺寸”，并不自行证明名义尺寸准确或识别成功。
+
+四、传感器噪声和引擎状态的使用边界
+runtime-v2:55—65 只在传感器生成侧读取 target/observer 真位置，形成当前相机下的角点。物理板索引只参与传感器噪声和洗牌的确定性随机键；packet 只含 points/color/number/type/width/height，没有这个索引、噪声真幅值、未来动作、seed 或物体速度。
+V2:97 使用 canonicalObservation 严格白名单，worker.cpp:182、208 的第二道白名单再次拒绝未知字段。canonical 排序只读合法角点和分类，不保留引擎列表顺序。
+这不是“算法不需要真实计算”：PnP/UV/追踪/规划仍由 worker 实际运行，RPC 成本从请求发送前计至响应解析完成。传感器生成侧成本和完整检测器/CUDA成本没有进入 worker 计时，报告必须继续说明其不是完整原入口时延。
+原有 SensorTest 的 65 项检查已覆盖真速度/未来标签改变不改合法包、尺寸扰动不改像素、缩放、丢帧和确定性噪声；这是局部传感器检查，不是命中实验。
+
+五、时间链没有看到重复计入
+clock:28 仅把 (startTick-captureTick)/60 作为到处理开始的已知 delay 送入 worker。worker 先把采集时刻的目标估计推进这一段，再调用 Planner；planningTime=frame.time+delay。后续 CPU/RPC 服务成本由调度器推迟 due/apply，不能提前传入算法预知。
+aim-control.js:70—76 从采集年龄扣除 worker 已补偿部分，再补余下可用结果年龄；镜头子步使用该剩余时间。因此传输/队列 delay 与服务期间的过时量分开计算。
+measured 模式把实测 RPC wallMs 加 injected cost 向上取整为 60Hz 物理 tick；世界逻辑先继续走，结果到 dueTick 才能应用。不能把此模式描述成独立实时宿主；realtime 才是异步 wall clock。16.67ms 的执行量化会遮住亚毫秒成本差，不能仅凭一点 workerMs 改善宣称命中提升。
+clock-v2 只丢掉迟到旧帧、保留较新的待处理帧；它不是 OOSM 历史更新/回滚。
+
+六、源冻结、评分与循环自证
+抽样目录：joint-measured-screen/target-reversal-5m-410001-uv-joint。
+只抽前 40 条帧记录（20 对请求/结果），核对原始 delay、capture/start/due/apply、age 和有效预测的 planningTime；全部符合。seq=16 为 lost，没有计划时间，这是合法的失锁输出，不应强迫伪造一个计划时间。
+21 份宿主源快照的实际字节 hash 与该 run 的 report 相同。run 的 worker SHA 与预先冻结的 final-build-source manifest 相同：d8e68f09efd5e749264c490ae82fc82ae812b7a2de7450cbe4465ae61ec7c8e1。该 manifest 明确绑定 UV header 889e6ddc...、worker 47bfdcc4...、joint helper 3e728da4...。因此没有拿修改后的当前 header 冒充旧二进制源码。
+该轮原始 100 条逐发记录重新计数为 10 命中；不是新发弹，也不是用质量分数当命中标签。GameShotTelemetry.cs:42—46 的标签来自真实弹丸碰撞；53—77 调用游戏 ArcadeBody.Trace，包含相对运动和转动分段，不读 worker 的“预计能命中”决定得分。
+合成传感器和碰撞使用同一公开游戏几何是有意的一致物理环境，并不能代替独立真实 RGB/标定/原入口证据。前缀原始核查结果保存在 causal-v2-prefix-sample.json。
+
+七、明确可补强的校验缺口（不是已发现当前数据被污染）
+CompareCausalCampaign.cjs:38—52 已复算服务成本及到处理开始的 delay，但不核对 response.planningTime/predictionDelaySeconds 的回显、重复 request/result、结果序号单调、发弹 metadata 引用的是最新已可用结果。也不对禁控逐弹物理恒等或 public-front 尺寸恒定作专门断言。
+因此新增 tests/AimResearchV2Acceptance.cjs 补这些离线断言，默认要求预注册协议确实含禁控、public-front、初始视角偏移三类，防止“根本没测也报通过”。这个脚本只读 raw frames/shots 和冻结快照，既不启动 worker，也不编译 Catalog、重跑命中或拟合任何分数。
+已做 node --check 语法检查；尚未运行整组验收。主线程测量独占 CPU，待明确窗口再执行。
+原 causal-contract-v2 目录实际仍是 V1 的四项基础因果检查。已与主线程确认：新的 V2 覆盖分别引用 QueueTest(8)、SensorTest(65)、CampaignValidationTest(8)，不拿旧目录冒充新宿主验收。
+
+建议整组执行（待主线程允许）
+node tests/AimResearchV2Acceptance.cjs "开发记录/自瞄研究续作_20261202/sensor-pressure-v2" --output="开发记录/自瞄研究续作_20261202/audit/v2-acceptance.json"
+该命令只是复核已有发弹证据，newEmissions=0。要使用一个新的输出文件路径，保留旧审计结果。
+
+适用边界
+源码和日志由同一工作区生成，hash 是一致性证据，不是外部签名证人。RPC 耗时来自现有宿主计时，不是独立硬件采集。此次抽样没有执行完整 21 条件组，也没有重新实现第二套碰撞器，不能把“原始标签重新计数”包装成独立物理实测。所有候选仍保持研究用途，原参赛入口尚未贯通验收。
+
+追加纠正：实时宿主的提前 tick 窗口与后续修复
+本次最初只读复核漏查了 realtime 循环允许提前 1ms 的条件。主线程随后用严格原始记录复算发现原 realtime-v2 的一帧 startTick=dueTick=186、RPC=0.3792ms，服务成本在逻辑时间中被吞掉。原 40 发完整保留，但已经标记 timing-validation-failure.json，不能称实时因果校验通过；不能拿本文前面的“未发现”替代这项失败结论。joint measured 抽样不走这个实时许可分支，原有 measured/fixed 的计算不受该缺陷影响。
+主线程已去掉提前 1ms 的许可，并在 clock-v2 实时完成分支加入服务下界：dueTick=max(按实际 wall 完成及注入量化延迟得到的 tick, startTick+ceil(实测服务成本))。只读检查确认这里取 max，没有把相同服务成本重复相加；fixed/measured 分支保持原逻辑。新结果还记录相对同一 wall 起点的 rpcStartedWallMs/rpcCompletedWallMs。
+离线 Acceptance 现支持可选的成对 wall 字段核查：起止差必须等于 wallRpcMs；realtime 处理不得在对应逻辑 tick 前开始；due/apply 同时满足 wall 完成+注入成本和服务时间下界。缺失新字段的旧 pressure 记录将明确标记 missingWallTimestampResults，仍可检查旧的成本/序列证据，但不得写成已经验证 wall 起点对齐。
+新增 --profile=general 可只核对 corrected realtime 或 public-geometry 条件；默认 sensor profile 仍要求禁控/public-front/初始偏移三层，不能静默跳过。当前只完成脚本语法检查，corrected realtime/public-geometry 整组尚待允许窗口后读取验收。
+另外已准备只读 AimResearchProtectionCheck.cjs：baseline 的 33 项 artifact 中，只有 worker.cpp、CMakeLists.txt、game_tracking.cmake、game_innovation.cmake、game_quality.hpp 五个研究共享源列为明确例外；其余 28 项、正常 EXE/bin、两份历史可执行备份必须与原字节一致。再核对原目录与 vendor 的 32 项核心文件及配置 SHA，并检查整个 autoaim 和 vendor 的工作区/暂存区/相对 baseline 的 git 差异为空。此脚本尚未运行，须等全部 measured 完成，避免哈希大型 DLL 干扰计时。

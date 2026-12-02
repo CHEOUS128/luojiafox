@@ -1,0 +1,2 @@
+edge diagnostic weights            1 5.55553e-309 invalid 1 resets 0
+UV IMM assertion line 40 checks 20

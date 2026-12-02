@@ -1,0 +1,46 @@
+[
+  {
+    "scene": "target-reversal-5m",
+    "seed": 200001,
+    "variant": "baseline",
+    "hits": 6,
+    "shots": 100,
+    "hitRate": 0.06,
+    "rpcP95": 8.17009999999982,
+    "ageP95": 33.333333333333336,
+    "report": "target-reversal-5m-200001-baseline\\report.json"
+  },
+  {
+    "scene": "target-reversal-5m",
+    "seed": 200001,
+    "variant": "iterative",
+    "hits": 9,
+    "shots": 100,
+    "hitRate": 0.09,
+    "rpcP95": 8.20260000000053,
+    "ageP95": 33.333333333333336,
+    "report": "target-reversal-5m-200001-iterative\\report.json"
+  },
+  {
+    "scene": "target-reversal-5m",
+    "seed": 200002,
+    "variant": "iterative",
+    "hits": 3,
+    "shots": 100,
+    "hitRate": 0.03,
+    "rpcP95": 8.197699999999713,
+    "ageP95": 33.333333333333336,
+    "report": "target-reversal-5m-200002-iterative\\report.json"
+  },
+  {
+    "scene": "target-reversal-5m",
+    "seed": 200002,
+    "variant": "baseline",
+    "hits": 1,
+    "shots": 100,
+    "hitRate": 0.01,
+    "rpcP95": 8.18809999999985,
+    "ageP95": 33.333333333333336,
+    "report": "target-reversal-5m-200002-baseline\\report.json"
+  }
+]

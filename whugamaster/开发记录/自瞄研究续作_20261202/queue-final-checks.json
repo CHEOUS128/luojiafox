@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "checks": 12,
+  "scope": "scheduler model, 100Hz captures with 30/80ms declared service and occasional transport reorder; zero projectiles",
+  "meaning": "latest bounds queue age; not an auto-aim accuracy result; A3 only discards old arrivals, no filter rollback",
+  "cases": [
+    {
+      "policy": "fifo",
+      "delivered": 300,
+      "dropped": 0,
+      "pending": 499,
+      "ageP50Ms": 3500,
+      "ageP95Ms": 6690,
+      "sequenceMonotone": false
+    },
+    {
+      "policy": "latest",
+      "delivered": 242,
+      "dropped": 558,
+      "pending": 0,
+      "ageP50Ms": 50,
+      "ageP95Ms": 100,
+      "sequenceMonotone": true
+    }
+  ]
+}

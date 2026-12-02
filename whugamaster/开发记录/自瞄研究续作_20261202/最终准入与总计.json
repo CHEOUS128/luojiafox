@@ -1,0 +1,311 @@
+{
+  "schema": "whuga-continuation-final-decisions-v1",
+  "createdAt": "2026-12-02T11:02:44.411Z",
+  "scope": "完成本机第一批与选定结构候选的研究验证；不是35项全部实施或比赛完整入口通过。",
+  "totalActualEmissions": 71010,
+  "completedComparisonEmissions": 70960,
+  "failedTimingDevelopmentEmissions": 40,
+  "separateSmokeEmissions": 10,
+  "oldAuditedEmissionsNotNew": 8400,
+  "campaignCount": 14,
+  "campaigns": [
+    {
+      "name": "huber-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 48,
+      "shots": 4800,
+      "workerSha256": "3efdcb6e717d2549349e60db4c300d4e47532a517f3d74b053ef644546a6a932",
+      "comparison": "huber-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "imm-clean-acquisition-guard",
+      "split": "protected-followup",
+      "clock": "fixed",
+      "noisePixels": 0,
+      "geometryMode": "ideal",
+      "initialYaw": 0.15,
+      "runs": 36,
+      "shots": 1800,
+      "workerSha256": "90698adaeb4b6c28f90f121052be7e14f7016831a63ead41ca37668dbca092bf",
+      "comparison": "imm-clean-acquisition-guard/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "imm-v3-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 48,
+      "shots": 4800,
+      "workerSha256": "90698adaeb4b6c28f90f121052be7e14f7016831a63ead41ca37668dbca092bf",
+      "comparison": "imm-v3-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "joint-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 96,
+      "shots": 9600,
+      "workerSha256": "d8e68f09efd5e749264c490ae82fc82ae812b7a2de7450cbe4465ae61ec7c8e1",
+      "comparison": "joint-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "observation-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 96,
+      "shots": 9600,
+      "workerSha256": "3efdcb6e717d2549349e60db4c300d4e47532a517f3d74b053ef644546a6a932",
+      "comparison": "observation-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "plate-clean-fixed-guard",
+      "split": "guard-screen",
+      "clock": "fixed",
+      "noisePixels": 0,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 144,
+      "shots": 7200,
+      "workerSha256": "b0d94867238202a8ef92be5a4a5fc457c7678958fff48344fd2cd51de043d47e",
+      "comparison": "plate-clean-fixed-guard/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "plate-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 72,
+      "shots": 7200,
+      "workerSha256": "b0d94867238202a8ef92be5a4a5fc457c7678958fff48344fd2cd51de043d47e",
+      "comparison": "plate-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "pnp-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 48,
+      "shots": 4800,
+      "workerSha256": "2d342bf0caf5e0637fab8d1470d73a7b9b485f6c4d5b2471d8b02c835020631f",
+      "comparison": "pnp-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "public-geometry-measured",
+      "split": "protected-sensitivity",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "public-front",
+      "initialYaw": 0.15,
+      "runs": 108,
+      "shots": 5400,
+      "workerSha256": "90698adaeb4b6c28f90f121052be7e14f7016831a63ead41ca37668dbca092bf",
+      "comparison": "public-geometry-measured/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "realtime-v2-corrected",
+      "split": "causal-development",
+      "clock": "realtime",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 4,
+      "shots": 40,
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "comparison": "realtime-v2-corrected/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "sensor-pressure-v2",
+      "split": "sensitivity",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 84,
+      "shots": 2520,
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "comparison": "sensor-pressure-v2/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "uv-fixed-screen",
+      "split": "screen",
+      "clock": "fixed",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 48,
+      "shots": 4800,
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "comparison": "uv-fixed-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "uv-measured-screen",
+      "split": "screen",
+      "clock": "measured",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 48,
+      "shots": 4800,
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "comparison": "uv-measured-screen/comparison.json",
+      "promotion": false
+    },
+    {
+      "name": "uv-sigma-fixed-exploration",
+      "split": "parameter-exploration",
+      "clock": "fixed",
+      "noisePixels": 0.5,
+      "geometryMode": "ideal",
+      "initialYaw": 0,
+      "runs": 72,
+      "shots": 3600,
+      "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+      "comparison": "uv-sigma-fixed-exploration/comparison.json",
+      "promotion": false
+    }
+  ],
+  "decisions": [
+    {
+      "id": "C1",
+      "candidate": "IPPE历史多解",
+      "decision": "未晋级",
+      "reason": "四场景平均-1.50pp，区间跨0；没有显示稳定命中收益。",
+      "evidence": [
+        "pnp-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "C3",
+      "candidate": "有界yaw搜索",
+      "decision": "未晋级",
+      "reason": "平均+2.00pp且区间跨0，局部搜索不保证全局最优。",
+      "evidence": [
+        "observation-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "C4",
+      "candidate": "像素线性化近似R",
+      "decision": "保留研究",
+      "reason": "平均+5.125pp主要来自自身前后；三个已测运动弱项平均仅约+0.167pp，不足以进入五弱项最终确认。",
+      "evidence": [
+        "observation-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "D1",
+      "candidate": "不确定性关联",
+      "decision": "未晋级",
+      "reason": "更新可用率增加不等于命中增加；自身前后回退，旧失锁窗口仍存在。",
+      "evidence": [
+        "observation-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "D2",
+      "candidate": "白化Huber-like更新",
+      "decision": "未晋级",
+      "reason": "相对pixel-mahal平均+0.792pp，区间跨0；不是全局有界稳健损失。",
+      "evidence": [
+        "huber-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "C5",
+      "candidate": "PnP初始化加UV更新",
+      "decision": "保护失败，不发布",
+      "reason": "有噪measured四场景+7.333pp，公开尺寸加初偏角五弱项+6.667pp；但干净保护自身前后113→41/150，不能替代现有程序。",
+      "evidence": [
+        "uv-measured-screen/comparison.json",
+        "public-geometry-measured/comparison.json",
+        "plate-clean-fixed-guard/comparison.json"
+      ]
+    },
+    {
+      "id": "D3",
+      "candidate": "同帧多板联合",
+      "decision": "未晋级",
+      "reason": "相对UV平均+1.125pp，区间跨0；多目标身份问题仍未解决。",
+      "evidence": [
+        "joint-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "C6",
+      "candidate": "单板Schmidt几何保护",
+      "decision": "保护失败",
+      "reason": "自身前后123→59/600；单帧弱可观测不代表应丢弃所有历史几何学习。",
+      "evidence": [
+        "joint-measured-screen/comparison.json"
+      ]
+    },
+    {
+      "id": "D4",
+      "candidate": "双CV过程噪声IMM-v3",
+      "decision": "保护失败，不发布",
+      "reason": "公开尺寸有噪五弱项+9.733pp后追加独立干净捕获保护；自身前后113→56/150，-38pp，区间[-42,-36]pp，未进入每版24000最终确认。",
+      "evidence": [
+        "imm-v3-measured-screen/comparison.json",
+        "public-geometry-measured/comparison.json",
+        "imm-clean-acquisition-guard/comparison.json"
+      ]
+    },
+    {
+      "id": "E2",
+      "candidate": "估计可见板选择",
+      "decision": "保留研究，不发布",
+      "reason": "observed-visible相对UV nearest平均+3.375pp，但未修复UV整体干净保护退步。旧v1板相关质量解释错位已单独修正v2，命中数据保留。",
+      "evidence": [
+        "plate-measured-screen/comparison.json",
+        "plate-clean-fixed-guard/comparison.json",
+        "uv-corrections-v2/修复说明.txt"
+      ]
+    }
+  ],
+  "productionPromoted": false,
+  "finalConfirmationExecuted": false,
+  "allOffParityFrames": 600,
+  "productionProtected": true,
+  "milestone": "里程碑02仍暂缓收口；本轮不改正常EXE、不计作F11验收、不自动提交或上传。",
+  "limitations": [
+    "已知类别的解析四角仍非RGB识别；ideal尺寸层与public-front公开固定尺寸层分开。",
+    "measured只计worker RPC服务成本；realtime仍由单机宿主推进物理，非完整渲染/识别入口。",
+    "所有后验挑选与参数试探标探索，组内区间不覆盖跨全部研究路线的选择偏差。",
+    "停止最终确认的依据是已触发保护回退；模块正确和更多锁定均不能替代命中。",
+    "Ubuntu当前不可连接；原A1候选只通过应用检查和CPU合同，未编译运行原完整CUDA入口。"
+  ],
+  "next": [
+    "优先拆解单板情况下半径、相位和相对运动之间的混淆，保留半径不确定性而非填真实半径。",
+    "把UV观测更新和旧后验失锁策略变化拆开消融，检查真实检测噪声后再确定R/Q。",
+    "继续验证因果时间与捕获初始偏差，避免静止100%或锁定率造成错误归因。",
+    "原第二批未实施的旋转模型、轨迹过渡、时间序列执行等按35项状态表继续，不能包装成本轮已完成。"
+  ]
+}

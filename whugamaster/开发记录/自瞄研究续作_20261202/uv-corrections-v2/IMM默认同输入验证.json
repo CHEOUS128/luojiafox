@@ -1,0 +1,51 @@
+{
+  "schema": "whuga-UV-vs-UV-IMM-check-v1",
+  "passed": true,
+  "checks": 2257,
+  "uvBaselineSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "immSha256": "90698adaeb4b6c28f90f121052be7e14f7016831a63ead41ca37668dbca092bf",
+  "cases": [
+    {
+      "scenario": "static",
+      "frames": 90,
+      "updates": 89,
+      "tracking": 86,
+      "highQProbabilityMin": 0.03043499070821581,
+      "highQProbabilityMax": 0.5
+    },
+    {
+      "scenario": "radial",
+      "frames": 90,
+      "updates": 89,
+      "tracking": 86,
+      "highQProbabilityMin": 0.03112771050674345,
+      "highQProbabilityMax": 0.5
+    },
+    {
+      "scenario": "lateral",
+      "frames": 90,
+      "updates": 89,
+      "tracking": 86,
+      "highQProbabilityMin": 0.030352084311002742,
+      "highQProbabilityMax": 0.5
+    },
+    {
+      "scenario": "camera-pose",
+      "frames": 90,
+      "updates": 89,
+      "tracking": 86,
+      "highQProbabilityMin": 0.030157914879912512,
+      "highQProbabilityMax": 0.5
+    },
+    {
+      "scenario": "noisy",
+      "frames": 90,
+      "updates": 89,
+      "tracking": 86,
+      "highQProbabilityMin": 0.030908337894118315,
+      "highQProbabilityMax": 0.5
+    }
+  ],
+  "meaning": "Two CV models with different public translational Q, genuine interaction/likelihood weights/total covariance; not CA or Singer.",
+  "limitations": "Synthetic backend functionality, not projectile hit acceptance. Same fixed pixel R and input data for all branches; no scene label."
+}

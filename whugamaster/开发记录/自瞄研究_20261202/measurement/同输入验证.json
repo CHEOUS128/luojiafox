@@ -1,0 +1,43 @@
+{
+  "schema": "whuga-fixed-measurement-research-check-v1",
+  "passed": true,
+  "checks": 4220,
+  "baselineSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "candidateSha256": "0e98f3602d50af0f714aae11ec4c4f8e0df349bff06f031d0fdfdb3b13e095bc",
+  "cases": [
+    {
+      "input": "radial--1-lateral-0-input.jsonl",
+      "frames": 120,
+      "scaledVelocityDifferentFrames": 119
+    },
+    {
+      "input": "radial--1-lateral-0.5-input.jsonl",
+      "frames": 120,
+      "scaledVelocityDifferentFrames": 119
+    },
+    {
+      "input": "radial-0-lateral-0-input.jsonl",
+      "frames": 120,
+      "scaledVelocityDifferentFrames": 119
+    },
+    {
+      "input": "radial-0-lateral-0.5-input.jsonl",
+      "frames": 120,
+      "scaledVelocityDifferentFrames": 119
+    },
+    {
+      "input": "radial-1-lateral-0-input.jsonl",
+      "frames": 120,
+      "scaledVelocityDifferentFrames": 119
+    }
+  ],
+  "baseline": {
+    "positionSigmaMetres": 0.005,
+    "yawSigmaDegrees": 1
+  },
+  "candidate": {
+    "positionSigmaMetres": 0.05,
+    "yawSigmaDegrees": 5
+  },
+  "limitations": "Fixed-R parameter ablation, not pixel covariance propagation; no hit-rate inference from these interface checks."
+}

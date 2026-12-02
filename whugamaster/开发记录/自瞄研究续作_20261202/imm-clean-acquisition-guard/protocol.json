@@ -1,0 +1,82 @@
+{
+  "name": "imm-clean-acquisition-guard",
+  "split": "protected-followup",
+  "runs": 3,
+  "shots": 50,
+  "seed": 480001,
+  "common": {
+    "clock": "fixed",
+    "noise-pixels": 0,
+    "transport-ms": 20,
+    "geometry-mode": "ideal",
+    "initial-yaw": 0.15,
+    "initial-pitch": 0.03
+  },
+  "scenes": [
+    {
+      "name": "static-3m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "stationary",
+        "distance": 3
+      }
+    },
+    {
+      "name": "static-5m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "stationary",
+        "distance": 5
+      }
+    },
+    {
+      "name": "static-8m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "stationary",
+        "distance": 8
+      }
+    },
+    {
+      "name": "target-reversal-5m",
+      "options": {
+        "motion": "fullspeed-reversal",
+        "shooter-motion": "stationary",
+        "distance": 5
+      }
+    },
+    {
+      "name": "spin-5m",
+      "options": {
+        "motion": "spin",
+        "shooter-motion": "stationary",
+        "distance": 5
+      }
+    },
+    {
+      "name": "self-fore-aft-5m",
+      "options": {
+        "motion": "stationary",
+        "shooter-motion": "fore-aft",
+        "distance": 5
+      }
+    }
+  ],
+  "worker": "autoaim_bridge/bin-research-uv-imm-v3/whuga-autoaim-game.exe",
+  "variants": [
+    {
+      "name": "original",
+      "options": [
+        "--uv=baseline",
+        "--motion-model=baseline"
+      ]
+    },
+    {
+      "name": "uv-imm",
+      "options": [
+        "--uv=pixel",
+        "--motion-model=imm"
+      ]
+    }
+  ]
+}

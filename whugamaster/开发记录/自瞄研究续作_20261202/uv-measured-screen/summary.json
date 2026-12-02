@@ -1,0 +1,74 @@
+{
+  "schema": "whuga-campaign-manifest-v2",
+  "protocolSha256": "b56a448ca67a25f16dff87c675cf0b66e3fae3b1635694a158ca229d4020b27a",
+  "workerSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-uv\\whuga-autoaim-game.exe",
+  "startedAt": "2026-12-02T08:49:12.731Z",
+  "concurrency": 1,
+  "reason": "paired scene scripts and seeded sensor process, alternating variant order",
+  "finishedAt": "2026-12-02T08:52:22.946Z",
+  "totalEmissions": 4800,
+  "promotion": false,
+  "totals": [
+    {
+      "scene": "target-reversal-5m",
+      "variants": {
+        "baseline": {
+          "hits": 28,
+          "shots": 600,
+          "hitRate": 0.04666666666666667
+        },
+        "uv": {
+          "hits": 81,
+          "shots": 600,
+          "hitRate": 0.135
+        }
+      }
+    },
+    {
+      "scene": "target-reversal-8m",
+      "variants": {
+        "baseline": {
+          "hits": 11,
+          "shots": 600,
+          "hitRate": 0.018333333333333333
+        },
+        "uv": {
+          "hits": 23,
+          "shots": 600,
+          "hitRate": 0.03833333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-lateral-5m",
+      "variants": {
+        "baseline": {
+          "hits": 28,
+          "shots": 600,
+          "hitRate": 0.04666666666666667
+        },
+        "uv": {
+          "hits": 161,
+          "shots": 600,
+          "hitRate": 0.2683333333333333
+        }
+      }
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "variants": {
+        "baseline": {
+          "hits": 98,
+          "shots": 600,
+          "hitRate": 0.16333333333333333
+        },
+        "uv": {
+          "hits": 76,
+          "shots": 600,
+          "hitRate": 0.12666666666666668
+        }
+      }
+    }
+  ]
+}

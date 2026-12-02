@@ -1,0 +1,11 @@
+Error: degenerate or unordered four points
+    at Interface.<anonymous> (C:\Users\CH\Desktop\robot记录\luojiafox\whugamaster\tests\aim-research-runtime.cjs:14:66)
+    at Interface.emit (node:events:514:28)
+    at [_onLine] [as _onLine] (node:internal/readline/interface:474:12)
+    at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:669:18)
+    at Socket.ondata (node:internal/readline/interface:268:23)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)
+    at Readable.push (node:internal/streams/readable:400:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)

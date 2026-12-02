@@ -1,0 +1,11 @@
+{
+  "schema": "whuga-research-build-guards-v1",
+  "passed": true,
+  "checks": 4,
+  "cases": [
+    "intercept-production",
+    "geometry-production",
+    "measurement-production",
+    "combined-experiments"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "name": "sensor-pressure-and-negative-controls",
+  "split": "sensitivity",
+  "runs": 2,
+  "shots": 30,
+  "seed": 440001,
+  "common": {
+    "clock": "measured",
+    "noise-pixels": 0.5,
+    "transport-ms": 20,
+    "motion": "fullspeed-reversal",
+    "shooter-motion": "stationary",
+    "distance": 5
+  },
+  "scenes": [
+    {
+      "name": "nominal",
+      "seedOffset": 0,
+      "options": {}
+    },
+    {
+      "name": "1080p",
+      "seedOffset": 0,
+      "options": {
+        "camera-scale": 3
+      }
+    },
+    {
+      "name": "focal-minus3",
+      "seedOffset": 0,
+      "options": {
+        "focal-scale": 0.97
+      }
+    },
+    {
+      "name": "focal-plus3",
+      "seedOffset": 0,
+      "options": {
+        "focal-scale": 1.03
+      }
+    },
+    {
+      "name": "size-minus5",
+      "seedOffset": 0,
+      "options": {
+        "size-scale": 0.95
+      }
+    },
+    {
+      "name": "size-plus5",
+      "seedOffset": 0,
+      "options": {
+        "size-scale": 1.05
+      }
+    },
+    {
+      "name": "pose-bias",
+      "seedOffset": 0,
+      "options": {
+        "pose-yaw-bias": 0.01
+      }
+    },
+    {
+      "name": "pixel-noise1",
+      "seedOffset": 0,
+      "options": {
+        "noise-pixels": 1
+      }
+    },
+    {
+      "name": "board-correlated",
+      "seedOffset": 0,
+      "options": {
+        "correlated-pixels": 0.5
+      }
+    },
+    {
+      "name": "one-point-outlier",
+      "seedOffset": 0,
+      "options": {
+        "outlier-pixels": 2
+      }
+    },
+    {
+      "name": "drop15",
+      "seedOffset": 0,
+      "options": {
+        "drop-rate": 0.15
+      }
+    },
+    {
+      "name": "occlusion100",
+      "seedOffset": 0,
+      "options": {
+        "occlusion-ms": 100
+      }
+    },
+    {
+      "name": "occlusion300",
+      "seedOffset": 0,
+      "options": {
+        "occlusion-ms": 300
+      }
+    },
+    {
+      "name": "occlusion600",
+      "seedOffset": 0,
+      "options": {
+        "occlusion-ms": 600
+      }
+    },
+    {
+      "name": "jitter100",
+      "seedOffset": 0,
+      "options": {
+        "transport-jitter-ms": 100
+      }
+    },
+    {
+      "name": "nominal-size-all-faces",
+      "seedOffset": 0,
+      "options": {
+        "geometry-mode": "public-front"
+      }
+    },
+    {
+      "name": "extra-compute100",
+      "seedOffset": 0,
+      "options": {
+        "extra-compute-ms": 100
+      }
+    },
+    {
+      "name": "30hz",
+      "seedOffset": 0,
+      "options": {
+        "observation-ticks": 2
+      }
+    },
+    {
+      "name": "control-off-static",
+      "options": {
+        "shooter-motion": "stationary",
+        "control-enabled": false,
+        "motion": "stationary"
+      },
+      "seedOffset": 0
+    },
+    {
+      "name": "control-off-radial",
+      "options": {
+        "shooter-motion": "fore-aft",
+        "control-enabled": false,
+        "motion": "stationary"
+      },
+      "seedOffset": 0
+    },
+    {
+      "name": "acquisition-offset",
+      "options": {
+        "initial-pitch": 0.03,
+        "initial-yaw": 0.15
+      },
+      "seedOffset": 0
+    }
+  ],
+  "worker": "autoaim_bridge/bin-research-uv/whuga-autoaim-game.exe",
+  "variants": [
+    {
+      "name": "original",
+      "options": [
+        "--uv=baseline"
+      ]
+    },
+    {
+      "name": "uv",
+      "options": [
+        "--uv=pixel"
+      ]
+    }
+  ]
+}

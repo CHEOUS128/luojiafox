@@ -1,0 +1,125 @@
+{
+  "schema": "whuga-causal-benchmark-v1",
+  "runId": "self-fore-aft-5m-203002",
+  "config": {
+    "clock": "fixed",
+    "shots": 100,
+    "seed": 203002,
+    "motion": "stationary",
+    "shooterMotion": "fore-aft",
+    "distance": 5,
+    "role": 3,
+    "observationTicks": 4,
+    "transportMs": 20,
+    "extraComputeMs": 0,
+    "noisePixels": 0.5,
+    "intercept": "iterative",
+    "split": "screen",
+    "runId": "self-fore-aft-5m",
+    "shuffle": true
+  },
+  "hits": 18,
+  "scheduledShots": 100,
+  "actualEmitted": 100,
+  "hitRate": 0.18,
+  "hitsPerSecond": 0.36,
+  "clock": {
+    "captured": 780,
+    "replaced": 0,
+    "started": 780,
+    "completed": 780,
+    "delivered": 780
+  },
+  "workerFrames": 780,
+  "visibleFrames": 780,
+  "eligibleResults": 81,
+  "deliveredResults": 780,
+  "workerErrors": 0,
+  "workerSha256": "aebdef6776d1af98ab6b46d04c673997a0f3457b33f5c5bcd828dfb8fbcabc4e",
+  "fixtureSha256": "ee093d650160064b7532ba0bed341d7e69845fed758f9817541cf2ff6eea7ea8",
+  "sourceHashes": {
+    "src/Game.cs": "6ace27df77f4b079548d2a33dd1ba138fdf06c7f7ce0413bd6cf31451be086be",
+    "src/GameSimulation.cs": "237f1c3b182f5a72b4f48e30c28318b1e7846b5949a11dae534ba082cfb75153",
+    "src/GameShotTelemetry.cs": "29f545f44f2313d75fc0be1737ceaa13e3367268144539b61058d3408656631b",
+    "simulation-profile.json": "0cc79c0c6a98d5dafb5db16601b17cd25db3ff4380b9247d13bccdc2fa11a64a",
+    "web/aim-control.js": "15b8d26529aef5199d7cdcef9cb3c7d13b949eaf3c9f1ac321ae2233c097894c",
+    "tests/CausalHitBenchmark.cjs": "e8413be04db6524682f27c9d2307b7a01f40f211915406f9eab574b8a276cd63",
+    "tests/aim-research-clock.cjs": "8c4f4f678173c4a7003ca926b73a4ac59d4eebdcad7188f97705f2870ea81d60",
+    "tests/aim-research-runtime.cjs": "9ffa79ea3e12fbb453931e4c31402f7f7e136efad2d46b90ab9ef9d97667a1d5",
+    "tests/HitBenchmarkProcess.cs": "9b3a7a1e127e6da99a63d839ccfa5a5ae4ec0729dfc51cfa5e1de657f9e3e5e3"
+  },
+  "workerArgs": [
+    "--tracking=baseline",
+    "--motion-gate",
+    "--intercept=iterative"
+  ],
+  "inputSha256": "441adc23958e3fbc46ac34579427df1eb161bd92abb9201cb77a2bb90368b97a",
+  "publicSimulationProfile": {
+    "schema": "whuga-game-simulation-v1",
+    "model": "vacuum",
+    "gravity": 9.7833,
+    "lifetimeSeconds": 3,
+    "tickHz": 60,
+    "inheritShooterMotion": true,
+    "roles": {
+      "1": {
+        "role": 1,
+        "speedMetresPerSecond": 22
+      },
+      "3": {
+        "role": 3,
+        "speedMetresPerSecond": 22
+      },
+      "4": {
+        "role": 4,
+        "speedMetresPerSecond": 22
+      },
+      "7": {
+        "role": 7,
+        "speedMetresPerSecond": 22
+      }
+    }
+  },
+  "timing": {
+    "workerMs": {
+      "p50": 4.278,
+      "p95": 5.1894,
+      "p99": 6.1106,
+      "count": 780
+    },
+    "rpcMs": {
+      "p50": 4.541200000000117,
+      "p95": 5.5317000000004555,
+      "p99": 6.508300000000418,
+      "count": 780
+    },
+    "captureToApplyMs": {
+      "p50": 33.333333333333336,
+      "p95": 33.333333333333336,
+      "p99": 33.333333333333336,
+      "count": 780
+    },
+    "physicsWallLagMs": {
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "count": 0
+    }
+  },
+  "wallElapsedSeconds": 4.8744043,
+  "simulatedSeconds": 55,
+  "observationTier": "ideal-corners-known-class-and-actual-panel-geometry; NOT RGB recognition or transfer acceptance",
+  "timingMeaning": "uniform injected service cost; measured CPU ignored explicitly",
+  "limitations": [
+    "no actual detector/GPU occlusion/network",
+    "fixture uses known geometry/class only in sensor generation",
+    "physics tick quantization 16.67ms",
+    "not official whole-program entry acceptance"
+  ],
+  "files": {
+    "shots": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\screen-intercept-fixed-v2\\self-fore-aft-5m-203002-iterative\\shots.jsonl",
+    "frames": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\screen-intercept-fixed-v2\\self-fore-aft-5m-203002-iterative\\frames.jsonl",
+    "scorerTruth": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202\\screen-intercept-fixed-v2\\self-fore-aft-5m-203002-iterative\\scorer-truth.jsonl"
+  },
+  "errors": []
+}

@@ -1,0 +1,6 @@
+-- Configuring incomplete, errors occurred!
+CMake Error at CMakeLists.txt:35 (message):
+  Build each research candidate separately; do not combine experimental
+  macros
+
+

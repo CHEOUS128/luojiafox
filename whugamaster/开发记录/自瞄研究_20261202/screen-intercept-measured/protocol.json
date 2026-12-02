@@ -1,0 +1,44 @@
+{
+  "family": "intercept",
+  "shots": 50,
+  "runs": 3,
+  "seed": 200001,
+  "clock": "measured",
+  "noise": ".5",
+  "transport": "20",
+  "variants": [
+    "baseline",
+    "iterative"
+  ],
+  "scenes": [
+    [
+      "target-reversal-5m",
+      "fullspeed-reversal",
+      "stationary",
+      5
+    ],
+    [
+      "target-reversal-8m",
+      "fullspeed-reversal",
+      "stationary",
+      8
+    ],
+    [
+      "self-lateral-5m",
+      "stationary",
+      "lateral",
+      5
+    ],
+    [
+      "self-fore-aft-5m",
+      "stationary",
+      "fore-aft",
+      5
+    ]
+  ],
+  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-intercept\\whuga-autoaim-game.exe",
+  "workerHash": "aebdef6776d1af98ab6b46d04c673997a0f3457b33f5c5bcd828dfb8fbcabc4e",
+  "concurrency": 1,
+  "split": "screen",
+  "meaning": "paired scripts; variant order alternates; no promotion from screening"
+}

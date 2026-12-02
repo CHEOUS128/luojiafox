@@ -1,0 +1,8 @@
+{
+  "test": "estimated-plate-selection",
+  "passed": true,
+  "checks": 2887,
+  "hiddenIdentityInput": false,
+  "observedAnchorReleasesWhenBackFacing": true,
+  "source": "Captured from completed execution; no new experiment in this archival step."
+}

@@ -1,0 +1,23 @@
+E2 CMake option WHUGA_RESEARCH_UV_PLATE OFF, mutually exclusive with other research OPTIONS.
+Define C++ UV=1 and UV_PLATE=1 only in this new build. Extend UV include/hooks/test CMake conditions to OR UV_PLATE.
+Before writing GAME_PLANNER generated source: if(UV_PLATE) include(game_plate_choice.cmake) endif().
+Add whuga-plate-choice-model-test EXCLUDE target from tests/plate_choice_model_test.cpp, Eigen/source includes, utf-8/EHsc.
+Independent output bin-research-uv-plate, protect all frozen candidate bins and production. No IMM enabled in this build.
+
+Worker include game_plate_choice.hpp under UV_PLATE.
+CLI --plate-choice=nearest|face-on|observed-visible maps whuga::plate::mode enum. Default nearest.
+Non-nearest requires --uv=pixel; reject otherwise. No numeric tuning parameters initially.
+worker_build() before ordinary UV branch:
+face-on => whuga-game-uv-face-on-research-20261202-v1
+observed-visible => whuga-game-uv-observed-visible-research-20261202-v1
+nearest => ordinary UV build id; quality uses same active build.
+Just after whuga::begin_planning(): whuga::plate::begin_plan(frame.reset || whuga::uv::stats.pnpCalls>0).
+After planner call append plateChoiceDiagnostics:
+mode=mode_name(),previousReferenceBoard,observedBoard,referenceBoard,sampleBoards,sampleFacings,sampleAnchorUsed (vectors prefix sampleCount).
+All indices are estimated model indices, not engine identities; previous plan reference resets on PnP reinitialization.
+Record current observed anchor separately from per-sample reference choice. Never alias Tracker.last_id as actual chosen reference.
+
+nearest baseline preserves original flight-time and aim calculations.
+face-on maximizes estimated inward normal dot viewing ray divided by ray length; ties choose shorter planar range.
+observed-visible keeps current associated model plate only while that predicted plate is camera-facing (>1e-6); once back-facing it selects max-facing visible model plate.
+Initial flight time remains original single-pass; E1 is not combined. Physics/control and UV state remain unchanged.

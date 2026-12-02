@@ -1,0 +1,5 @@
+-- Configuring incomplete, errors occurred!
+CMake Error at CMakeLists.txt:38 (message):
+  Measurement experiments require a separate GAME_RUNTIME_DIR
+
+

@@ -1,0 +1,59 @@
+{
+  "schema": "whuga-four-corner-uv-check-v1",
+  "passed": true,
+  "checks": 3194,
+  "productionSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "candidateSha256": "a3db883c57793e1493b935357b72249af8746d290c8449725ebce86a709ca6ca",
+  "cases": [
+    {
+      "scenario": "static",
+      "frames": 90,
+      "updates": 89,
+      "pnpSolverCalls": 1,
+      "tracking": 86,
+      "matched": 90,
+      "invalid": 0
+    },
+    {
+      "scenario": "radial",
+      "frames": 90,
+      "updates": 89,
+      "pnpSolverCalls": 1,
+      "tracking": 86,
+      "matched": 90,
+      "invalid": 0
+    },
+    {
+      "scenario": "lateral",
+      "frames": 90,
+      "updates": 89,
+      "pnpSolverCalls": 1,
+      "tracking": 86,
+      "matched": 90,
+      "invalid": 0
+    },
+    {
+      "scenario": "camera-pose",
+      "frames": 90,
+      "updates": 89,
+      "pnpSolverCalls": 1,
+      "tracking": 86,
+      "matched": 90,
+      "invalid": 0
+    },
+    {
+      "scenario": "noisy",
+      "frames": 90,
+      "updates": 89,
+      "pnpSolverCalls": 1,
+      "tracking": 86,
+      "matched": 90,
+      "invalid": 0
+    }
+  ],
+  "limitations": [
+    "Synthetic four-corner backend checks only, no detector or projectile experiment.",
+    "Fixed public per-pixel R and one matched board per frame; not multi-board fusion or learned covariance.",
+    "Same original 11-state prediction and Planner; auxiliary single-board KF is not updated by the pixel branch."
+  ]
+}

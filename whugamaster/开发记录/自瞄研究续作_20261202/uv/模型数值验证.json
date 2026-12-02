@@ -1,0 +1,8 @@
+{
+  "test": "UV-pixel-model",
+  "passed": true,
+  "checks": 6574,
+  "maxJacobianAbsoluteError": 3.98753e-8,
+  "maxIndependentProjectionPixelError": 5.68434e-14,
+  "scope": "Recorded result from completed model test; no new execution in this archival step."
+}

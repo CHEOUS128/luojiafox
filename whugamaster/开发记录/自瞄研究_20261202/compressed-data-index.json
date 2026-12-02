@@ -1,0 +1,3958 @@
+{
+  "schema": "whuga-research-data-archive-v1",
+  "root": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究_20261202",
+  "files": [
+    {
+      "file": "causal-contract/fixed-zero/frames.jsonl",
+      "archive": "causal-contract/fixed-zero/frames.jsonl.gz",
+      "bytes": 792235,
+      "sha256": "489193f8cc210ca2ea9d28fc86c5715e6989e14d81e23152dbf4be8709f4438a",
+      "archiveBytes": 75857,
+      "archiveSha256": "5342ab58c39419092fe054300650e78a35b65fb0a92aa1d96dd84108674ca800",
+      "lines": 210
+    },
+    {
+      "file": "causal-contract/fixed-zero/scorer-truth.jsonl",
+      "archive": "causal-contract/fixed-zero/scorer-truth.jsonl.gz",
+      "bytes": 155414,
+      "sha256": "67e93d1cf9c3c6350db9aa2151d6a54909eddd749eeada1d4a8b65ef3b0072f1",
+      "archiveBytes": 12649,
+      "archiveSha256": "8a0be3038dfbadc1ab5b69f25aa31919f50164a95be40f3d252f43208bf468a5",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract/fixed-zero/shots.jsonl",
+      "archive": "causal-contract/fixed-zero/shots.jsonl.gz",
+      "bytes": 9443,
+      "sha256": "2e5aff3198d9ad0643c928a1d773b752e964d667b7b9c585ece59b1ed0374fa0",
+      "archiveBytes": 2200,
+      "archiveSha256": "ade26a8873fcaeb1657247de64d819a8f53e887b641918b6ae893b3275a4a824",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract/measured/frames.jsonl",
+      "archive": "causal-contract/measured/frames.jsonl.gz",
+      "bytes": 786310,
+      "sha256": "55c30e6b258002e006b55ab0c694a946171c23b42b0efbc30b4a05bd9eb08e99",
+      "archiveBytes": 75195,
+      "archiveSha256": "7158196972e2c063f587df45b7dbfd52ddc7f3fcba3123aa07f6e07d9ee80928",
+      "lines": 210
+    },
+    {
+      "file": "causal-contract/measured/scorer-truth.jsonl",
+      "archive": "causal-contract/measured/scorer-truth.jsonl.gz",
+      "bytes": 155248,
+      "sha256": "fb4f487f1fa1d24a8f7059b6ca894e16c45b9703cd3ff9c743ab6bf973d32133",
+      "archiveBytes": 12346,
+      "archiveSha256": "2356eab3407dce54b9c33bc0f650b99872cdaf702634c54846e08be492764e2e",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract/measured/shots.jsonl",
+      "archive": "causal-contract/measured/shots.jsonl.gz",
+      "bytes": 9760,
+      "sha256": "38cc4b6f9029c94194f4eb02cd52f270db81821ceef46586cf4e224a62d97bad",
+      "archiveBytes": 2208,
+      "archiveSha256": "1fd71c0e3b7f9024b234801a4309006abe9255e1f7aa29e5a7c439a2eeae10c8",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract/measured-plus100/frames.jsonl",
+      "archive": "causal-contract/measured-plus100/frames.jsonl.gz",
+      "bytes": 324111,
+      "sha256": "196ba23d6564e9a24692eb8d6668be671c4e55453bdc1bf95d36a4c4327b69c5",
+      "archiveBytes": 28561,
+      "archiveSha256": "ead64846d08177697d3cc1e381e09d2df902c8d3b1b9bbc84ede233db43a34d6",
+      "lines": 122
+    },
+    {
+      "file": "causal-contract/measured-plus100/scorer-truth.jsonl",
+      "archive": "causal-contract/measured-plus100/scorer-truth.jsonl.gz",
+      "bytes": 154377,
+      "sha256": "2c94504eb0b9f18d211d13794183a621105896142412bb5fd90aa539dfbbe68d",
+      "archiveBytes": 6230,
+      "archiveSha256": "a16aba8a786499ac2d4695211ed08ad5f74eb6d0f9c361b1b8a055ae7fad235d",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract/measured-plus100/shots.jsonl",
+      "archive": "causal-contract/measured-plus100/shots.jsonl.gz",
+      "bytes": 7848,
+      "sha256": "bdbe2a6b3f39c5ef7b13d2c2d99286ad51867fcc140176b8eb1c5822f40f1d05",
+      "archiveBytes": 1250,
+      "archiveSha256": "7dfcf0b75b9d06f88368b3f2ef4cf4b7b5d3df92bd5b4a87008704ecfc684af3",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract/wall-plus100/frames.jsonl",
+      "archive": "causal-contract/wall-plus100/frames.jsonl.gz",
+      "bytes": 379885,
+      "sha256": "aed6ac440d7973ee7c3a882f261630bd3f6a1e6c23b649e8aae673eff2aa58e5",
+      "archiveBytes": 36075,
+      "archiveSha256": "e73b89ba7aedb8a69b2f1601cdbe4947741643f25783837e2efc6677b7c236c1",
+      "lines": 116
+    },
+    {
+      "file": "causal-contract/wall-plus100/scorer-truth.jsonl",
+      "archive": "causal-contract/wall-plus100/scorer-truth.jsonl.gz",
+      "bytes": 152031,
+      "sha256": "6b6776aba375840cfdebb08dd4bd555034931959254957c9fcca72dca8b8dced",
+      "archiveBytes": 9069,
+      "archiveSha256": "85dcb0c4c57c3e5cd7123f81d1c81332c0b3771d93de1ab48adccfd13242c4fe",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract/wall-plus100/shots.jsonl",
+      "archive": "causal-contract/wall-plus100/shots.jsonl.gz",
+      "bytes": 9753,
+      "sha256": "5dcf2d8d8cebbe3d98042f0795dfc5844d7f9c98010cf70666ab9ad47fac751d",
+      "archiveBytes": 2295,
+      "archiveSha256": "5ba5c89e161bf1e5c153dd5d67766cdb74c01ee268f7533f7dcd85ae116404f2",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract-v2/fixed-zero/frames.jsonl",
+      "archive": "causal-contract-v2/fixed-zero/frames.jsonl.gz",
+      "bytes": 792256,
+      "sha256": "986a1287d20c683ca5f59f17c9b7b6dae76932ff9cb2aaf0db850bb4bac3d1ff",
+      "archiveBytes": 75806,
+      "archiveSha256": "f4740df6e07b1a1dba5caec43fdce4573e4ab9112e9cb4dd52353ec9d01c1ceb",
+      "lines": 210
+    },
+    {
+      "file": "causal-contract-v2/fixed-zero/scorer-truth.jsonl",
+      "archive": "causal-contract-v2/fixed-zero/scorer-truth.jsonl.gz",
+      "bytes": 155414,
+      "sha256": "67e93d1cf9c3c6350db9aa2151d6a54909eddd749eeada1d4a8b65ef3b0072f1",
+      "archiveBytes": 12649,
+      "archiveSha256": "8a0be3038dfbadc1ab5b69f25aa31919f50164a95be40f3d252f43208bf468a5",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract-v2/fixed-zero/shots.jsonl",
+      "archive": "causal-contract-v2/fixed-zero/shots.jsonl.gz",
+      "bytes": 9443,
+      "sha256": "2e5aff3198d9ad0643c928a1d773b752e964d667b7b9c585ece59b1ed0374fa0",
+      "archiveBytes": 2200,
+      "archiveSha256": "ade26a8873fcaeb1657247de64d819a8f53e887b641918b6ae893b3275a4a824",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract-v2/measured/frames.jsonl",
+      "archive": "causal-contract-v2/measured/frames.jsonl.gz",
+      "bytes": 786327,
+      "sha256": "c28e490cc69b7018d5fe59e0171df1adc0438ff9720ebe6d254bd6ed055d4c82",
+      "archiveBytes": 75108,
+      "archiveSha256": "3db0ee686dcdc84c8791e2df0f3b6ca8f3ee8f4258560ced95bc8fe4f72a9f5a",
+      "lines": 210
+    },
+    {
+      "file": "causal-contract-v2/measured/scorer-truth.jsonl",
+      "archive": "causal-contract-v2/measured/scorer-truth.jsonl.gz",
+      "bytes": 155248,
+      "sha256": "fb4f487f1fa1d24a8f7059b6ca894e16c45b9703cd3ff9c743ab6bf973d32133",
+      "archiveBytes": 12346,
+      "archiveSha256": "2356eab3407dce54b9c33bc0f650b99872cdaf702634c54846e08be492764e2e",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract-v2/measured/shots.jsonl",
+      "archive": "causal-contract-v2/measured/shots.jsonl.gz",
+      "bytes": 9760,
+      "sha256": "38cc4b6f9029c94194f4eb02cd52f270db81821ceef46586cf4e224a62d97bad",
+      "archiveBytes": 2208,
+      "archiveSha256": "1fd71c0e3b7f9024b234801a4309006abe9255e1f7aa29e5a7c439a2eeae10c8",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract-v2/measured-plus100/frames.jsonl",
+      "archive": "causal-contract-v2/measured-plus100/frames.jsonl.gz",
+      "bytes": 324074,
+      "sha256": "9098137917e8505130a9a43c4ab198deb22388d96b9962310de91a975e12b12b",
+      "archiveBytes": 28546,
+      "archiveSha256": "b1db95957e1b2222d77f355c57cb2f75041abdacdbc36f561569b80928737b71",
+      "lines": 122
+    },
+    {
+      "file": "causal-contract-v2/measured-plus100/scorer-truth.jsonl",
+      "archive": "causal-contract-v2/measured-plus100/scorer-truth.jsonl.gz",
+      "bytes": 154377,
+      "sha256": "2c94504eb0b9f18d211d13794183a621105896142412bb5fd90aa539dfbbe68d",
+      "archiveBytes": 6230,
+      "archiveSha256": "a16aba8a786499ac2d4695211ed08ad5f74eb6d0f9c361b1b8a055ae7fad235d",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract-v2/measured-plus100/shots.jsonl",
+      "archive": "causal-contract-v2/measured-plus100/shots.jsonl.gz",
+      "bytes": 7848,
+      "sha256": "bdbe2a6b3f39c5ef7b13d2c2d99286ad51867fcc140176b8eb1c5822f40f1d05",
+      "archiveBytes": 1250,
+      "archiveSha256": "7dfcf0b75b9d06f88368b3f2ef4cf4b7b5d3df92bd5b4a87008704ecfc684af3",
+      "lines": 10
+    },
+    {
+      "file": "causal-contract-v2/wall-plus100/frames.jsonl",
+      "archive": "causal-contract-v2/wall-plus100/frames.jsonl.gz",
+      "bytes": 292298,
+      "sha256": "be6b8b1fd60c62ccdf168d572ef9e8f796e3ed89cd7e18a8b3d4113fe7de1130",
+      "archiveBytes": 22481,
+      "archiveSha256": "208a08ce1886c3f8c35a7b20a217f7a920fd14bccebe4a451d4f1ed17ad44943",
+      "lines": 116
+    },
+    {
+      "file": "causal-contract-v2/wall-plus100/scorer-truth.jsonl",
+      "archive": "causal-contract-v2/wall-plus100/scorer-truth.jsonl.gz",
+      "bytes": 143102,
+      "sha256": "c720f45682e1937ae12872079388d79bae625088f255da5ac36d57f9d54a42ff",
+      "archiveBytes": 5772,
+      "archiveSha256": "3af53ce25bd169def7b75716291094b406bdfde1cf2cb0b0785cb1e08206a171",
+      "lines": 600
+    },
+    {
+      "file": "causal-contract-v2/wall-plus100/shots.jsonl",
+      "archive": "causal-contract-v2/wall-plus100/shots.jsonl.gz",
+      "bytes": 7929,
+      "sha256": "eb11ee49eeaa8c8357b4f504e4eb0e42cefd6dd52fc6a51fdb3dd2c6a3ab0706",
+      "archiveBytes": 1503,
+      "archiveSha256": "5907d1f9c453d232e99f6a073c455269202219530d3a4ee7378473ddc287b3ff",
+      "lines": 10
+    },
+    {
+      "file": "contract/contract-inputs.jsonl",
+      "archive": "contract/contract-inputs.jsonl.gz",
+      "bytes": 81092,
+      "sha256": "b235302406474660ce46ddbe4034540944d06f3f098b08b863635d750f1207c6",
+      "archiveBytes": 2423,
+      "archiveSha256": "968d158ab7e5bfc0e4e67ab482a3fbc76701ba6c5ebc11b9fa6cc3225be8e480",
+      "lines": 129
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0-input.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0-input.jsonl.gz",
+      "bytes": 60877,
+      "sha256": "d8f46eeaee34765ffb34acd02d5b6019ccaa6144ef6b8fbe68be1196254a4fdf",
+      "archiveBytes": 5677,
+      "archiveSha256": "9fbc6fd289516120950f79efe4a9a9b9998c74ae91393a5e9ad4070f750c5846",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0-iterative.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0-iterative.jsonl.gz",
+      "bytes": 876359,
+      "sha256": "461d92fd4739a327e2583402a523e8f3f033debe9fb134dc04e28ca202afd819",
+      "archiveBytes": 68204,
+      "archiveSha256": "6f2c9418a49a4bf34a0b9b1dca6858cb216a80d8782a1f7c89378e49fe6e4ec1",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0-production.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0-production.jsonl.gz",
+      "bytes": 788787,
+      "sha256": "6cca491946e36d730bc445eff2fd33b3607d0742f006c996831a8ca1c899698d",
+      "archiveBytes": 63921,
+      "archiveSha256": "52d66110a0fe60b49b18574e4d51d22d40e128f18664dcdcc4091ba2ca03c48e",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0-research-default.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0-research-default.jsonl.gz",
+      "bytes": 874262,
+      "sha256": "47dd2d6cf0c21545988ef9b1a6a2083ed1fca45d6b3c51e2426c0c11698e15f6",
+      "archiveBytes": 67030,
+      "archiveSha256": "7e33f2af8105b4c45254dc31da3378321bc741aa583df574f8f9f28e20662d1c",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0-research-explicit-baseline.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0-research-explicit-baseline.jsonl.gz",
+      "bytes": 874267,
+      "sha256": "f39d1f03eb79b445ece22567ed47eb633b522b833ecd1e4718ea2d76afbe9979",
+      "archiveBytes": 67047,
+      "archiveSha256": "088369f0a33516a3cf8aada49e9eea0d8b039f03fbaa5afde4a87133cd474660",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-input.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-input.jsonl.gz",
+      "bytes": 60991,
+      "sha256": "329f153faf0cf115407595ed7170970ba996be1fffc412922b441095945c5be2",
+      "archiveBytes": 6006,
+      "archiveSha256": "025f348fad893a3075c8c4ff71fe23643c09149506531ff89399bcf58c4df33e",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-iterative.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-iterative.jsonl.gz",
+      "bytes": 868381,
+      "sha256": "f7d61323c0a7a338e1ec30698ff520118c3e8c7fe4022594d368dde66e82f860",
+      "archiveBytes": 66272,
+      "archiveSha256": "77cd8f32fe95352e36c2538f1ea02e00afcbe2f9d001fb5322272387c133091d",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-production.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-production.jsonl.gz",
+      "bytes": 780715,
+      "sha256": "6208a60e684701cc66eb594bb5026850e59408538438b6bf86e11ee932526062",
+      "archiveBytes": 61858,
+      "archiveSha256": "1823b3078f596fd72a6137cf2817ace94cf3dd52529a78dc345e4c8ef67e7589",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-research-default.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-research-default.jsonl.gz",
+      "bytes": 866220,
+      "sha256": "10b9ac1249c3415a92d9b0ec0bc7fda716d371425f3ce492e75e9778fc393fb5",
+      "archiveBytes": 64980,
+      "archiveSha256": "ea7c34bfec89d007a6dd5ea58b07d0817b48bbb5d6ddc85fe882512877c1d898",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-research-explicit-baseline.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial--1-lateral-0.5-research-explicit-baseline.jsonl.gz",
+      "bytes": 866221,
+      "sha256": "73181debf95f215f4ec66f3e5ede624cc1ad5d7610c14b796a81a29318d81e18",
+      "archiveBytes": 64968,
+      "archiveSha256": "1d7c66958aa6e0959f7b42db11b346dd859d9ce273b29c86238836f708b5f78f",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0-input.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0-input.jsonl.gz",
+      "bytes": 51769,
+      "sha256": "f0107a9b0e9a405bdbffcf7feac1e9a52df3755aa82314588dea72d7adbf594f",
+      "archiveBytes": 1184,
+      "archiveSha256": "15a35223767a5a9d08f3aabf17c0cfc0f6393a9d02cff8a1e44bb69c4c37b60c",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0-iterative.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0-iterative.jsonl.gz",
+      "bytes": 857198,
+      "sha256": "979c3ffc8f691c32e010cd3db8910e6396337e8b6091b6d2816ba6657ca3a03b",
+      "archiveBytes": 13388,
+      "archiveSha256": "f9a75253a163a7f1bc8a32e01509b819c4a4401e89e27210e5d7b117b96196b8",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0-production.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0-production.jsonl.gz",
+      "bytes": 774639,
+      "sha256": "3673c5f54e03a674a6845690f1dbe9bf1b5bde136d1f449fe7a51352e5602c82",
+      "archiveBytes": 12837,
+      "archiveSha256": "7e6af48c9a8e80493985beea7fd8b7d090310e5d37529f03b7645ec094ac32ee",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0-research-default.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0-research-default.jsonl.gz",
+      "bytes": 858040,
+      "sha256": "faf89347514e49c9d9095403111ec10b9c3e524b567206231553cd1da8ad5830",
+      "archiveBytes": 13391,
+      "archiveSha256": "40803eec3044e569a48c3c92af90bd013737fdebf54526f3fbd9b768b60e8686",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0-research-explicit-baseline.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0-research-explicit-baseline.jsonl.gz",
+      "bytes": 858039,
+      "sha256": "fa5850759778e8de5dd32758d76d2ab38cf8ad55a8ca2016cee0d8807fce38c2",
+      "archiveBytes": 13400,
+      "archiveSha256": "c47a2bad8b9a4076cc0666ec120f2cc232f1419be14b15d2797c757e29be06a1",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-input.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-input.jsonl.gz",
+      "bytes": 51769,
+      "sha256": "390e620def3e8d5e596dce444c5e4410eb4d9828b5453dc062c9883ecd167e7f",
+      "archiveBytes": 2525,
+      "archiveSha256": "dbf5cc813119f6398bd6a4827134d67bbc18189f721d73bd9ec04dba49679cc7",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-iterative.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-iterative.jsonl.gz",
+      "bytes": 869718,
+      "sha256": "24f3c8e8bb5fa3c10a4a5b5c9d16161798536b0e31322b2e55c9f5c9cdf24136",
+      "archiveBytes": 62334,
+      "archiveSha256": "4fd090d4a4e7362851d247ee028708890fffbaa927692644e76d397fbacc529d",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-production.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-production.jsonl.gz",
+      "bytes": 782272,
+      "sha256": "6929497ab84f4bfc0cc4bd3ff10cdb5dbfcf2fadd489e76a4c54a48555d240d7",
+      "archiveBytes": 57946,
+      "archiveSha256": "1b8a9ab87e7985b75c122a967e97ff96eca39a3f7ad11b55b249fd94b4fbf863",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-research-default.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-research-default.jsonl.gz",
+      "bytes": 867896,
+      "sha256": "ceb56e47db2098af5f0815d6569aed2386dc86af7e6dec23ce8722ea015d2fd5",
+      "archiveBytes": 61144,
+      "archiveSha256": "241f20a651c8eb029ca4de83acb1a429f5cfaa23f4ddcd137d759b695e2c8fde",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-research-explicit-baseline.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-0-lateral-0.5-research-explicit-baseline.jsonl.gz",
+      "bytes": 867905,
+      "sha256": "99e66c2a088dba7e314829492dee12449ae2cd5008a9ece38c9fdd821fd3d6d6",
+      "archiveBytes": 61138,
+      "archiveSha256": "25c21ec8de033383ef68e9349dadc860d3ae74cddfb492f1f604be7dbeff2b70",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-1-lateral-0-input.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-1-lateral-0-input.jsonl.gz",
+      "bytes": 61089,
+      "sha256": "6f4f970bd495456d0094b0ae673575943891b1702dc46a4befa81eabb83c57c6",
+      "archiveBytes": 5773,
+      "archiveSha256": "1f4f84b8b49f300cdbbf0824621634793590087aa02b31fcbed79cd67aa71ed9",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-1-lateral-0-iterative.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-1-lateral-0-iterative.jsonl.gz",
+      "bytes": 875234,
+      "sha256": "86f3a63b7e4372dbd8d219702e2fb24545f92369fbea17353e005db906c6c4b3",
+      "archiveBytes": 68182,
+      "archiveSha256": "3bf81c539decbbf6eda67d4ab0a9ea5f931504f0ffd99b2c1d15d59657361bfe",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-1-lateral-0-production.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-1-lateral-0-production.jsonl.gz",
+      "bytes": 787808,
+      "sha256": "7bca592d719ae2a73e88cc7629d8aa0a531a6f413d0b638216cb84e93d1aff8d",
+      "archiveBytes": 63867,
+      "archiveSha256": "b36c3a5590ed29009ee18f5e3d4f7dde284e9abc6cd181ac56c7e83a03f95913",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-1-lateral-0-research-default.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-1-lateral-0-research-default.jsonl.gz",
+      "bytes": 873274,
+      "sha256": "49d2cf1bd95f1645d82e03c8313197e6881d268b77f865ec776ea50a1761fa56",
+      "archiveBytes": 67003,
+      "archiveSha256": "87faf7c43139fba1823c7f12e2538d2d5f7b45d6f8da825b5abfa10415ff3d72",
+      "lines": 120
+    },
+    {
+      "file": "E1_intercept/同输入逐帧/radial-1-lateral-0-research-explicit-baseline.jsonl",
+      "archive": "E1_intercept/同输入逐帧/radial-1-lateral-0-research-explicit-baseline.jsonl.gz",
+      "bytes": 873270,
+      "sha256": "9e5b3325d602c0acf063dc807cc0f1de2f568efbd1a2441ac2fdcc06e53c1974",
+      "archiveBytes": 66971,
+      "archiveSha256": "24329e5f637e92b95397b23a961bf10303ce8bd6ecdef092d4902ca91cfd6133",
+      "lines": 120
+    },
+    {
+      "file": "geometry/solver-frames.jsonl",
+      "archive": "geometry/solver-frames.jsonl.gz",
+      "bytes": 5843814,
+      "sha256": "ce0aa9637f79c1ff9ebf62f8177f3388752ce23da9704e8bbabfcbf2d0db52d5",
+      "archiveBytes": 320294,
+      "archiveSha256": "ede2ccb406fa51ace363479508abc3d6c2b1d6c97a00524e4db0eb59ed35b8b0",
+      "lines": 540
+    },
+    {
+      "file": "geometry-exclusive/solver-frames.jsonl",
+      "archive": "geometry-exclusive/solver-frames.jsonl.gz",
+      "bytes": 11636297,
+      "sha256": "e14946172f126941067c7fa18155598dcf820f918d71218a3efec6d9b61f0579",
+      "archiveBytes": 630489,
+      "archiveSha256": "0e78fc567452a9c53a273fb82fd003a4879a723a5ceebec4ea7fede71646f05c",
+      "lines": 1080
+    },
+    {
+      "file": "measurement/同输入逐帧/radial--1-lateral-0-baseline-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial--1-lateral-0-baseline-output.jsonl.gz",
+      "bytes": 814942,
+      "sha256": "a92d0c2b18a487780d9463b65a9e27e379dfaf31c422a465083b7293df902fe2",
+      "archiveBytes": 64271,
+      "archiveSha256": "f7fbcd461744d77e05c0d27960c40ad4820d0a73693d702d210e248ba3c72208",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial--1-lateral-0-scaled-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial--1-lateral-0-scaled-output.jsonl.gz",
+      "bytes": 816430,
+      "sha256": "fa3781feea7755bd9540907a2502d4fe2f74cc8bb61dc19392685852c446278c",
+      "archiveBytes": 64166,
+      "archiveSha256": "3dc5a883ef69cce8e8254b3e0b6f8d84f98a4b717bd01ff80219f5d2f3838d2e",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial--1-lateral-0.5-baseline-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial--1-lateral-0.5-baseline-output.jsonl.gz",
+      "bytes": 806881,
+      "sha256": "4b6f49f7986f10b1db8226a4689648074938b8f82be32221f76ac304c4135658",
+      "archiveBytes": 62235,
+      "archiveSha256": "841ba915ee03164eae8e5b5e713466fc033af92af9056336f3afd21dab1a14f4",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial--1-lateral-0.5-scaled-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial--1-lateral-0.5-scaled-output.jsonl.gz",
+      "bytes": 807659,
+      "sha256": "6052cfa91f3a332d01e717a64b1d4ec69faf0188e949a257d1517d3d71571c40",
+      "archiveBytes": 62140,
+      "archiveSha256": "daa84a6c1a65d2795b08b231650ce77c8a30cb75ec4ef1a3532feac2991b4728",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-0-lateral-0-baseline-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-0-lateral-0-baseline-output.jsonl.gz",
+      "bytes": 800800,
+      "sha256": "513f484f72a4fc768dd28a8d793d56acd6d0e054e340bf4dc22198f42d2aa463",
+      "archiveBytes": 13104,
+      "archiveSha256": "d4b5e27029a81dd9bb4cfa3b68a572dcdfb4dd657ecc089e61f3f8a93aaba2a0",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-0-lateral-0-scaled-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-0-lateral-0-scaled-output.jsonl.gz",
+      "bytes": 802065,
+      "sha256": "914e39f543c14ec2c8e81a5c4ead426c1773d80c29fdddf84f607da64287d4e6",
+      "archiveBytes": 13714,
+      "archiveSha256": "d19cf19cea06c487420b0f1d0eda731afbef4638c9dcb422d495afee4bfc0cbb",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-0-lateral-0.5-baseline-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-0-lateral-0.5-baseline-output.jsonl.gz",
+      "bytes": 808422,
+      "sha256": "1d9146dd2be72662413d7bf0201105b208e08bfcfa553b8a497c9127898438e0",
+      "archiveBytes": 58302,
+      "archiveSha256": "b23cb03b25b832642d38a57391e498603dcf93fb15911525c02a58b6448a262d",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-0-lateral-0.5-scaled-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-0-lateral-0.5-scaled-output.jsonl.gz",
+      "bytes": 809598,
+      "sha256": "038f628e0fd8f3aa902b96c02603fcb7a90a916fded73f74e8b97e72ffaa16ae",
+      "archiveBytes": 58316,
+      "archiveSha256": "2fa1264d0911b927e6ac9aeffef6b7ca1718c3c9a08e1bc26dffbbd58df26408",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-1-lateral-0-baseline-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-1-lateral-0-baseline-output.jsonl.gz",
+      "bytes": 813967,
+      "sha256": "12fefa2df0de8bbd51c5b91d0f0b91d1c034c1c9321f3a2086ae723ed102729b",
+      "archiveBytes": 64254,
+      "archiveSha256": "018de397631ea3b6e9de5bec6ce9c169c05e38d581113c1da63cdbcd1abdaccd",
+      "lines": 120
+    },
+    {
+      "file": "measurement/同输入逐帧/radial-1-lateral-0-scaled-output.jsonl",
+      "archive": "measurement/同输入逐帧/radial-1-lateral-0-scaled-output.jsonl.gz",
+      "bytes": 815005,
+      "sha256": "e0c52fb58d7f7664acf7aea035d9028eafbd47596cbea751f8ee3f857cc49a53",
+      "archiveBytes": 63953,
+      "archiveSha256": "d3738373739b3556bd7ed93353cbfec1780908c828a5667ba695091b1c0b65e2",
+      "lines": 120
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-baseline/frames.jsonl.gz",
+      "bytes": 4221097,
+      "sha256": "ad1aea0913c865b12e2bbdb3041f5fc4d45146bb41c457b69e10291ba15a8253",
+      "archiveBytes": 311533,
+      "archiveSha256": "bcd34ef60cadedfe4d2d47f59695acba3d832130a3ebcc651621c521acb72354",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 858668,
+      "sha256": "8f90b126d1b6bd12152bd872828659e526c376012d5ea56fbcb7c83282faff68",
+      "archiveBytes": 30499,
+      "archiveSha256": "213d3109b3b1d85acb43bbf11e84051480f6d52f02eddae55492ab7ff0aa2171",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-baseline/shots.jsonl.gz",
+      "bytes": 130814,
+      "sha256": "eae460fc8d8c8604c00b2244c60ef0c3eaf7b0051cc91d4ac6e598554cd32fd4",
+      "archiveBytes": 12468,
+      "archiveSha256": "df323db5d8509d624429af67a0f6be8666819f6fab22d897c6082782b4f6eefc",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-iterative/frames.jsonl.gz",
+      "bytes": 4157574,
+      "sha256": "3eb79a342354bbecb55b0abb69f4cd6bec91e2207af467b2cd694299a199af75",
+      "archiveBytes": 311991,
+      "archiveSha256": "3a60db3d626384b0358e05866ee2e83cd98258fbd736dad804143f8378c66fac",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 859523,
+      "sha256": "96ad67050721810fcdd166c23eda11650039ff1ab3f8fc7ec68383b7ef5b98bd",
+      "archiveBytes": 30499,
+      "archiveSha256": "7c7b74d50a13940c303f263cf7cdd7534f20408840f56c240fabc28d1e93d91a",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200001-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200001-iterative/shots.jsonl.gz",
+      "bytes": 131144,
+      "sha256": "0ccbc45a724d04cec16c78c14138e6e9943fa35ae896c6d3ead803e839cb0eb2",
+      "archiveBytes": 13011,
+      "archiveSha256": "707601f02d89759f93b82ef3e32223ab882fffae17c4f9f07723e133dda71f29",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-baseline/frames.jsonl.gz",
+      "bytes": 4103923,
+      "sha256": "f6218ee64ce1a277265d2ead8b66f5367a49eb30dda1922e7a493ec23ca4d2a1",
+      "archiveBytes": 299852,
+      "archiveSha256": "b9fc9cca23620ef8cb155c0100e85b4c5f231a8018f5466988b9657048b2e5e5",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 857048,
+      "sha256": "8499e0e473081ecaaeeb630e291012645a35ff83780ee8726c4e61f17300e677",
+      "archiveBytes": 29102,
+      "archiveSha256": "9db5549e989f20892a2aaa2d553b1ce8e0c15c6c2da07b207c52912ff98206a2",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-baseline/shots.jsonl.gz",
+      "bytes": 137562,
+      "sha256": "0ddbe3728cf4233bf7d0ea312db7bb3ace2361b112088870572abe8b6d33c6c1",
+      "archiveBytes": 13335,
+      "archiveSha256": "8a86e29147fcd64c3672ff5269e5b53de443fcd43bc0f746e4059f96c18dfc91",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-iterative/frames.jsonl.gz",
+      "bytes": 4129455,
+      "sha256": "b1dfac39aaa569dca1a4bde5f7fa36b962fff2e80ec6adcf67c21781cd0e8821",
+      "archiveBytes": 306314,
+      "archiveSha256": "2294c740f037c9d5cb89230098a993bf8d927dd38bce184283baf8861c07f121",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 857929,
+      "sha256": "7801504d35939bac407b00cc4c988be8adea780b158a5601526338e35922a17b",
+      "archiveBytes": 28413,
+      "archiveSha256": "e98ee7e0b54e7ee067c2d114a60cd7ac6db74dd91b28447e9d36e7457e010c16",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200002-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200002-iterative/shots.jsonl.gz",
+      "bytes": 136166,
+      "sha256": "9edb439cfee418604a30a3514b6b32c8c938df63bb603b9c70bf225a4e1206c9",
+      "archiveBytes": 13715,
+      "archiveSha256": "39f16010f6d3c6e39508a6a2d9787067e8ed8ec5bf94ce806e536279ccb325d4",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200003-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200003-baseline/frames.jsonl.gz",
+      "bytes": 766216,
+      "sha256": "ac8fbf948aa124a9c891ddb18834da885117a0917e3632c2aa88bdf42afbd807",
+      "archiveBytes": 59800,
+      "archiveSha256": "bfd715fcace2d152a267289f2128522f37e44c302a2b4c0867a557cab18e816a",
+      "lines": 279
+    },
+    {
+      "file": "screen-intercept-fixed/target-reversal-5m-200003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed/target-reversal-5m-200003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 142619,
+      "sha256": "db04521c439bc2691c6b4ae7d03ab01c5b414b01fd454069f9f09cd186570275",
+      "archiveBytes": 6553,
+      "archiveSha256": "96ec4946f17a097827c6ab1437168cd3ef0a83b523a98d463bf4e3f133c0dff6",
+      "lines": 559
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/frames.jsonl.gz",
+      "bytes": 4220163,
+      "sha256": "6cd7c5b9b273c0e9dbbaba77a5a656efb6035b60c6f51cd1b3cbecd2212c8a59",
+      "archiveBytes": 299548,
+      "archiveSha256": "604357897611fe826f5a84a536dcd117c127f686be6faffd119c3c4caeee9e10",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 917637,
+      "sha256": "d52860c74896e7719a0d68970f491783f76cee0c6824265715f30ef8820e727e",
+      "archiveBytes": 28510,
+      "archiveSha256": "4b032c8131c01409cce9f2fa2f4e9af785cc3bb8a5f0d000c8e90be70ab6e6e8",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-baseline/shots.jsonl.gz",
+      "bytes": 127329,
+      "sha256": "fcfe74271cad0e6c174cff2205d1494fed1ba24c040298d1c30c4462d1c75d0b",
+      "archiveBytes": 12541,
+      "archiveSha256": "8a33e96c9aa06adfa3ea9b22ecf152b0a2aa12ac6ed821a6d93524e3a0a81d3c",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/frames.jsonl.gz",
+      "bytes": 4146333,
+      "sha256": "6ba5d64deeb826928ac484a6b73586a6f3e912295fca28533841b60cf4d5573c",
+      "archiveBytes": 295856,
+      "archiveSha256": "98b1be14a373705df62d20dd2ef2bcb95e473621f390b2161d75ad3639a75914",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 917255,
+      "sha256": "5d243dd1de419121ec35ba7a92bbfa7d8438b89261bbb8d2b013ae739b43904d",
+      "archiveBytes": 26672,
+      "archiveSha256": "903064e0cb8f5bca12312096593e4d4bb9fe9990002cbe7d66c9704d7e5cdc98",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203001-iterative/shots.jsonl.gz",
+      "bytes": 124366,
+      "sha256": "76843a79e6bbe335a8dee967174c8e63e784bad8c1f588674a214471d53c11f0",
+      "archiveBytes": 12404,
+      "archiveSha256": "a88d389c59f4d258b91936fc6e2346983c0b02a0eebb6582c4112b1df2c84294",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/frames.jsonl.gz",
+      "bytes": 3987724,
+      "sha256": "c9e28f6d8bb730a9abfcf2df24d81636380e72cf24e3b25c1c31e12b6cb89a53",
+      "archiveBytes": 274449,
+      "archiveSha256": "841a3106908f202ae865a7f8d8e30aafe3c59501440b538505d0c72dd3a76ed3",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 917917,
+      "sha256": "a9da5b72a24247d39a71dfe543bb43901e6b374d3000a6c766ffabaf88de2a07",
+      "archiveBytes": 25941,
+      "archiveSha256": "2c6791b2a30528b5dfa9937c256b05c5992d5ad785e6ff9c49db82c5dff70e87",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-baseline/shots.jsonl.gz",
+      "bytes": 122248,
+      "sha256": "a6c0c9d275f3f1e85a8f234c6b26c30632b0c4c3499f95ead84b2ee8dac045a2",
+      "archiveBytes": 10962,
+      "archiveSha256": "312c5fc63f570a6501c55b0485dcf0db6bd7ef25e06779792efed338c652c3aa",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/frames.jsonl.gz",
+      "bytes": 3986258,
+      "sha256": "d9302bb0df1938f2510754f73db3b60a072faaf75461079e932eb6e41c9d5ed4",
+      "archiveBytes": 278953,
+      "archiveSha256": "dfa115beb16651ebc82f3e3bb08dfe581b8d608649ca414043dadb40ce5d6ddc",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 916124,
+      "sha256": "e86f078b668884dcacf567a1a5854f479b7f1546968e0b16abe973848bbaea1f",
+      "archiveBytes": 25263,
+      "archiveSha256": "7392ab238cf3a34e9d076c1db26ffbd0fb39aac11d570a74c7cf66532a879c94",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203002-iterative/shots.jsonl.gz",
+      "bytes": 123367,
+      "sha256": "7ed9c97bb21428a74a1e2922995f8c5aa0636b56902630b3c9e181f11283b7ca",
+      "archiveBytes": 11394,
+      "archiveSha256": "31ab13f1640b5e9d10538cfd5d2eb06a63c3963b266607eb3654d2d85b29bee5",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/frames.jsonl.gz",
+      "bytes": 4073186,
+      "sha256": "ea40bd81e6242a393cfa9f5659d069e7ef87e516d8fde68895f43c79d0745ad3",
+      "archiveBytes": 283631,
+      "archiveSha256": "c3926b02aea4d0877d450d72d43166192c27ccbe1bb7b9c63253747d4e3ad773",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 919239,
+      "sha256": "5cc81c224206c4cb5e51cef4abd643aee8d31a6543cd8352254bc6337e2f8f71",
+      "archiveBytes": 27161,
+      "archiveSha256": "03bc3ab0bc7c1cb0dc90057c150d0bd25498db57ab1531206a6da9a72c64f814",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-baseline/shots.jsonl.gz",
+      "bytes": 129283,
+      "sha256": "e9f9d92c759f2736d0b8f466dd79259a900a2498da88f766640541b9bee1e1f9",
+      "archiveBytes": 12219,
+      "archiveSha256": "3dcaa144825fb221dd4f839df1c64508a54b1e727bb37ac9c4f2075bdd47b96b",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/frames.jsonl.gz",
+      "bytes": 3994424,
+      "sha256": "210d3bc5a566997d44adc813158955d00266b74a188fd6d0bbad876d70fe4879",
+      "archiveBytes": 283641,
+      "archiveSha256": "bd571f80aa998e9c16a49e97f563a58775d0b3049808931be3e3da9090867036",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 919438,
+      "sha256": "0de37bfef85351e4e86dd67914dab073f7683e5ce2ba47ae94fbdda76841ac53",
+      "archiveBytes": 24926,
+      "archiveSha256": "b7c650a55ad1577c02b42c82a1d8d9d4f75d5157a827e32c8a3ed64bc6b18fe2",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203003-iterative/shots.jsonl.gz",
+      "bytes": 128520,
+      "sha256": "d64bb43925f07e3bb9db5e5d1ceb8608bc00457e05b3a79c711ba43280f5433d",
+      "archiveBytes": 12482,
+      "archiveSha256": "cd71d2fca7d06205920e129724a80ab3db7e9fb7f59e443a6dd28c1ff9e0b742",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/frames.jsonl.gz",
+      "bytes": 4084700,
+      "sha256": "8a92b186ec75670883469e8752287be8a0843dafdea271b3080be8b2851bb4c4",
+      "archiveBytes": 283920,
+      "archiveSha256": "3f72eee1b3eeedfb27913e8332bbf29ac33c3d4ab946c01901a71d344d00c588",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/scorer-truth.jsonl.gz",
+      "bytes": 918344,
+      "sha256": "9046d9f26c78ecdaad31e0e7e91e3f926d91db344359f23725ee2b3bf08345cc",
+      "archiveBytes": 25466,
+      "archiveSha256": "bde8be8217eb0b711c30f95451e52e0b3aababa815064b25b1eda6252c72f515",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-baseline/shots.jsonl.gz",
+      "bytes": 132874,
+      "sha256": "11effcf0ef4691ef36ab8cd92ec1e70c9dd32678edf8b8fd6f7127c16bfa955c",
+      "archiveBytes": 12433,
+      "archiveSha256": "310833cf7a0fded86d7813483ad13228dada1f24fc6efd221c7abb9dae2d809a",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/frames.jsonl.gz",
+      "bytes": 4015041,
+      "sha256": "c070102eb60cb6086da68aa8e01972978742f0f1bb9c232018a28612ec1d4eb6",
+      "archiveBytes": 282804,
+      "archiveSha256": "b4384a5b59b67f3cbbc9ff99bd861e8c613253d9d4f1dc88dcca96994cc3b90c",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/scorer-truth.jsonl.gz",
+      "bytes": 920894,
+      "sha256": "478a785adc0f3ccb5777a5f47f43d9bc8c7e5b4e2cf26b07103e18971092ea80",
+      "archiveBytes": 23963,
+      "archiveSha256": "8378ac1077bdd7214412d40269269c4880548d83e85672ce2163baf08bddffcf",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203004-iterative/shots.jsonl.gz",
+      "bytes": 131611,
+      "sha256": "41b81cc1017979a2ac8444ed8dbd3c3ac3ab7a32c8325c529d6622b2e51c976b",
+      "archiveBytes": 12677,
+      "archiveSha256": "ca13b68883177b03a045b2a91bd632fd8af3ff63f703793ec2958e58885f01ae",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/frames.jsonl.gz",
+      "bytes": 3942630,
+      "sha256": "78ca4b963ca99f0fbc1f291137816a2393e47bc0663d12083a912966c5f9416a",
+      "archiveBytes": 266982,
+      "archiveSha256": "047f6b9b7dc0d2a92da0fdf290c92f2e365f8d4f8d2290d17cffc6217ae173bc",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/scorer-truth.jsonl.gz",
+      "bytes": 920463,
+      "sha256": "2af1b5934fcaf5f57b3824416ab5310674f6bfd0cc41b8faa946b95629624607",
+      "archiveBytes": 23278,
+      "archiveSha256": "283ba59fb4339c1b5d8880c4f340ce4ea458d193aeda4ad8822fb141895280e9",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-baseline/shots.jsonl.gz",
+      "bytes": 129461,
+      "sha256": "894455e8ec742ccb17216d4949bdd7797ceb488511621c659ec9d145bed1a1ea",
+      "archiveBytes": 11162,
+      "archiveSha256": "af7a157b9f52bbc6901666d357981c56d49e27ebb41024e631db9a7263f628d2",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/frames.jsonl.gz",
+      "bytes": 3963855,
+      "sha256": "d770f9be112cd34f58233803f3ca3e525f62a1239a21edc96d40f37675fe6b3d",
+      "archiveBytes": 272203,
+      "archiveSha256": "34912606e49583a0c799664e80fa90f7c45fa62ebf9517dd0704ddde55f080f9",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/scorer-truth.jsonl.gz",
+      "bytes": 919927,
+      "sha256": "c395c23f109dae5528ef223152e73b8faffbbdba9d91c671034b9216cb91b625",
+      "archiveBytes": 24842,
+      "archiveSha256": "142a2c5c0bbd56f42a79fa6111821a9cad94221e8ce6543c9381bc923f0279a9",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203005-iterative/shots.jsonl.gz",
+      "bytes": 132946,
+      "sha256": "aecb779383f315477e861c7de0c4a21a3989ee68bf0de4dc9a777f87f2e3d5d5",
+      "archiveBytes": 12117,
+      "archiveSha256": "cedd2177fc034465c53004d4db000b0991ccb2d7983cffe2763522dd0c969a6f",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/frames.jsonl.gz",
+      "bytes": 4056695,
+      "sha256": "8dc75b8aeb637c4b73d56582900de3b14cb220151579f2dc9ce6f5787cc29627",
+      "archiveBytes": 281181,
+      "archiveSha256": "70d065df6b0072e0d1e5432f65998d274bfbc1bf0337eafca5e831a8f526e2dc",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/scorer-truth.jsonl.gz",
+      "bytes": 917976,
+      "sha256": "c5f882771d34278382ae902f815cad4f47f1926ea98ddfcdc5fdb416d5a808d1",
+      "archiveBytes": 25484,
+      "archiveSha256": "245b8abc5780f69465c539a2d63cf6a3ced9c712f999be4e6c576a05e306cdeb",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-baseline/shots.jsonl.gz",
+      "bytes": 133107,
+      "sha256": "40722eb95fe4e0731e21c766401ce3f2743b5548a842c94161a687c7956ec1ec",
+      "archiveBytes": 12366,
+      "archiveSha256": "cb6c0da6d176bb29fa21932d798db4cf2454ab1bf45b49f578c7e73c0adfe70a",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/frames.jsonl.gz",
+      "bytes": 3982801,
+      "sha256": "06188278ff7e6e6e808b0d56ff5187cdf1a0a0049ef7a3da8e991e7b2b925d5b",
+      "archiveBytes": 280304,
+      "archiveSha256": "1e25bc433d9b1cce93614c3b872bf256a888e3323ad7e187ac600b8a4c66b9f8",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/scorer-truth.jsonl.gz",
+      "bytes": 918841,
+      "sha256": "767d5a7d67b9b2fa02936dfdb2d7ec2bc485f0d95ec0b90a9d0fa2024d2050cf",
+      "archiveBytes": 24734,
+      "archiveSha256": "26bb7234a56ddfba5b8e8da89f12050720e2f89625e8d50030f8b04459ec100b",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-fore-aft-5m-203006-iterative/shots.jsonl.gz",
+      "bytes": 132476,
+      "sha256": "f6ed79e54b1788ea585f664f71392da2cbb8f1ddcb5bf62a1048bc2d0cc181b1",
+      "archiveBytes": 12686,
+      "archiveSha256": "4d3a2ce9a794bf7def89d780f8dcac78bc11b6f9b48a498c74d05e3fefc37e8b",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/frames.jsonl.gz",
+      "bytes": 4254023,
+      "sha256": "569dd3c0e96a658a74259cbb4c0a639bf020efb6e75327c395ef1805ce531721",
+      "archiveBytes": 315612,
+      "archiveSha256": "ddff4ee0fd47b43676f14ec3ea048e665c61045bbd55969bd6cdb75e2c9339d7",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 911199,
+      "sha256": "55ba4f7fb32562cb5ef3d153764b88e27d3ff0e75b2f540f02692184fdc5d412",
+      "archiveBytes": 32768,
+      "archiveSha256": "9b0cdc484c3df0960003179ad19d08f8e46e9201051c9921a7f7097b54c4de94",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-baseline/shots.jsonl.gz",
+      "bytes": 129186,
+      "sha256": "97d9ffd162e622758f7dd73a198c4b1ab5c83a6c98c9760959ad62aa1635b58e",
+      "archiveBytes": 12744,
+      "archiveSha256": "2867c2f4a2f4dcf16e5461f8efb7e92cc220613896be97107e718b39bc2073e8",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/frames.jsonl.gz",
+      "bytes": 4128272,
+      "sha256": "89adfa4971bb1684be324d61f106f8769b7ec72429e3d7e80f7c445c5c14eeac",
+      "archiveBytes": 310260,
+      "archiveSha256": "7740c9eba58e8dfaabefd0d7f3ba09767ef01b3bd657d1a8cdc66b7d861d61a8",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 913413,
+      "sha256": "1190e7cdd7abe0fe710ef744b60b60ac50161aa8521ca8abd637dcab33b39010",
+      "archiveBytes": 30276,
+      "archiveSha256": "d3c33061314ce4cbf767460275b2ee130051670f8ec1e6b14a87930e6de42d0e",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202001-iterative/shots.jsonl.gz",
+      "bytes": 127713,
+      "sha256": "a890fc04f7d32ada8c3791ec5bbdffd01b1c9454d5773673353c4acb1c4b1098",
+      "archiveBytes": 12819,
+      "archiveSha256": "f03530a05ff582aeaac694a670daabb4fe49677b76098ef48c7d46443cef0f77",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/frames.jsonl.gz",
+      "bytes": 4006061,
+      "sha256": "129c16c8d0872321d3eb37e1fa3242d0d12e2d510ae7a1afe015b520559c4f52",
+      "archiveBytes": 287854,
+      "archiveSha256": "edbcd92903c8287e7e449f760a24ecfb3984c8329cda5037a1e6c8ea37f98987",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 916139,
+      "sha256": "b262fb8902e973e9a987800b49945804fffff0953cad1a716e9148db036cc524",
+      "archiveBytes": 28402,
+      "archiveSha256": "01b3d1b92f615a3096554eedbac74cc504f9f407c20d04e51b72834fbc091ec1",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-baseline/shots.jsonl.gz",
+      "bytes": 133613,
+      "sha256": "0d52487d45fcab6819970b1400454818cb325326e9f76adb933d07617596564d",
+      "archiveBytes": 12180,
+      "archiveSha256": "e15371fc35098c022b5eb6b947322342add661015c080d92c80ca3010fcd86c0",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/frames.jsonl.gz",
+      "bytes": 3985923,
+      "sha256": "a5913302bb4701ffe52a5b2403cea4a4b3d651b58145746f815ed61bf2840bc4",
+      "archiveBytes": 287039,
+      "archiveSha256": "6e40194a5161e5c919f18db7b08d22b7fdcf5bea36dd8a5b97cd3f5685643b77",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 917023,
+      "sha256": "efa0f48c55bf8d3146bc20029d1d25f73abfcc362a90c20b3335c5f025579ff6",
+      "archiveBytes": 27890,
+      "archiveSha256": "d604750c348779efa8531993bef7d61c4db8696e7ab814a9dfdcfb5f3afbc866",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202002-iterative/shots.jsonl.gz",
+      "bytes": 129475,
+      "sha256": "f858c6c7a9822f01017fa8c39d2fb4a400cf2ef291809554c51b37ff2212e98a",
+      "archiveBytes": 11632,
+      "archiveSha256": "ab0708e0de85c554fb92fecf890d978a5c98c46e1e72da3934c56fa585a28772",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/frames.jsonl.gz",
+      "bytes": 4147912,
+      "sha256": "5be7c5f06cb27e9f0304cc5b47fe2caa512fd6e23df5fbd128e4b4b80b33ab75",
+      "archiveBytes": 302280,
+      "archiveSha256": "aab935ec9fb477faf0e7eb6b96369b9e41ab69ef40a105226e102769b5d0c093",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 910072,
+      "sha256": "7fb317cb4b8326f4a9aeb603062f081502dd8be51f9a13b8f8ef6891f58a6727",
+      "archiveBytes": 29726,
+      "archiveSha256": "660abffa44f6086f454bd3b4fd03edf4f0d97c25dc2b5f7bbadff81b4f0d5d44",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-baseline/shots.jsonl.gz",
+      "bytes": 132731,
+      "sha256": "5d987ae64bdfcedb945d1e05716aa39ec2b4166db75e677960812c2774430a7f",
+      "archiveBytes": 12854,
+      "archiveSha256": "1371150041fc9b066a37ad6793ded2d75f3b415c60dd14bdafbc9a4353df5dee",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/frames.jsonl.gz",
+      "bytes": 4115936,
+      "sha256": "0f5ef0d2de044904ac829a95ae14480188a9ce253c86123a5f47c8a6b2d6ce41",
+      "archiveBytes": 306918,
+      "archiveSha256": "52b0d22cccae58947f935af4edfa84f4f677a420d1c1d14b7152450e8dc0e2a8",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 910223,
+      "sha256": "f9e21ca9c29eea34e6ddf8db3af409d4fd1e984579b2506680308a53fb48978d",
+      "archiveBytes": 29665,
+      "archiveSha256": "68b6038ffc1bef84bdc3d09d8bf95d9ceb4f48c4d67a67e61053ee9cf605014c",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202003-iterative/shots.jsonl.gz",
+      "bytes": 135072,
+      "sha256": "086941d756a7aaca4315d1fac8de35ab195b8e404b75ffb159859f3852dbee83",
+      "archiveBytes": 13622,
+      "archiveSha256": "b3503739cd3b5ad959029be672255e208a5a4eaaf52ecd5264a5952b8de66204",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/frames.jsonl.gz",
+      "bytes": 4117116,
+      "sha256": "6cc2a9de27decc3dd1a4a558a0cacb8bb34a0e2397acbdaaf66e1d2e2eb28bae",
+      "archiveBytes": 298378,
+      "archiveSha256": "d1cc1a21ca2d82687b96202a5bc6f682e6c0c350551fe8edfad464c4e61f9c35",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/scorer-truth.jsonl.gz",
+      "bytes": 914798,
+      "sha256": "c3cf612b6269b16d89394fb1608bd6df0e1c6f33a930609ef4eade059b76cb54",
+      "archiveBytes": 30026,
+      "archiveSha256": "db25e3c276809a63963c36069d9651dd63c3d51a8447956143d6122728b2f5a6",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-baseline/shots.jsonl.gz",
+      "bytes": 127309,
+      "sha256": "60f1b8f99e32be0eb59b65e8cbb3ee45b811a4ebf9e7fb64b9d9b6209509a2d2",
+      "archiveBytes": 12004,
+      "archiveSha256": "705da205f5e1e8e76613907fa0d1558474106fbcd21c0174da1e296322b9b990",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/frames.jsonl.gz",
+      "bytes": 4085092,
+      "sha256": "7b3ba9207e8f22809d093d5ab35216f41347b19491a531a2c0462bda5157bdad",
+      "archiveBytes": 298606,
+      "archiveSha256": "b09b8a7bd8ffa1c865ffe985bf2b54cbd7d7180208f5d45b1fa5dc588218dd80",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/scorer-truth.jsonl.gz",
+      "bytes": 914501,
+      "sha256": "3111e37c6f9ffdc42289494cb2b9233c79f7ebf1418cc70e83739a98391c4ce5",
+      "archiveBytes": 27418,
+      "archiveSha256": "893a22fa58cd71da0d53b20c453ae3df97ae89415f0140449cdae65e8ebcbc81",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202004-iterative/shots.jsonl.gz",
+      "bytes": 124516,
+      "sha256": "e558d86916387e3585c2ac3f693c7b30f379e918ba676bc4095f5fc7a23d42e5",
+      "archiveBytes": 11835,
+      "archiveSha256": "5051077af6ed2c6875045e420c6181a7735b79bc5c6f9ac451520d1f31679c35",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/frames.jsonl.gz",
+      "bytes": 4110088,
+      "sha256": "8784a8a41e7cb1d5ba6499d7f9f152ee63322af2d0a03366a63ad91c649f5b16",
+      "archiveBytes": 300480,
+      "archiveSha256": "1ca742463c8dcef301432c79ae49cd7bb477574b1138e05d7907a932d070db2a",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/scorer-truth.jsonl.gz",
+      "bytes": 914983,
+      "sha256": "5e572ea24dd6726cdc49950d223f31b744e7f2ae96223b6702d7d705a49df53a",
+      "archiveBytes": 30164,
+      "archiveSha256": "80897d4ca6ad66a80e5f5df6f970120dbf2ff5236fee74967175e6309d166ffa",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-baseline/shots.jsonl.gz",
+      "bytes": 135168,
+      "sha256": "9f2b5a5bc268420e395fa1185422209f8a58f6d1f7ede2bebfd26aeda87b0dac",
+      "archiveBytes": 13152,
+      "archiveSha256": "99abb0116b81287c824038dbc8ad9ad559e9b43cdefb192523955885a1b06a13",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/frames.jsonl.gz",
+      "bytes": 4104812,
+      "sha256": "21527e4e8e676162ae176db54fd9c6a9e893f82c6c25a0e64c71030d61cd2073",
+      "archiveBytes": 304413,
+      "archiveSha256": "943464258417fa08b1e95f6814b540eb6c09d87f2fe2978005833b9e886d3ad2",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/scorer-truth.jsonl.gz",
+      "bytes": 914605,
+      "sha256": "1d91da04fde37f02d17e446ea3f0fad4802eb441148bc4f8bb627cafd06676fe",
+      "archiveBytes": 29514,
+      "archiveSha256": "22c6e3bec08e9650b01ee86d7e7d559a842517a65422bfc59da715037910fff4",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202005-iterative/shots.jsonl.gz",
+      "bytes": 139103,
+      "sha256": "8bccc058dfa00614ac7cdb617b17550cb55122e69dc3af8255d82014e7f09d01",
+      "archiveBytes": 13861,
+      "archiveSha256": "d19c9d04c9c6117441798db48c4a9fce73ed55b4a3c2d1e9a9be23619dafeaed",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/frames.jsonl.gz",
+      "bytes": 4278406,
+      "sha256": "5c4bde69088f2ed030ed54da7fb0eb2bbe82a698d234376e6b32105e34b53b93",
+      "archiveBytes": 317952,
+      "archiveSha256": "2e09461321633fa884011cee2f6e7dfd9e41d312e6e925f37914f08fa3676e6b",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/scorer-truth.jsonl.gz",
+      "bytes": 913959,
+      "sha256": "365bcdcf9376e97777048786867b4dc7dfa075689c98aead2c50a889b72ba5df",
+      "archiveBytes": 32403,
+      "archiveSha256": "91643f5fca37bf101fdb18643846f48c3c1c9a22b434f0eb203f94b19f5e5d12",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-baseline/shots.jsonl.gz",
+      "bytes": 132568,
+      "sha256": "a903a5922b102e9c8c0a547a73edbb0beb30c8f04f4ab4640c1b3dc23504d134",
+      "archiveBytes": 13305,
+      "archiveSha256": "0bfdcf728e26d36a03c16a9feb5792fe8d00e8a058d899aa3d2e373262aea1c0",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/frames.jsonl.gz",
+      "bytes": 4246476,
+      "sha256": "910027fd35a111e3ca657000f68aa9303ce244db5026035dcdd3b139c8a8a476",
+      "archiveBytes": 320747,
+      "archiveSha256": "0e0b98faea8560296699eb7a04387080d62c8cb0f23def679229883cc8709f2e",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/scorer-truth.jsonl.gz",
+      "bytes": 914291,
+      "sha256": "95741276f03656bb684d1beff7cbc227ea0511a09fe3bde6234e5020421c50c7",
+      "archiveBytes": 32100,
+      "archiveSha256": "55eb75d2fc9e50c0e87121d18f969bf6161db1cc326f7b5c5d534455f10d8fc7",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/self-lateral-5m-202006-iterative/shots.jsonl.gz",
+      "bytes": 133345,
+      "sha256": "f05f35e2ee96fca685af4a50c1cc02db862ab939698ac6bbec1e741a80f37d9b",
+      "archiveBytes": 13941,
+      "archiveSha256": "62185a3ffa17e730bae64b92fdaff11788a0167b6dbb0a873b046362a92c11a0",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/frames.jsonl.gz",
+      "bytes": 4221118,
+      "sha256": "a41bcd6020b382eefec25fad4d48bd65f253f418f86c5aaa1b197077260b84a9",
+      "archiveBytes": 311604,
+      "archiveSha256": "9f1da767dc07b983f05b670ee7ec9b4fda8d92791d52c90993dec9cfe508b853",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 858668,
+      "sha256": "8f90b126d1b6bd12152bd872828659e526c376012d5ea56fbcb7c83282faff68",
+      "archiveBytes": 30499,
+      "archiveSha256": "213d3109b3b1d85acb43bbf11e84051480f6d52f02eddae55492ab7ff0aa2171",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-baseline/shots.jsonl.gz",
+      "bytes": 130814,
+      "sha256": "eae460fc8d8c8604c00b2244c60ef0c3eaf7b0051cc91d4ac6e598554cd32fd4",
+      "archiveBytes": 12468,
+      "archiveSha256": "df323db5d8509d624429af67a0f6be8666819f6fab22d897c6082782b4f6eefc",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/frames.jsonl.gz",
+      "bytes": 4157647,
+      "sha256": "ff89d5eb80a74f7b4b4db9ca7a016a8b89aaae86bb377378b09a2ab9f49ab238",
+      "archiveBytes": 312072,
+      "archiveSha256": "10ea093e9058960f64c8ed4bee552035d9ff81f9401de014dc7822389a1a8f51",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 859523,
+      "sha256": "96ad67050721810fcdd166c23eda11650039ff1ab3f8fc7ec68383b7ef5b98bd",
+      "archiveBytes": 30499,
+      "archiveSha256": "7c7b74d50a13940c303f263cf7cdd7534f20408840f56c240fabc28d1e93d91a",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200001-iterative/shots.jsonl.gz",
+      "bytes": 131144,
+      "sha256": "0ccbc45a724d04cec16c78c14138e6e9943fa35ae896c6d3ead803e839cb0eb2",
+      "archiveBytes": 13011,
+      "archiveSha256": "707601f02d89759f93b82ef3e32223ab882fffae17c4f9f07723e133dda71f29",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/frames.jsonl.gz",
+      "bytes": 4103908,
+      "sha256": "9b6a278321b4cba079c644ea3a8f3bbf4b20880787965666abf06127a1c26e6f",
+      "archiveBytes": 299931,
+      "archiveSha256": "fd33707517343a35b2c10d440f72ff61aea75b37ea0b28260ce26684b8882eb8",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 857048,
+      "sha256": "8499e0e473081ecaaeeb630e291012645a35ff83780ee8726c4e61f17300e677",
+      "archiveBytes": 29102,
+      "archiveSha256": "9db5549e989f20892a2aaa2d553b1ce8e0c15c6c2da07b207c52912ff98206a2",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-baseline/shots.jsonl.gz",
+      "bytes": 137562,
+      "sha256": "0ddbe3728cf4233bf7d0ea312db7bb3ace2361b112088870572abe8b6d33c6c1",
+      "archiveBytes": 13335,
+      "archiveSha256": "8a86e29147fcd64c3672ff5269e5b53de443fcd43bc0f746e4059f96c18dfc91",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/frames.jsonl.gz",
+      "bytes": 4129435,
+      "sha256": "fb1f2fdf5228b730ce26c34aaa0b0469a54c1f1c1fe7e4747c68701f7183c06c",
+      "archiveBytes": 306387,
+      "archiveSha256": "5cfc1cbb11d0ad95ccfc712c0429e78fede2269dc456f1883541267a7b47f7b6",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 857929,
+      "sha256": "7801504d35939bac407b00cc4c988be8adea780b158a5601526338e35922a17b",
+      "archiveBytes": 28413,
+      "archiveSha256": "e98ee7e0b54e7ee067c2d114a60cd7ac6db74dd91b28447e9d36e7457e010c16",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200002-iterative/shots.jsonl.gz",
+      "bytes": 136166,
+      "sha256": "9edb439cfee418604a30a3514b6b32c8c938df63bb603b9c70bf225a4e1206c9",
+      "archiveBytes": 13715,
+      "archiveSha256": "39f16010f6d3c6e39508a6a2d9787067e8ed8ec5bf94ce806e536279ccb325d4",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/frames.jsonl.gz",
+      "bytes": 4286653,
+      "sha256": "d54e385cf9b104574998ab96e183f8fb224a0ad924ab029472de731e5942965f",
+      "archiveBytes": 320203,
+      "archiveSha256": "ed1fae723c5ec4c4a1f8342d3eb8dd9b808cf562b65d334c0a1a44ed0fe0a1f6",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 856466,
+      "sha256": "e05509488b975c3a10334a2027e3f935e81ddba8e6ab9a123e9a57dcb80d91f9",
+      "archiveBytes": 32383,
+      "archiveSha256": "06f4e9f22cc5b72f3e230ee4a11179d58abb02e9519ba7ff42819e4195a32067",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-baseline/shots.jsonl.gz",
+      "bytes": 126410,
+      "sha256": "6070f69b74108b277706e7c35c455648c90f43425a9ac04d09dd1ecc9c66ac09",
+      "archiveBytes": 12665,
+      "archiveSha256": "e48d1d69ded3cfd339bc3f0180f34883a8fe52286ec38563773a4ce1c290e11d",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/frames.jsonl.gz",
+      "bytes": 4233633,
+      "sha256": "6ef4f46ace0cb2a2d84dee6e45ec48897f28e2a63ef2981727594a0e11e124e9",
+      "archiveBytes": 322233,
+      "archiveSha256": "ae3096dd3208385140249ca9d9ff53d7616a1a7781430713d523bb0d80cee159",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 857352,
+      "sha256": "22d6ac57d6382b84a331c9719402a63e1341968bd998ff7d78a2823a6e1268cc",
+      "archiveBytes": 31588,
+      "archiveSha256": "5c4c720bfb2a134b4faf03484103c9b948f25e5e4f6fd86632f6a1519c3950f3",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200003-iterative/shots.jsonl.gz",
+      "bytes": 125651,
+      "sha256": "0e8c44182ac380348c647cfb4395aeb064c0a2ff7ec2fced9fbfb6fc59dd8599",
+      "archiveBytes": 13125,
+      "archiveSha256": "c02550d2a6b64cd8c43064206f746cec485f07ef17e3236c1b166ea56ae64f00",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/frames.jsonl.gz",
+      "bytes": 4166686,
+      "sha256": "d454ee5e73235ae64d9e09b5b8b412c6d4e8ac6f109db6ad76446b036a2765a7",
+      "archiveBytes": 304593,
+      "archiveSha256": "a714de97acf9aa85daf13c301db11e294f821bbbe15beb5358496a8bb793d765",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/scorer-truth.jsonl.gz",
+      "bytes": 858211,
+      "sha256": "2de61f4c132b739d068c5dddaae9581293cc68265af1e37e3184b194ba9dc89f",
+      "archiveBytes": 28739,
+      "archiveSha256": "09a1e925480744433b1b5bd1318aae6f993140c248bb610d5c7f764e9571d492",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-baseline/shots.jsonl.gz",
+      "bytes": 131966,
+      "sha256": "d347b4ffe7ca417f26d215970ed8d10637dc0cb0c08e69f502d9bedd21b530d2",
+      "archiveBytes": 12513,
+      "archiveSha256": "474625dbce834a90684d1fb89368521f5ea9845857ecfdce9d72938618740cd0",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/frames.jsonl.gz",
+      "bytes": 4087941,
+      "sha256": "a527a91573829b8ca0404e57f51c2d71a7ab634cc4ccf10774f65880d3e95c31",
+      "archiveBytes": 298906,
+      "archiveSha256": "9bdd64140f9990cf1736d5918c66119cdc8bdd525449cbe24965730d1d7188a4",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/scorer-truth.jsonl.gz",
+      "bytes": 858818,
+      "sha256": "77d90a357ecced9e8d11c0de0309d011379ca8c5b239b5b8df68e989d3014f99",
+      "archiveBytes": 26622,
+      "archiveSha256": "1c7c0373716578efcea68d79dbf6748e5653a163578e8578a25ef203bffa4012",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200004-iterative/shots.jsonl.gz",
+      "bytes": 129541,
+      "sha256": "116b2653c4e152c46c7b78927cd7e08dc1eccec0b525dbda92512054bb64c6c9",
+      "archiveBytes": 12318,
+      "archiveSha256": "67c917eac89c3011ec9cb51baa2983572107bbad43b8cf4799dd3fca57903675",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/frames.jsonl.gz",
+      "bytes": 4167129,
+      "sha256": "277f034d2b5605644da0510e30dd6fa3aa42bd0ce6e358ccd77753d03d0b59b9",
+      "archiveBytes": 303455,
+      "archiveSha256": "71d87c16d16761ecfdec5a0943d9980ad81e8ac1b68128f462f918346d2c6852",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/scorer-truth.jsonl.gz",
+      "bytes": 855811,
+      "sha256": "2bd9ef1d1096fb1e26c570998e73d0709211df7c266997a99482f50e6fe671fc",
+      "archiveBytes": 28761,
+      "archiveSha256": "ace96dd2c748a78eb33e88c7abe1061d2965c725cb6524b318d29498e8e86e39",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-baseline/shots.jsonl.gz",
+      "bytes": 132488,
+      "sha256": "08ffea3b46092d813c7724f3f900b2fa5a835913859c691b3228d01c87a972f7",
+      "archiveBytes": 12402,
+      "archiveSha256": "56b150e170c6ecf14b2502071c566d2cafca52ff628dd38db9f12cc4256e076a",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/frames.jsonl.gz",
+      "bytes": 4141946,
+      "sha256": "a4e8ec740f7de2e5f165e9aa97c597887dc1e9c70ced45fa21f3f3f2026e4e72",
+      "archiveBytes": 308201,
+      "archiveSha256": "88f048666e778660d214377a07017d1309d3eafc31e416a153cee99c055a8d2c",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/scorer-truth.jsonl.gz",
+      "bytes": 855730,
+      "sha256": "f9761d4686f3058d0069a460f8c8e969ab1489bcad09d46c7eff10cc5ef35669",
+      "archiveBytes": 29218,
+      "archiveSha256": "a6cc7f8299e23e455261d1a77ee4e496e2f4739139387f1171d5d587901760e0",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200005-iterative/shots.jsonl.gz",
+      "bytes": 130611,
+      "sha256": "151d88db6b027b1d0407eff3cd253428bc493b037a89bdfa91ded8d04bd0840b",
+      "archiveBytes": 12783,
+      "archiveSha256": "6f1b0c7409bc7eb8b507cbef826a6fa756b7a4e427346a88393a7fcb065a19f4",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/frames.jsonl.gz",
+      "bytes": 4278448,
+      "sha256": "3d91941f3017f139e291b98f6541250fc0c6f7009772c9ef91f66e31ff6ce026",
+      "archiveBytes": 321460,
+      "archiveSha256": "2e536388833a25b184313c2671b7bb8b0f847d2deb946bcff00ce636002fbaef",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/scorer-truth.jsonl.gz",
+      "bytes": 857782,
+      "sha256": "c3fa6a8b0b05455c1d1b79313f4dfd191eeaec6538ea7934bf8dedea8e3cf195",
+      "archiveBytes": 31976,
+      "archiveSha256": "7398c37fe53f8d6fb246015469f881083b92b71532b7908c1f7ef2311e0ac3f7",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-baseline/shots.jsonl.gz",
+      "bytes": 140058,
+      "sha256": "b2e356038c18c1cf6a79799ed33d14ab7c8e125ae858425c1b41c93bffb1769a",
+      "archiveBytes": 14518,
+      "archiveSha256": "41dd7b13cafd9919ef5123f77db7873ca8ff00bc711ecf7b4cdb64d434a7723b",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/frames.jsonl.gz",
+      "bytes": 4114809,
+      "sha256": "618e4c2a28e84ced8cb40d843c3fb70fe064ac906d0f3e9e74a2da060240648b",
+      "archiveBytes": 318944,
+      "archiveSha256": "71549c8bb51e5a344f50c534604965c9a9f37b5c326497b8a0ad1a8a3efd85a2",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/scorer-truth.jsonl.gz",
+      "bytes": 858428,
+      "sha256": "6b03bfd9a9e3e0cbd6d8db961eb1a2fdf1607167a9766c4bc03386d1f1db64ba",
+      "archiveBytes": 30298,
+      "archiveSha256": "37ecb0cce2e05de2e3c47b10d21f3530a32e090bc8172641a199ae8a07613abf",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-5m-200006-iterative/shots.jsonl.gz",
+      "bytes": 135282,
+      "sha256": "9a27ecc144438484ee9c77ef83d510ce310a321a2b0d6b457f44f1350557aafd",
+      "archiveBytes": 14178,
+      "archiveSha256": "b4c9d6c6d296a8bbe0deaec5f376690d2ea913a1cf34efebf99f1147e781acf1",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/frames.jsonl.gz",
+      "bytes": 3671174,
+      "sha256": "a0acf25d1e6f3349e3abbc9bed3a4dcb27c160ef748cd8bd9b86ac526a407890",
+      "archiveBytes": 240259,
+      "archiveSha256": "3d810dd5ef1fc3125b35b6bfb941aeb24e6157c760c4d0fb9111e12874e0d59a",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 775568,
+      "sha256": "baa669cf1f91961d45ff472e8c908d9b63231907adf7f30bdadf89c3e48c045d",
+      "archiveBytes": 18754,
+      "archiveSha256": "566d590cd919cc6134d3825399fac501df6b4d4362aa4c5d0cb0861393ba8d2b",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-baseline/shots.jsonl.gz",
+      "bytes": 114439,
+      "sha256": "1ec900a46cc96dbde6e5f219c95242048155847c74173f0b50c43a7c56d24c85",
+      "archiveBytes": 8640,
+      "archiveSha256": "51a1235696bd8d55f247937ac75eaeacb10dea2e458db01325262a9c712876ea",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/frames.jsonl.gz",
+      "bytes": 3635400,
+      "sha256": "0b46f98419b4a608965d2d291f90f65c5d5eb3a1a34ddd00f622ccd98a0a26f4",
+      "archiveBytes": 239255,
+      "archiveSha256": "cd8fd099e8d915b4b1602f186f1a75c1838f81d4e32d6b39dc384f75b7a36475",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 775950,
+      "sha256": "c8b4516088c82021bbac0526eef42c5908471a5eaf79227a6735af454ab32be8",
+      "archiveBytes": 17915,
+      "archiveSha256": "3ac924f8d6febfd41b2d18cd67857115d16919ec6ca15cf3ec343a8569cb89b6",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201001-iterative/shots.jsonl.gz",
+      "bytes": 111889,
+      "sha256": "abfdf1b960babf3f7250c7a50cb2b655df6f4746072fd1ec880f5e0bebd61c37",
+      "archiveBytes": 8268,
+      "archiveSha256": "e67b910422cf239b0672e5425766774908cca0360c87f2c753b576e794d4e8ba",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/frames.jsonl.gz",
+      "bytes": 3611897,
+      "sha256": "02b0eea4b0b66145bb9aeb777489419cf037e0c544384ec9343b4b8342f976a5",
+      "archiveBytes": 234467,
+      "archiveSha256": "991d31e698fe1d4be42b2a6472103c36b75010c386abf1ba1b25a485b0cd1775",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 746632,
+      "sha256": "c3d42f9a9615771f2ecc5a5e0d517651fa6912d5cb9f99d2eea755ac7c7cbed6",
+      "archiveBytes": 18100,
+      "archiveSha256": "955aad00a80a346047f7a770ca5c56c8629c82d5c4339c2bb7bcb6b54c5e6148",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-baseline/shots.jsonl.gz",
+      "bytes": 116266,
+      "sha256": "3277122f61581e97bc98a20be26e383039fad5e60391c016343eb306188bc6a4",
+      "archiveBytes": 8420,
+      "archiveSha256": "a13e610d09b45968813f07c70614d680cfbd4166b4c0ac8694a0069374dbf2c3",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/frames.jsonl.gz",
+      "bytes": 3582338,
+      "sha256": "2bc685ef84cbe6acb1d51b003a1b4ded7b564a199fbc0b38324a7741b7476c99",
+      "archiveBytes": 233359,
+      "archiveSha256": "c6759b481eb1a8c3cd53ccb9e931d73e06409a55f6d036dfeba555fc017ae784",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 747014,
+      "sha256": "e4587186b1cc2d223694b370495a5470f20cce90163eae94de24964057df891b",
+      "archiveBytes": 16267,
+      "archiveSha256": "7c40e77eda5f1e6e74ae08f7cfa9b4de29f53ffa99e3290b8ec6f1f24cd0c114",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201002-iterative/shots.jsonl.gz",
+      "bytes": 117196,
+      "sha256": "f38747d49ce8a1aac4574dffe8eb169f91a925432cee88519d68ab1ef7b21a4f",
+      "archiveBytes": 8679,
+      "archiveSha256": "91783dda07f87388039f131ce2e0cc459535d3251e160bb31419fe52100ebbe2",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/frames.jsonl.gz",
+      "bytes": 3618619,
+      "sha256": "982a523a45e5259bed3c8f1c6181974b598122ad10a08b92c3e45678aa5c5576",
+      "archiveBytes": 234637,
+      "archiveSha256": "6e210cd9a26d5b7e987a3e436755ca72edea1bb0e472d95d6de41d180e6e95de",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 792353,
+      "sha256": "010b1ae84e07ed065f3f5ace22ad0571ab6cc61dd6f91a5c947fd8c358499b10",
+      "archiveBytes": 18007,
+      "archiveSha256": "dd11cf8b6304d10e88b1e8e40858299dda2d9d23d04289823cd7f65750a3be55",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-baseline/shots.jsonl.gz",
+      "bytes": 119784,
+      "sha256": "4468684f41bef1b0b359ed3b5642a75d993350a3ac7c3f21ab157e2f8be0c3d3",
+      "archiveBytes": 8962,
+      "archiveSha256": "d47c370c8e2b04d63c91c4dbe38c87fb4525d5ebf47af69cd65920fc6c3a313a",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/frames.jsonl.gz",
+      "bytes": 3602901,
+      "sha256": "f05375acc91f61ef1755da949dd80a3a084da398a406618c0cf2b388451c8856",
+      "archiveBytes": 234911,
+      "archiveSha256": "723d9f15284270d603a7e91fd1809bde099daeed37ccb5fcc06fe64fe9669bdb",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 789312,
+      "sha256": "ab012c103bc8669be175c1789365201cc560a71ffaa686f2f6338e8c1b4a11fd",
+      "archiveBytes": 17783,
+      "archiveSha256": "c4f149babdb499cd939996bb58f4888bd5db922adc5bffd002c1ae2bc17a2eca",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201003-iterative/shots.jsonl.gz",
+      "bytes": 118774,
+      "sha256": "fe141e161f63a7124487e4620fa3ecb841bacaa3074d6aca030877df3fe8a609",
+      "archiveBytes": 8981,
+      "archiveSha256": "d273003675a3ddb54a1c6416ae6005a1aa7b1b5121664ef4a38f97578b3d7295",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/frames.jsonl.gz",
+      "bytes": 3671682,
+      "sha256": "c2fd809d27605868da59a575c2655581e974149fc8e5d717929bff60f00d2b9c",
+      "archiveBytes": 239714,
+      "archiveSha256": "48f12ad842033b01a98602f869e4dd4d805e1470ed56a308a3ea4cecb1e44301",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/scorer-truth.jsonl.gz",
+      "bytes": 784886,
+      "sha256": "6521c45c0f418157304cb41495d5d5f664d0ce62e40da5b1122b4b7d490211cf",
+      "archiveBytes": 18513,
+      "archiveSha256": "ae8abd44a072c599763ec8344b88da7a39156271e94001e4df2e98001719b43b",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-baseline/shots.jsonl.gz",
+      "bytes": 123353,
+      "sha256": "07ebf287c5f337f6961908485ead72d1b68e0e5cb3ecc78d3952a705edc18b09",
+      "archiveBytes": 9155,
+      "archiveSha256": "048a268675d93ea6d30d3304ceef7c09f414f000adced514dea63ae1214e3700",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/frames.jsonl.gz",
+      "bytes": 3676360,
+      "sha256": "f3de5dbdf1582db2d341d0aecf500984f31b1590a10777e92cb6c3389d9d0f78",
+      "archiveBytes": 241511,
+      "archiveSha256": "5d2b52d7d952f87e051a1747f081da2a0025476c3434b335beeb1138c106fc55",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/scorer-truth.jsonl.gz",
+      "bytes": 785314,
+      "sha256": "816afb35a29e82e6ee6d57d7ac45e0acb374e9c687955c6d61664165617cd6a7",
+      "archiveBytes": 18345,
+      "archiveSha256": "1fcfd9fc4835582a6d25a2656439b9662baeab5a495307867542f63e0952d9d9",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201004-iterative/shots.jsonl.gz",
+      "bytes": 123546,
+      "sha256": "0a32c37b5d13e98bd611ce251888748a66ae333549036435fce077a46c12ba1f",
+      "archiveBytes": 9231,
+      "archiveSha256": "50d25729b274b8520a7b727cd79efc7ed1fb1b8bddb00bff98a2636d03348414",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/frames.jsonl.gz",
+      "bytes": 3611100,
+      "sha256": "79d27b574b8f2bc0ea21cc9d6837e5f042917278ee42a1edff3cba602569a239",
+      "archiveBytes": 233041,
+      "archiveSha256": "fc0434dadbb5fb24f5833d25e63bb49c509f07fb0862a8c56d7887d48de52070",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/scorer-truth.jsonl.gz",
+      "bytes": 769703,
+      "sha256": "8a8922b308df6c503330c48560cd555344f9911368015359aeb3c3e83579484d",
+      "archiveBytes": 16655,
+      "archiveSha256": "db5d2be26acf7dbcda307d34a4231a190c88fb3f2619e82f4fc9b8ee9f258801",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-baseline/shots.jsonl.gz",
+      "bytes": 114226,
+      "sha256": "4e1ec57a31349a0119c9fc27af6616289402fccf9f950ddd02d45dc2bf829fa9",
+      "archiveBytes": 8208,
+      "archiveSha256": "5795f321f159ff2864f3d338bdaf2bff0c142a66ca75ee9417c86dfa82dc47d9",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/frames.jsonl.gz",
+      "bytes": 3609238,
+      "sha256": "381b163c71eb494e0b9e5379be881ffe1a8fc223837aebbd9a3bdd247c412a4b",
+      "archiveBytes": 233860,
+      "archiveSha256": "6508d4b402c91a60577bfbe2279285f9c58a4582b9f48c87e8fcdfc3a663a2db",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/scorer-truth.jsonl.gz",
+      "bytes": 770310,
+      "sha256": "e835517699215293d293f7d04d64f972b11f23025b7aaf6369a35b14593fdf01",
+      "archiveBytes": 16654,
+      "archiveSha256": "8e2e85f21a26072ae6e0958c9812e447bf19779208a46d14fc2031f7599e0355",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201005-iterative/shots.jsonl.gz",
+      "bytes": 113680,
+      "sha256": "77bc4b94f5050206706ab69ef1589120e238445a93541727ea26e821b51dcbbb",
+      "archiveBytes": 8318,
+      "archiveSha256": "7e03c0298384e66686497c770748a0c18c7353511d407c45961dd8e795105172",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/frames.jsonl.gz",
+      "bytes": 3715768,
+      "sha256": "bc68d72f6b491b2334cddadb1322092f6c315b0c5550a64627c85253f06f7898",
+      "archiveBytes": 245092,
+      "archiveSha256": "5f9624e74106c3904eeeee6842791eb39e6e66edce3ef0153fcc229489473204",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/scorer-truth.jsonl.gz",
+      "bytes": 784010,
+      "sha256": "226bb089e90b3b4e246fc8854967488195a9d2392d86fdce709410f8ca676170",
+      "archiveBytes": 19430,
+      "archiveSha256": "1c8fb209328c0920876eb5c1a52bd22be95c97306e3acc27c22826ab8f601259",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-baseline/shots.jsonl.gz",
+      "bytes": 119496,
+      "sha256": "bca9e526a9d41e5de70fd10d0959537ebaa2901c6f9d9f5d9b6a549307de9052",
+      "archiveBytes": 9303,
+      "archiveSha256": "af134ca2caa28ff5503fac9e43368282da640f7885954c83af584f8a07f60935",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/frames.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/frames.jsonl.gz",
+      "bytes": 3685822,
+      "sha256": "5981644ea99b88a53a6238fdf83eb204bc0531cf2dfdaa572f70073d99ccec9c",
+      "archiveBytes": 242912,
+      "archiveSha256": "b8de106e856759e44dcaf2e1f3fb8b47738f1caca9f6c501e2bb1681ce6191a7",
+      "lines": 1560
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/scorer-truth.jsonl.gz",
+      "bytes": 783563,
+      "sha256": "4cbdb58e3d0aa2d6af1af30b28da5f83865f615cb861ba12f9d95480c7fccae2",
+      "archiveBytes": 20004,
+      "archiveSha256": "9516f29c2215c6e14696b2857ac994911d249af161929b519e5264ef673ec98b",
+      "lines": 3300
+    },
+    {
+      "file": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/shots.jsonl",
+      "archive": "screen-intercept-fixed-v2/target-reversal-8m-201006-iterative/shots.jsonl.gz",
+      "bytes": 118795,
+      "sha256": "47a42a31ec6a3c8f9c072e33c398e13025e4b4cd6d2a825c68c2bbddd28bedf0",
+      "archiveBytes": 9197,
+      "archiveSha256": "9e4f4f6a1a3d924d604c4d13b5785ef4d109def3edfb46a8e66bc3ba9fed1dc7",
+      "lines": 100
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/frames.jsonl.gz",
+      "bytes": 2145546,
+      "sha256": "8e6f35f86978d9ee834ca591158525ea716d49f30b0b5a3b1ee49cce1c3fc350",
+      "archiveBytes": 153429,
+      "archiveSha256": "d666eab318522e0f1ff7871d8632c0bf41f19ae04f09e8b00f9965ec212935db",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 498852,
+      "sha256": "cf4989282042cd5780f08cf5777e19b381a246c213814b759a6621a810bade2a",
+      "archiveBytes": 13751,
+      "archiveSha256": "9810be55d7fc2e8aae7baa6cecd8afcc23a687444e33f4a61826253734582edb",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-baseline/shots.jsonl.gz",
+      "bytes": 65627,
+      "sha256": "d69cf995784d2f90d8b8e670572e6f5311cdb4cd085214c0a15a352312a5f4f4",
+      "archiveBytes": 6729,
+      "archiveSha256": "d2475b00d577f9ac784c62987cc8743e3eaf48bdbdfe377b27cfe7964f75fcf4",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/frames.jsonl.gz",
+      "bytes": 2132748,
+      "sha256": "44d09d7ac52b41ff9a474624f9df0cb33c349fa695f26e9e051183c307c56577",
+      "archiveBytes": 154391,
+      "archiveSha256": "142bc95b6ed40ad1a67cc14023753a8eed0d7cc2e08c861f5d653260ca944753",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 499505,
+      "sha256": "5a313e7d66879cc1d156fc47f3320e3d236f5942d3ce103c8468aa1c2f77d880",
+      "archiveBytes": 13459,
+      "archiveSha256": "71d979f61f6e93184ebce7b3e2a172f8b456a34ce964520d434d7e64dba4a7b9",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203001-iterative/shots.jsonl.gz",
+      "bytes": 67239,
+      "sha256": "2f8590884dfcfea511ef3bfc464d4382c724327d7a09b585c475f129ec7aff54",
+      "archiveBytes": 7255,
+      "archiveSha256": "4c0894ff514d7e13a407fbb20102152cca08875696d654cd94b4ac6be3f8259b",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/frames.jsonl.gz",
+      "bytes": 2053608,
+      "sha256": "0fe01728b159d17b5781205239a121f9e54a46c72c892b6fc598a62588d59cb6",
+      "archiveBytes": 143972,
+      "archiveSha256": "ea1de470862dbad28b91104d4ac0dbb5c3166e6da7040b0a045c782f56f17431",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 495797,
+      "sha256": "5196f0e67152bc6071b697cf00c0a88bb9425acbda7cbd942e9243155b0e8f06",
+      "archiveBytes": 12998,
+      "archiveSha256": "2da44f9e67aabbfb250bfde4837c9ffae2b86593d030e033f79a3929bd630c81",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-baseline/shots.jsonl.gz",
+      "bytes": 65431,
+      "sha256": "6346e5e5959cc5c85db21dc003c0be00c764224f11c0de51ffe590b9f2e0c8d2",
+      "archiveBytes": 6360,
+      "archiveSha256": "1f2ec85fd5ce24761b3f3a331f74242e012ae2b0818f5265553d2b0ba29caf72",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/frames.jsonl.gz",
+      "bytes": 2039461,
+      "sha256": "8f9d0a335a7d4abbe739e2460e5e49a48f5dd26722fcca0019bcd55934618400",
+      "archiveBytes": 144586,
+      "archiveSha256": "a4111711ce30e5522f8b3e1c5a3affa5baa973b17ac67c8189563d49aef6d2d4",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 495625,
+      "sha256": "355ac7871e4fa92ccb0a54a15a912d5759a0cff07d2d5813ff5e781112382516",
+      "archiveBytes": 13009,
+      "archiveSha256": "483780d1bf2c6e0b7a947eb098cfcca725a0656ac020c75a3fad880afe9b56e1",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203002-iterative/shots.jsonl.gz",
+      "bytes": 65017,
+      "sha256": "04c00b89b76ec58fe21717fcb507ae6f16d829522f043eb1399e5c2316ec68df",
+      "archiveBytes": 6453,
+      "archiveSha256": "60bebddc5578955d9439062e728cf6c848663ef87a7337b472ed45fc75356b2e",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/frames.jsonl.gz",
+      "bytes": 2108852,
+      "sha256": "7e54516bd35c4d5a6dc9be2ce30abb7e423cb5fc9a75a4fb9cac00da05499aa5",
+      "archiveBytes": 149952,
+      "archiveSha256": "33066de2b5928a74c9cbc1b04d4d808efc65f5105da961d77fcf53b95b073c88",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499396,
+      "sha256": "adc37dee3a19191051f3b31a46184b7e0b343cfd09f07dfe01d808b7078982b3",
+      "archiveBytes": 13574,
+      "archiveSha256": "663e73a1ab17531dc02df2a2cb27a02f1e440a804cde3249ad52669436d52b85",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-baseline/shots.jsonl.gz",
+      "bytes": 60668,
+      "sha256": "698dbe9e4ba9a2c232a60ea9d7b0aebb71cd6930d4a30e4d489442bc35c22d87",
+      "archiveBytes": 5994,
+      "archiveSha256": "2062445950473c174cf0264199bb068baeac425a4b58e19cf4b5ddc25fd4fc7b",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/frames.jsonl.gz",
+      "bytes": 2067561,
+      "sha256": "1319b23b1846ab7820ed33f04ed558ccc80b8bc2eea431ff44be10175016fa35",
+      "archiveBytes": 150400,
+      "archiveSha256": "b6404bef7654aa5507fb4959615618aa9981f07dbfe2cc987531651811b704e6",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 499708,
+      "sha256": "d372ff164b23118e01fd795f3348935feabae61ad1612cd96b96779744f605dc",
+      "archiveBytes": 13026,
+      "archiveSha256": "69e369ac11cd94c4ac99b4dc713266fa49afc8cba03b8cde49a449d28c908428",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-fore-aft-5m-203003-iterative/shots.jsonl.gz",
+      "bytes": 59429,
+      "sha256": "79968918cca12adb6ce1837122e41d68df5259d4acf987df719ee33d283989a8",
+      "archiveBytes": 6062,
+      "archiveSha256": "b3d4ce593c14429adeb81b1753832680be4ee2bbf22a8f84dea3c9dccf835005",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-baseline/frames.jsonl.gz",
+      "bytes": 2253964,
+      "sha256": "b0d86c4d510801b5ff0145b0d3f38c801520ffca625679791bfe774c81b66647",
+      "archiveBytes": 172772,
+      "archiveSha256": "00934a1ef172446d33fa0288338ed287bfdf5c137bc6c8b39053afb6098edc91",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494632,
+      "sha256": "30620a5a32b8a31c546f0143c5161df56785bf71ca54f30c9db1ba0aee64385d",
+      "archiveBytes": 18316,
+      "archiveSha256": "3f71f0012e64493291f16bd3b3917dc51df116ffd6330d3d5d87ec10a9e25722",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-baseline/shots.jsonl.gz",
+      "bytes": 69170,
+      "sha256": "b6bc1375eed860c2e32d27877f43316469a022c453779ddb814009dfe2326ba5",
+      "archiveBytes": 7593,
+      "archiveSha256": "6e90547ee1e59579268c32d311388fae24b22955fff9956a1f6229bca18757f0",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-iterative/frames.jsonl.gz",
+      "bytes": 2169194,
+      "sha256": "42b0c375fb0f155f7c74b0431379663c28be49756771b84a0ba355dfe7b2b7c9",
+      "archiveBytes": 168200,
+      "archiveSha256": "94222aef2067624d81b33dd0fe2b3dd6d507e07260495e05d3bd4698c8bf11e6",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 495300,
+      "sha256": "588b4dd3a2d6d7e5319a1f5a2f4e8e470a44422d1a47d52b3ab1c064b64b6fcf",
+      "archiveBytes": 17070,
+      "archiveSha256": "4db1d290b37332b156dd7dcfa21ebd606e10b2ee2c91146002d12da856522dc4",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202001-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202001-iterative/shots.jsonl.gz",
+      "bytes": 67761,
+      "sha256": "e084d0d3b1c57c0aa00492acb735073c2142064002dd04bc00ade0d397756ccc",
+      "archiveBytes": 7593,
+      "archiveSha256": "7f8b5efdfe45643980e5eb98b08b777b96d953b4c871e1b00d483cce5c52f0e4",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-baseline/frames.jsonl.gz",
+      "bytes": 2125113,
+      "sha256": "e24bd6af506fcde78e05b4129309c2c96c6afcd163a020fe374814ab9b537be7",
+      "archiveBytes": 157610,
+      "archiveSha256": "44522f646be50594e26f03dc4ba5ad83598e1c64c39fe2128c853800bf0fc492",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499276,
+      "sha256": "8ac0d8e083b9614e8beea19b6a58c7f295f0a74ecc910a951e5a73549044fadc",
+      "archiveBytes": 15924,
+      "archiveSha256": "8b7077b34d0fc87a852232625c643b79b7351cc97894a27c011a852ed4c4dd1e",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-baseline/shots.jsonl.gz",
+      "bytes": 60175,
+      "sha256": "ff1fe584d460f6ab650bbfa2e93b2e1c71cb22796351b972b5f675681fc0b565",
+      "archiveBytes": 6077,
+      "archiveSha256": "8b68950bf40be51c6cd1bd0d20c5111fdcaecb1ca13346938ec721062642bc05",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-iterative/frames.jsonl.gz",
+      "bytes": 2107964,
+      "sha256": "c1a1fb06488219345c33b4d94bf61c0a1da6e5f935f60ff42696f4e4d9491070",
+      "archiveBytes": 156394,
+      "archiveSha256": "799c49abea388b65b47fca83288dad802ae833a864486527a7724e76c4af2559",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 496748,
+      "sha256": "0cb9c8b2c5813701bce604e07665197a5b1ce5e1b0ff6e7d9436a6532b43cca1",
+      "archiveBytes": 15536,
+      "archiveSha256": "00b95589802ae6d84301de7e4817cec0050004f658977e415fa9c5e80a76fc27",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202002-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202002-iterative/shots.jsonl.gz",
+      "bytes": 59272,
+      "sha256": "0ab1bf5f5a4af647af62a3550e19b92e863d88b827d8e1f23882870d8af02941",
+      "archiveBytes": 6059,
+      "archiveSha256": "01ef7f48c45b713ceb9237fc643b7445cfeda17207ed3e8610fc0af24e360b1b",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-baseline/frames.jsonl.gz",
+      "bytes": 2184506,
+      "sha256": "805fc3239d0cc275a708e62fb7ca4d57cd051f9eaa5866eb49bc5c081e8104e7",
+      "archiveBytes": 164439,
+      "archiveSha256": "57d5a194898183c94e582b2bbc35138840d9999d351ca2e67c0f96ebc9a379df",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494342,
+      "sha256": "3f62909407e6934478502eeb71b1b1e4656fb9b66ff94f46138e85003ac8eece",
+      "archiveBytes": 16711,
+      "archiveSha256": "5bb8fe634e3935b2ec0da3ce047f1605b55c1e3ad42d49d44c2cf51b14450d97",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-baseline/shots.jsonl.gz",
+      "bytes": 68979,
+      "sha256": "38a851414a7641bc7188370d7520259e984cc251c59e48ae180c3c03ce63a906",
+      "archiveBytes": 7376,
+      "archiveSha256": "3c364d58dd8058a25de3902449726d6f828329f1625cc78e6c421dc50b588559",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-iterative/frames.jsonl.gz",
+      "bytes": 2151761,
+      "sha256": "528117561616f9aa1123cc07a96ed1cf8326663370179171df4ce347b2426e40",
+      "archiveBytes": 165254,
+      "archiveSha256": "81619fa0ec985cb8ec1c3b9756fe8ca52133e84f5e1f537ef03f3137b86adb1d",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 493312,
+      "sha256": "7c09573cf4664cb0c3f2bd000fbe58733cab59476c3ee12837b9c569ba8d86e1",
+      "archiveBytes": 16288,
+      "archiveSha256": "a7a58c7893f43f1601bba2dd0399ed9234decddcfdd6c70bf66b3223509dbb0e",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/self-lateral-5m-202003-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/self-lateral-5m-202003-iterative/shots.jsonl.gz",
+      "bytes": 68501,
+      "sha256": "5a8315d691be6bd0e4331a2464de6ce1040fbc55e146795466185fb27827a8a8",
+      "archiveBytes": 7609,
+      "archiveSha256": "01ab6e06092da3ef75b8d374a25d64e453eb97f16238c2fc28fc70eeb55ccdf3",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-baseline/frames.jsonl.gz",
+      "bytes": 2143646,
+      "sha256": "5f775850c97e7ad22720239b62c7053aee299793e6b9c6965cfe897fedbdd020",
+      "archiveBytes": 159476,
+      "archiveSha256": "5a94ba056ed3428327eee308873911bf7589829da8ad965f90c56cace982cca2",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 468257,
+      "sha256": "255f3cbbdd4dd793eb6efdfe118c2b9cae3e4e71446790a3195ebce12c486625",
+      "archiveBytes": 15205,
+      "archiveSha256": "efda64a851b5f1e06e1933a1b63055f38fe991c6bbf66b563a5242cd1cfd7fc6",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-baseline/shots.jsonl.gz",
+      "bytes": 60551,
+      "sha256": "4940f7ac33c62940dd199a5dc4e66567450c41b3bbdd0a8b3e46bcd36546021b",
+      "archiveBytes": 6090,
+      "archiveSha256": "8ebf6f47d068679efcd187edd56dd8608bdf7a101b7f0077975c4ece96487455",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-iterative/frames.jsonl.gz",
+      "bytes": 2129477,
+      "sha256": "bb83939e3aa68d367240894bdd9ab20322ccece598c69ebd9238757a773c4892",
+      "archiveBytes": 161374,
+      "archiveSha256": "67a08bd956453b306e72b863a117c763d8ae0afc804d26349f835655093eb18f",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 468156,
+      "sha256": "58253e9774a99b474afe2355988c0c95381d39b48be55ff485ff072203569bca",
+      "archiveBytes": 15124,
+      "archiveSha256": "e2c15a295f708dfdef2b75910aa2a5390d79aea4f580f49318cb9a3828238768",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200001-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200001-iterative/shots.jsonl.gz",
+      "bytes": 61023,
+      "sha256": "efd55f7c9eb00113ce352ce3c5699f74e7e6ec8168d9bf49fb4754218812d078",
+      "archiveBytes": 6359,
+      "archiveSha256": "a2bc2896f516dc7fdfc489c7c9d4b2ad71038fd8a1306cb57a61bd0e8df249e9",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-baseline/frames.jsonl.gz",
+      "bytes": 2183387,
+      "sha256": "1fb1a73fd6e57acb3678ab75f4c9ecde9459a802a29ffea54679f01ee380363e",
+      "archiveBytes": 163143,
+      "archiveSha256": "c9cc4f3acb24ea10afe7431911c956f2718dae1e53f533b769a59629695f625c",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 467135,
+      "sha256": "605df5afc0a54491a72142dcbb070f5ed72f3deeeb4228f7bbcdc5714e9d6d53",
+      "archiveBytes": 16253,
+      "archiveSha256": "0d9734681591ae169bbffaf0817ca23818c9ca8d28edd244e8edc99f70dfaa22",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-baseline/shots.jsonl.gz",
+      "bytes": 65591,
+      "sha256": "984ad7d3cb77a47b9245725ca9534296e793c37ac69ecdd509a9cb704d638ede",
+      "archiveBytes": 6606,
+      "archiveSha256": "b3ce0ec8d0b80c4c74b192c39ac9526197702331a10b15e468779acf7c3266c7",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-iterative/frames.jsonl.gz",
+      "bytes": 2162919,
+      "sha256": "78ff53ebb5e53f1d359a40a2fd1ee1a5f2f64cbd30008f666e3edb690a3a8498",
+      "archiveBytes": 163036,
+      "archiveSha256": "0a1bb7762d7b09db0ef04da9d178be91ef195718782af659bb476b555fd531a8",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 466282,
+      "sha256": "cd5512ba1e1b1b348a2c7d07c2029bf29bf3692ddee6ac8e39b5e3a9ba0c0cc6",
+      "archiveBytes": 15493,
+      "archiveSha256": "79b6d075a392623a0e08064bbae1284b54c4ed8423ecb0f9c2c0a71cf6f216da",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200002-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200002-iterative/shots.jsonl.gz",
+      "bytes": 64510,
+      "sha256": "b2804809d5681124ed46deb2ee076a076f3faae2494f6e372f7b4fdbbdd5c2cc",
+      "archiveBytes": 6673,
+      "archiveSha256": "99d61e12ac318616c78fd7c4202c78b176b825087e46439d54dadeecdcf0ddb1",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-baseline/frames.jsonl.gz",
+      "bytes": 2247751,
+      "sha256": "5e1363bf47bc263103d93ff97c2ee73cdc5b947f33b5c8a71feb3c3b499ae88f",
+      "archiveBytes": 172551,
+      "archiveSha256": "9a9e9af59fe996501382745fc6e187bc8a2d17c9e0b3aafcebcabf9916b949a1",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 465233,
+      "sha256": "75cd99f642520b5cb75b0b4017e4340aba896a2f3477f0f5d905e2a308a11365",
+      "archiveBytes": 17855,
+      "archiveSha256": "85732a4b6853f68a52dc5b0b8d6fecb11f87af74974d1d41d56a2f398245e98a",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-baseline/shots.jsonl.gz",
+      "bytes": 60097,
+      "sha256": "7202f7e5497e34376e5d1d729dee1274110be0bcfe4be4829ac7436d2f66d145",
+      "archiveBytes": 6671,
+      "archiveSha256": "5d5bd59afdb5b7e49ec016ab1619d69966a80cbab9c4cf6dcd785569e1b15421",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-iterative/frames.jsonl.gz",
+      "bytes": 2220521,
+      "sha256": "fa669b3a06f0f618bb30a6ab26a0d3bf14c2c8c7498fe9e3a6d471838aac939f",
+      "archiveBytes": 173031,
+      "archiveSha256": "b320db53bbfa233b2b42d743f91bbfc45010783d16ff2173b9aceb48cc975180",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 465837,
+      "sha256": "a70bac0b9f53503a8e745c3b4bb9c070f04aee28f38da01422be953670bd5f9d",
+      "archiveBytes": 16910,
+      "archiveSha256": "20ded73c1522936b5f68c2f32c3f75264b3f090a6e340d5f0477600d68d7e428",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-5m-200003-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-5m-200003-iterative/shots.jsonl.gz",
+      "bytes": 59858,
+      "sha256": "39ede46e8b90b84b31ff6a7ec0c82f6990791cc7f09d136bf58f1439d5bc1b39",
+      "archiveBytes": 6796,
+      "archiveSha256": "a3693d54b330a3020b07fbcca92dd796db904984bbb045ab938f1b0d73e67c52",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-baseline/frames.jsonl.gz",
+      "bytes": 1888141,
+      "sha256": "f0a9f6e46bc3b2c7b4c82a7fd724405829214b3fcb2488cc8fe30510c58e1756",
+      "archiveBytes": 126567,
+      "archiveSha256": "67260298112fa7fa74c547f7b94ff6cea789704fcd5bd74761e46e805e43c74a",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 410909,
+      "sha256": "4dfc3ba4003d2be5103c631441cebd6d84de8b0495a96ad46507f498c92852ef",
+      "archiveBytes": 9914,
+      "archiveSha256": "d6276a14f43781d6d734cfe2d81244a94c25e2bd0a195c1fea03b981b3936c19",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-baseline/shots.jsonl.gz",
+      "bytes": 57912,
+      "sha256": "59dc7dfc6e2b6d838dba2abf21de14a0f23fc62c49925e5a21a17f55af427805",
+      "archiveBytes": 4861,
+      "archiveSha256": "58797fdbe27b0c80b8bbcf177dbaf6621d8b06c8ad130a91e298f3275b9630f7",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-iterative/frames.jsonl.gz",
+      "bytes": 1873531,
+      "sha256": "6bac737d7246c0fd255b61dfb661434d85e72830b5e051633e9b495193fa6b87",
+      "archiveBytes": 126354,
+      "archiveSha256": "596d653ecb9d742ba2cd400f88cefcba45191cf655304b52bc7e74b156fea41a",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-iterative/scorer-truth.jsonl.gz",
+      "bytes": 410856,
+      "sha256": "f5b4865807f26600b4fdcaada3339ac69473ff5784c175f3d8b1b20a6d633e01",
+      "archiveBytes": 9655,
+      "archiveSha256": "394a6cebef29179d055957c96e7849e885b22d094db8f358cbc771b423f8fdde",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201001-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201001-iterative/shots.jsonl.gz",
+      "bytes": 57808,
+      "sha256": "c95bae8c7468d4034e54e70a17661f156469f5a3dcfa0ec9aefdf20dc4cf2cb1",
+      "archiveBytes": 4938,
+      "archiveSha256": "3ca8e5440d74216619b2b51decfd19c0d34c893fc315aa227c72aa3ec5c67d85",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-baseline/frames.jsonl.gz",
+      "bytes": 1867646,
+      "sha256": "c3a9947fa287842c79f548d9ec794ef04c7ec528f9475c11ae5530cf973a28a6",
+      "archiveBytes": 124802,
+      "archiveSha256": "e9d499677fc7b9bbd4e29297691c5788fe4d094f0f6ce3552684440e1c3fc6fe",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 381398,
+      "sha256": "76907f39d4e5099c5dd25d6d9a861c07a621e760c89142a271cd361f26382b42",
+      "archiveBytes": 9024,
+      "archiveSha256": "c9c2d0e3da52ebc8c53b3b13f7b95547b70ae65e49ce3180960e82fd1df45ef8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-baseline/shots.jsonl.gz",
+      "bytes": 53177,
+      "sha256": "30637f8d99a9a67125d1fcb1400c7fef7cfa03a1c7dcf7d6ffa79f337da26dc6",
+      "archiveBytes": 4430,
+      "archiveSha256": "2d656aa1da952241a971ec6418cd219cae21a931b200048e8de1832dddcd62b6",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-iterative/frames.jsonl.gz",
+      "bytes": 1852721,
+      "sha256": "20df354217076638a2224386a6c0c8932878b7e836165cfb8fef15e932052945",
+      "archiveBytes": 124417,
+      "archiveSha256": "3619a85da9467cfcedcdbee3a0062bf4ab18c1d8b64633090b157cc24a0f044a",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-iterative/scorer-truth.jsonl.gz",
+      "bytes": 381165,
+      "sha256": "236dbf8226b93694b43163d5f2e46b1e610f1916ddcceeec5a8658b787ebfaef",
+      "archiveBytes": 8803,
+      "archiveSha256": "ce62bbbc270694a0a524eaa1aeef1d3f807324499c11692a5b1631721acfcc44",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201002-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201002-iterative/shots.jsonl.gz",
+      "bytes": 52979,
+      "sha256": "e975f59bec8a126130c81966d03d555585a6d3bb092869e934119bff28d8e0d9",
+      "archiveBytes": 4489,
+      "archiveSha256": "a6ef3282b142c7a809318085e346c562fc5a9c8ea3f5dad4dd5d6f9d1ca41dae",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-baseline/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-baseline/frames.jsonl.gz",
+      "bytes": 1859668,
+      "sha256": "441520a7c3395a4bb5c9f6de05ac60e36d82793b02389a5d7c1bf8f8a05ca304",
+      "archiveBytes": 123285,
+      "archiveSha256": "817265dcd19b9920a60667d1a61b4a1f21c37d00965c6ca454752c3174b1858c",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 423651,
+      "sha256": "1c3155cdda3e838c5b2d9bff51980c83f3f99d197912622923e01cd2541208e5",
+      "archiveBytes": 9295,
+      "archiveSha256": "cd969f28c9fb833505a9bf58d82ab1d3bcd079393b57aa95f681078c05d3bb9c",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-baseline/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-baseline/shots.jsonl.gz",
+      "bytes": 58064,
+      "sha256": "8e2c8161b295f36fec910eaba596b89c082e08764178b2e173611d6bf2d41f20",
+      "archiveBytes": 4743,
+      "archiveSha256": "568017d4dbab00be479d29672ef8ca8f3b1846e75b4648323582ace65546ff16",
+      "lines": 50
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-iterative/frames.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-iterative/frames.jsonl.gz",
+      "bytes": 1858278,
+      "sha256": "8dd4206abcd129608bae3b2036a42bb820b8bbd7c5cfdc1bfb95aee7b8321717",
+      "archiveBytes": 123679,
+      "archiveSha256": "75ed2102ca72d66eb8538546076ab7f031bbf36f8997286c983f291087776aac",
+      "lines": 810
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-iterative/scorer-truth.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-iterative/scorer-truth.jsonl.gz",
+      "bytes": 423652,
+      "sha256": "16555b33e88dce0a8438e7829a93d2b3f8d225bec1f8cfa0abc5e64bd76e86c9",
+      "archiveBytes": 9300,
+      "archiveSha256": "c00a987a4813da919721720c3e181927e9a5dfd648f4c99185c3339147b3ad67",
+      "lines": 1800
+    },
+    {
+      "file": "screen-intercept-measured/target-reversal-8m-201003-iterative/shots.jsonl",
+      "archive": "screen-intercept-measured/target-reversal-8m-201003-iterative/shots.jsonl.gz",
+      "bytes": 57749,
+      "sha256": "36bb3d7c831870d6de52167830cee5550329e22a7147bec8b02953ac7c65656b",
+      "archiveBytes": 4806,
+      "archiveSha256": "7ece838e50c692e4d5cb5236c62c793e35e8588d8264089cdc90b658ccf79976",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/frames.jsonl.gz",
+      "bytes": 2054734,
+      "sha256": "98141d02a59032ffc06677385c34776b2df5caa25fd972e00dc6b3da51097368",
+      "archiveBytes": 148377,
+      "archiveSha256": "534a2c72b9a4e0c86b5402069d34415870836df8da5f97bfa115b0ead2a8e03a",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 498852,
+      "sha256": "cf4989282042cd5780f08cf5777e19b381a246c213814b759a6621a810bade2a",
+      "archiveBytes": 13751,
+      "archiveSha256": "9810be55d7fc2e8aae7baa6cecd8afcc23a687444e33f4a61826253734582edb",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-baseline/shots.jsonl.gz",
+      "bytes": 43989,
+      "sha256": "f455396df332ceb9bab503f97cef0af1df67e279d1ccac11938136f4ee20f7f0",
+      "archiveBytes": 5765,
+      "archiveSha256": "5db155824c84e46377767271214846249bc60f326511b802d98cdb3a5a8b3f29",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/frames.jsonl.gz",
+      "bytes": 2066549,
+      "sha256": "1db078c77837d6e9daa5b95ed66d4073d2974272d031f5558c4454c1ec374d38",
+      "archiveBytes": 149538,
+      "archiveSha256": "8d626eb9f4d4bb7cadebb7bdda05fcba4d401258c361dc3f5df86ca4a63a398d",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/scorer-truth.jsonl.gz",
+      "bytes": 499851,
+      "sha256": "306ddca0bb08734be5aedc84c34cf53ce84f517f588e3d9cc1f66319ef327372",
+      "archiveBytes": 15327,
+      "archiveSha256": "c963c7cf1962f7ca6b079b5b4fc59c220745ae2dbfc14c4ba40db77ecf0c7a57",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203001-scaled/shots.jsonl.gz",
+      "bytes": 44599,
+      "sha256": "49c2b1b5053edc04bf857f4868b711c90854d35a8a32847be715f470d77abe55",
+      "archiveBytes": 6214,
+      "archiveSha256": "99d18bda58815255ea803805d87be08f0f20382f7eeef3d50f638f5789bf6074",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/frames.jsonl.gz",
+      "bytes": 1973107,
+      "sha256": "3aa2c559958ab8810fda54c557d06778900eb7ce82e1beb57d2414affe39d8ca",
+      "archiveBytes": 139609,
+      "archiveSha256": "68f8a28e348156a9f27a3585a5ab034912c2aa57b0febd4a0f6a322fedc6eb55",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 495797,
+      "sha256": "5196f0e67152bc6071b697cf00c0a88bb9425acbda7cbd942e9243155b0e8f06",
+      "archiveBytes": 12998,
+      "archiveSha256": "2da44f9e67aabbfb250bfde4837c9ffae2b86593d030e033f79a3929bd630c81",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-baseline/shots.jsonl.gz",
+      "bytes": 43824,
+      "sha256": "9cfab5484871a4886be63f529de7cf41f28b371fadb784cf46a7941e3759699d",
+      "archiveBytes": 5429,
+      "archiveSha256": "5b235e22986a60390bb5046c680745efbc85dde7934e0d7ddb7dceb9644cdc80",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/frames.jsonl.gz",
+      "bytes": 1989049,
+      "sha256": "fad7bc91bf6eb5f460e895ea1b3f0efb603127f92e03a847830ddc10c773a7c7",
+      "archiveBytes": 141036,
+      "archiveSha256": "89fcb333bd92b9b2c45e6c047cdba5c2e2beb4a34b453f2d86930aa25a7e983e",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/scorer-truth.jsonl.gz",
+      "bytes": 496521,
+      "sha256": "afc52676d3ad79e07d1042c2a495716f05b70e0b4dbfb7559242795cd79d282a",
+      "archiveBytes": 13577,
+      "archiveSha256": "89a6a6862535eaf54e3b6ce5920d1bc5d9db71975d3693cdd4009acd2e45fde8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203002-scaled/shots.jsonl.gz",
+      "bytes": 43623,
+      "sha256": "5b69ef503c4bbf31f3e242d4d752675602df1a2aff060d680e508d7e967d85d7",
+      "archiveBytes": 5383,
+      "archiveSha256": "ecef6ad36efb141ac643860ddb2b93efa118e37e56a340e5589c5fd706fb3222",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/frames.jsonl.gz",
+      "bytes": 2022437,
+      "sha256": "b20420c773dc12a0e69212a920982db0a886f6700b22e265c07c984e0058cc1b",
+      "archiveBytes": 145219,
+      "archiveSha256": "78249e96e6c800281f79e1ceaf399e3ecb0f3f991164a2c95ce445f19f596cf7",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499396,
+      "sha256": "adc37dee3a19191051f3b31a46184b7e0b343cfd09f07dfe01d808b7078982b3",
+      "archiveBytes": 13574,
+      "archiveSha256": "663e73a1ab17531dc02df2a2cb27a02f1e440a804cde3249ad52669436d52b85",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-baseline/shots.jsonl.gz",
+      "bytes": 42407,
+      "sha256": "13c69573932eaf99f9444c3853063617bcc04925eba7dfa1153bed62e4080252",
+      "archiveBytes": 5129,
+      "archiveSha256": "fbdc9da6533323621d93dd4594a788c342f0ff9b60fa427eb04a0366bf3e6d63",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/frames.jsonl.gz",
+      "bytes": 2001921,
+      "sha256": "332234d632966b6f58b49ec3a7d7c81edc9ed0f994fa38b897c56b05aad23c3b",
+      "archiveBytes": 143291,
+      "archiveSha256": "902cd5be1459a98e4539fa9d7f263b398ebca245621b2cae451f9013c72415ca",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/scorer-truth.jsonl.gz",
+      "bytes": 500127,
+      "sha256": "c1ef96026a235992d7e42033ea7b4931d2f4eca56f8c0791326bc238fc10f1a5",
+      "archiveBytes": 14365,
+      "archiveSha256": "82555730d5b491787ec6b1e2b135d07ac73bee10248007034c44f0e971ca6b79",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-fore-aft-5m-203003-scaled/shots.jsonl.gz",
+      "bytes": 42673,
+      "sha256": "a31daf3f62a9d58b0792f500bdde5e7f6c118c1f82036b3ee204f4fb8f7ee56e",
+      "archiveBytes": 5262,
+      "archiveSha256": "ca57b335722f26b51d6dea2b797705ec9b8febf6aac09a3b3985bfd18d2d2d7f",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-baseline/frames.jsonl.gz",
+      "bytes": 2153783,
+      "sha256": "459821b238f3039f268687ddf23b5f2dfb100dd16e0e00795a57d76452be2714",
+      "archiveBytes": 166531,
+      "archiveSha256": "f7ae471de32cc7f78edb19bfd755d74c0e063d5b53ada8198e066d8925293658",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494632,
+      "sha256": "30620a5a32b8a31c546f0143c5161df56785bf71ca54f30c9db1ba0aee64385d",
+      "archiveBytes": 18316,
+      "archiveSha256": "3f71f0012e64493291f16bd3b3917dc51df116ffd6330d3d5d87ec10a9e25722",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-baseline/shots.jsonl.gz",
+      "bytes": 44786,
+      "sha256": "d5ae6562d6e3c05925a56c38911a3b6736946892d7e0a893b4c191b016d87573",
+      "archiveBytes": 6452,
+      "archiveSha256": "bdb6fba4e3c970ba7fdc56636efaaa63bed0629aab473b9bc52263fe1301938a",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-scaled/frames.jsonl.gz",
+      "bytes": 2133146,
+      "sha256": "6df69470e37044e049cf09ab8207e9d3992d8641184ba5249bc0260c12f5ffa0",
+      "archiveBytes": 164268,
+      "archiveSha256": "26615b3326fbf1df6706086f973315b1805076b495d55f5442c128487f42f842",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-scaled/scorer-truth.jsonl.gz",
+      "bytes": 494952,
+      "sha256": "80e9a3d358ec91792039f7468ab35804c53e7a256b79bbc00faa568f81b4fcf7",
+      "archiveBytes": 17875,
+      "archiveSha256": "6fdde46ecfad864a3917743d6e2bd2ad5146435733a220799906e32fe84dbf45",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202001-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202001-scaled/shots.jsonl.gz",
+      "bytes": 45289,
+      "sha256": "c16873487bd92a8bc4d13f48f4b55339f5c57e8f4fb7ad28cbc60e80253114ca",
+      "archiveBytes": 6421,
+      "archiveSha256": "34b6563c38e2b48b122842b5f4570270a1b6b481f2619dfa3c61b69d484af1d7",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-baseline/frames.jsonl.gz",
+      "bytes": 2039482,
+      "sha256": "7bfb2b4347954f4c50bcd55c5b10c1322965ba2972e0b13a0c0f3e07998589e5",
+      "archiveBytes": 152723,
+      "archiveSha256": "0320a1e3d063e564a97c7f133f4f0660df8edfae2531aa6bb7eada5b28e6e9e8",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499276,
+      "sha256": "8ac0d8e083b9614e8beea19b6a58c7f295f0a74ecc910a951e5a73549044fadc",
+      "archiveBytes": 15924,
+      "archiveSha256": "8b7077b34d0fc87a852232625c643b79b7351cc97894a27c011a852ed4c4dd1e",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-baseline/shots.jsonl.gz",
+      "bytes": 41919,
+      "sha256": "1d14a5c3982ae7298f1e995377caf5f6c8893d5b6d6b581a584206c916a70e69",
+      "archiveBytes": 5205,
+      "archiveSha256": "bb4dfcfccb65871905bed3bc59a0a9849aeb8cfbbab7f7552061f8c10b4d295f",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-scaled/frames.jsonl.gz",
+      "bytes": 2007645,
+      "sha256": "84280bead5e86fffe12c30d860c65280263dc94a2e9f864afc0e2e0a946bc9d7",
+      "archiveBytes": 148109,
+      "archiveSha256": "7cf9217130d3f3a98b029f067f0f3da6951618ed9ba291fd935cc830fb9da489",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-scaled/scorer-truth.jsonl.gz",
+      "bytes": 497234,
+      "sha256": "ef4f007e6185f778db8f29323a6312151fee2f827445a79a0bb295401fa1f8e9",
+      "archiveBytes": 14807,
+      "archiveSha256": "274df155a8b50146e9d68ceee7f7396d0a8320ced110f3d95a3a72376f2464ff",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202002-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202002-scaled/shots.jsonl.gz",
+      "bytes": 41570,
+      "sha256": "851a03679607e828bdaf381b9d5de6ce5755e4133a472b86cb0c26d549d6f80a",
+      "archiveBytes": 4987,
+      "archiveSha256": "dab7f8a9caee057545bf085b4251a98bf6f533db30c2055ebc57bb3ee80c37ee",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-baseline/frames.jsonl.gz",
+      "bytes": 2091582,
+      "sha256": "61abb1202f9019218dd3dd63a580186fa75d7e68eb7615b6d081698fbebb8d3f",
+      "archiveBytes": 158809,
+      "archiveSha256": "e2878a60d1a7299d332bdbfff6ddeacf0a11e47842d7579b199ce71827dc6435",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494342,
+      "sha256": "3f62909407e6934478502eeb71b1b1e4656fb9b66ff94f46138e85003ac8eece",
+      "archiveBytes": 16711,
+      "archiveSha256": "5bb8fe634e3935b2ec0da3ce047f1605b55c1e3ad42d49d44c2cf51b14450d97",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-baseline/shots.jsonl.gz",
+      "bytes": 44610,
+      "sha256": "4c0632eac4216ff2b8fa948062a1f055cc376f1cbab0698fec5a66fc0c6660c7",
+      "archiveBytes": 6283,
+      "archiveSha256": "9b1c694a2a04b037ae41732da93f9c40fc15d142d514d709e4c52dcbd188797d",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-scaled/frames.jsonl.gz",
+      "bytes": 2062276,
+      "sha256": "53901c7df4fc6b2174969e1b27c97105501bb221f71bfe674b750d0973fc4bd8",
+      "archiveBytes": 154140,
+      "archiveSha256": "61e2cd3a9a18df210e5c95025143a6496c96dcbaa3be8d12238c149ac716c399",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-scaled/scorer-truth.jsonl.gz",
+      "bytes": 494115,
+      "sha256": "492668b356a0e5cf34d37e5441bd39be592b2420cd3554ae4edab567f611c2ca",
+      "archiveBytes": 15834,
+      "archiveSha256": "aba383a820c51ce5db8eeec85fe1252304956c0fdf89bc30c7bf71394577dafe",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/self-lateral-5m-202003-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/self-lateral-5m-202003-scaled/shots.jsonl.gz",
+      "bytes": 45197,
+      "sha256": "dd5a94904f79e7a7e00133acdbebc539671221f4008f2f6fe38bf1b65cc2b128",
+      "archiveBytes": 6240,
+      "archiveSha256": "2271c44e4ed81a70a13e879b0b670d0ae2b8cb63d0498dd93a350de14cf7d5da",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-baseline/frames.jsonl.gz",
+      "bytes": 2054959,
+      "sha256": "992dc6cdfad47b7507153f9194b62dd0f4c980a170b516d10abfc1e721354c7b",
+      "archiveBytes": 154317,
+      "archiveSha256": "54d6d687bde11d882b590de56c1838bdf44b9644d99cb54459f5e716b869aea2",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 468257,
+      "sha256": "255f3cbbdd4dd793eb6efdfe118c2b9cae3e4e71446790a3195ebce12c486625",
+      "archiveBytes": 15205,
+      "archiveSha256": "efda64a851b5f1e06e1933a1b63055f38fe991c6bbf66b563a5242cd1cfd7fc6",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-baseline/shots.jsonl.gz",
+      "bytes": 41646,
+      "sha256": "a01e5a2c1576fd11f5aa522f4bf1dfa6d8578042fd5f8ff391b0748dc93cd60e",
+      "archiveBytes": 5225,
+      "archiveSha256": "5001a7a64bbf5f483e4e45e5896e6689c8fccd859e5b989b85f732bab32b1359",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-scaled/frames.jsonl.gz",
+      "bytes": 2063444,
+      "sha256": "2553923438da8e544d3066a3431be1340c1ac435d8176169e716d907e57c792e",
+      "archiveBytes": 154699,
+      "archiveSha256": "df1f5bad7d3db6f74fba5e2344f650f466e165af6f7fa7a33bf132c357d24b03",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-scaled/scorer-truth.jsonl.gz",
+      "bytes": 467853,
+      "sha256": "1b8137c890fa7fc72d54210fb74849415896d2f9b1bb0cf061cb4f8a58ee734d",
+      "archiveBytes": 15384,
+      "archiveSha256": "cead00d3be25b254ed6c152881ef66ef9a981bd069ce82ad7bf0fb2149d35df8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200001-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200001-scaled/shots.jsonl.gz",
+      "bytes": 41669,
+      "sha256": "9d146908947011b77189d894c031e17c137d5ce368641c592a96f0530fd4a0a7",
+      "archiveBytes": 5259,
+      "archiveSha256": "55a7b42bb0085ce1a22a3694bfe25810ebc47f0f0d4135cbba152d0a9f9c5041",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-baseline/frames.jsonl.gz",
+      "bytes": 2090413,
+      "sha256": "2140335897c2fbd389afba9b031e75a24af4dfe74aaff460edeaef0569f360c6",
+      "archiveBytes": 157546,
+      "archiveSha256": "f8339c325f0ffb743ea7690fcbd9cd21c882f229b66f07549b437984ecdca9e8",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 467135,
+      "sha256": "605df5afc0a54491a72142dcbb070f5ed72f3deeeb4228f7bbcdc5714e9d6d53",
+      "archiveBytes": 16253,
+      "archiveSha256": "0d9734681591ae169bbffaf0817ca23818c9ca8d28edd244e8edc99f70dfaa22",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-baseline/shots.jsonl.gz",
+      "bytes": 43247,
+      "sha256": "d75ae0ed5da2acafb443ca95a695327388e163913324f15ce3b562956c05b95b",
+      "archiveBytes": 5578,
+      "archiveSha256": "b9aba0a424a341d9e32f7ad46cb55c9858aa78ad598ae652821c39241dd4cf06",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-scaled/frames.jsonl.gz",
+      "bytes": 2098509,
+      "sha256": "ab2435f46b6436096127d7982d1f697c7b120c151c961c4a67b0e73f739ab8bf",
+      "archiveBytes": 158771,
+      "archiveSha256": "3d95f21a0b45e340d1533e75ec22adef7e9b373c8d7d289160e6227f78094d43",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-scaled/scorer-truth.jsonl.gz",
+      "bytes": 466789,
+      "sha256": "717d3906108a4184e12443fbc211c092ae04088441880ff488419cc1be0ea1ae",
+      "archiveBytes": 16153,
+      "archiveSha256": "fe02039a2c775857ed98df7e02837d978e72f95e31fdcf9e6c612897ac1672d8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200002-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200002-scaled/shots.jsonl.gz",
+      "bytes": 43109,
+      "sha256": "e0a2d54e88482c60f4dfd2070a6400400c33bda3986edccc5bccae4f61e850be",
+      "archiveBytes": 5594,
+      "archiveSha256": "f44ea83de2fc8f7027a9f0d3903388b9ef6347b771d24232cf0c0ad10cae3850",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-baseline/frames.jsonl.gz",
+      "bytes": 2147942,
+      "sha256": "c74f23200a6f6340cdc05c49b7ba6c7143a59a5b502ff9dc5c206d7c6dee84d7",
+      "archiveBytes": 166409,
+      "archiveSha256": "9561d783360202fb498cba88dfd42e1bc55dd6a0173922842865ecb914e9a359",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 465233,
+      "sha256": "75cd99f642520b5cb75b0b4017e4340aba896a2f3477f0f5d905e2a308a11365",
+      "archiveBytes": 17855,
+      "archiveSha256": "85732a4b6853f68a52dc5b0b8d6fecb11f87af74974d1d41d56a2f398245e98a",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-baseline/shots.jsonl.gz",
+      "bytes": 41722,
+      "sha256": "cc51ae93cb140828c0f976dde8fdebc6835e1498b67410218ac935ece8aa45fa",
+      "archiveBytes": 5729,
+      "archiveSha256": "43822d3948a948adb3417d3cae601700d3a02d8796b3419bbca8d5c8927b6724",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-scaled/frames.jsonl.gz",
+      "bytes": 2204303,
+      "sha256": "745ed48ce8750fc1adeb5d82f92bffbd8c4995080174b31dbcf1ab8231c35147",
+      "archiveBytes": 172145,
+      "archiveSha256": "71ed1eb340eb5647f512df2148e08d3b231026ab734a51fe6ddbfae5156babcd",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-scaled/scorer-truth.jsonl.gz",
+      "bytes": 463901,
+      "sha256": "3c41c3a530e880e46df52cae928f62d93e1a2368f15aa3b30052dcdf2c6a957f",
+      "archiveBytes": 18427,
+      "archiveSha256": "55bcdd379c8cf0fb11accbfffa751467be94cf11ac5a1bcce3e0d9bd4a319819",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-5m-200003-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-5m-200003-scaled/shots.jsonl.gz",
+      "bytes": 43103,
+      "sha256": "8cceef28d5de7e6ab04357323cc846b1572e3fd78f059d51b980c50345388a33",
+      "archiveBytes": 6003,
+      "archiveSha256": "f6a655db24fbcb776b9eedcf384da7cddfe5bb537f256f9d21c48b2373a14b0d",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-baseline/frames.jsonl.gz",
+      "bytes": 1825463,
+      "sha256": "4c63984f011925741dfb336c2ed02edc337ee8af38c112b90026e532207e08c4",
+      "archiveBytes": 123566,
+      "archiveSha256": "240394759b6c5e9c1bc4b08bd93ff53cd32b01ef1e033d1e1d2d1e1ac42fba87",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 410909,
+      "sha256": "4dfc3ba4003d2be5103c631441cebd6d84de8b0495a96ad46507f498c92852ef",
+      "archiveBytes": 9914,
+      "archiveSha256": "d6276a14f43781d6d734cfe2d81244a94c25e2bd0a195c1fea03b981b3936c19",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-baseline/shots.jsonl.gz",
+      "bytes": 39123,
+      "sha256": "b66974d85e67ae77c8a74f1d3c32b3e291ed71428665c07d72bc2e18ad553359",
+      "archiveBytes": 4123,
+      "archiveSha256": "a2274f46f0952d6ae5a64111f44f4c5538a55cf66b1ed00238f092845fe1ef8d",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-scaled/frames.jsonl.gz",
+      "bytes": 1827526,
+      "sha256": "30534a9f8a020894c57a5abc68285ebafbacfed28a0d73c90dac8090aa6cf3c9",
+      "archiveBytes": 123500,
+      "archiveSha256": "97ca492a113545753cef04fc1a390342b06a542fac7e55d7b5af3731b7188032",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-scaled/scorer-truth.jsonl.gz",
+      "bytes": 409941,
+      "sha256": "d75c3309dcf45da66f923c291714b9ffbc0d4acd97785649c1b180b7e4540fc7",
+      "archiveBytes": 9898,
+      "archiveSha256": "9bd3bb5ff6e8c4df5c34013aea8e3c8941ad5517aa1e23a39bf743c0e2e4b87a",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201001-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201001-scaled/shots.jsonl.gz",
+      "bytes": 39504,
+      "sha256": "c3733c4b0d6f38257eec7234253ebdc152e3166e3b7b92ac075c9cb8cd17dde6",
+      "archiveBytes": 4169,
+      "archiveSha256": "412ee73f9ad1f51d7a8a853cbe12c275a2f4b1843c2ac470282ec350b7029fc8",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-baseline/frames.jsonl.gz",
+      "bytes": 1806326,
+      "sha256": "0a9177681eca54986c5965658352afed3bba843238f4b9ba54600e0faf7728ef",
+      "archiveBytes": 121740,
+      "archiveSha256": "0c497e209100ca8906b089f5575b76efd5b836d3855a950740a670dc105ce38d",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 381398,
+      "sha256": "76907f39d4e5099c5dd25d6d9a861c07a621e760c89142a271cd361f26382b42",
+      "archiveBytes": 9024,
+      "archiveSha256": "c9c2d0e3da52ebc8c53b3b13f7b95547b70ae65e49ce3180960e82fd1df45ef8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-baseline/shots.jsonl.gz",
+      "bytes": 36391,
+      "sha256": "ca797a95d5122790ebabdf36b3844331d0c900b9c9f47524e4c43e7535820f5f",
+      "archiveBytes": 3732,
+      "archiveSha256": "e81883e5524e77c2b2dd6e83e08fdb3f4ff8cfa214fdb87d74d38da0ac241467",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-scaled/frames.jsonl.gz",
+      "bytes": 1808895,
+      "sha256": "b08de1f7bc466731fd011012100acacb6530db079cc3d896fefa3fdf1e3854c9",
+      "archiveBytes": 121880,
+      "archiveSha256": "a4bcf5911efdd427c0db242bb7bfce922671255986dd6c3f0976b1a460c9caa5",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-scaled/scorer-truth.jsonl.gz",
+      "bytes": 380715,
+      "sha256": "f601d830857f8a3b9cb20f4d563169aab2e0b3d5b3a7714da246f78b48a1eb88",
+      "archiveBytes": 8999,
+      "archiveSha256": "04619a81c2928f3da52c259037d70895a1f726f509cd79c44ee454509808d7bb",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201002-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201002-scaled/shots.jsonl.gz",
+      "bytes": 36404,
+      "sha256": "d7884558fa555b97674f03dfe3f6fb854865ba4a3fe8efd6b7656baa5d40beab",
+      "archiveBytes": 3711,
+      "archiveSha256": "0bd3664a6c720eee085b827115b052d8eecf842917739998be367adddf8fb79d",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-baseline/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-baseline/frames.jsonl.gz",
+      "bytes": 1800475,
+      "sha256": "8ec6d514a0a41b4e4aa1b24d174a0b4437c4e85561fa02e2c2a7a3c9f9c62332",
+      "archiveBytes": 120406,
+      "archiveSha256": "0b0ca007954aefb79182d358bae6e40aec98065c1f289cc6afeeb9b10264d5c3",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 423651,
+      "sha256": "1c3155cdda3e838c5b2d9bff51980c83f3f99d197912622923e01cd2541208e5",
+      "archiveBytes": 9295,
+      "archiveSha256": "cd969f28c9fb833505a9bf58d82ab1d3bcd079393b57aa95f681078c05d3bb9c",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-baseline/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-baseline/shots.jsonl.gz",
+      "bytes": 39927,
+      "sha256": "b887e0815cdc698a9c2a6ecf3c3e5133455521db90213aecb6ef9e8e3b460e28",
+      "archiveBytes": 4022,
+      "archiveSha256": "471854ea6e3ec71cc9164605777aae308f5bc211dfd3928ba1297f1679080fee",
+      "lines": 50
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-scaled/frames.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-scaled/frames.jsonl.gz",
+      "bytes": 1803548,
+      "sha256": "004f043d0430cbcf2f3e8ea6542eb82f05c053e771b95303ad641c60c7d461e4",
+      "archiveBytes": 120528,
+      "archiveSha256": "113ae9213db992c7c434a5b16ea43b35bf971fa91b9830ac0680eaeaabbf3bf1",
+      "lines": 810
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-scaled/scorer-truth.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-scaled/scorer-truth.jsonl.gz",
+      "bytes": 426396,
+      "sha256": "a08e8901cb09572fe3ddaacc41d7adbc0b172ec0b4a4cfdb07e066696f30a128",
+      "archiveBytes": 9371,
+      "archiveSha256": "857793a1911c6f6a67ab9cee096ff9e6e419e4aa9a69a4dfce81f4981de03eb9",
+      "lines": 1800
+    },
+    {
+      "file": "screen-measurement-measured/target-reversal-8m-201003-scaled/shots.jsonl",
+      "archive": "screen-measurement-measured/target-reversal-8m-201003-scaled/shots.jsonl.gz",
+      "bytes": 39928,
+      "sha256": "eb3560c8a118a400a5490eeaac54cead874e813fdd6f17db3ea945d4cab4a593",
+      "archiveBytes": 4014,
+      "archiveSha256": "2f03970aa51adaca1534c58f1d27da73b537d8385676434c425101d64b846ba7",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/frames.jsonl.gz",
+      "bytes": 2093861,
+      "sha256": "c0726e6f20041a549ce4a2054da1beef4fff2593d8144769bac3528806e5db4e",
+      "archiveBytes": 167710,
+      "archiveSha256": "9ef6a5b0a4cd84ac9fddcf821f98469275ccf3ed35801ff8b43817679a98f488",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 498852,
+      "sha256": "cf4989282042cd5780f08cf5777e19b381a246c213814b759a6621a810bade2a",
+      "archiveBytes": 13751,
+      "archiveSha256": "9810be55d7fc2e8aae7baa6cecd8afcc23a687444e33f4a61826253734582edb",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-baseline/shots.jsonl.gz",
+      "bytes": 43989,
+      "sha256": "f455396df332ceb9bab503f97cef0af1df67e279d1ccac11938136f4ee20f7f0",
+      "archiveBytes": 5765,
+      "archiveSha256": "5db155824c84e46377767271214846249bc60f326511b802d98cdb3a5a8b3f29",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/frames.jsonl.gz",
+      "bytes": 2114300,
+      "sha256": "fe4b44ef301065187355a81f3e24cbb7609c7cac136b2375a4b8f588f3070ca8",
+      "archiveBytes": 170582,
+      "archiveSha256": "25b9cdb84eed1cbce575b822611a9d060fdc914f6c2e46bdb5d56486b05213b9",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 498828,
+      "sha256": "7599a52c24be6009127b25ca537101efc0f672ea0b3197ecad23aea1408c4f4e",
+      "archiveBytes": 15384,
+      "archiveSha256": "cab371b4ffa0104155ed24ddbf15012f61cc0fe285aa603f4d8edb46f6940d94",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203001-sqpnp/shots.jsonl.gz",
+      "bytes": 44643,
+      "sha256": "6895b088e3d0d9685daf803d70153324e2b5f65f45ecffcaa71b1a1d64f3c7b8",
+      "archiveBytes": 6064,
+      "archiveSha256": "398028aedbe1a297e7cbaace02f3e04fe519e672f482c3d0f9f52a13e2743b66",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/frames.jsonl.gz",
+      "bytes": 2012159,
+      "sha256": "d7012510d0e4bab4dbc9ece131fb8a94192ddef1b9a974248f017866c86e9e3c",
+      "archiveBytes": 158520,
+      "archiveSha256": "336912f2a6e88999fc6694e94f3a57c55e79ac0e5094834f1f314c46c1a21e21",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 495797,
+      "sha256": "5196f0e67152bc6071b697cf00c0a88bb9425acbda7cbd942e9243155b0e8f06",
+      "archiveBytes": 12998,
+      "archiveSha256": "2da44f9e67aabbfb250bfde4837c9ffae2b86593d030e033f79a3929bd630c81",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-baseline/shots.jsonl.gz",
+      "bytes": 43824,
+      "sha256": "9cfab5484871a4886be63f529de7cf41f28b371fadb784cf46a7941e3759699d",
+      "archiveBytes": 5429,
+      "archiveSha256": "5b235e22986a60390bb5046c680745efbc85dde7934e0d7ddb7dceb9644cdc80",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/frames.jsonl.gz",
+      "bytes": 2050891,
+      "sha256": "b04e79cac1b714b22967d17e156d18ab55d225595c95a05c083b9bf824f65aa0",
+      "archiveBytes": 163179,
+      "archiveSha256": "dcd01935c8a239c0b158643ee0daa741fe67422c192163d1f188bee74e318b2c",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 496842,
+      "sha256": "f56c71e5876308fa4f294562299ea67a53c072ac20eec76acca4bd8edd451724",
+      "archiveBytes": 13607,
+      "archiveSha256": "59a74d92f34d40af1d8cf627c55207053acb6f665aac6fa8fc0a32bb395b1b9a",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203002-sqpnp/shots.jsonl.gz",
+      "bytes": 44863,
+      "sha256": "daead6a16f027a4b455af985f8e982cd4563a764cecd3ade57fafda2fd053cb2",
+      "archiveBytes": 6052,
+      "archiveSha256": "6044df0a7914fe6909ccf97e84b7d0e5e004b98bdafd2d060005629279c62a49",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/frames.jsonl.gz",
+      "bytes": 2061538,
+      "sha256": "a046e502ee880b4a4f9764b10c80f336fb5141b2b713a2bfa5e702f2feeacbb0",
+      "archiveBytes": 164211,
+      "archiveSha256": "09fbb0faa6669854b37ef5faa54274e563550f11b5d2b2f0ee32da4495f39a81",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499396,
+      "sha256": "adc37dee3a19191051f3b31a46184b7e0b343cfd09f07dfe01d808b7078982b3",
+      "archiveBytes": 13574,
+      "archiveSha256": "663e73a1ab17531dc02df2a2cb27a02f1e440a804cde3249ad52669436d52b85",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-baseline/shots.jsonl.gz",
+      "bytes": 42407,
+      "sha256": "13c69573932eaf99f9444c3853063617bcc04925eba7dfa1153bed62e4080252",
+      "archiveBytes": 5129,
+      "archiveSha256": "fbdc9da6533323621d93dd4594a788c342f0ff9b60fa427eb04a0366bf3e6d63",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/frames.jsonl.gz",
+      "bytes": 2018921,
+      "sha256": "e7757bcb3a24ca115ce9a5bcc778ae8496f1b3d7bcb82386b53744cd6e7bf0e1",
+      "archiveBytes": 159961,
+      "archiveSha256": "3b1c09f5ffc54bffdc452e4cde8e660dc734d61a5e393b9ec62f3d18156e4c3f",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 499587,
+      "sha256": "e3e9a97de62501c83ba49c3edb043236fad2894f30aab6a06008a0153e1bccf6",
+      "archiveBytes": 12469,
+      "archiveSha256": "c1269fc773974c0b96365e9ef35e3dba17700db9b384259652e9977e77871bb2",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-fore-aft-5m-203003-sqpnp/shots.jsonl.gz",
+      "bytes": 43642,
+      "sha256": "d3fcb30b77c87b68d55f8b3b226bd15df2b009c2e38ba8939f836eb071bb6630",
+      "archiveBytes": 5467,
+      "archiveSha256": "9900fcaf83c22aed32304615bc6ee6cb78214bb1d8d5a6b9fa4d1dea11f007cc",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-baseline/frames.jsonl.gz",
+      "bytes": 2197098,
+      "sha256": "53179b078d9d3c8dbf83b092c2cd47e03e5da72ca9b865063cc1313bc714a4a5",
+      "archiveBytes": 188502,
+      "archiveSha256": "e325c51a21c68b597fba6218663e0061419b113ca74b26846cc174d4fc9c639f",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494632,
+      "sha256": "30620a5a32b8a31c546f0143c5161df56785bf71ca54f30c9db1ba0aee64385d",
+      "archiveBytes": 18316,
+      "archiveSha256": "3f71f0012e64493291f16bd3b3917dc51df116ffd6330d3d5d87ec10a9e25722",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-baseline/shots.jsonl.gz",
+      "bytes": 44786,
+      "sha256": "d5ae6562d6e3c05925a56c38911a3b6736946892d7e0a893b4c191b016d87573",
+      "archiveBytes": 6452,
+      "archiveSha256": "bdb6fba4e3c970ba7fdc56636efaaa63bed0629aab473b9bc52263fe1301938a",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/frames.jsonl.gz",
+      "bytes": 2171768,
+      "sha256": "e150e78a878a26d900f5b88fe744aae8fb6efbe64d0dd6685aeae1735d23a1be",
+      "archiveBytes": 185776,
+      "archiveSha256": "794f2690d31d84f20e0b9101f4d04346b9a2ce693f9b4f0d5149622ad607a394",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 494635,
+      "sha256": "c7f3a97a772e504e1e694328316b377592c11cc37a998fe06548ccb03c649a8a",
+      "archiveBytes": 18102,
+      "archiveSha256": "72575cfd4b9247d62731e385ecf8d7bd3fb79b836a24701ccd3dce4c4814495d",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202001-sqpnp/shots.jsonl.gz",
+      "bytes": 44826,
+      "sha256": "ac5b26c32172ccb207d6e228fe2d627a9a4a365a9bd4fc43a1c45632c0303c6a",
+      "archiveBytes": 6461,
+      "archiveSha256": "45a629442023d00ed9be097e6c878542e4760af89197b0085c9ec216877dd2d6",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-baseline/frames.jsonl.gz",
+      "bytes": 2081984,
+      "sha256": "b36e2a0841f8557acdbd1a34a017573b48aa812b42663e09daf361aa42903fca",
+      "archiveBytes": 173862,
+      "archiveSha256": "abf2e75b499b5230e6c1842589a5e22ad2bd1a76fe7a3500c0764ee18563f432",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 499276,
+      "sha256": "8ac0d8e083b9614e8beea19b6a58c7f295f0a74ecc910a951e5a73549044fadc",
+      "archiveBytes": 15924,
+      "archiveSha256": "8b7077b34d0fc87a852232625c643b79b7351cc97894a27c011a852ed4c4dd1e",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-baseline/shots.jsonl.gz",
+      "bytes": 41919,
+      "sha256": "1d14a5c3982ae7298f1e995377caf5f6c8893d5b6d6b581a584206c916a70e69",
+      "archiveBytes": 5205,
+      "archiveSha256": "bb4dfcfccb65871905bed3bc59a0a9849aeb8cfbbab7f7552061f8c10b4d295f",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/frames.jsonl.gz",
+      "bytes": 2080106,
+      "sha256": "0f7e848f09fc4605d8f1f539919c3b71e8705012c1b65cc4fb6fadf9bc1241ba",
+      "archiveBytes": 173912,
+      "archiveSha256": "9f0467e60a8a88a1e4c20f1c374a7881525441a3852e873dca3d4ebabd540195",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 498299,
+      "sha256": "4d2c7943c9cc003c660c67160d05aa6ec5c55da861e5b919673e136f4de62f16",
+      "archiveBytes": 15920,
+      "archiveSha256": "377afe0e8e088183b1248c7567e3aba86d00a59f771e0e39ffbf18ed49bd4af4",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202002-sqpnp/shots.jsonl.gz",
+      "bytes": 42492,
+      "sha256": "784cb8b3a98017423fe033707d0f7960cfbc176af818202ead7df8f676785624",
+      "archiveBytes": 5361,
+      "archiveSha256": "e5e66d479742218af846d5a0c39f26753030aaacc610399b5549f1be809d777e",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-baseline/frames.jsonl.gz",
+      "bytes": 2134006,
+      "sha256": "3d960c2ba2ba781dacd3ca4049f46e7d66e73df77d1284d4a40116ccf9958030",
+      "archiveBytes": 180119,
+      "archiveSha256": "e585e44600e0e086baff7fd3527543980161bcbec6ead2699cc9f8977d0ab5a7",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 494342,
+      "sha256": "3f62909407e6934478502eeb71b1b1e4656fb9b66ff94f46138e85003ac8eece",
+      "archiveBytes": 16711,
+      "archiveSha256": "5bb8fe634e3935b2ec0da3ce047f1605b55c1e3ad42d49d44c2cf51b14450d97",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-baseline/shots.jsonl.gz",
+      "bytes": 44610,
+      "sha256": "4c0632eac4216ff2b8fa948062a1f055cc376f1cbab0698fec5a66fc0c6660c7",
+      "archiveBytes": 6283,
+      "archiveSha256": "9b1c694a2a04b037ae41732da93f9c40fc15d142d514d709e4c52dcbd188797d",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/frames.jsonl.gz",
+      "bytes": 2104208,
+      "sha256": "ba9284426561562f7e6785b9dd8c2aba27dd40f70983bcc7bc57c4e35057ad8d",
+      "archiveBytes": 176655,
+      "archiveSha256": "66716ff8d159933cc00b8f3afa6527f7cb7d794ebfd9690b68f8a3b140a81eb3",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 475464,
+      "sha256": "3b8ee0f97ac0374d413c5c1973f4ec602c9ab8b72903a78eadb9246302ded0a1",
+      "archiveBytes": 15970,
+      "archiveSha256": "0f641edbf2382088a17ae6649cfe37de86b069dcdf4d8e890b5f9d6bedeb94a2",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/self-lateral-5m-202003-sqpnp/shots.jsonl.gz",
+      "bytes": 42999,
+      "sha256": "dbd80eeb0b32ab99200f475b0931b64c7a9e6c61841cb6f4c8968f13fbd9a865",
+      "archiveBytes": 5861,
+      "archiveSha256": "1acadc47653284743f9f1e11e5faa216eee514acd178a829f30218c7ea951183",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-baseline/frames.jsonl.gz",
+      "bytes": 2097261,
+      "sha256": "6abe642ed880ee494b1d9bb32411dc93401a7ece97f6f94c13e0ca3ca25370ea",
+      "archiveBytes": 175358,
+      "archiveSha256": "f0cf278637527b62f2cc80c14131947480893bb1d17e51270cc950d6e8b755ac",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 468257,
+      "sha256": "255f3cbbdd4dd793eb6efdfe118c2b9cae3e4e71446790a3195ebce12c486625",
+      "archiveBytes": 15205,
+      "archiveSha256": "efda64a851b5f1e06e1933a1b63055f38fe991c6bbf66b563a5242cd1cfd7fc6",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-baseline/shots.jsonl.gz",
+      "bytes": 41646,
+      "sha256": "a01e5a2c1576fd11f5aa522f4bf1dfa6d8578042fd5f8ff391b0748dc93cd60e",
+      "archiveBytes": 5225,
+      "archiveSha256": "5001a7a64bbf5f483e4e45e5896e6689c8fccd859e5b989b85f732bab32b1359",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/frames.jsonl.gz",
+      "bytes": 2084247,
+      "sha256": "b60beb61ba83b62bca2ad8f0a185f141a49c4828288a51c0b1814a0d8ee6f6f0",
+      "archiveBytes": 173846,
+      "archiveSha256": "71da9c04bbdc7b2df3f6d812972ecf08a9c53d7dcc1a979465d5ef7711182d5f",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 464746,
+      "sha256": "a134c181399e2a6c264773fd560223f77e79f01acff89c403ec60fb0ae501815",
+      "archiveBytes": 15015,
+      "archiveSha256": "f48f60c4c559700f6c4bbd4905106773ee9a27d308becacbc6e9e43879199898",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200001-sqpnp/shots.jsonl.gz",
+      "bytes": 42161,
+      "sha256": "51f4ad06ca470b376e84e1c63bf83ad1f53968aac973989e0bc28d6b2fd4a36a",
+      "archiveBytes": 5446,
+      "archiveSha256": "e1832d270c41f19d82b0f9562644f73795167f7ca88468f0e10ed0b524f4da42",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-baseline/frames.jsonl.gz",
+      "bytes": 2132875,
+      "sha256": "b635564aa13c8bf34ebdb5ab3e706a8d898932eb9f93a0685eb3df3ba2a4ae51",
+      "archiveBytes": 178661,
+      "archiveSha256": "159cade16ef5c076a3ce4ecb001dd68c31f76fcb53ec529882106a19eae8d3e4",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 467135,
+      "sha256": "605df5afc0a54491a72142dcbb070f5ed72f3deeeb4228f7bbcdc5714e9d6d53",
+      "archiveBytes": 16253,
+      "archiveSha256": "0d9734681591ae169bbffaf0817ca23818c9ca8d28edd244e8edc99f70dfaa22",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-baseline/shots.jsonl.gz",
+      "bytes": 43247,
+      "sha256": "d75ae0ed5da2acafb443ca95a695327388e163913324f15ce3b562956c05b95b",
+      "archiveBytes": 5578,
+      "archiveSha256": "b9aba0a424a341d9e32f7ad46cb55c9858aa78ad598ae652821c39241dd4cf06",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/frames.jsonl.gz",
+      "bytes": 2140617,
+      "sha256": "5ce223bfc3e7c9b6f1ff6ba3cca0a2e2b07c73596aa24b41c2f4fba8053d450e",
+      "archiveBytes": 180361,
+      "archiveSha256": "76a50effd10940da8a330d5afbc1b01b01a121cff138c9e77960b3aeda422c69",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 466313,
+      "sha256": "8164f2684c31fc83b31d80eb606fbd447986bb677758953b49b9eac284300472",
+      "archiveBytes": 16772,
+      "archiveSha256": "72de451ee73c5adedf317971fbd539b6c504225962afb906a187bc8b0480ab77",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200002-sqpnp/shots.jsonl.gz",
+      "bytes": 43169,
+      "sha256": "94725914cd0a4e204cacb3f6edd39bc4512f21aa10b7660b75ac858824b024bd",
+      "archiveBytes": 5692,
+      "archiveSha256": "94b9c06a9390ed807322ab653868267bbe0636ef840de9877f9cb3f6705fdee4",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-baseline/frames.jsonl.gz",
+      "bytes": 2190501,
+      "sha256": "7633b659a3d16c172771cd809bcc026b25e4e22e5fd129622c5dfb657b47ce8c",
+      "archiveBytes": 187927,
+      "archiveSha256": "84ec101eec153267f40b3b958f165c0ae0cc571808a4d5439ad805bc078f9f50",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 465233,
+      "sha256": "75cd99f642520b5cb75b0b4017e4340aba896a2f3477f0f5d905e2a308a11365",
+      "archiveBytes": 17855,
+      "archiveSha256": "85732a4b6853f68a52dc5b0b8d6fecb11f87af74974d1d41d56a2f398245e98a",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-baseline/shots.jsonl.gz",
+      "bytes": 41722,
+      "sha256": "cc51ae93cb140828c0f976dde8fdebc6835e1498b67410218ac935ece8aa45fa",
+      "archiveBytes": 5729,
+      "archiveSha256": "43822d3948a948adb3417d3cae601700d3a02d8796b3419bbca8d5c8927b6724",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/frames.jsonl.gz",
+      "bytes": 2131370,
+      "sha256": "54c7216463d10f9b7277150754370be7f801c5d3fe55cedad92d8782ff12209e",
+      "archiveBytes": 181192,
+      "archiveSha256": "026429d12d60876bb21ba6708cab27d9c3cb885180dfd2b2a1fc71408dcc3af4",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 466066,
+      "sha256": "3645a45dcf867a96579862b28921f2363a334cfac660703e9da2da3adcd90960",
+      "archiveBytes": 16259,
+      "archiveSha256": "e9e085952e0dc0ae9b5b70f131f173f6dea270d6c03caee152999dfa72b19829",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-5m-200003-sqpnp/shots.jsonl.gz",
+      "bytes": 41486,
+      "sha256": "1e9c807a07ae6bce0ec1dcdbd59e61645ed0313c11c2e153e413f2bf7c3b9542",
+      "archiveBytes": 5314,
+      "archiveSha256": "4d4212c013c9d605e0501fa3f880f4d16ba107350da98f34e8e59f079184ab99",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-baseline/frames.jsonl.gz",
+      "bytes": 1863319,
+      "sha256": "1646ae57aa5c1220499bf953dc7a6110094d881a6954ce2593d296569635161a",
+      "archiveBytes": 140963,
+      "archiveSha256": "e0164c099c3fb3ba9a3d280a63557044928868363db4efe67553aaae4facc85b",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-baseline/scorer-truth.jsonl.gz",
+      "bytes": 410909,
+      "sha256": "4dfc3ba4003d2be5103c631441cebd6d84de8b0495a96ad46507f498c92852ef",
+      "archiveBytes": 9914,
+      "archiveSha256": "d6276a14f43781d6d734cfe2d81244a94c25e2bd0a195c1fea03b981b3936c19",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-baseline/shots.jsonl.gz",
+      "bytes": 39123,
+      "sha256": "b66974d85e67ae77c8a74f1d3c32b3e291ed71428665c07d72bc2e18ad553359",
+      "archiveBytes": 4123,
+      "archiveSha256": "a2274f46f0952d6ae5a64111f44f4c5538a55cf66b1ed00238f092845fe1ef8d",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/frames.jsonl.gz",
+      "bytes": 1840648,
+      "sha256": "8b00674dc722504f08e22946838b41630e734b772c90d0c1eaf8fabbf27fa691",
+      "archiveBytes": 138982,
+      "archiveSha256": "0f009cc192226aa7fd577062b9146eea2678b4c75a46bec4c47accff64ddc94a",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 411870,
+      "sha256": "414c0516703c7e9143d7fbdba892949baa9d2a82b5b759fb281ecae598b5e4f4",
+      "archiveBytes": 9679,
+      "archiveSha256": "e1c77124b0a943b0983e6ecefef50927975a47bf9bb0a18845f16f5e8ece891b",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201001-sqpnp/shots.jsonl.gz",
+      "bytes": 38301,
+      "sha256": "daa8869c5cca612ef95448653499d3ab41910c97805aa59986b32952a951ca06",
+      "archiveBytes": 3780,
+      "archiveSha256": "6ebe176d29abf26ed28b8c25033dce0b1d7456f1e284011860236baa4c69ec11",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-baseline/frames.jsonl.gz",
+      "bytes": 1844340,
+      "sha256": "c197e01d873d0ec4491cf0dee6110e3ce1a9236dac184d53ce5e06a23c86e2b6",
+      "archiveBytes": 139479,
+      "archiveSha256": "3db47b0c3d547bd9df9a85773055f52ae418b619af67e4efbc0cbf6f8bd5807c",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-baseline/scorer-truth.jsonl.gz",
+      "bytes": 381398,
+      "sha256": "76907f39d4e5099c5dd25d6d9a861c07a621e760c89142a271cd361f26382b42",
+      "archiveBytes": 9024,
+      "archiveSha256": "c9c2d0e3da52ebc8c53b3b13f7b95547b70ae65e49ce3180960e82fd1df45ef8",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-baseline/shots.jsonl.gz",
+      "bytes": 36391,
+      "sha256": "ca797a95d5122790ebabdf36b3844331d0c900b9c9f47524e4c43e7535820f5f",
+      "archiveBytes": 3732,
+      "archiveSha256": "e81883e5524e77c2b2dd6e83e08fdb3f4ff8cfa214fdb87d74d38da0ac241467",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/frames.jsonl.gz",
+      "bytes": 1894004,
+      "sha256": "732fbe80ca554e1290e837ac7e0015ec251db423228f712206be9872d4189b62",
+      "archiveBytes": 144681,
+      "archiveSha256": "d55eef9676164b92735a907a6964ce58ce5d0d82c56eb0e9a8a9da6d61ba891b",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 421449,
+      "sha256": "967be3b39235565bd8c3a35badb19f4cdc49ed7803fd8eda03f0b2211ecc6d2c",
+      "archiveBytes": 10741,
+      "archiveSha256": "3810c5d44bdcec2072c7f3c440c7bf38fb6a8bf474430dbc268605eeb3c11d72",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201002-sqpnp/shots.jsonl.gz",
+      "bytes": 38478,
+      "sha256": "ef4cf7cd011dc982fa62f027a36801025cdfdb235bc4203a5df607aeed6238c7",
+      "archiveBytes": 3806,
+      "archiveSha256": "7a566879f629cc196a54fd99ce89c2e8beafc5538c1aff25bcee0906b31fb23f",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-baseline/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-baseline/frames.jsonl.gz",
+      "bytes": 1838327,
+      "sha256": "418f49fc50a78710ba694cb1a3963a2f2b3e487382d66cb90227cbf095f5a5b2",
+      "archiveBytes": 137898,
+      "archiveSha256": "24850aac9466118b3a9bc650d10d8e2b06973bbc15c1155a560dab7781d9c5d5",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-baseline/scorer-truth.jsonl.gz",
+      "bytes": 423651,
+      "sha256": "1c3155cdda3e838c5b2d9bff51980c83f3f99d197912622923e01cd2541208e5",
+      "archiveBytes": 9295,
+      "archiveSha256": "cd969f28c9fb833505a9bf58d82ab1d3bcd079393b57aa95f681078c05d3bb9c",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-baseline/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-baseline/shots.jsonl.gz",
+      "bytes": 39927,
+      "sha256": "b887e0815cdc698a9c2a6ecf3c3e5133455521db90213aecb6ef9e8e3b460e28",
+      "archiveBytes": 4022,
+      "archiveSha256": "471854ea6e3ec71cc9164605777aae308f5bc211dfd3928ba1297f1679080fee",
+      "lines": 50
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/frames.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/frames.jsonl.gz",
+      "bytes": 1849942,
+      "sha256": "30c543f6ae2cc3ecf59d6e64d1ba08acc3d0ccaa1d96121df0cb2342e0d402a9",
+      "archiveBytes": 140150,
+      "archiveSha256": "67e3d1ef08f7e30cde0cc81eefc310c7cb6c155a60bf6415be8a3d30ccc1b65f",
+      "lines": 810
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/scorer-truth.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/scorer-truth.jsonl.gz",
+      "bytes": 424417,
+      "sha256": "3ca356a9953fc0a128ff8186a5ed9bbc859dce31137be2316c91a01638c1f377",
+      "archiveBytes": 9994,
+      "archiveSha256": "b2d38dd6f1fb13a38e03dcc28a0404ec5aa0b18797a80573085f1a222abe73f7",
+      "lines": 1800
+    },
+    {
+      "file": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/shots.jsonl",
+      "archive": "screen-pnp-measured/target-reversal-8m-201003-sqpnp/shots.jsonl.gz",
+      "bytes": 40716,
+      "sha256": "bd44db1f0caf36ecd3ca8e8287a73317c28a0e35c5eb186957fdb790fa8cf9d4",
+      "archiveBytes": 4409,
+      "archiveSha256": "9388e484592359589cb888c5636eb974a999938aba8281e899aa81e97c7d78c7",
+      "lines": 50
+    },
+    {
+      "file": "smoke-static/frames.jsonl",
+      "archive": "smoke-static/frames.jsonl.gz",
+      "bytes": 794708,
+      "sha256": "2bc5b259535acc891526d39ccd4bf6ca383bc0c7da838f1031dc1a000e9b5305",
+      "archiveBytes": 67993,
+      "archiveSha256": "36a94db7c4ffb820c3239611e81d60f9a193f1e0da788d7c4f19c0cb31133186",
+      "lines": 210
+    },
+    {
+      "file": "smoke-static/scorer-truth.jsonl",
+      "archive": "smoke-static/scorer-truth.jsonl.gz",
+      "bytes": 146377,
+      "sha256": "cec650bc3651b59e558486a429edba50046500116e461869ad452c74c35516ea",
+      "archiveBytes": 10269,
+      "archiveSha256": "a9c121ea708a787ba4e0c508edf26a146e4ad49aada84467de08c926591904c8",
+      "lines": 600
+    },
+    {
+      "file": "smoke-static/shots.jsonl",
+      "archive": "smoke-static/shots.jsonl.gz",
+      "bytes": 9966,
+      "sha256": "a7d2328e9c072bd493f9b16890f2073d421abdec933fe6bca784656260bee0c8",
+      "archiveBytes": 2070,
+      "archiveSha256": "a873d9c42cd7293648450032b75bd875eb7fa72fe4fe3a2c120cb2a76d6630c1",
+      "lines": 10
+    }
+  ],
+  "note": "Files include inputs, frame outputs, scorer truth and existing supplemental records. Line counts are not new emitted shots; use completed trial reports for emissions."
+}

@@ -1,0 +1,44 @@
+{
+  "name": "realtime-host-cost-negative",
+  "split": "causal-development",
+  "runs": 1,
+  "shots": 10,
+  "seed": 450001,
+  "common": {
+    "clock": "realtime",
+    "noise-pixels": 0.5,
+    "transport-ms": 20,
+    "motion": "fullspeed-reversal",
+    "shooter-motion": "stationary",
+    "distance": 5
+  },
+  "scenes": [
+    {
+      "name": "realtime-normal",
+      "seedOffset": 0,
+      "options": {}
+    },
+    {
+      "name": "realtime-plus100ms",
+      "seedOffset": 0,
+      "options": {
+        "extra-compute-ms": 100
+      }
+    }
+  ],
+  "worker": "autoaim_bridge/bin-research-uv/whuga-autoaim-game.exe",
+  "variants": [
+    {
+      "options": [
+        "--uv=baseline"
+      ],
+      "name": "baseline"
+    },
+    {
+      "options": [
+        "--uv=pixel"
+      ],
+      "name": "uv"
+    }
+  ]
+}

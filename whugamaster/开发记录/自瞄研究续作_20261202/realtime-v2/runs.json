@@ -1,0 +1,58 @@
+[
+  {
+    "scene": "realtime-normal",
+    "seed": 450001,
+    "variant": "baseline",
+    "hits": 0,
+    "shots": 10,
+    "hitRate": 0,
+    "eligibleRatio": 0.1568627450980392,
+    "workerP95": 8.3037,
+    "rpcP95": 8.696500000000015,
+    "ageP95": 66.66666666666667,
+    "errors": 0,
+    "report": "realtime-normal-450001-baseline\\report.json"
+  },
+  {
+    "scene": "realtime-normal",
+    "seed": 450001,
+    "variant": "uv",
+    "hits": 1,
+    "shots": 10,
+    "hitRate": 0.1,
+    "eligibleRatio": 0.9215686274509803,
+    "workerP95": 0.7903,
+    "rpcP95": 1.3056000000001404,
+    "ageP95": 50,
+    "errors": 0,
+    "report": "realtime-normal-450001-uv\\report.json"
+  },
+  {
+    "scene": "realtime-plus100ms",
+    "seed": 450001,
+    "variant": "baseline",
+    "hits": 0,
+    "shots": 10,
+    "hitRate": 0,
+    "eligibleRatio": 0.10526315789473684,
+    "workerP95": 8.5864,
+    "rpcP95": 8.961199999999735,
+    "ageP95": 216.66666666666669,
+    "errors": 0,
+    "report": "realtime-plus100ms-450001-baseline\\report.json"
+  },
+  {
+    "scene": "realtime-plus100ms",
+    "seed": 450001,
+    "variant": "uv",
+    "hits": 0,
+    "shots": 10,
+    "hitRate": 0,
+    "eligibleRatio": 0.8448275862068966,
+    "workerP95": 4.1993,
+    "rpcP95": 4.719000000000051,
+    "ageP95": 200,
+    "errors": 0,
+    "report": "realtime-plus100ms-450001-uv\\report.json"
+  }
+]

@@ -1,0 +1,181 @@
+enemy_color: "red"
+# enemy_color: "blue"
+
+#####-----神经网络参数-----#####
+yolo_name: yolov5
+yolo_type: yolov5
+classify_model: assets/tiny_resnet.onnx
+yolo11_model_path: assets/yolo11.xml
+yolov8_model_path: assets/yolov8.xml
+yolov5_model_path: assets/yolov5_fp32.engine
+# device: GPU
+device: CPU
+min_confidence: 0.8
+use_traditional: false
+
+#####-----ROI-----#####
+roi: 
+  x: 420
+  y: 50
+  width: 600
+  height: 600
+
+use_roi: false
+
+#####-----传统方法参数-----#####
+threshold: 150
+max_angle_error: 45 # degree
+min_lightbar_ratio: 1.5
+max_lightbar_ratio: 20
+min_lightbar_length: 8
+min_armor_ratio: 1
+max_armor_ratio: 5
+max_side_ratio: 1.5
+max_rectangular_error: 25 # degree
+
+#####-----tracker参数-----#####
+min_detect_count: 5
+max_temp_lost_count: 15
+outpost_max_temp_lost_count: 75
+
+
+#####-----aimer参数-----#####
+yaw_offset: -2.57
+pitch_offset: 6.5 # degree 2
+comming_angle: 55 # degree
+leaving_angle: 20 # degree
+decision_speed: 7 # rad/s
+high_speed_delay_time: 0.0 # s
+low_speed_delay_time: 0.0 # s planner use this value
+
+#####-----shooter参数-----#####
+first_tolerance: 3 # 近距离射击容差，degree
+second_tolerance: 2 # 远距离射击容差，degree
+judge_distance: 2 #距离判断阈值
+auto_fire: true # 是否由自瞄控制射击
+
+# camera_name: "hikrobot"
+# exposure_ms: 2.5
+# gain: 16.9
+# vid_pid: "2bdf:0001"
+camera_name: "daheng"
+exposure_ms: 6
+gain: 16.9
+vid_pid: "2ba2:4d55"
+
+#  1  0  0
+#  0  1  0
+#  0  0  1
+R_gimbal2imubody: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+
+# 重投影误差: 0.1820px
+camera_matrix: [1785.4881526822305, 0, 672.4806478241826, 0, 1785.026019470562, 559.89603224794314, 0, 0, 1]
+distort_coeffs: [-0.076005079619881746, 0.11182817466388446, 0.0005362204787722057, -0.0027546300984895122, 0]
+
+# 相机同理想情况的偏角: yaw1.44 pitch-7.28 roll0.96 degree
+# 标定板到世界坐标系原点的水平距离: 1.13 m
+# 标定板同竖直摆放时的偏角: yaw7.61 pitch13.92 roll-0.46 degree
+R_camera2gimbal: [-0.027182119030230909, -0.12616154330853446, 0.99163723074269183, -0.99949106557517331, 0.019998323121329122, -0.024853106601381177, -0.016695575474690555, -0.99180811252093692, -0.12664093215554434]
+t_camera2gimbal: [0.13160669975045827, 0.10377721766577375, 0.024908271912914642]
+
+#####-----cboard参数-----#####
+quaternion_canid: 0x100
+bullet_speed_canid: 0x101
+send_canid: 0xff
+can_interface: "can0"
+
+#####-----gimbal参数-----#####
+three_order_enable: true    # 必须 true：下位机按 32 字节三阶帧解析（RECEIVE_DATA=32）
+
+com_port: "/dev/ttyACM0"
+slew_enable: true
+lpf_enable: true
+lpf_alpha: 0.6
+max_yaw_rate: 300
+max_pitch_rate: 200    # pitch 指令最大变化率 (度/秒)
+yaw_kp: 0
+yaw_kd: 0
+pitch_kp: 0
+pitch_kd: 0
+
+#####-----planner-----#####
+fire_thresh: 0.0035
+
+max_yaw_acc: 50
+Q_yaw: [9e6, 0]
+R_yaw: [1]
+
+max_pitch_acc: 100
+Q_pitch: [9e6, 0]
+R_pitch: [1]
+
+#####-----buff_detector参数-----#####
+model: "assets/yolo11_buff_int8.xml"
+
+#####-----buff_aimer参数-----#####
+fire_gap_time: 0.700   # s
+predict_time: 0.120     # s
+
+#####-----视频发送（第二视角）-----#####
+# 工业相机画面 → H.264 → 0x0310 → 下位机 → 图传 → 客户端 H 键切换
+#
+# 2026-10-23 改版：链路实测通过率只有 0.16%~0.64%，一个「要好几个包才能拼完」的大帧
+# 几乎不可能完整到达。现在改成 **一帧 = 一个包**：每帧独立编码（全 I 帧），
+# 整帧硬性限制在 296 字节以内，超了就整帧丢掉（绝不拆包）。
+# 这样任何一个包单独到达，客户端都能解出一张完整的图 → 先保证"能看到画面"。
+#
+# 想回到原来的全视野 300x240：把最后三行换成 300/240/1.0/10.0/90.0/10/0.6，
+# 并把 video_single_packet 改成 false。
+video_send_enable: true       # 完整功能：图传开启
+# 2026-10-25 夜：回退 480²（像素面积 ×9）→ 160²。
+# 原因：480x480 全 I 帧在 10kbps 下编码出的帧远超 296 字节上限，被逐帧整帧丢弃，
+#       5fps 编码 0 帧出包 → 客户端一个 CustomByteBlock 包都收不到（实测 cbb pkt_in=+0）。
+# 160x160（10x10 宏块，最省码率）是 10-23 验证过能塞进 296B 的尺寸，先用它把画面稳定拿到，
+# 之后再按「包到达率」逐步往上试 192/240，而不是一次跳到 480。
+# 2026-10-28 改为「整幅全视野」：keep_aspect=true 走等比缩放分支，crop_size 不再生效。
+# 1280x1024 是 5:4，所以 160x102.4 的比例是 5:4 → 用 192x152 时 192:152 ≈ 1.263 ≈ 5:4，
+# 上下只会留几行黑边，可接受。
+video_width: 192              # 2026-10-28 晚由 160 提到 192（像素 ×1.44，比特够用后换真细节）
+video_height: 152
+video_keep_aspect: true       # true=整幅画面等比缩放到 width×height（全视野，不裁）
+video_fps: 20.0               # 2026-10-28 由 5.0 提到 20.0；此前实测只有 10.8 帧/秒，
+                              # 真因是 feed() 把发送间隔量化到主循环周期，已修正为精确 20fps
+video_bitrate_kbps: 0         # 0 = 自动。2026-10-28 晚大帧模式的预算公式改成
+                              # 「令牌桶 40×85% = 34 包/秒，再按实测系数 1.35 折成约 60kbps」。
+                              # 实测 300 帧真实赛场画面（192x152 GOP10 灰度，含 1080p 视频转出的运动）：
+                              #   54kbps → 33.4 包/秒、SSIM 0.9847
+                              #   60kbps → 35.5 包/秒（令牌桶 88.8%）、中位 312B、最坏一帧 6 包、SSIM 0.9853
+                              #   63kbps → 36.2 包/秒、SSIM 0.9863
+                              #   74kbps → 41.1 包/秒（令牌桶 102.8%，已超）、SSIM 0.9903
+                              # 越往上画质越好，但令牌桶先撑爆 —— 74kbps 实测就已经在借钱了。
+                              # 手填的值会被上面的预算值夹住（填 200 也只会用约 60）。
+video_crop_size: 320          # keep_aspect=true 时无效，保留只为切回半视野时手改
+video_x264_preset: "slow"     # 编码在独立线程，不阻塞主循环
+video_sharpen: 0.0            # 单包模式下不要锐化：锐化会加高频细节、把帧撑大
+video_send_rate_hz: 40.0      # 出包节拍（包/秒），协议上限 50
+video_single_packet: false    # 大帧模式下此项会被强制置 false（两者互斥，同时 true 会抛异常）
+video_max_frame_bytes: 296    # 单包内 H.264 的硬上限 = 300 - 2B长度 - 2B序号
+
+# ============ 2026-10-28 画质版：I 帧 + P 帧 + 一帧拆多包 ============
+# 为什么要改：每帧都是独立的完整帧（全 IDR）在 160x128 下只有 0.1 bpp，画面永远糊。
+#   实测（本机 x264，160x128，20fps，目标 42.6kbps）：
+#     全 I 帧单包  → 273 B/帧，SSIM 0.9613
+#     I+P GOP5 拆包 → I 帧约 832B(3包) / P 帧约 149B(1包)，SSIM 0.9945，28 包/秒
+#   令牌桶 40 包/秒够用（12 kB/s，协议上限 15 kB/s），还有余量。
+# 代价：P 帧依赖前一个 I 帧，万一整段 burst 断流会花屏，最多等一个 GOP（10 帧 = 0.5 秒）。
+#
+# ★回退方法（不用重编译）：把下面 video_large_frame 改成 false，
+#   再把 video_single_packet 改回 true，然后 sudo systemctl restart autoaim-20261025
+video_large_frame: true       # ★I+P + 拆包总开关
+video_gop: 10                 # GOP 长度（帧）。越小越抗丢包、越费带宽。
+                              # 2026-10-28 晚 5→10：实测同样是 37 包/秒，GOP10 比 GOP5
+                              # 每帧多约 10% 字节（同样的包数里塞更多信息），代价是丢 I 帧后
+                              # 最长花屏 0.5 秒（而不是 0.25 秒）。
+video_max_frame_packets: 8    # 一帧最多拆几个包（8×296=2368B）。同时也是 VBV 的来源：
+                              # VBV = 8×296×8 = 18944 bit，保证 I 帧不会冲过 8 包。
+video_gray: true              # 2026-10-28 晚打开。灰度 = H.264 的 4:0:0（只有亮度平面），
+                              # 实测同样 65kbps 下亮度 SSIM 0.9861 vs 彩色 0.9811。
+                              # ★前置条件：编码器 profile 必须是 high（代码已按 gray 自动切），
+                              #   baseline/main 都不支持 4:0:0，开了会在启动时直接报错。
+                              # 代价：没颜色，红蓝灯条只剩亮度差，晚于装甲板识别可能不够用。
+                              # 回退：改成 false 即可（客户端不用动）。

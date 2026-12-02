@@ -1,0 +1,204 @@
+{
+  "schema": "whuga-campaign-comparison-v2",
+  "confidence": 0.95,
+  "intervalMethod": "whole paired seed/run bootstrap within scene, equal scenario weights, 20000 resamples; Bonferroni for candidate count; null interval if any stratum has fewer than two runs",
+  "split": "causal-development",
+  "promotion": false,
+  "totalEmissions": 40,
+  "validatedRuns": 4,
+  "timingChecks": 317,
+  "comparisons": [
+    {
+      "baseline": "baseline",
+      "candidate": "uv",
+      "totals": [
+        {
+          "scene": "realtime-normal",
+          "shotsPerVariant": 10,
+          "beforeHits": 1,
+          "afterHits": 1,
+          "beforeRate": 0.1,
+          "afterRate": 0.1,
+          "difference": 0,
+          "interval": [
+            null,
+            null
+          ],
+          "eligibleMeanBefore": 0.19,
+          "eligibleMeanAfter": 0.9215686274509803
+        },
+        {
+          "scene": "realtime-plus100ms",
+          "shotsPerVariant": 10,
+          "beforeHits": 1,
+          "afterHits": 0,
+          "beforeRate": 0.1,
+          "afterRate": 0,
+          "difference": -0.1,
+          "interval": [
+            null,
+            null
+          ],
+          "eligibleMeanBefore": 0.12280701754385964,
+          "eligibleMeanAfter": 0.8448275862068966
+        }
+      ],
+      "pairedRuns": [
+        {
+          "scene": "realtime-normal",
+          "seed": 450001,
+          "shots": 10,
+          "beforeHits": 1,
+          "afterHits": 1,
+          "difference": 0,
+          "beforeEligible": 0.19,
+          "afterEligible": 0.9215686274509803,
+          "beforeAgeP95": 66.66666666666667,
+          "afterAgeP95": 50,
+          "beforeWorkerP95": 8.2974,
+          "afterWorkerP95": 0.877,
+          "beforeErrors": 0,
+          "afterErrors": 0
+        },
+        {
+          "scene": "realtime-plus100ms",
+          "seed": 450001,
+          "shots": 10,
+          "beforeHits": 1,
+          "afterHits": 0,
+          "difference": -0.1,
+          "beforeEligible": 0.12280701754385964,
+          "afterEligible": 0.8448275862068966,
+          "beforeAgeP95": 216.66666666666669,
+          "afterAgeP95": 200,
+          "beforeWorkerP95": 7.9144,
+          "afterWorkerP95": 4.1153,
+          "beforeErrors": 0,
+          "afterErrors": 0
+        }
+      ],
+      "meanDifference": -0.05,
+      "interval": [
+        null,
+        null
+      ],
+      "weak": null
+    }
+  ],
+  "validationVersion": 2,
+  "validatorSha256": "dc878875dd118cc851ef22360af1833dc9614a589cbc62fa500c121f361aea46",
+  "protocolSha256": "f8e999f049ca696909097f465a07d9713ef8bdeaf847afd073b091a90cc0eca0",
+  "registeredMatrixChecked": true,
+  "workerOptionsChecked": true,
+  "measuredCostRecomputed": true,
+  "dependencyPairsChecked": 2,
+  "runDiagnostics": [
+    {
+      "scene": "realtime-normal",
+      "seed": 450001,
+      "variant": "baseline",
+      "hits": 1,
+      "shots": 10,
+      "hitRate": 0.1,
+      "eligibleRatio": 0.19,
+      "workerP95": 8.2974,
+      "rpcP95": 8.696399999999812,
+      "ageP95": 66.66666666666667,
+      "errors": 0,
+      "report": "realtime-normal-450001-baseline\\report.json",
+      "timingChecks": 100,
+      "shotStates": {
+        "detecting": 4,
+        "lost": 4,
+        "temp_lost": 1,
+        "tracking": 1
+      },
+      "activeShots": 2,
+      "activeHits": 0,
+      "inactiveShots": 8,
+      "inactiveHits": 1,
+      "pixelCount": 121
+    },
+    {
+      "scene": "realtime-normal",
+      "seed": 450001,
+      "variant": "uv",
+      "hits": 1,
+      "shots": 10,
+      "hitRate": 0.1,
+      "eligibleRatio": 0.9215686274509803,
+      "workerP95": 0.877,
+      "rpcP95": 1.3428000000003522,
+      "ageP95": 50,
+      "errors": 0,
+      "report": "realtime-normal-450001-uv\\report.json",
+      "timingChecks": 102,
+      "shotStates": {
+        "temp_lost": 2,
+        "tracking": 7,
+        "detecting": 1
+      },
+      "activeShots": 9,
+      "activeHits": 1,
+      "inactiveShots": 1,
+      "inactiveHits": 0,
+      "pixelCount": 121
+    },
+    {
+      "scene": "realtime-plus100ms",
+      "seed": 450001,
+      "variant": "baseline",
+      "hits": 1,
+      "shots": 10,
+      "hitRate": 0.1,
+      "eligibleRatio": 0.12280701754385964,
+      "workerP95": 7.9144,
+      "rpcP95": 8.38779999999997,
+      "ageP95": 216.66666666666669,
+      "errors": 0,
+      "report": "realtime-plus100ms-450001-baseline\\report.json",
+      "timingChecks": 57,
+      "shotStates": {
+        "tracking": 1,
+        "lost": 4,
+        "detecting": 5
+      },
+      "activeShots": 1,
+      "activeHits": 0,
+      "inactiveShots": 9,
+      "inactiveHits": 1,
+      "pixelCount": 69
+    },
+    {
+      "scene": "realtime-plus100ms",
+      "seed": 450001,
+      "variant": "uv",
+      "hits": 0,
+      "shots": 10,
+      "hitRate": 0,
+      "eligibleRatio": 0.8448275862068966,
+      "workerP95": 4.1153,
+      "rpcP95": 4.411199999999553,
+      "ageP95": 200,
+      "errors": 0,
+      "report": "realtime-plus100ms-450001-uv\\report.json",
+      "timingChecks": 58,
+      "shotStates": {
+        "tracking": 8,
+        "detecting": 1,
+        "temp_lost": 1
+      },
+      "activeShots": 8,
+      "activeHits": 0,
+      "inactiveShots": 2,
+      "inactiveHits": 0,
+      "pixelCount": 67
+    }
+  ],
+  "limitations": [
+    "screening is exploratory unless predeclared confirmatory holdout",
+    "synthetic corner input; geometry/class assumptions stated per run",
+    "60 Hz execution quantization; no full RGB or official Linux entry acceptance",
+    "candidate throughput and eligibility are not hit rate"
+  ]
+}

@@ -1,0 +1,542 @@
+{
+  "schema": "whuga-uv-fore-aft-regression-analysis-v1",
+  "scope": "Two complete existing runs (seed403003 baseline vs UV); no new worker or projectile executions.",
+  "coordinate": "Current board estimates compared with actual board about capture-time observer origin: (worldX-originX,-(worldZ-originZ),worldY-originY). No second camera rotation.",
+  "independentAim": "Scorer solves |board_world - observer_at_planning - inherited_velocity*t + upward_gravity_compensation(t)|=22*t for low-time root. Used only to score same-planning-time angles; no truth returned to algorithm.",
+  "results": [
+    {
+      "run": "self-fore-aft-5m-403003-baseline",
+      "shots": 100,
+      "hits": 35,
+      "validFrames": 484,
+      "eligibleFrames": 106,
+      "radius1M": {
+        "n": 484,
+        "p50": 0.19999999999999998,
+        "p95": 0.2897625894125855,
+        "max": 0.4000000000000002
+      },
+      "radius2M": {
+        "n": 484,
+        "p50": 0.2,
+        "p95": 0.2903605002109082,
+        "max": 0.4000000000000003
+      },
+      "radius1AtBound": 46,
+      "radius2AtBound": 45,
+      "observedBoardPositionErrorM": {
+        "n": 484,
+        "p50": 0.2701484261404916,
+        "p95": 0.8377373499379467,
+        "max": 2.1887631601984134
+      },
+      "radialBoardErrorM": {
+        "n": 484,
+        "p50": 0.26817247174665093,
+        "p95": 0.8016250615110314,
+        "max": 1.6594546376828525
+      },
+      "estimatedSpeedMps": {
+        "n": 484,
+        "p50": 0,
+        "p95": 4.171099533580324,
+        "max": 10.946177088408565
+      },
+      "relativeVelocityErrorMps": {
+        "n": 484,
+        "p50": 2.7999999999999607,
+        "p95": 5.875248230252466,
+        "max": 9.869779444807504
+      },
+      "spuriousTurnRateAbsRadPerSecond": {
+        "n": 43,
+        "p50": 2.31529661268342,
+        "p95": 7.588810213595072,
+        "max": 12.109426134161222
+      },
+      "acceptedUvPixelRms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "referenceVsIndependentIdealAtSamePlanningTimeRad": {
+        "n": 484,
+        "p50": 0.014254419779788202,
+        "p95": 0.06987417743379684,
+        "max": 0.7337118766562758
+      },
+      "mpcVsIndependentIdealAtSamePlanningTimeRad": {
+        "n": 484,
+        "p50": 0.014286508611754742,
+        "p95": 0.06654013313866318,
+        "max": 0.7337132955875375
+      },
+      "mpcVsReferenceRad": {
+        "n": 484,
+        "p50": 2.3283064365386963e-10,
+        "p95": 0.0016438886202459469,
+        "max": 0.05135429783346983
+      },
+      "estimatedImpactVsStaticTargetWithEmissionMotionM": {
+        "n": 43,
+        "p50": 0.9635830662584354,
+        "p95": 2.2887421505970194,
+        "max": 3.4051068199645425
+      },
+      "shotOpticalAxisVsIndependentIdealRad": {
+        "n": 100,
+        "p50": 0.025581162225273044,
+        "p95": 0.07570250496275295,
+        "max": 0.28125282232662346
+      },
+      "shotAxisVsHeldMpcDerivativeProxyRad": {
+        "n": 60,
+        "p50": 0.023572114099986538,
+        "p95": 0.15984359819903352,
+        "max": 0.27990442213816313
+      },
+      "examples": [
+        {
+          "frameId": 132,
+          "captureTime": 8.733333333333333,
+          "planningTime": 8.766666666666666,
+          "trueIdeal": {
+            "time": 0.16117411350512711,
+            "yaw": 8.863324529900071e-18,
+            "pitch": -0.014730267784900773
+          },
+          "reference": {
+            "yaw": 0.0875622034072876,
+            "pitch": -0.012999714352190495
+          },
+          "mpc": {
+            "yaw": 0.08818265050649643,
+            "pitch": -0.012997398152947426
+          },
+          "referenceErrorRad": 0.0875793028102112,
+          "apparentVelocity": [
+            -0.47349572795586764,
+            -1.2607698574843296,
+            -0.1516747753232403
+          ],
+          "estimatedTurnRateAbs": 5.810978231309326,
+          "radii": [
+            0.16696987587930634,
+            0.16696987587930656
+          ],
+          "uvRms": -1
+        },
+        {
+          "frameId": 133,
+          "captureTime": 8.8,
+          "planningTime": 8.833333333333334,
+          "trueIdeal": {
+            "time": 0.21303443725103005,
+            "yaw": 6.705220063434592e-18,
+            "pitch": 0.009111123452845734
+          },
+          "reference": {
+            "yaw": 0.09313959628343582,
+            "pitch": -0.01607288420200348
+          },
+          "mpc": {
+            "yaw": 0.09216324985027313,
+            "pitch": -0.01606747880578041
+          },
+          "referenceErrorRad": 0.09648429217961292,
+          "apparentVelocity": [
+            -0.47349572795586764,
+            -1.2607698574843296,
+            -0.1516747753232403
+          ],
+          "radii": [
+            0.16696987587930656,
+            0.16696987587930637
+          ],
+          "uvRms": -1
+        },
+        {
+          "frameId": 134,
+          "captureTime": 8.866666666666667,
+          "planningTime": 8.9,
+          "trueIdeal": {
+            "time": 0.22276792147925895,
+            "yaw": 6.412517617845413e-18,
+            "pitch": 0.01294714299082047
+          },
+          "reference": {
+            "yaw": 0.09969869256019592,
+            "pitch": -0.01847812347114086
+          },
+          "mpc": {
+            "yaw": 0.10042603313922882,
+            "pitch": -0.01842615194618702
+          },
+          "referenceErrorRad": 0.10453409334000911,
+          "apparentVelocity": [
+            -0.47349572795586764,
+            -1.2607698574843296,
+            -0.1516747753232403
+          ],
+          "radii": [
+            0.16696987587930645,
+            0.16696987587930645
+          ],
+          "uvRms": -1
+        },
+        {
+          "frameId": 136,
+          "captureTime": 9,
+          "planningTime": 9.033333333333333,
+          "trueIdeal": {
+            "time": 0.24224772107940246,
+            "yaw": 5.897581090851053e-18,
+            "pitch": 0.020221360939186448
+          },
+          "reference": {
+            "yaw": 0.06408808380365372,
+            "pitch": 0.020014412701129913
+          },
+          "mpc": {
+            "yaw": 0.06578757613897324,
+            "pitch": 0.02008322812616825
+          },
+          "referenceErrorRad": 0.06408841793333157,
+          "apparentVelocity": [
+            1.2862816514340418,
+            -0.52411240721421,
+            0.3260247782576199
+          ],
+          "estimatedTurnRateAbs": 11.032528431723065,
+          "radii": [
+            0.12000000000000019,
+            0.25655750233390673
+          ],
+          "uvRms": -1
+        },
+        {
+          "frameId": 138,
+          "captureTime": 9.133333333333333,
+          "planningTime": 9.166666666666666,
+          "trueIdeal": {
+            "time": 0.2617452534122423,
+            "yaw": 5.4591507427805676e-18,
+            "pitch": 0.027064620860997653
+          },
+          "reference": {
+            "yaw": 0.06680261343717575,
+            "pitch": 0.03549065440893173
+          },
+          "mpc": {
+            "yaw": 0.03683537617325783,
+            "pitch": 0.035246722400188446
+          },
+          "referenceErrorRad": 0.06733191816209934,
+          "apparentVelocity": [
+            1.2862816514340418,
+            -0.52411240721421,
+            0.3260247782576199
+          ],
+          "radii": [
+            0.11999999999999986,
+            0.2565575023339065
+          ],
+          "uvRms": -1
+        }
+      ],
+      "futureVsObservedModelBoard": {
+        "valid": 43,
+        "different": 18,
+        "fraction": 0.4186046511627907,
+        "matchedBoardIndexChanges": 8,
+        "pnpSolverCalls": 0
+      }
+    },
+    {
+      "run": "self-fore-aft-5m-403003-uv",
+      "shots": 100,
+      "hits": 4,
+      "validFrames": 780,
+      "eligibleFrames": 778,
+      "radius1M": {
+        "n": 780,
+        "p50": 0.12166472733107773,
+        "p95": 0.13383714815087416,
+        "max": 0.19999999999999982
+      },
+      "radius2M": {
+        "n": 780,
+        "p50": 0.39907164087721103,
+        "p95": 0.4,
+        "max": 0.4000000000000002
+      },
+      "radius1AtBound": 65,
+      "radius2AtBound": 79,
+      "observedBoardPositionErrorM": {
+        "n": 780,
+        "p50": 0.28324709595010483,
+        "p95": 0.5652404133894801,
+        "max": 0.7078484181164636
+      },
+      "radialBoardErrorM": {
+        "n": 780,
+        "p50": 0.2829939550259537,
+        "p95": 0.5647413402612775,
+        "max": 0.7073295849265815
+      },
+      "estimatedSpeedMps": {
+        "n": 780,
+        "p50": 1.4156714665065229,
+        "p95": 2.654690113291178,
+        "max": 3.657810580872
+      },
+      "relativeVelocityErrorMps": {
+        "n": 780,
+        "p50": 2.814209822714597,
+        "p95": 5.239526741495178,
+        "max": 6.45131306683953
+      },
+      "spuriousTurnRateAbsRadPerSecond": {
+        "n": 778,
+        "p50": 0.9681225675994642,
+        "p95": 2.1329899131112775,
+        "max": 11.414285592146477
+      },
+      "acceptedUvPixelRms": {
+        "n": 779,
+        "p50": 0.9170599103534952,
+        "p95": 1.6785621610380765,
+        "max": 10.531559927403611
+      },
+      "referenceVsIndependentIdealAtSamePlanningTimeRad": {
+        "n": 780,
+        "p50": 0.06204227884925066,
+        "p95": 0.11278573904662666,
+        "max": 0.14113363294542722
+      },
+      "mpcVsIndependentIdealAtSamePlanningTimeRad": {
+        "n": 780,
+        "p50": 0.05615949145995469,
+        "p95": 0.11162391896003314,
+        "max": 0.1424317866202761
+      },
+      "mpcVsReferenceRad": {
+        "n": 780,
+        "p50": 0.0000036890220630550163,
+        "p95": 0.016822955934728344,
+        "max": 0.05213834790296155
+      },
+      "estimatedImpactVsStaticTargetWithEmissionMotionM": {
+        "n": 778,
+        "p50": 1.0705054425863731,
+        "p95": 1.629578994120576,
+        "max": 2.2517063413868246
+      },
+      "shotOpticalAxisVsIndependentIdealRad": {
+        "n": 100,
+        "p50": 0.049271564733767405,
+        "p95": 0.12301125670625487,
+        "max": 0.14883921296633
+      },
+      "shotAxisVsHeldMpcDerivativeProxyRad": {
+        "n": 100,
+        "p50": 0.039762121153879976,
+        "p95": 0.14551115119774424,
+        "max": 0.2153759263541076
+      },
+      "examples": [
+        {
+          "frameId": 5,
+          "captureTime": 0.26666666666666666,
+          "planningTime": 0.3,
+          "trueIdeal": {
+            "time": 0.22138878500262232,
+            "yaw": 6.4524205117558845e-18,
+            "pitch": 0.012412545714752471
+          },
+          "reference": {
+            "yaw": -0.09218043088912964,
+            "pitch": 0.02987748198211193
+          },
+          "mpc": {
+            "yaw": -0.08047651499509811,
+            "pitch": 0.028485741466283798
+          },
+          "referenceErrorRad": 0.0938203380815084,
+          "apparentVelocity": [
+            -1.1724611240825453,
+            0.6398910624282481,
+            0.2766925426936933
+          ],
+          "estimatedTurnRateAbs": 5.16415458533816,
+          "radii": [
+            0.16027322547711148,
+            0.11999999999999986
+          ],
+          "uvRms": 10.531559927403611
+        },
+        {
+          "frameId": 11,
+          "captureTime": 0.6666666666666666,
+          "planningTime": 0.7,
+          "trueIdeal": {
+            "time": 0.176216271043537,
+            "yaw": 8.10605724687708e-18,
+            "pitch": -0.007068757102598805
+          },
+          "reference": {
+            "yaw": -0.11472131311893463,
+            "pitch": 0.0009223175584338605
+          },
+          "mpc": {
+            "yaw": -0.11640226095914841,
+            "pitch": 0.0009120615432038903
+          },
+          "referenceErrorRad": 0.11499929111942753,
+          "apparentVelocity": [
+            -1.5443228915562437,
+            0.3988048601514701,
+            0.014335460771838726
+          ],
+          "estimatedTurnRateAbs": 0.4577082221407647,
+          "radii": [
+            0.133163278376833,
+            0.3928656977642535
+          ],
+          "uvRms": 2.2260135806417227
+        },
+        {
+          "frameId": 16,
+          "captureTime": 1,
+          "planningTime": 1.0333333333333334,
+          "trueIdeal": {
+            "time": 0.2325056546032867,
+            "yaw": 6.144286638571783e-18,
+            "pitch": 0.01664496153929584
+          },
+          "reference": {
+            "yaw": 0.11449018120765686,
+            "pitch": -0.0011924044229090214
+          },
+          "mpc": {
+            "yaw": 0.11449673771858215,
+            "pitch": -0.0011933144414797425
+          },
+          "referenceErrorRad": 0.11587136495887033,
+          "apparentVelocity": [
+            -1.7223117190532755,
+            -0.2482830265447396,
+            0.14715747529898218
+          ],
+          "estimatedTurnRateAbs": 1.6272090783680344,
+          "radii": [
+            0.13055736672553508,
+            0.39579958508088336
+          ],
+          "uvRms": 0.84419190998934
+        },
+        {
+          "frameId": 17,
+          "captureTime": 1.0666666666666667,
+          "planningTime": 1.1,
+          "trueIdeal": {
+            "time": 0.24224772107940246,
+            "yaw": 5.897581090851053e-18,
+            "pitch": 0.020221360939186448
+          },
+          "reference": {
+            "yaw": 0.09152578562498093,
+            "pitch": -0.01547243818640709
+          },
+          "mpc": {
+            "yaw": 0.09152905642986298,
+            "pitch": -0.01547249685972929
+          },
+          "referenceErrorRad": 0.09823958840654916,
+          "apparentVelocity": [
+            -1.28720300180351,
+            -0.22334662114555356,
+            -0.06755191397537916
+          ],
+          "estimatedTurnRateAbs": 2.243200342027507,
+          "radii": [
+            0.13065369881959177,
+            0.3953472074963664
+          ],
+          "uvRms": 0.7990179695240135
+        },
+        {
+          "frameId": 18,
+          "captureTime": 1.1333333333333333,
+          "planningTime": 1.1666666666666667,
+          "trueIdeal": {
+            "time": 0.25199421810334044,
+            "yaw": 5.669909543161377e-18,
+            "pitch": 0.023690545742836664
+          },
+          "reference": {
+            "yaw": 0.09652218967676163,
+            "pitch": 0.012536786496639252
+          },
+          "mpc": {
+            "yaw": 0.096523217856884,
+            "pitch": 0.012536798603832722
+          },
+          "referenceErrorRad": 0.09716449683561831,
+          "apparentVelocity": [
+            -0.6090749913033324,
+            -0.15195668688263525,
+            0.28851043755177275
+          ],
+          "estimatedTurnRateAbs": 1.3930983340575689,
+          "radii": [
+            0.1307946404865848,
+            0.39479617009439527
+          ],
+          "uvRms": 1.1434169138878847
+        }
+      ],
+      "futureVsObservedModelBoard": {
+        "valid": 778,
+        "different": 412,
+        "fraction": 0.5295629820051414,
+        "matchedBoardIndexChanges": 2,
+        "pnpSolverCalls": 1
+      }
+    }
+  ],
+  "limitations": [
+    "Near-front single board has weak yaw/radius/centre separation, but these two logs alone do not identify a unique observability root cause.",
+    "Estimated tracked board may be a different model board; listed position error is for the actual front damageable board, so this metric also includes identity errors.",
+    "Reference-vs-ideal includes estimate/prediction/plate-selection errors together; it cannot be called Solver error.",
+    "Held MPC derivative at shot time is a proxy and does not reconstruct private controller rechecking/coasting state; differences are not additive independent losses.",
+    "Future observer actual acceleration is not fed to independent ballistic root: only already logged emission velocity is inherited by the projectile."
+  ],
+  "offlineObservedBoardCounterfactual": {
+    "scope": "Uses only already logged estimated future boards and current estimated matched-board index to generate an alternative angle; truth only scores. No controller run, no new shots, no hit-rate claim.",
+    "n": 778,
+    "currentNearestBoardAngleErrorRad": {
+      "count": 778,
+      "p50": 0.062477004810261395,
+      "p95": 0.11278574169999173,
+      "max": 0.1411336396482734
+    },
+    "holdObservedModelBoardAngleErrorRad": {
+      "count": 778,
+      "p50": 0.01405358096107704,
+      "p95": 0.02858018365345977,
+      "max": 0.1010682957816154
+    },
+    "currentReconstructionVsPlannerRad": {
+      "count": 778,
+      "p50": 7.822043882131958e-10,
+      "p95": 3.366166103091796e-9,
+      "max": 6.731163101805902e-9
+    },
+    "improvedFrames": 410,
+    "worseFrames": 2,
+    "equalFrames": 366,
+    "limitations": "Not a generally valid spin policy; fixed observed board can become invisible during flight. Only this nonrotating-target recorded run was inspected."
+  }
+}

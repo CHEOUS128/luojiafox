@@ -1,0 +1,6 @@
+-- Configuring incomplete, errors occurred!
+CMake Error at CMakeLists.txt:61 (message):
+  Research intercept build must not overwrite production bin; set a separate
+  GAME_RUNTIME_DIR
+
+

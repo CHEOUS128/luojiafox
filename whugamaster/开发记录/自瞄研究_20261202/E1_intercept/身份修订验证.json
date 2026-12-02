@@ -1,0 +1,63 @@
+{
+  "schema": "whuga-intercept-research-check-v1",
+  "passed": true,
+  "checks": 7209,
+  "baseline": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin\\whuga-autoaim-game.exe",
+  "candidate": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-intercept-next\\whuga-autoaim-game.exe",
+  "baselineSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "candidateSha256": "13406f1f4dd82cfc30e61a2d11531c15542d8462af9e220aa6dc275a5b83d85e",
+  "cases": [
+    {
+      "radial": 0,
+      "lateral": 0,
+      "frames": 120,
+      "converged": 120,
+      "failures": 0,
+      "maxResidualSeconds": 0,
+      "finalBaselineResidualSeconds": 0,
+      "finalCandidateResidualSeconds": 0
+    },
+    {
+      "radial": -1,
+      "lateral": 0,
+      "frames": 120,
+      "converged": 120,
+      "failures": 0,
+      "maxResidualSeconds": 0.00003483367282658412,
+      "finalBaselineResidualSeconds": 0.011644411381176861,
+      "finalCandidateResidualSeconds": 0.000024279436545870947
+    },
+    {
+      "radial": 1,
+      "lateral": 0,
+      "frames": 120,
+      "converged": 120,
+      "failures": 0,
+      "maxResidualSeconds": 0.00004716831245415998,
+      "finalBaselineResidualSeconds": 0.02199522412405286,
+      "finalCandidateResidualSeconds": 0.00004716831245415998
+    },
+    {
+      "radial": 0,
+      "lateral": 0.5,
+      "frames": 120,
+      "converged": 120,
+      "failures": 0,
+      "maxResidualSeconds": 0.00000529022081546815,
+      "finalBaselineResidualSeconds": 0.0013507722197976246,
+      "finalCandidateResidualSeconds": 0.00000529022081546815
+    },
+    {
+      "radial": -1,
+      "lateral": 0.5,
+      "frames": 120,
+      "converged": 120,
+      "failures": 0,
+      "maxResidualSeconds": 0.00003353197414529552,
+      "finalBaselineResidualSeconds": 0.010260956264555365,
+      "finalCandidateResidualSeconds": 0.00001546817208875062
+    }
+  ],
+  "artifacts": [],
+  "limitations": "Identical synthetic image observations only; not projectile hit-rate or real-time end-to-end proof. Per-sample selection remains baseline; fixed board only within intercept solve."
+}

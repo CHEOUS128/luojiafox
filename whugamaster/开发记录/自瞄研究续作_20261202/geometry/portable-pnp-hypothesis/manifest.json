@@ -1,0 +1,350 @@
+{
+  "schema": "whuga-post-collected-candidate-runtime-v1",
+  "collectedAt": "2026-12-02T11:07:38.557Z",
+  "collectionStatus": "post-experiment; NOT pre-build/source-closure freeze",
+  "provenanceLimitation": "事后收集；shared worker/CMake自编译后已变化，未证明完整编译时源闭包",
+  "workerSha256": "2d342bf0caf5e0637fab8d1470d73a7b9b485f6c4d5b2471d8b02c835020631f",
+  "matchesMainCampaignManifest": true,
+  "mainCampaign": "开发记录/自瞄研究续作_20261202/pnp-measured-screen/manifest.json",
+  "mainCampaignManifestSha256": "3b647152d233712086b50aceddf6b0037c30c94e4fe578d6caaeec948d3af289",
+  "dependencyHashes": {
+    "game-tracking.json": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19",
+    "planner-standard3.yaml": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01",
+    "hit-calibration.json": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf",
+    "opencv_world4120.dll": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781"
+  },
+  "sharedDll": {
+    "path": "autoaim_bridge/bin/opencv_world4120.dll",
+    "sha256": "0455560c75bc456b5f758c94af653b6f0397ed8a28b9605cf52c62e7c8f18781",
+    "copied": false
+  },
+  "newWorkerRuns": 0,
+  "newEmissions": 0,
+  "newCppBuilds": 0,
+  "missingBuildEvidence": [],
+  "fullDedicatedCompilerStdoutLogAvailable": false,
+  "completeCompilationTimeSourceClosureProven": false,
+  "collectionAttemptNote": "First copy attempt interrupted by wrong test-script relative path; existing destination byte hashes validated on resume.",
+  "files": [
+    {
+      "path": "whuga-autoaim-game.exe",
+      "sha256": "2d342bf0caf5e0637fab8d1470d73a7b9b485f6c4d5b2471d8b02c835020631f",
+      "bytes": 1126912,
+      "source": "autoaim_bridge/bin-research-pnp-hypothesis/whuga-autoaim-game.exe",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.656Z",
+      "kind": "actual-runtime-byte-copy-after-experiments"
+    },
+    {
+      "path": "game-tracking.json",
+      "sha256": "b23e41a61d8bcc428635d73f6e094c87686a01fcbf3e2e96b1c04aec48717e19",
+      "bytes": 249,
+      "source": "autoaim_bridge/bin-research-pnp-hypothesis/game-tracking.json",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.779Z",
+      "kind": "actual-runtime-byte-copy-after-experiments"
+    },
+    {
+      "path": "planner-standard3.yaml",
+      "sha256": "b25f57df788dfd066babdc0ff63e1e9f24a7aeb2ae6679b4bff6330b4a3ddf01",
+      "bytes": 8585,
+      "source": "autoaim_bridge/bin-research-pnp-hypothesis/planner-standard3.yaml",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.732Z",
+      "kind": "actual-runtime-byte-copy-after-experiments"
+    },
+    {
+      "path": "hit-calibration.json",
+      "sha256": "cd80d40edc833e6320416fb0d90cfadad4b3cb528945b0e284ee915846e59cbf",
+      "bytes": 4318,
+      "source": "autoaim_bridge/bin-research-pnp-hypothesis/hit-calibration.json",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.757Z",
+      "kind": "actual-runtime-byte-copy-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_extended_kalman_filter.cpp",
+      "sha256": "1f5fcda49d05e11d5090a621d439a356df23d732ae3085cbef3a964ad900999d",
+      "bytes": 4019,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_extended_kalman_filter.cpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.261Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_planner.cpp",
+      "sha256": "0108fd528a36de948335a6f15f257db1906f4de96f31de2254e411c40d110fdc",
+      "bytes": 9636,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_planner.cpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.266Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_planner.hpp",
+      "sha256": "a1411f3a13eb74b91e869f8d0801af75891ccbc76b78e11b085a01f744dd20df",
+      "bytes": 1906,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_planner.hpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.265Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_solver.cpp",
+      "sha256": "1a4fd4c2705c5abfa1661433848d9fd4f0eebdba0423a92fffae15312519403f",
+      "bytes": 13611,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_solver.cpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.264Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_target.cpp",
+      "sha256": "df7051441b36a8c63d1465c5ba49f53b94f49e25f44af01d0cad6b0a25b5a472",
+      "bytes": 18315,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_target.cpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.263Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/game_tracker.cpp",
+      "sha256": "7609fc13c90d1bbd383454bd8e123da580bb875f5fc35c4d3973d101c184eb4e",
+      "bytes": 11113,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/game_tracker.cpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.258Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/tasks/auto_aim/target.hpp",
+      "sha256": "3ffa075e5ac5bf08d3e66320f9772588ad5763c108d090cb6ec2f58efcca9597",
+      "bytes": 3249,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/tasks/auto_aim/target.hpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.263Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/tasks/auto_aim/tracker.hpp",
+      "sha256": "e9dad6be0a051e768d264bdc1b3fe1bc596dca5708e5e2992231da4da6a26b6e",
+      "bytes": 2258,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/tasks/auto_aim/tracker.hpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.259Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/generated/tools/extended_kalman_filter.hpp",
+      "sha256": "981c0668e37d9f113d8677dfdbcb9b493701300c1bca3116766fe6011a8bfdae",
+      "bytes": 2075,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/generated/tools/extended_kalman_filter.hpp",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.259Z",
+      "kind": "existing-generated-source-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/CMakeCache.txt",
+      "sha256": "805cf4eadde3f88fab3e549f890798ab3c230d39d25ed0588cc54e2386b652ab",
+      "bytes": 25575,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/CMakeCache.txt",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.239Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/build.ninja",
+      "sha256": "0e48469b71c64f9640f992ac18eba1b16c71baa61255cfc2b4e65a413399b084",
+      "bytes": 139638,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/build.ninja",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.304Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/.ninja_log",
+      "sha256": "8d792c6288ee64d12bddc5030019b9d955cfcb75ea458c3118ef22ebbd3fea16",
+      "bytes": 5937,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/.ninja_log",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.973Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/.ninja_deps",
+      "sha256": "200182b93ec942a9f187cad7382a9e770ebfadd7d1dbdcdf25f39f6883c5ebd4",
+      "bytes": 64388,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/.ninja_deps",
+      "sourceLastWriteTime": "2026-12-02T09:11:29.162Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/CMakeFiles/CMakeConfigureLog.yaml",
+      "sha256": "8593dfa0260f4c6778516b304795838c076fdaec5c00fddceec93e3295c022bd",
+      "bytes": 363900,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/CMakeFiles/CMakeConfigureLog.yaml",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.237Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/CMakeFiles/rules.ninja",
+      "sha256": "cf367a62bf8fd0c2ec86bc6f9bfe33666c8e1544c73f1084c1f82d09caef22c2",
+      "bytes": 8724,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/CMakeFiles/rules.ninja",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.304Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "build-evidence/CMakeFiles/TargetDirectories.txt",
+      "sha256": "1501fe7bcfaca260d878cca0e7eb31ec51fa7431b1dcb63a5aa30f3121523994",
+      "bytes": 5688,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis/CMakeFiles/TargetDirectories.txt",
+      "sourceLastWriteTime": "2026-12-02T09:10:32.302Z",
+      "kind": "existing-build-metadata-or-log-collected-after-experiments"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/game_observation_research.hpp",
+      "sha256": "762e107881e49ba0092da3516144bb537d477b2c052a59326ac91e53172192a0",
+      "bytes": 12034,
+      "source": "autoaim_bridge/game_observation_research.hpp",
+      "sourceLastWriteTime": "2026-12-02T08:43:57.281Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/game_observation_research.cmake",
+      "sha256": "15ff11d5c67fbc5125f652c4be8ade89d55014a48d042ede86ebd4aa64ac9d94",
+      "bytes": 4505,
+      "source": "autoaim_bridge/game_observation_research.cmake",
+      "sourceLastWriteTime": "2026-12-02T08:50:36.401Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/game_observation_yaw.inc",
+      "sha256": "ac102baf5dabd846ace9e7cfe0467fc1076fedbe5556d760481b94dc4cafb57a",
+      "bytes": 308,
+      "source": "autoaim_bridge/game_observation_yaw.inc",
+      "sourceLastWriteTime": "2026-12-02T08:35:49.520Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/build-research-observation.cmd",
+      "sha256": "c7e27f67d4464f420b7ef9f0422dfdc823b793508b3a39700414a8229e346e31",
+      "bytes": 637,
+      "source": "autoaim_bridge/build-research-observation.cmd",
+      "sourceLastWriteTime": "2026-12-02T08:47:11.090Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/tests/observation_model_test.cpp",
+      "sha256": "c3788720374e5baa44c147946a5e99fd6732d4b40bec2fcb888aabe284800e26",
+      "bytes": 2051,
+      "source": "autoaim_bridge/tests/observation_model_test.cpp",
+      "sourceLastWriteTime": "2026-12-02T08:47:11.089Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/tests/observation-research.cjs",
+      "sha256": "cd7a48fb061f9397e7fda951a656293287b2f6ed6f178e418ce2633ebb9cc60b",
+      "bytes": 10412,
+      "source": "autoaim_bridge/tests/observation-research.cjs",
+      "sourceLastWriteTime": "2026-12-02T08:47:48.676Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/game_pnp_hypothesis.hpp",
+      "sha256": "14be8b0a062cd3c19f7decac3361a54dad1296d6bec9788541409c71e4a4b244",
+      "bytes": 7992,
+      "source": "autoaim_bridge/game_pnp_hypothesis.hpp",
+      "sourceLastWriteTime": "2026-12-02T09:05:27.578Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/game_pnp_hypothesis.cmake",
+      "sha256": "2a4c7132f0f21ee9033e8bbe5e0f0d09293d185649ad99842cd4a5e78571cdfb",
+      "bytes": 820,
+      "source": "autoaim_bridge/game_pnp_hypothesis.cmake",
+      "sourceLastWriteTime": "2026-12-02T09:04:39.170Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/build-research-pnp-hypothesis.cmd",
+      "sha256": "a94332d5cc448f9ee1350aeb531806698ec16a5c96a0508ba040feda2af3391c",
+      "bytes": 681,
+      "source": "autoaim_bridge/build-research-pnp-hypothesis.cmd",
+      "sourceLastWriteTime": "2026-12-02T09:01:41.962Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/tests/pnp-hypothesis-research.cjs",
+      "sha256": "5e664e3cdb93c011a1f6dabfe9c539774120606d2163a3c5856c2586464f9d3d",
+      "bytes": 10275,
+      "source": "autoaim_bridge/tests/pnp-hypothesis-research.cjs",
+      "sourceLastWriteTime": "2026-12-02T09:12:49.426Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-candidate-sources/autoaim_bridge/research/pnp-hypothesis/README.txt",
+      "sha256": "e317818258f164a09e63c4a1ed1b25d5aaab2acc03fb8cac2ab49995e78bfd09",
+      "bytes": 4868,
+      "source": "autoaim_bridge/research/pnp-hypothesis/README.txt",
+      "sourceLastWriteTime": "2026-12-02T09:16:07.525Z",
+      "kind": "current-candidate-source-not-precompile-freeze"
+    },
+    {
+      "path": "current-shared-reference-not-build-time/autoaim_bridge/worker.cpp",
+      "sha256": "552a112cd51c2d74abf36ef09c71e84cab4597c3e9c10415c23d252c59332e32",
+      "bytes": 44112,
+      "source": "autoaim_bridge/worker.cpp",
+      "sourceLastWriteTime": "2026-12-02T10:07:54.462Z",
+      "kind": "current-shared-source-known-changed-after-compilation"
+    },
+    {
+      "path": "current-shared-reference-not-build-time/autoaim_bridge/CMakeLists.txt",
+      "sha256": "931eaada5e32919c1b33d18f732b5e2ead8e36d071b1888c8ee113339baff5f9",
+      "bytes": 24738,
+      "source": "autoaim_bridge/CMakeLists.txt",
+      "sourceLastWriteTime": "2026-12-02T10:36:14.108Z",
+      "kind": "current-shared-source-known-changed-after-compilation"
+    },
+    {
+      "path": "current-shared-reference-not-build-time/autoaim_bridge/game_tracking.cmake",
+      "sha256": "95a8f577f74e4fd466806ab18c612c192cd9237694b895d7633255944fede2e2",
+      "bytes": 9712,
+      "source": "autoaim_bridge/game_tracking.cmake",
+      "sourceLastWriteTime": "2026-12-02T09:28:22.966Z",
+      "kind": "current-shared-source-known-changed-after-compilation"
+    },
+    {
+      "path": "current-shared-reference-not-build-time/autoaim_bridge/game_innovation.cmake",
+      "sha256": "5c78a096afad1ad6b4484ffb7819655dfaa85d4a184872489dacd64e7974a805",
+      "bytes": 3925,
+      "source": "autoaim_bridge/game_innovation.cmake",
+      "sourceLastWriteTime": "2026-12-02T09:28:22.966Z",
+      "kind": "current-shared-source-known-changed-after-compilation"
+    },
+    {
+      "path": "current-shared-reference-not-build-time/autoaim_bridge/game_quality.hpp",
+      "sha256": "1070047fffc4927caad196ba961c1ae43c46a60c2ec51da74972f1bff90b890a",
+      "bytes": 9674,
+      "source": "autoaim_bridge/game_quality.hpp",
+      "sourceLastWriteTime": "2026-12-02T10:07:54.461Z",
+      "kind": "current-shared-source-known-changed-after-compilation"
+    },
+    {
+      "path": "experiment-reference/manifest.json",
+      "sha256": "3b647152d233712086b50aceddf6b0037c30c94e4fe578d6caaeec948d3af289",
+      "bytes": 514,
+      "source": "开发记录/自瞄研究续作_20261202/pnp-measured-screen/manifest.json",
+      "sourceLastWriteTime": "2026-12-02T10:35:27.221Z",
+      "kind": "existing-campaign-reference"
+    },
+    {
+      "path": "experiment-reference/protocol.json",
+      "sha256": "881307081d215717015658e3ae9abbb8e719390dac1ff622ddc72fa7fa6fd9bf",
+      "bytes": 1190,
+      "source": "开发记录/自瞄研究续作_20261202/pnp-measured-screen/protocol.json",
+      "sourceLastWriteTime": "2026-12-02T10:35:27.217Z",
+      "kind": "existing-campaign-reference"
+    },
+    {
+      "path": "experiment-reference/first-run-report.json",
+      "sha256": "bb72cd233f0fd556f19817f95c368680a96bbee4f51f037c6b8fb1fd1032df23",
+      "bytes": 6388,
+      "source": "开发记录/自瞄研究续作_20261202/pnp-measured-screen/target-reversal-5m-410001-baseline/report.json",
+      "sourceLastWriteTime": "2026-12-02T10:35:33.017Z",
+      "kind": "existing-campaign-reference"
+    },
+    {
+      "path": "experiment-reference/module-report.json",
+      "sha256": "d8603809c49fa32f892f91b1d3163ad65a953eea3a64f6cd328c562a2de031b2",
+      "bytes": 26486,
+      "source": "开发记录/自瞄研究续作_20261202/geometry/pnp-hypothesis/pnp-hypothesis-report.json",
+      "sourceLastWriteTime": "2026-12-02T09:12:59.627Z",
+      "kind": "existing-module-reference"
+    }
+  ]
+}

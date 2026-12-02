@@ -1,0 +1,67 @@
+公开固定标定与装甲倾角数学适配
+日期：2026年12月2日
+
+本轮交付的是独立数学迁回接口，未改原参赛目录，未运行原CUDA检测入口，未进行新的发弹或界面验收。当前没有Ubuntu电脑参与验证；Windows上的独立C++数学程序已编译并与OpenCV对照。
+
+一、增加了哪些接口
+
+game_uv_research.hpp的Context保留worldToCamera字段及原游戏begin_frame路径，新增公开固定标定分支：
+calibrated_context：接收相机内参、固定R_camera2gimbal/t_camera2gimbal、该帧R_gimbal2reference、公共装甲倾角，以及可选5项Brown畸变。
+context_from_capture_attitude：进一步按原Solver规则，将已有采集时刻的IMU四元数和R_gimbal2imubody转换成R_gimbal2reference。
+
+新接口没有世界车辆位置、自己平移速度、对手真值、引擎板ID或未来轨迹参数。现在游戏worker仍调用原begin_frame，使用既有理想相机；新增接口尚未强塞进原参赛入口。
+
+二、固定安装偏移与世界位置的区别
+
+t_camera2gimbal是配置中固定的相机光心相对云台参考点的安装偏移，单位米。它在一套配置中保持不变；随采集朝向旋转得到的光心偏移完全由公开标定和已有姿态决定。它不能告诉算法车辆在地图上的位置，也不能提供自己或对手的真实运动速度。
+
+若p是原算法参考系里的估计板点，R_cg为固定相机到云台旋转，R_gr为采集时刻云台到算法参考系旋转，t为固定安装偏移，则原Solver相机坐标公式为：
+q = R_cg转置 × (R_gr转置 × p - t)
+
+新Context保存：
+worldToCamera = R_cg转置 × R_gr转置
+cameraOriginInReference = R_gr × t
+q = worldToCamera × (p - cameraOriginInReference)
+
+两式等价。这里的cameraOriginInReference是安装偏移在算法参考坐标中的表达，不是新增的地图自车坐标。原游戏t=0时继续走原来的矩阵乘法分支，避免额外运算改变旧数值。
+
+三、倾角与畸变
+
+非零装甲倾角使用完整法向[nx,ny,nz]，与“板心减光心”的相对向量点积判断可见性；不再只看XY。这同时处理了±15度倾角及观察高度变化。
+
+投影支持原配置的k1,k2,p1,p2,k3五项Brown畸变，并把畸变导数接到全部11列状态Jacobian。它不是鱼眼模型；其他模型需要独立适配。装甲倾角必须来自公开类别配置或由图像估计，不能用引擎当前车体姿态补给。平衡类若不满足固定倾角假设，仍需单独模型，不能凭本次±15度测试宣称全部车型通过。
+
+D3的共享旋转误差目前定义为光心处的camera-frame ray小旋转，不等同于带安装杆臂的IMU/云台姿态误差。其针孔共享旋转Jacobian不能直接用于非零畸变；D3已对非零畸变且非零sharedPose组合主动拒绝，后续需完整导数再开放。基础UV状态Jacobian已含本次畸变链。
+
+四、如何从原公开配置读取
+
+原文件：autoaim/my_lf_INF_20261025/configs/standard3.yaml。
+需要读取camera_matrix的9个数、distort_coeffs的5个数、R_camera2gimbal和R_gimbal2imubody各9个数、t_camera2gimbal的3个数。旋转矩阵按原代码的行优先顺序解释；t单位米，倾角传入接口前转换成弧度。
+
+当前文件的t约为[0.1316067,0.1037772,0.0249083]米，R_camera2gimbal是已有非理想标定矩阵，不是游戏的固定理想矩阵。数学测试直接读取当前配置并保存SHA，没有手抄一份当真值。
+
+原入口接入时应继续用已有YAML库读取。独立数学程序仅为测试采用严格的单行数值列表提取器；若配置键或数组形状变了就报错，它不是通用YAML解析器。图像经过缩放/裁剪时，内参和关键点必须一起变换。capture四元数必须与当前角点所属图像同帧；本次数学接口不替代A1完整时间槽位验证。
+
+五、实际验证结果
+
+命令：autoaim_bridge/tests/build-uv-calibration-math.cmd。
+单独程序：build-research-uv-calibration-math/uv_calibration_math_test.exe。
+
+共19689项检查通过：
+1. 243组游戏默认条件：像素投影及8×11 Jacobian与修改前冻结C78FD383头逐字节相同，覆盖不同距离、采集朝向、2/3/4板模型及各板索引。
+2. 1458组公开标定组合：使用原standard3.yaml固定R/t、采集yaw/pitch、±15度装甲倾角、零/原5项畸变。独立参考按原Solver变换公式再调用OpenCV Rodrigues/projectPoints。
+3. 最大独立投影差7.9581×10^-13像素；11列Jacobian与独立OpenCV差分的最大绝对差4.5560×10^-7。
+4. 非零板倾角与非零光心偏移的背向反例正确拒绝；无效旋转配置被拒绝。
+
+测试源曾把返回临时矩阵的差分表达式赋给Eigen auto表达式，存在生命周期风险；交付前改为具体Pixels值类型，再重新编译和完整运行，结果一致。没有用这类测试自证替代独立OpenCV对照。
+
+最终头SHA256：889E6DDC5CE3239FC910134D0306D88658A28439F0A507EBB329010BE544F88A。
+冻结旧头SHA256：C78FD3838ABCCD33AE24C4EBAFBA6A57D76E37314A3E202D62A07F314D1F63BF。
+数学程序SHA256：EA375CF67E11AC66E3B832511CAECBF237075791432A76A42118CBCDC71CDD24。
+配置、测试源与结果的完整SHA及命令见report.json，构建输出见build-and-test.log。
+
+六、完成与未完成
+
+已完成：固定公开R/t/capture姿态、装甲倾角与5项畸变的数学接口；游戏默认数学路径位精确；独立投影与Jacobian检查。已通知IMM和D3新构建自然包含此头。
+
+未完成：原完整CUDA/YOLO入口编译、同帧图像-姿态生命周期、原实际识别角点语义、原入口效果、正式比赛接口、正常F11和真实RGB链。本结果只解除数学公式层面的特定缺口，不能写成原代码迁回验收通过。此前UV、IMM、OBS与E2冻结worker未覆盖；没有新增发弹。

@@ -1,0 +1,369 @@
+{
+  "schema": "whuga-causal-comparison-v1",
+  "baseline": "baseline",
+  "candidate": "iterative",
+  "protocol": {
+    "shots": 100,
+    "runs": 6,
+    "seed": 200001,
+    "clock": "fixed",
+    "noise": ".5",
+    "transport": "20",
+    "variants": [
+      "baseline",
+      "iterative"
+    ],
+    "scenes": [
+      [
+        "target-reversal-5m",
+        "fullspeed-reversal",
+        "stationary",
+        5
+      ],
+      [
+        "target-reversal-8m",
+        "fullspeed-reversal",
+        "stationary",
+        8
+      ],
+      [
+        "self-lateral-5m",
+        "stationary",
+        "lateral",
+        5
+      ],
+      [
+        "self-fore-aft-5m",
+        "stationary",
+        "fore-aft",
+        5
+      ]
+    ],
+    "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-intercept\\whuga-autoaim-game.exe",
+    "workerHash": "aebdef6776d1af98ab6b46d04c673997a0f3457b33f5c5bcd828dfb8fbcabc4e",
+    "concurrency": 1,
+    "split": "screen",
+    "meaning": "paired scripts; variant order alternates; no promotion from screening"
+  },
+  "totals": [
+    {
+      "scene": "target-reversal-5m",
+      "runs": 6,
+      "shotsPerVariant": 600,
+      "beforeHits": 24,
+      "afterHits": 34,
+      "beforeRate": 0.04,
+      "afterRate": 0.056666666666666664,
+      "difference": 0.016666666666666666,
+      "bootstrap95": [
+        0.008333333333333335,
+        0.024999999999999998
+      ],
+      "beforeWorkerErrors": 1,
+      "afterWorkerErrors": 1
+    },
+    {
+      "scene": "target-reversal-8m",
+      "runs": 6,
+      "shotsPerVariant": 600,
+      "beforeHits": 11,
+      "afterHits": 6,
+      "beforeRate": 0.018333333333333333,
+      "afterRate": 0.01,
+      "difference": -0.008333333333333333,
+      "bootstrap95": [
+        -0.02,
+        0.003333333333333334
+      ],
+      "beforeWorkerErrors": 1,
+      "afterWorkerErrors": 1
+    },
+    {
+      "scene": "self-lateral-5m",
+      "runs": 6,
+      "shotsPerVariant": 600,
+      "beforeHits": 28,
+      "afterHits": 22,
+      "beforeRate": 0.04666666666666667,
+      "afterRate": 0.03666666666666667,
+      "difference": -0.01,
+      "bootstrap95": [
+        -0.02,
+        -0.001666666666666667
+      ],
+      "beforeWorkerErrors": 4,
+      "afterWorkerErrors": 4
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "runs": 6,
+      "shotsPerVariant": 600,
+      "beforeHits": 137,
+      "afterHits": 136,
+      "beforeRate": 0.22833333333333333,
+      "afterRate": 0.22666666666666666,
+      "difference": -0.0016666666666666668,
+      "bootstrap95": [
+        -0.040000000000000015,
+        0.02666666666666666
+      ],
+      "beforeWorkerErrors": 0,
+      "afterWorkerErrors": 0
+    }
+  ],
+  "pairedRuns": [
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200001,
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 9,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.03
+    },
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200002,
+      "shots": 100,
+      "beforeHits": 1,
+      "afterHits": 3,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.019999999999999997
+    },
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200003,
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 7,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": 0.010000000000000009
+    },
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200004,
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 6,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0
+    },
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200005,
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 4,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.010000000000000002
+    },
+    {
+      "scene": "target-reversal-5m",
+      "seed": 200006,
+      "shots": 100,
+      "beforeHits": 2,
+      "afterHits": 5,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.030000000000000002
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201001,
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 0,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201002,
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 0,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201003,
+      "shots": 100,
+      "beforeHits": 0,
+      "afterHits": 0,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201004,
+      "shots": 100,
+      "beforeHits": 4,
+      "afterHits": 1,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": -0.03
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201005,
+      "shots": 100,
+      "beforeHits": 4,
+      "afterHits": 5,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.010000000000000002
+    },
+    {
+      "scene": "target-reversal-8m",
+      "seed": 201006,
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 0,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": -0.03
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202001,
+      "shots": 100,
+      "beforeHits": 5,
+      "afterHits": 4,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": -0.010000000000000002
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202002,
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 3,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202003,
+      "shots": 100,
+      "beforeHits": 3,
+      "afterHits": 1,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": -0.019999999999999997
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202004,
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 3,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": -0.03
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202005,
+      "shots": 100,
+      "beforeHits": 6,
+      "afterHits": 6,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": 0
+    },
+    {
+      "scene": "self-lateral-5m",
+      "seed": 202006,
+      "shots": 100,
+      "beforeHits": 5,
+      "afterHits": 5,
+      "beforeErrors": 1,
+      "afterErrors": 1,
+      "difference": 0
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203001,
+      "shots": 100,
+      "beforeHits": 16,
+      "afterHits": 18,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.01999999999999999
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203002,
+      "shots": 100,
+      "beforeHits": 20,
+      "afterHits": 18,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": -0.020000000000000018
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203003,
+      "shots": 100,
+      "beforeHits": 22,
+      "afterHits": 25,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.03
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203004,
+      "shots": 100,
+      "beforeHits": 15,
+      "afterHits": 18,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.03
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203005,
+      "shots": 100,
+      "beforeHits": 39,
+      "afterHits": 30,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": -0.09000000000000002
+    },
+    {
+      "scene": "self-fore-aft-5m",
+      "seed": 203006,
+      "shots": 100,
+      "beforeHits": 25,
+      "afterHits": 27,
+      "beforeErrors": 0,
+      "afterErrors": 0,
+      "difference": 0.020000000000000018
+    }
+  ],
+  "bootstrap95": [
+    -0.011250000000000003,
+    0.007916666666666666
+  ],
+  "meanDifference": -0.0008333333333333335,
+  "bootstrapReplicates": 20000,
+  "unit": "whole paired seed/run within scenario, then equal scenario average; exploratory screen, not confirmatory",
+  "promotion": false,
+  "limitations": [
+    "ideal corner tier",
+    "screen seeds only",
+    "no original whole-entry or RGB acceptance"
+  ]
+}

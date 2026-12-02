@@ -1,0 +1,36 @@
+{
+  "schema": "whuga-continuation-pdf-v1",
+  "documents": [
+    {
+      "pdf": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\续作实施与验收报告.pdf",
+      "pages": 46,
+      "extractedTextChars": 50211,
+      "allPagesRendered": true,
+      "boundsChecked": true,
+      "violations": [],
+      "contactSheets": [
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-01.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-02.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-03.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-04.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-05.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\report\\contact-06.png"
+      ],
+      "manualVisualReview": "completed: agent inspected every contact sheet and selected full pages; root independently inspected all contact sheets and two key graphs"
+    },
+    {
+      "pdf": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄开发历史.pdf",
+      "pages": 16,
+      "extractedTextChars": 27968,
+      "allPagesRendered": true,
+      "boundsChecked": true,
+      "violations": [],
+      "contactSheets": [
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\history\\contact-01.png",
+        "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\开发记录\\自瞄研究续作_20261202\\pdf-preview\\history\\contact-02.png"
+      ],
+      "manualVisualReview": "completed: agent inspected every contact sheet and selected full pages; root independently inspected all contact sheets and two key graphs"
+    }
+  ],
+  "initialLayoutFailure": "audit/pdf-first-bounds-failure.json; corrected chart title/footer margins before final output"
+}

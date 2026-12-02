@@ -1,0 +1,5 @@
+{
+  "passed": true,
+  "files": 46,
+  "meaning": "Captured top-level bridge source bytes remain unchanged after build; original/vendor protected independently; not a hermetic SDK archive."
+}

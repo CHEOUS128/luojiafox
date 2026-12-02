@@ -1,0 +1,9 @@
+{
+  "schema": "whuga-all-research-off-check-v1",
+  "passed": true,
+  "frames": 600,
+  "checks": 603,
+  "sha256": "ccf5142f7a32ce1ecfc5919124a85364b98abed13d592c77685943bf52e2c499",
+  "baselineSha256": "e84d1eee7092215d3e1428d5c59c382a6c878e2bad5563fdfe3210b1a6f89d2b",
+  "meaning": "All three research macros OFF: identical legacy outputs excluding processing time; all experimental CLI options rejected."
+}

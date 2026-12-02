@@ -1,0 +1,14 @@
+New CMake option WHUGA_RESEARCH_UV_IMM OFF, mutually exclusive with all other research OPTIONS.
+The new build defines both C++ WHUGA_RESEARCH_UV=1 and WHUGA_RESEARCH_UV_IMM=1.
+UV include/Tracker/Target hook CMake conditions become if(WHUGA_RESEARCH_UV OR WHUGA_RESEARCH_UV_IMM).
+Add EXCLUDE_FROM_ALL target whuga-uv-imm-model-test from tests/uv_imm_model_test.cpp with Eigen/source includes and utf-8.
+Protect bin and ALL existing research directories; only new bin-research-uv-imm for its output.
+Root-owned worker changes:
+#ifdef WHUGA_RESEARCH_UV_IMM include game_uv_imm.hpp
+worker_build before ordinary UV branch: if(whuga::imm::config.enabled) return "whuga-game-uv-imm-research-20261202-v1".
+CLI --motion-model=baseline => whuga::imm::config.enabled=false; --motion-model=imm => true.
+Reject --motion-model=imm unless --uv=pixel is also enabled (after complete CLI parsing).
+No runtime tuning parameters initially: lowQ=.25/highQ=4/switchRate=1.25s^-1 are public fixed configuration, not scenario or noise truth.
+When a Target exists, append motionDiagnostics={model:enabled?"two-CV-IMM":"UV-CV-baseline", weights:target.uv_imm_weights(), geometryResets:target.uv_imm_geometry_resets(), lowQ:.25,highQ:4,switchRatePerSecond:1.25} under dedicated macro.
+Do not use Plan copied targets to report these weights; report live target before planner.
+Macro OFF/--motion-model=baseline must preserve UV numeric fields exactly; only extra diagnostic field may differ.
