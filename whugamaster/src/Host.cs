@@ -38,16 +38,21 @@ internal sealed class RoomServer : IDisposable
         Mode = mode;
         Port = port;
         bool league = mode == "league";
-        string meshFile = league ? "league.mesh" : "light.mesh";
+        string meshFile = league ? "league.mesh" : mode == "outpost" ? "game-cup-static.mesh" : "light.mesh";
         string meshPath = ArenaMeshPath(meshFile);
         byte[] geometry = File.ReadAllBytes(meshPath);
         using (SHA256 sha = SHA256.Create())
         {
             string digest = BitConverter.ToString(sha.ComputeHash(geometry)).Replace("-", "");
-            if (digest != (league ? "425408305484AE2CF3B02EAF090CC31201AA15775FFA0BF4AC94D7165194F521" : "C85FEDB33EDECCAF214239C5D24E4B2D2F80A7BEC367BFEA88599E22016E6ACD"))
+            string expected = mode == "outpost" ? Game.CupStaticMeshSha256().ToUpperInvariant() :
+                league ? "425408305484AE2CF3B02EAF090CC31201AA15775FFA0BF4AC94D7165194F521" : "C85FEDB33EDECCAF214239C5D24E4B2D2F80A7BEC367BFEA88599E22016E6ACD";
+            if (digest != expected)
                 throw new InvalidDataException("场馆版本不一致。请重新复制 " + meshFile + "。");
         }
-        files.Add("/arena/" + meshFile, geometry);
+        // The renderer keeps its stable URL; only this room's authoritative
+        // outpost mode receives the field with independently moving buildings.
+        files.Add("/arena/" + (league ? "league.mesh" : "light.mesh"), geometry);
+        if (mode == "outpost") files.Add("/building-assets.json", Game.CupAssetBytes());
         files.Add("/bodies.json", Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(ArcadeBody.Graphics())));
         files.Add("/autoaim-court.mesh", AutoAimLabAssets.Court());
         game = new Game(mode, meshPath, seats == 0 ? (league ? 4 : 2) : seats);
@@ -391,7 +396,7 @@ internal sealed class RoomWindow : Form
         AddSpan(grid, new Label { Text = "大家先连同一个 WiFi，房主在这里建房。队友用浏览器打开下面的地址。", Dock = DockStyle.Fill }, 1);
         mode.DropDownStyle = ComboBoxStyle.DropDownList;
         mode.Items.AddRange(new object[] { "高校联盟赛 · 4 人", "高校联盟赛 · 6 人（含手动哨兵）", "超级对抗赛 · 阵地争夺 · 2 人", "超级对抗赛 · 阵地争夺 · 4 人", "超级对抗赛 · 阵地争夺 · 6 人", "超级对抗赛 · 阵地争夺 · 8 人", "双人试玩 · 红蓝对抗", "双人试玩 · 同队合作" });
-        mode.SelectedIndex = 0;
+        mode.SelectedIndex = 2;
         mode.Dock = DockStyle.Fill;
         grid.Controls.Add(mode, 0, 2);
         grid.Controls.Add(start, 1, 2);

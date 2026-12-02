@@ -1,0 +1,1716 @@
+{
+  "schema": "whuga-building-export-v1",
+  "sourceSha256": "ef40412bae1324475aab47e908e150b7b21d66f233740561232df5adf7919882",
+  "staticMesh": {
+    "vertices": 610620,
+    "sourceVertices": 1662473,
+    "triangles": 614273,
+    "sha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+    "bytes": 21467620
+  },
+  "assetJsonSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+  "assetBytes": 16225157,
+  "sourceTriangles": 880181,
+  "meshAccounting": {
+    "originalSourceTriangles": 880181,
+    "originalBodyTriangles": 265908,
+    "generatedOriginalBodyTriangles": 265908,
+    "nominalReplicatedArmorTriangles": 9768,
+    "nominalNewCoverTriangles": 360,
+    "totalGeneratedTriangles": 890309
+  },
+  "removedBodyRoots": [
+    936,
+    1284,
+    1632,
+    1738
+  ],
+  "surfaceReviewStatus": "game-geometry-checked-with-explicit-nominal-base-adapter-and-visible-folded-cover-caps",
+  "review": {
+    "date": "2026-12-02",
+    "scope": "game geometry and occlusion; not official precision CAD or RGB-recognition validation",
+    "baseTopArmor": "three original source modules and material-selected planar triangles",
+    "baseSideArmor": "three declared nominal game mountings of real upper-module geometry; radius 0.23 m, original red-strip bearing +105 degrees, original strip height, world-vertical up",
+    "baseCoverMotion": "declared game approximation: original complete cover groups and nominal visible shallow-cap backing translate radially0.18 m in1 second",
+    "outpostRotor": "original three unequal-height modules plus whole connected front-shell components and shared 2374-triangle three-arm frame plus228-triangle brace reassigned from the source upper proxy; full tilted ancestor axis preserved",
+    "dartReceiver": "original black board above green; guide light is not a receiver",
+    "withdrawnDrafts": [
+      "green-guide-light-as-dart-receiver rejected by rule figure4-13",
+      "grey lower legs as base side armor rejected; legs remain body",
+      "near-surface-only tests did not prove external exposure; original static upper proxy blocked all six outpost receivers",
+      "base initial mount remained blocked when opened; seam-only outer mount was visible when closed; both rejected",
+      "ba99 complete-corner tests passed but did not establish complete closed shielding; delivery readiness withdrawn after triangle-contact review",
+      "8da leaked two slope-height grazing paths; normal velocity0.62m/s would not meet damage threshold, but geometry still corrected",
+      "dad parallel front backing still allowed the same grazing path around its edge; replaced by visible four-sided folded shallow cap"
+    ],
+    "normalR": "vehicles only; standalone building ideal-corner API is not connected to normal R; no vehicle autoaim change",
+    "meshAccounting": {
+      "originalSourceTriangles": 880181,
+      "originalBodyTriangles": 265908,
+      "generatedOriginalBodyTriangles": 265908,
+      "nominalReplicatedArmorTriangles": 9768,
+      "nominalNewCoverTriangles": 360,
+      "totalGeneratedTriangles": 890309
+    }
+  },
+  "buildings": [
+    {
+      "id": "red-base",
+      "origin": [
+        -11.5855431,
+        0.1970001,
+        3e-7
+      ],
+      "motionGroups": {
+        "static": {
+          "type": "fixed"
+        },
+        "outpostRotor": {
+          "type": "axisAngle",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "source": "complete-source-ancestor-transform"
+        },
+        "baseArmor": {
+          "type": "translation",
+          "distanceM": 0.18,
+          "durationSeconds": 1,
+          "source": "game-approximation-approved-not-official-joint"
+        },
+        "dartSlide": {
+          "type": "translation",
+          "worldAxis": [
+            0,
+            0,
+            1
+          ],
+          "rangeM": [
+            -0.28,
+            0.28
+          ],
+          "durationSeconds": 0.6,
+          "source": "game-approximation-approved-not-official-joint"
+        }
+      },
+      "geometryAdaptation": {
+        "baseSideArmor": "explicit nominal rule adapter reusing real upper-module triangles; original grey lower legs are non-damageable body",
+        "officialPrecisionClaim": false,
+        "coverLiners": "three visible opaque nominal shallow inner caps: 2mm walls, 30mm wider/higher than receiver, front at+9mm and four folded edges to-8mm; each rigidly attached to nearest existing cover; 180 extra triangles per base"
+      },
+      "parts": [
+        {
+          "id": "top-0",
+          "motionGroup": "static",
+          "vertices": 1261,
+          "triangles": 1626,
+          "motion": null
+        },
+        {
+          "id": "top-1",
+          "motionGroup": "static",
+          "vertices": 1265,
+          "triangles": 1634,
+          "motion": null
+        },
+        {
+          "id": "top-2",
+          "motionGroup": "static",
+          "vertices": 1260,
+          "triangles": 1624,
+          "motion": null
+        },
+        {
+          "id": "leg-0",
+          "motionGroup": "static",
+          "vertices": 718,
+          "triangles": 916,
+          "motion": null
+        },
+        {
+          "id": "leg-1",
+          "motionGroup": "static",
+          "vertices": 716,
+          "triangles": 912,
+          "motion": null
+        },
+        {
+          "id": "leg-2",
+          "motionGroup": "static",
+          "vertices": 756,
+          "triangles": 992,
+          "motion": null
+        },
+        {
+          "id": "cover-0",
+          "motionGroup": "baseArmor",
+          "vertices": 1550,
+          "triangles": 2982,
+          "motion": {
+            "translation": [
+              0.0896867,
+              0,
+              -0.156065
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-1",
+          "motionGroup": "baseArmor",
+          "vertices": 1555,
+          "triangles": 3086,
+          "motion": {
+            "translation": [
+              0.0908868,
+              0,
+              0.1553692
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-2",
+          "motionGroup": "baseArmor",
+          "vertices": 1678,
+          "triangles": 2803,
+          "motion": {
+            "translation": [
+              -0.179998,
+              0,
+              -0.0008468
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "side-0",
+          "motionGroup": "static",
+          "vertices": 1261,
+          "triangles": 1626,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-0",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "side-1",
+          "motionGroup": "static",
+          "vertices": 1265,
+          "triangles": 1634,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-1",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "side-2",
+          "motionGroup": "static",
+          "vertices": 1260,
+          "triangles": 1624,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-2",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "cover-liner-0",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-1",
+            "widthM": 0.13050175015545518,
+            "heightM": 0.12147481558685978,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              0.0908868,
+              0,
+              0.1553692
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-liner-1",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-2",
+            "widthM": 0.1338036944531625,
+            "heightM": 0.12037307589389631,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              -0.179998,
+              0,
+              -0.0008468
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-liner-2",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-0",
+            "widthM": 0.13180784627341835,
+            "heightM": 0.1278779202235265,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              0.0896867,
+              0,
+              -0.156065
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "dart-assembly",
+          "motionGroup": "dartSlide",
+          "vertices": 23671,
+          "triangles": 31249,
+          "motion": {
+            "worldTranslationAxis": [
+              0,
+              0,
+              1
+            ],
+            "rangeM": [
+              -0.28,
+              0.28
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 0.6
+          }
+        },
+        {
+          "id": "fixed",
+          "motionGroup": "static",
+          "vertices": 12590,
+          "triangles": 18678,
+          "motion": null
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "top-0",
+          "kind": "armorTop",
+          "width": 0.10050175015545516,
+          "height": 0.09147481558685978,
+          "normal": [
+            0.461749,
+            0.8870107,
+            -0.000011
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              941
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010453902030087876,
+            "inscribedRectangleScale": 0.9185952582882351
+          }
+        },
+        {
+          "id": "top-1",
+          "kind": "armorTop",
+          "width": 0.10380369445316251,
+          "height": 0.09037307589389632,
+          "normal": [
+            -0.2308601,
+            0.8870111,
+            0.3998937
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              942
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010430786187989118,
+            "inscribedRectangleScale": 0.9084312327556461
+          }
+        },
+        {
+          "id": "top-2",
+          "kind": "armorTop",
+          "width": 0.10180784627341835,
+          "height": 0.09787792022352652,
+          "normal": [
+            -0.2308841,
+            0.8870106,
+            -0.3998809
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              943
+            ],
+            "mergedTriangleCount": 6,
+            "nominalPlaneArea": 0.010283689927529524,
+            "inscribedRectangleScale": 0.9812150086787312
+          }
+        },
+        {
+          "id": "side-0",
+          "kind": "armorSide",
+          "width": 0.10050175015545516,
+          "height": 0.09147481558685978,
+          "normal": [
+            0.7073185,
+            2e-7,
+            0.7068951
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              941
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010453902030087876,
+            "inscribedRectangleScale": 0.9185952582882351,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "side-1",
+          "kind": "armorSide",
+          "width": 0.10380369445316251,
+          "height": 0.09037307589389632,
+          "normal": [
+            -0.9658483,
+            -3e-7,
+            0.2591081
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              942
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010430786187989118,
+            "inscribedRectangleScale": 0.9084312327556461,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "side-2",
+          "kind": "armorSide",
+          "width": 0.10180784627341835,
+          "height": 0.09787792022352652,
+          "normal": [
+            0.2585303,
+            -1e-7,
+            -0.9660031
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              943
+            ],
+            "mergedTriangleCount": 6,
+            "nominalPlaneArea": 0.010283689927529524,
+            "inscribedRectangleScale": 0.9812150086787312,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "dart-detector",
+          "kind": "dartDetector",
+          "width": 0.12960043031316307,
+          "height": 0.12004272438168155,
+          "normal": [
+            0.4617472,
+            0.8870116,
+            -0.0000011
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              940
+            ],
+            "mergedTriangleCount": 90,
+            "nominalPlaneArea": 0.012556730788675016,
+            "inscribedRectangleScale": 0.9611055938568711,
+            "ruleFigure": "4-13 item 1; actual black plate above green guide light"
+          }
+        },
+        {
+          "id": "guide-light",
+          "kind": "guideLight",
+          "normal": [
+            0.9681476,
+            0.25038,
+            0
+          ],
+          "source": {
+            "method": "all-original-green-guide-light-triangles; NOT dart receiving armor",
+            "sourceNodes": [
+              939
+            ],
+            "materials": [
+              310
+            ],
+            "triangleCount": 90,
+            "ruleFigure": "4-13 item 3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue-base",
+      "origin": [
+        11.5871482,
+        0.1970001,
+        3e-7
+      ],
+      "motionGroups": {
+        "static": {
+          "type": "fixed"
+        },
+        "outpostRotor": {
+          "type": "axisAngle",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "source": "complete-source-ancestor-transform"
+        },
+        "baseArmor": {
+          "type": "translation",
+          "distanceM": 0.18,
+          "durationSeconds": 1,
+          "source": "game-approximation-approved-not-official-joint"
+        },
+        "dartSlide": {
+          "type": "translation",
+          "worldAxis": [
+            0,
+            0,
+            1
+          ],
+          "rangeM": [
+            -0.28,
+            0.28
+          ],
+          "durationSeconds": 0.6,
+          "source": "game-approximation-approved-not-official-joint"
+        }
+      },
+      "geometryAdaptation": {
+        "baseSideArmor": "explicit nominal rule adapter reusing real upper-module triangles; original grey lower legs are non-damageable body",
+        "officialPrecisionClaim": false,
+        "coverLiners": "three visible opaque nominal shallow inner caps: 2mm walls, 30mm wider/higher than receiver, front at+9mm and four folded edges to-8mm; each rigidly attached to nearest existing cover; 180 extra triangles per base"
+      },
+      "parts": [
+        {
+          "id": "top-0",
+          "motionGroup": "static",
+          "vertices": 1261,
+          "triangles": 1626,
+          "motion": null
+        },
+        {
+          "id": "top-1",
+          "motionGroup": "static",
+          "vertices": 1265,
+          "triangles": 1634,
+          "motion": null
+        },
+        {
+          "id": "top-2",
+          "motionGroup": "static",
+          "vertices": 1260,
+          "triangles": 1624,
+          "motion": null
+        },
+        {
+          "id": "leg-0",
+          "motionGroup": "static",
+          "vertices": 718,
+          "triangles": 916,
+          "motion": null
+        },
+        {
+          "id": "leg-1",
+          "motionGroup": "static",
+          "vertices": 716,
+          "triangles": 912,
+          "motion": null
+        },
+        {
+          "id": "leg-2",
+          "motionGroup": "static",
+          "vertices": 756,
+          "triangles": 992,
+          "motion": null
+        },
+        {
+          "id": "cover-0",
+          "motionGroup": "baseArmor",
+          "vertices": 1550,
+          "triangles": 2982,
+          "motion": {
+            "translation": [
+              -0.0896867,
+              0,
+              0.156065
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-1",
+          "motionGroup": "baseArmor",
+          "vertices": 1555,
+          "triangles": 3086,
+          "motion": {
+            "translation": [
+              -0.0908869,
+              0,
+              -0.1553692
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-2",
+          "motionGroup": "baseArmor",
+          "vertices": 1678,
+          "triangles": 2803,
+          "motion": {
+            "translation": [
+              0.179998,
+              0,
+              0.0008468
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "side-0",
+          "motionGroup": "static",
+          "vertices": 1261,
+          "triangles": 1626,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-0",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "side-1",
+          "motionGroup": "static",
+          "vertices": 1265,
+          "triangles": 1634,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-1",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "side-2",
+          "motionGroup": "static",
+          "vertices": 1260,
+          "triangles": 1624,
+          "source": {
+            "method": "nominal-rule-adapter; reuse-confirmed-original-upper-armor-module-mesh",
+            "sourcePartId": "top-2",
+            "ruleFigures": [
+              "4-11",
+              "4-12"
+            ],
+            "reason": "lower grey legs are body; original simplified merged cover has no individually identified lower sensor module",
+            "anchor": "nominal radius 0.23 m; original red-strip bearing +105 degrees; same original strip height; local up=world up",
+            "preciseOfficialReconstruction": false
+          },
+          "motion": null
+        },
+        {
+          "id": "cover-liner-0",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-1",
+            "widthM": 0.13050181614794462,
+            "heightM": 0.12147495926098642,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              -0.0908869,
+              0,
+              -0.1553692
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-liner-1",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-2",
+            "widthM": 0.1338037154645767,
+            "heightM": 0.12037316193686369,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              0.179998,
+              0,
+              0.0008468
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "cover-liner-2",
+          "motionGroup": "baseArmor",
+          "vertices": 40,
+          "triangles": 60,
+          "source": {
+            "method": "explicit-nominal-game-cover-shallow-cap",
+            "notOriginalCAD": true,
+            "attachedTo": "cover-0",
+            "widthM": 0.13180798278067152,
+            "heightM": 0.12787789074400507,
+            "wallThicknessM": 0.002,
+            "frontNormalM": 0.009,
+            "backNormalM": -0.008,
+            "openBack": true,
+            "reason": "visible front backing and four folded edges extend behind nominal receiver to close grazing side paths; same render/collision triangles and original cover motion, no immunity flag",
+            "nominalTriangles": 60
+          },
+          "motion": {
+            "translation": [
+              -0.0896867,
+              0,
+              0.156065
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 1
+          }
+        },
+        {
+          "id": "dart-assembly",
+          "motionGroup": "dartSlide",
+          "vertices": 23671,
+          "triangles": 31249,
+          "motion": {
+            "worldTranslationAxis": [
+              0,
+              0,
+              1
+            ],
+            "rangeM": [
+              -0.28,
+              0.28
+            ],
+            "source": "game-approximation-approved",
+            "durationSeconds": 0.6
+          }
+        },
+        {
+          "id": "fixed",
+          "motionGroup": "static",
+          "vertices": 12590,
+          "triangles": 18678,
+          "motion": null
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "top-0",
+          "kind": "armorTop",
+          "width": 0.10050181614794462,
+          "height": 0.09147495926098642,
+          "normal": [
+            -0.461749,
+            0.8870107,
+            0.000011
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1289
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010453902030087935,
+            "inscribedRectangleScale": 0.91859670109136
+          }
+        },
+        {
+          "id": "top-1",
+          "kind": "armorTop",
+          "width": 0.10380371546457672,
+          "height": 0.09037316193686369,
+          "normal": [
+            0.2308601,
+            0.8870111,
+            -0.3998937
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1290
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010430786187989134,
+            "inscribedRectangleScale": 0.9084325026271358
+          }
+        },
+        {
+          "id": "top-2",
+          "kind": "armorTop",
+          "width": 0.10180798278067153,
+          "height": 0.09787789074400506,
+          "normal": [
+            0.2308841,
+            0.8870106,
+            0.3998809
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1291
+            ],
+            "mergedTriangleCount": 6,
+            "nominalPlaneArea": 0.01028368992752948,
+            "inscribedRectangleScale": 0.981215032483675
+          }
+        },
+        {
+          "id": "side-0",
+          "kind": "armorSide",
+          "width": 0.10050181614794462,
+          "height": 0.09147495926098642,
+          "normal": [
+            -0.7073183,
+            1e-7,
+            -0.7068953
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1289
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010453902030087935,
+            "inscribedRectangleScale": 0.91859670109136,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "side-1",
+          "kind": "armorSide",
+          "width": 0.10380371546457672,
+          "height": 0.09037316193686369,
+          "normal": [
+            0.9658484,
+            -8e-7,
+            -0.259108
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1290
+            ],
+            "mergedTriangleCount": 9,
+            "nominalPlaneArea": 0.010430786187989134,
+            "inscribedRectangleScale": 0.9084325026271358,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "side-2",
+          "kind": "armorSide",
+          "width": 0.10180798278067153,
+          "height": 0.09787789074400506,
+          "normal": [
+            -0.25853,
+            3e-7,
+            0.9660032
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1291
+            ],
+            "mergedTriangleCount": 6,
+            "nominalPlaneArea": 0.01028368992752948,
+            "inscribedRectangleScale": 0.981215032483675,
+            "pose": "nominal-rule-adapter",
+            "preciseOfficialReconstruction": false
+          }
+        },
+        {
+          "id": "dart-detector",
+          "kind": "dartDetector",
+          "width": 0.12960038335856697,
+          "height": 0.12004276614102234,
+          "normal": [
+            -0.4617472,
+            0.8870116,
+            0.0000011
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 311,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1288
+            ],
+            "mergedTriangleCount": 90,
+            "nominalPlaneArea": 0.012556730788675162,
+            "inscribedRectangleScale": 0.9611052456447169,
+            "ruleFigure": "4-13 item 1; actual black plate above green guide light"
+          }
+        },
+        {
+          "id": "guide-light",
+          "kind": "guideLight",
+          "normal": [
+            -0.9681476,
+            0.2503801,
+            0
+          ],
+          "source": {
+            "method": "all-original-green-guide-light-triangles; NOT dart receiving armor",
+            "sourceNodes": [
+              1287
+            ],
+            "materials": [
+              310
+            ],
+            "triangleCount": 90,
+            "ruleFigure": "4-13 item 3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red-outpost",
+      "origin": [
+        -3.0905858,
+        0.3506043,
+        3.8653516
+      ],
+      "componentReassignment": [
+        {
+          "sourceNode": 1687,
+          "primitive": 1,
+          "connectedComponent": 0,
+          "triangles": 40,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 1,
+          "connectedComponent": 1,
+          "triangles": 2374,
+          "to": "rotor-frame",
+          "method": "whole source-connected three-arm frame spanning all three module positions"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 1,
+          "connectedComponent": 3,
+          "triangles": 40,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 3,
+          "connectedComponent": 0,
+          "triangles": 228,
+          "to": "rotor-frame",
+          "method": "whole source-connected brace on the same middle rotor assembly"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 0,
+          "triangles": 282,
+          "to": "module-1",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 1,
+          "triangles": 280,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 2,
+          "triangles": 62,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 3,
+          "triangles": 62,
+          "to": "module-1",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 4,
+          "triangles": 262,
+          "to": "module-0",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1687,
+          "primitive": 5,
+          "connectedComponent": 5,
+          "triangles": 62,
+          "to": "module-0",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        }
+      ],
+      "motionGroups": {
+        "static": {
+          "type": "fixed"
+        },
+        "outpostRotor": {
+          "type": "axisAngle",
+          "axis": [
+            0,
+            0.9996573,
+            0.0261769
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "source": "complete-source-ancestor-transform"
+        },
+        "baseArmor": {
+          "type": "translation",
+          "distanceM": 0.18,
+          "durationSeconds": 1,
+          "source": "game-approximation-approved-not-official-joint"
+        },
+        "dartSlide": {
+          "type": "translation",
+          "worldAxis": [
+            0,
+            0,
+            1
+          ],
+          "rangeM": [
+            -0.28,
+            0.28
+          ],
+          "durationSeconds": 0.6,
+          "source": "game-approximation-approved-not-official-joint"
+        }
+      },
+      "rotorEvidence": [
+        {
+          "surface": "armor-module-0",
+          "centerBuildingLocal": [
+            -0.28374584999999997,
+            1.0049353,
+            0.025269250000000004
+          ],
+          "centerWorld": [
+            -3.37433165,
+            1.3555396000000002,
+            3.89062085
+          ],
+          "axialHeightM": 1.005252379303015,
+          "rotationRadiusM": 0.28374777613902585,
+          "phaseWorldXZ": -3.1379093000490657
+        },
+        {
+          "surface": "armor-module-1",
+          "centerBuildingLocal": [
+            0.1277399,
+            1.2027739999999998,
+            0.268130125
+          ],
+          "centerWorld": [
+            -2.9628459,
+            1.5533782999999999,
+            4.133481725
+          ],
+          "axialHeightM": 1.2093806248193122,
+          "rotationRadiusM": 0.2688400428499564,
+          "phaseWorldXZ": 1.0755161865998895
+        },
+        {
+          "surface": "armor-module-2",
+          "centerBuildingLocal": [
+            0.127716375,
+            1.1127981500000002,
+            -0.2095457
+          ],
+          "centerWorld": [
+            -2.962869425,
+            1.4634024500000002,
+            3.6558059
+          ],
+          "axialHeightM": 1.106931537239665,
+          "rotationRadiusM": 0.27063463018686973,
+          "phaseWorldXZ": -1.0791928139990092
+        }
+      ],
+      "parts": [
+        {
+          "id": "column-cluster",
+          "motionGroup": "static",
+          "vertices": 13189,
+          "triangles": 16728,
+          "motion": null
+        },
+        {
+          "id": "lower-cluster",
+          "motionGroup": "static",
+          "vertices": 9756,
+          "triangles": 13694,
+          "motion": null
+        },
+        {
+          "id": "upper-cluster",
+          "motionGroup": "static",
+          "vertices": 8631,
+          "triangles": 11350,
+          "motion": null
+        },
+        {
+          "id": "rotor-frame",
+          "motionGroup": "outpostRotor",
+          "vertices": 1655,
+          "triangles": 2602,
+          "motion": null
+        },
+        {
+          "id": "module-0",
+          "motionGroup": "outpostRotor",
+          "vertices": 4765,
+          "triangles": 7354,
+          "motion": null
+        },
+        {
+          "id": "module-1",
+          "motionGroup": "outpostRotor",
+          "vertices": 4753,
+          "triangles": 7328,
+          "motion": null
+        },
+        {
+          "id": "module-2",
+          "motionGroup": "outpostRotor",
+          "vertices": 4780,
+          "triangles": 7396,
+          "motion": null
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "armor-module-0",
+          "kind": "armorSide",
+          "width": 0.10791394875699069,
+          "height": 0.09449199466413645,
+          "normal": [
+            -0.9659267,
+            -0.2587275,
+            -0.0067671
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1687
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.01046555602171387,
+            "inscribedRectangleScale": 0.9200669961314816
+          }
+        },
+        {
+          "id": "armor-module-1",
+          "kind": "armorSide",
+          "width": 0.10815008028433003,
+          "height": 0.09437634873462752,
+          "normal": [
+            0.4829605,
+            -0.2806276,
+            0.8294561
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1687
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.01049443332501473,
+            "inscribedRectangleScale": 0.9310238267316038
+          }
+        },
+        {
+          "id": "armor-module-2",
+          "kind": "armorSide",
+          "width": 0.10815301674467726,
+          "height": 0.09437499077390918,
+          "normal": [
+            0.4829686,
+            -0.2368323,
+            -0.8430017
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1687
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.00812581013008468,
+            "inscribedRectangleScale": 0.9311610935095587
+          }
+        },
+        {
+          "id": "dart-detector",
+          "kind": "dartDetector",
+          "width": 0.11806164138626998,
+          "height": 0.08905941628437226,
+          "normal": [
+            0.4580088,
+            0.8885314,
+            0.0271996
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 15,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1688
+            ],
+            "mergedTriangleCount": 19,
+            "nominalPlaneArea": 0.0027358558565847564,
+            "inscribedRectangleScale": 0.639492830364361,
+            "ruleFigure": "4-13 item 1; actual black plate above green guide light"
+          }
+        },
+        {
+          "id": "guide-light",
+          "kind": "guideLight",
+          "normal": [
+            0.9681474,
+            0.250295,
+            0.0065541
+          ],
+          "source": {
+            "method": "all-original-green-guide-light-triangles; NOT dart receiving armor",
+            "sourceNodes": [
+              1687
+            ],
+            "materials": [
+              14
+            ],
+            "triangleCount": 284,
+            "ruleFigure": "4-13 item 3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue-outpost",
+      "origin": [
+        3.0905858,
+        0.3506043,
+        -3.8653511
+      ],
+      "componentReassignment": [
+        {
+          "sourceNode": 1793,
+          "primitive": 1,
+          "connectedComponent": 0,
+          "triangles": 40,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 1,
+          "connectedComponent": 1,
+          "triangles": 2374,
+          "to": "rotor-frame",
+          "method": "whole source-connected three-arm frame spanning all three module positions"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 1,
+          "connectedComponent": 3,
+          "triangles": 40,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 3,
+          "connectedComponent": 0,
+          "triangles": 228,
+          "to": "rotor-frame",
+          "method": "whole source-connected brace on the same middle rotor assembly"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 0,
+          "triangles": 282,
+          "to": "module-1",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 1,
+          "triangles": 280,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 2,
+          "triangles": 62,
+          "to": "module-2",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 3,
+          "triangles": 62,
+          "to": "module-1",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 4,
+          "triangles": 262,
+          "to": "module-0",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        },
+        {
+          "sourceNode": 1793,
+          "primitive": 5,
+          "connectedComponent": 5,
+          "triangles": 62,
+          "to": "module-0",
+          "method": "whole connected CAD shell fits the original rotor module OBB; no triangle clipping or duplication"
+        }
+      ],
+      "motionGroups": {
+        "static": {
+          "type": "fixed"
+        },
+        "outpostRotor": {
+          "type": "axisAngle",
+          "axis": [
+            0,
+            0.9996573,
+            -0.0261769
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "source": "complete-source-ancestor-transform"
+        },
+        "baseArmor": {
+          "type": "translation",
+          "distanceM": 0.18,
+          "durationSeconds": 1,
+          "source": "game-approximation-approved-not-official-joint"
+        },
+        "dartSlide": {
+          "type": "translation",
+          "worldAxis": [
+            0,
+            0,
+            1
+          ],
+          "rangeM": [
+            -0.28,
+            0.28
+          ],
+          "durationSeconds": 0.6,
+          "source": "game-approximation-approved-not-official-joint"
+        }
+      },
+      "rotorEvidence": [
+        {
+          "surface": "armor-module-0",
+          "centerBuildingLocal": [
+            0.283745875,
+            1.00493535,
+            -0.02526925
+          ],
+          "centerWorld": [
+            3.374331675,
+            1.3555396499999999,
+            -3.89062035
+          ],
+          "axialHeightM": 1.00525242928588,
+          "rotationRadiusM": 0.28374780114367876,
+          "phaseWorldXZ": 0.0036833578272947045
+        },
+        {
+          "surface": "armor-module-1",
+          "centerBuildingLocal": [
+            -0.1277399,
+            1.2027739999999998,
+            -0.268130075
+          ],
+          "centerWorld": [
+            2.9628459,
+            1.5533782999999999,
+            -4.133481175
+          ],
+          "axialHeightM": 1.2093806235104672,
+          "rotationRadiusM": 0.26883999886984844,
+          "phaseWorldXZ": -2.066076555347014
+        },
+        {
+          "surface": "armor-module-2",
+          "centerBuildingLocal": [
+            -0.127716375,
+            1.1127981500000002,
+            0.209545775
+          ],
+          "centerWorld": [
+            2.962869425,
+            1.4634024500000002,
+            -3.6558053249999998
+          ],
+          "axialHeightM": 1.1069315352763975,
+          "rotationRadiusM": 0.2706346962875419,
+          "phaseWorldXZ": 2.062399708830849
+        }
+      ],
+      "parts": [
+        {
+          "id": "column-cluster",
+          "motionGroup": "static",
+          "vertices": 13189,
+          "triangles": 16728,
+          "motion": null
+        },
+        {
+          "id": "lower-cluster",
+          "motionGroup": "static",
+          "vertices": 9756,
+          "triangles": 13694,
+          "motion": null
+        },
+        {
+          "id": "upper-cluster",
+          "motionGroup": "static",
+          "vertices": 8632,
+          "triangles": 11350,
+          "motion": null
+        },
+        {
+          "id": "rotor-frame",
+          "motionGroup": "outpostRotor",
+          "vertices": 1655,
+          "triangles": 2602,
+          "motion": null
+        },
+        {
+          "id": "module-0",
+          "motionGroup": "outpostRotor",
+          "vertices": 4765,
+          "triangles": 7354,
+          "motion": null
+        },
+        {
+          "id": "module-1",
+          "motionGroup": "outpostRotor",
+          "vertices": 4753,
+          "triangles": 7328,
+          "motion": null
+        },
+        {
+          "id": "module-2",
+          "motionGroup": "outpostRotor",
+          "vertices": 4780,
+          "triangles": 7396,
+          "motion": null
+        }
+      ],
+      "surfaces": [
+        {
+          "id": "armor-module-0",
+          "kind": "armorSide",
+          "width": 0.10791387929296085,
+          "height": 0.09449193367303187,
+          "normal": [
+            0.9659267,
+            -0.2587275,
+            0.0067671
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1793
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.010465556021713812,
+            "inscribedRectangleScale": 0.9200664038858122
+          }
+        },
+        {
+          "id": "armor-module-1",
+          "kind": "armorSide",
+          "width": 0.1081500620174427,
+          "height": 0.09437637367507243,
+          "normal": [
+            -0.4829605,
+            -0.2806276,
+            -0.8294561
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1793
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.010494433325014738,
+            "inscribedRectangleScale": 0.931024072769361
+          }
+        },
+        {
+          "id": "armor-module-2",
+          "kind": "armorSide",
+          "width": 0.10815299178554061,
+          "height": 0.09437502852155219,
+          "normal": [
+            -0.4829686,
+            -0.2368323,
+            0.8430017
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 19,
+            "materialName": "colour_default",
+            "sourceNodes": [
+              1793
+            ],
+            "mergedTriangleCount": 62,
+            "nominalPlaneArea": 0.008125810130084645,
+            "inscribedRectangleScale": 0.9311612771530804
+          }
+        },
+        {
+          "id": "dart-detector",
+          "kind": "dartDetector",
+          "width": 0.11806164232775522,
+          "height": 0.08905942036319116,
+          "normal": [
+            -0.4580088,
+            0.8885314,
+            -0.0271996
+          ],
+          "source": {
+            "method": "material-and-real-coplanar-CAD-triangles",
+            "material": 15,
+            "materialName": "colour_0.2000,0.2000,0.2000",
+            "sourceNodes": [
+              1794
+            ],
+            "mergedTriangleCount": 19,
+            "nominalPlaneArea": 0.0027358558565847755,
+            "inscribedRectangleScale": 0.6394928354637841,
+            "ruleFigure": "4-13 item 1; actual black plate above green guide light"
+          }
+        },
+        {
+          "id": "guide-light",
+          "kind": "guideLight",
+          "normal": [
+            -0.9681474,
+            0.250295,
+            -0.0065541
+          ],
+          "source": {
+            "method": "all-original-green-guide-light-triangles; NOT dart receiving armor",
+            "sourceNodes": [
+              1793
+            ],
+            "materials": [
+              14
+            ],
+            "triangleCount": 284,
+            "ruleFigure": "4-13 item 3"
+          }
+        }
+      ]
+    }
+  ]
+}

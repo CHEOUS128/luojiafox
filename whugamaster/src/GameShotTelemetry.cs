@@ -17,6 +17,8 @@ public sealed partial class Game
         public bool isInheritingShooterMotion;
         public bool hit;
         public object diagnostic;
+        public string structureId,receiverId;
+        public double contactNormalSpeed,contactFraction;
     }
     internal Action<ShotEvent> ShotEventSink;
     internal object ShotDiagnostic;
@@ -43,7 +45,8 @@ public sealed partial class Game
     {
         if(ShotEventSink!=null) ShotEventSink(new ShotEvent {shotId=b.ShotId,kind="resolved",tick=tick,
             time=tick/(double)Hz,owner=b.Owner,target=target==null?-1:target.Slot,
-            hit=hit,reason=reason,panel=panel,diagnostic=b.ShotDiagnostic});
+            hit=hit,reason=reason,panel=panel,diagnostic=b.ShotDiagnostic,
+            structureId=b.StructureId,receiverId=b.ReceiverId,contactNormalSpeed=b.ContactNormalSpeed,contactFraction=b.ContactFraction});
     }
     private void CaptureShotPoses()
     {

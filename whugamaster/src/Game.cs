@@ -43,6 +43,7 @@ public sealed partial class Game
         // MoveVehicles interval, in metres/second. It is never in room State or
         // the observation context. Eye-height/posture changes are not velocity.
         public double PhysicsVx,PhysicsVy,PhysicsVz,PhysicsSampleX,PhysicsSampleY,PhysicsSampleZ;
+        public double CupHealRemainder;
         public bool PhysicsSampleValid;
         public double StandingHeight { get { return ArenaTerrain.StandingHeight * BodyScale; } }
         public double LowHeight { get { return ArenaTerrain.LowHeight * BodyScale; } }
@@ -56,6 +57,9 @@ public sealed partial class Game
         // X/Z and Dx/Dz use board units; Y/Dy are metres, Vy is metres/second.
         public double X, Y, Z, Dx, Dy, Dz, Vy;
         public int Team, TicksLeft, Owner, Value;
+        public int Diameter;
+        public string StructureId="",ReceiverId="",BuildingReason="";
+        public double ContactNormalSpeed,ContactFraction;
         public long ShotId;
         public int ShotTick;
         public object ShotDiagnostic;
@@ -79,7 +83,7 @@ public sealed partial class Game
         : this(mode, MakeClock(), new ArenaTerrain(meshPath, mode == "league"), seats) { }
 
     internal Game(string mode, Func<double> seconds, ArenaTerrain terrain, int seats = 2,
-        GameSimulationProfile simulationOverride = null)
+        GameSimulationProfile simulationOverride = null,CupAssetCatalog buildingAssetsOverride = null)
     {
         if (!(mode == "league" && (seats == 4 || seats == 6) ||
               mode == "outpost" && seats >= 2 && seats <= 8 && seats % 2 == 0 ||
@@ -87,6 +91,7 @@ public sealed partial class Game
             throw new ArgumentException("人数与玩法不符。");
         this.mode = mode;
         this.terrain = terrain;
+        cupAssetOverride=buildingAssetsOverride;
         simulation=simulationOverride??GameSimulation.Current;
         clock = seconds;
         matchSeconds = mode == "league" ? 300 : mode == "outpost" ? 420 : 240;
@@ -245,6 +250,7 @@ public sealed partial class Game
                 teamPings = TeamPingState(me),
                 remaining = matchSeconds - tick / Hz, duration = matchSeconds, seats = players.Length,
                 structures = mode=="outpost" ? CupStructureView() : new object[0],
+                logistics = CupLogisticsView(),
                 coins = coins.ToArray(), damage = damage.ToArray(), zones = zones.Select(ZoneView).ToArray(),
                 supplies = IsSeason ? Enumerable.Range(0,2).Select(SupplyView).ToArray() : new object[0],
                 scores = IsSeason ? controls.ToArray() : new[] { scoreTicks[0] / Hz, scoreTicks[1] / Hz }, goal = mode == "coop" ? Goal : 0,
@@ -299,6 +305,7 @@ public sealed partial class Game
             damage[team] = coins[team] = catchupTiers[team] = boughtLight[team] = boughtHeavy[team] = 0;
         }
         foreach (Zone z in zones) { z.Reset(); if(mode=="outpost") ResetCup(z); }
+        ResetCupStructures();
         foreach (Player p in players) p.Hp = 0;
         foreach (Player p in players) {
             p.Ammo = p.Role == 7 ? (mode == "league" ? 750 : 300) : 0;
@@ -327,6 +334,7 @@ public sealed partial class Game
         p.Hp = MaxHp(p);
         p.Weak = p.HeatLocked = false;
         p.HeatTenths = p.FlashUntil = p.ProtectionUntil = p.PaidWeakUntil = p.LastCombat = 0;
+        p.CupHealRemainder=0;
         p.RespawnUntil = 0;
         p.NextBall = tick;
         p.Keys = 0;
@@ -361,6 +369,7 @@ public sealed partial class Game
     private void Step()
     {
         tick++;
+        TickCupStructures();
         foreach (Player p in players)
         {
             if (p.Hp == 0)
@@ -471,8 +480,8 @@ public sealed partial class Game
             if(nearest<=1) {
                 bool scored=target!=null && target.Team!=b.Team && tick>=target.ProtectionUntil && !String.IsNullOrEmpty(panel);
                 if(scored) ApplyHit(target,b,panel);
-                if(structure>=0) scored=HitCupBuilding(structure,b);
-                ResolveShot(b,scored,scored?"armor":target!=null?(target.Team==b.Team?"friendly":"body_or_protected"):structure>=0?"structure":"terrain",target,panel);
+                if(structure>=0) {scored=HitCupContact(lastCupContact,b);panel=b.ReceiverId;}
+                ResolveShot(b,scored,scored?"armor":target!=null?(target.Team==b.Team?"friendly":"body_or_protected"):structure>=0?b.BuildingReason:"terrain",target,panel);
                 impacts.Add(new Impact{X=b.X+nearest*b.Dx,Y=b.Y+nearest*b.Dy,Z=b.Z+nearest*b.Dz,
                     Scored=scored,Until=tick+Hz/3});
                 balls.RemoveAt(i);

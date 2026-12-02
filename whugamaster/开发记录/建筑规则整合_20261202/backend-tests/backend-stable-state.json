@@ -1,0 +1,315 @@
+{
+  "schema": "whuga-building-backend-stable-state-v1",
+  "capturedAt": "2026-12-02T14:01:25.363Z",
+  "scope": "whugamaster virtual game buildings/rules only",
+  "codeCanCompile": true,
+  "ordinaryVehicleAimChanged": false,
+  "buildingAimRConnected": false,
+  "dartOrAerialAlgorithmsConnected": false,
+  "externalControlInterfaceAdded": false,
+  "rules": {
+    "passed": true,
+    "checks": 102,
+    "actualInputProjectileAssertions": 8,
+    "projectilesInDesignatedExecution": 2
+  },
+  "geometry": {
+    "passed": true,
+    "status": "FINAL_GEOMETRY_BOUND_TO_PASSED_EXECUTION",
+    "localChecks": 52,
+    "rotorFrameGuards": 18,
+    "diagnosticSegments": 444,
+    "groundViewCandidates": 5832,
+    "validPostureFrontViews": 2196,
+    "outpostExternalContactPassed": true,
+    "baseClosedStandingAndLowPassed": true,
+    "baseOpenStandingPassed": true,
+    "assetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+    "geometrySha256": "fa4a215653d24a578eed5ea2a3b8970375f01fb104b2f0e843ce529a8592ce44",
+    "visualMaterialSha256": "ebbfae6991df8cb85de4b62d5216ccdc2b4cb556b0827384b92cad92854fe8ea",
+    "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+    "surfaceReviewStatus": "game-geometry-checked-with-explicit-nominal-base-adapter-and-visible-folded-cover-caps",
+    "path": "asset-final-c4166e77/building-asset-detailed-result.json",
+    "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+    "metadataOnlyRebound": true
+  },
+  "snapshots": [
+    {
+      "scenario": "outpost-0s",
+      "file": "outpost-0s.json",
+      "sha256": "bd3bd5a17edaa54182f2bc4d261646b35e064d53c0d1e466e6bdf837a36624b5",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/outpost-0s.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "outpost-5s",
+      "file": "outpost-5s.json",
+      "sha256": "c64062033560f86cb64cb95b405f6642c1f860f820f7b2a3d8129e3bfb858488",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/outpost-5s.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "outpost-before-stop",
+      "file": "outpost-before-stop.json",
+      "sha256": "3f3e9f4c2b4d5c54335186e5d967bcc75679972950d8d0a01f9458240993ca24",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/outpost-before-stop.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "outpost-near-stop",
+      "file": "outpost-near-stop.json",
+      "sha256": "a8f3dfc7448ec086968703f3386ef05e47598ed99a3dc1bd159a50005e6522a2",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/outpost-near-stop.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "outpost-stopped",
+      "file": "outpost-stopped.json",
+      "sha256": "8e4d2fdd32e10d0fa3247bcbcd2281c596b7e1a97d8d449a0b2a665d4e0f3da4",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/outpost-stopped.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "base-closed",
+      "file": "base-closed.json",
+      "sha256": "845c68f70c10edc51252ed6c10c50dd92b702dd2e7a3684bc852cb132cf2f0f0",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/base-closed.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "base-half-open",
+      "file": "base-half-open.json",
+      "sha256": "a264831d0fc42510c31b4141fd8cd0e8ba20dc3eedc31643644942248af436fc",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/base-half-open.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "base-open",
+      "file": "base-open.json",
+      "sha256": "8c4fe7f11314de5f230e4a1961e3c8dbcad977e3d23aaac8394693e0869d4ab1",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/base-open.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    },
+    {
+      "scenario": "low-lambda",
+      "file": "low-lambda.json",
+      "sha256": "7c0f3928e695552e370ac9f8d2050224bdd58a39cc7343794be11a395e164a03",
+      "testConstructed": true,
+      "metadataOnlyRebound": true,
+      "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "path": "asset-final-c4166e77/snapshots/low-lambda.json",
+      "stateWrapperKey": "state",
+      "notNaturalMatchMeasurement": true
+    }
+  ],
+  "receiver": {
+    "method": "internal Game.CupReceiverEvent(action,home,kind,targetMode,attackingTeam,eventId)",
+    "httpEndpointAdded": false,
+    "uniqueEventIdRequired": true,
+    "scope": "Trusted future in-game event receiver and rule tests; no flight/seat/controller.",
+    "actions": [
+      "gateOpening",
+      "windowOpened",
+      "released",
+      "hit"
+    ],
+    "modes": [
+      "fixed",
+      "random-fixed",
+      "random-moving",
+      "end-moving"
+    ],
+    "aerialImpact": "rejected: requirements not implemented",
+    "upstreamNotImplemented": [
+      "gate opportunity budget",
+      "7-second gate opening",
+      "30-second release period",
+      "15-second gate cooldown",
+      "dart flight and contact detection",
+      "operator/commander control"
+    ]
+  },
+  "knownNotImplemented": [
+    "complete adaptive armor multiplier (default1; base20/200)",
+    "usable fortress reserve ammunition pool (N is diagnostic only)",
+    "dart experience/blackout/all-team extra damage",
+    "full aerial impact mechanics",
+    "building R observation/aiming"
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/CupProps.cs",
+      "sha256": "1338cb3d9159b1e1835a39c155e3ec6956c36e540b4ca2ac4755efeb9f7020e9"
+    },
+    {
+      "path": "src/CupBattle.cs",
+      "sha256": "d5a66805187d0f401c5e127bfb9bf1b53dad8081539d8a46a9f462d6ead2f71b"
+    },
+    {
+      "path": "src/Game.cs",
+      "sha256": "851e8492c920af8461aa95a269cef1cfa606c278fe45bcdf1b032fe0d65a8e7a"
+    },
+    {
+      "path": "src/SeasonRules.cs",
+      "sha256": "06fb0259d0d939479433302ad1ade5bd2d6824ec47e711ddefd47bb51358eeaf"
+    },
+    {
+      "path": "src/GameShotTelemetry.cs",
+      "sha256": "7e5b454086a7a6919eabeb089612024cef220f0f05f16af1584f9ca57472a869"
+    },
+    {
+      "path": "tests/CupBuildingRulesTest.cs",
+      "sha256": "72c6be8eb1a3e6ed39971f105bce1b65ccfec9e9819f8a1a56eb1b9adca56e33"
+    },
+    {
+      "path": "tests/CupBuildingAssetTest.cs",
+      "sha256": "e6c352972956797d1f60dd1385419af929cda2f197f5e5be3136a3d337ac6766"
+    }
+  ],
+  "sourceHashMeaning": "Current source collected after tests, not a pre-compilation closed source freeze.",
+  "evidence": [
+    {
+      "path": "final-rules/building-rules-result.json",
+      "sha256": "d662d8ed2999d7f6143acb43e9d13d0e1437b7d7e6be44c89db8d1c0f5594ed7",
+      "bytes": 440,
+      "status": "current-evidence"
+    },
+    {
+      "path": "final-rules/building-projectile-events.jsonl",
+      "sha256": "b1482008b6ca4528b92d82dc4b644ff2810fe7d4f5896e74d85593f4d733107a",
+      "bytes": 1918,
+      "status": "current-evidence"
+    },
+    {
+      "path": "asset-repaired-geometry/building-asset-detailed-result.json",
+      "sha256": "a0273ba8d4f39f1effa93e78ab2651e82091b32e17a36ef29034a90c249cd706",
+      "bytes": 935020,
+      "status": "current-evidence"
+    },
+    {
+      "path": "asset-repaired-geometry/geometry-fingerprint.json",
+      "sha256": "51b720cdf0748b819a2254648c9a68d37243ac22671fdcb44f1d3981da733723",
+      "bytes": 617,
+      "status": "current-evidence"
+    },
+    {
+      "path": "building-asset-detailed-result.json",
+      "sha256": "d23c420add992a8f3e28ee6a686dc8fa5931772036dfe216eaad6502d97de0fd",
+      "bytes": 355351,
+      "status": "preserved-initial-outside-contact-failure"
+    },
+    {
+      "path": "asset-draft-5507d9fb-visibility/building-asset-detailed-result.invalid-nonfinite.txt",
+      "sha256": "ccf972e9ea3486cb39ac82b2541fb63b3e8a3fd8f127178fb43adff9c5918a0d",
+      "bytes": 418919,
+      "status": "preserved-invalid-json-diagnostic"
+    },
+    {
+      "path": "asset-candidate-53890964/building-asset-detailed-result.json",
+      "sha256": "d5ddca9a19b6395ca7b1e8784981eac9f850c979ceb5a7b7d8a0d0c05c9033ed",
+      "bytes": 964987,
+      "status": "latest-passing-candidate-evidence"
+    },
+    {
+      "path": "asset-candidate-53890964/geometry-fingerprint.json",
+      "sha256": "4a79ffa2d484660194a22250b144026bf05a604e7a8c2bb9ae3327ab987db7a5",
+      "bytes": 590,
+      "status": "latest-passing-candidate-evidence"
+    },
+    {
+      "path": "asset-candidate-53890964/archive-manifest.json",
+      "sha256": "a9428fba1aab4f992583b99adee5209fc64abb194125d8c630d092cb5f575c5f",
+      "bytes": 789,
+      "status": "latest-passing-candidate-evidence"
+    },
+    {
+      "path": "asset-final-c4166e77/building-asset-detailed-result.json",
+      "sha256": "5081d17d45b7f062b66c17491952137dbaa391ce499151c39b637bb38189805a",
+      "bytes": 964293,
+      "status": "final-bound-evidence"
+    },
+    {
+      "path": "asset-final-c4166e77/metadata-binding.json",
+      "sha256": "ea221670599435cd3ff26fed2ae7e61ed1e0696b5e43b494b48f14d3ceb4504e",
+      "bytes": 1016,
+      "status": "final-bound-evidence"
+    },
+    {
+      "path": "asset-final-c4166e77/geometry-fingerprint.json",
+      "sha256": "cb803d81a4ee66d5ae4ac362daca6e2a3f7147cf32f57f09962b43fad0ed0f02",
+      "bytes": 812,
+      "status": "final-bound-evidence"
+    },
+    {
+      "path": "asset-final-c4166e77/archive-manifest.json",
+      "sha256": "1dd2555cb6356e3139ced30fd4e475a116670660f76fd24a3ae334e8b8bc22b2",
+      "bytes": 2999,
+      "status": "final-bound-evidence"
+    }
+  ],
+  "metadataFinalization": "Complete: only root review/status changed; complete buildings and materials exactly equal. Final EXE/F11/LAN acceptance remains owned by root.",
+  "noNewExperimentsInThisIndex": true,
+  "subsequentVisualReview": {
+    "status": "Asset agent reports complete-open-face review passed; final geometry requires no further change.",
+    "evidenceOwner": "candidate_intercept",
+    "backendDoesNotClaimOwnNativeF11Run": true,
+    "previousFailuresRetained": true
+  },
+  "latestGeometryAttempt": {
+    "passed": true,
+    "status": "FINAL_GEOMETRY_BOUND_TO_PASSED_EXECUTION",
+    "localChecks": 52,
+    "rotorFrameGuards": 18,
+    "diagnosticSegments": 444,
+    "groundViewCandidates": 5832,
+    "validPostureFrontViews": 2196,
+    "outpostExternalContactPassed": true,
+    "baseClosedStandingAndLowPassed": true,
+    "baseOpenStandingPassed": true,
+    "assetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+    "geometrySha256": "fa4a215653d24a578eed5ea2a3b8970375f01fb104b2f0e843ce529a8592ce44",
+    "visualMaterialSha256": "ebbfae6991df8cb85de4b62d5216ccdc2b4cb556b0827384b92cad92854fe8ea",
+    "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+    "surfaceReviewStatus": "game-geometry-checked-with-explicit-nominal-base-adapter-and-visible-folded-cover-caps",
+    "path": "asset-final-c4166e77/building-asset-detailed-result.json",
+    "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+    "metadataOnlyRebound": true
+  },
+  "latestPassingCandidate": {
+    "assetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+    "status": "EXECUTED_PASS_AND_METADATA_BOUND_TO_FINAL_C4166E77",
+    "path": "asset-candidate-53890964/building-asset-detailed-result.json"
+  }
+}

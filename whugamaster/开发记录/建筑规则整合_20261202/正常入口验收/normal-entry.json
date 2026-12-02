@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-02",
+  "hostSha256": "40160a29380a75493751ec7be9db1864150d68bb7d789f3f5d7ecf914acdce9d",
+  "assetAtNativeCheck": "ba99d1c39af41d1d44ae8dd09b2f63ffde56abd240058d28b23de89c72f8c1b6",
+  "nativeRoomWindow": {
+    "passed": true,
+    "defaultMode": "outpost",
+    "defaultSeats": 2,
+    "createdWithVisibleButton": true,
+    "openedBrowserWithVisibleButton": true
+  },
+  "nativeF11": {
+    "passed": true,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "observedBrowserChromeHidden": true,
+    "gameplayWithSecondLocalSeat": true,
+    "heatAndAimTextDidNotOverlap": true,
+    "evidence": "F11正常游戏.png",
+    "note": "Native F11 checked before final geometry correction. User stopped desktop automation with physical Escape; no further desktop actions were taken."
+  },
+  "worker": {
+    "normalPageHeadlessSmokePassed": true,
+    "nativeRCheckCompleted": false,
+    "note": "Headless test toggled normal R and received a successful existing worker response; no aim accuracy experiment."
+  },
+  "hardwareAndNetwork": {
+    "sameComputerSeats": 2,
+    "crossComputerWiFiTested": false
+  }
+}

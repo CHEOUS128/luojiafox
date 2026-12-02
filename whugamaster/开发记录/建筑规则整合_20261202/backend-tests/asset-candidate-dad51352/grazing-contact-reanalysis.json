@@ -1,0 +1,59 @@
+{
+  "schema": "whuga-building-contact-grazing-offline-reanalysis-v1",
+  "assetSha256": "dad5135297ecaaaa09b80c37032afd254aa069edf4ca4c25ccc8ed2e19c82d3a",
+  "computedAt": "2026-12-02T13:56:52.019Z",
+  "meaning": "Offline calculation from saved static line geometry. This is not a fired projectile, not a measured collision speed, and does not change the original strict shielding verdict.",
+  "speedAssumption": "Nominal straight stationary 22m/s line. No gravity, vehicle inheritance, or surface motion added.",
+  "rows": [
+    {
+      "structure": "red-base",
+      "receiver": "side-1",
+      "posture": "standing",
+      "face": 884,
+      "directionNormalCosine": 0.027617019636564905,
+      "nominalStraightNormalSpeedAt22": 0.6075744320044278,
+      "wouldReach12WithoutSurfaceMotion": false,
+      "wouldReach8WithoutSurfaceMotion": false,
+      "viewer": [
+        -11.5855431,
+        0.4529671124368906,
+        1.0000003
+      ],
+      "target": [
+        -11.812216566666667,
+        0.8309702,
+        0.04271626666666667
+      ],
+      "normal": [
+        -0.9658493887667526,
+        -0.0000030457560204721745,
+        0.25910414548905636
+      ]
+    },
+    {
+      "structure": "blue-base",
+      "receiver": "side-1",
+      "posture": "standing",
+      "face": 884,
+      "directionNormalCosine": 0.02761694381931287,
+      "nominalStraightNormalSpeedAt22": 0.6075727640248831,
+      "wouldReach12WithoutSurfaceMotion": false,
+      "wouldReach8WithoutSurfaceMotion": false,
+      "viewer": [
+        11.5871482,
+        0.4529671124368906,
+        -0.9999997
+      ],
+      "target": [
+        11.813821666666666,
+        0.8309702333333334,
+        -0.04271566666666666
+      ],
+      "normal": [
+        0.9658494550943394,
+        -0.000003501183153593911,
+        -0.25910389823719254
+      ]
+    }
+  ]
+}

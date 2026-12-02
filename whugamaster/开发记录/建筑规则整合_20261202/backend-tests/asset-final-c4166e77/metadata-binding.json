@@ -1,0 +1,20 @@
+{
+  "schema": "whuga-building-final-metadata-binding-v1",
+  "boundAt": "2026-12-02T14:01:24.881Z",
+  "finalAssetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+  "finalAssetBytes": 16225157,
+  "executedCandidateAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+  "executedReport": "../asset-candidate-53890964/building-asset-detailed-result.json",
+  "changedRootKeys": [
+    "surfaceReviewStatus",
+    "review"
+  ],
+  "buildingsExactEqual": true,
+  "materialsExactEqual": true,
+  "buildingsSha256": "01c5d3d84ec8b705b6540c959def948150eaa1e4a4815ae203b8625a73fa6f1c",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "noTestsRerun": true,
+  "newProjectileEmissions": 0,
+  "newWorkerRuns": 0,
+  "meaning": "The final asset differs from the executed candidate only in root review/status metadata. This is an evidence binding, not a new run or a claim that the final bytes were compiled in the earlier execution."
+}

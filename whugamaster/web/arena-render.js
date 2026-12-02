@@ -7,7 +7,8 @@
   const radians = Math.PI / 180;
   const gpuCanvas = document.createElement('canvas');
   const cache = new WeakMap();
-  let gl, arena, activeLoad, bytes, generation = 0, errorText = '';
+  let gl, arena, activeLoad, bytes, generation = 0, errorText = '', buildingCatalog = null;
+  const buildingPickIds=new Map(),buildingPickSurfaces=new Map();
 
   const vertexShader = `#version 300 es
     layout(location=0) in vec3 pos;
@@ -17,6 +18,8 @@
     layout(location=4) in vec2 surface;
     layout(location=5) in vec4 rigidMount;
     uniform bool vehiclePass;
+    uniform bool buildingPass;
+    uniform mat4 buildingTransform;
     uniform vec3 carOrigin;
     uniform vec4 carShape, rollCos, rollSin;
     out vec2 material;
@@ -29,6 +32,7 @@
     void main() {
       world=pos*unitScale;
       material=surface;
+      if(buildingPass)world=(buildingTransform*vec4(pos,1.)).xyz;
       if(vehiclePass) {
         vec3 v=pos;
         if(wheel.x>=0.) {
@@ -66,6 +70,9 @@
     uniform sampler2D cupPads;
     uniform bool useCupPads;
     uniform bool vehiclePass;
+    uniform bool buildingPass;
+    uniform vec3 buildingTeamColor;
+    uniform float buildingSignalActive;
     uniform vec3 eye;
     uniform float flashing;
     in vec2 material;
@@ -81,6 +88,13 @@
     out vec4 outputColor;
     void main() {
       vec3 rgb=ink.rgb;
+      if(buildingPass){
+        vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+        if(material.y>.5)rgb=buildingTeamColor;
+        if(buildingSignalActive<.5&&(material.y>.5||(ink.g>.7&&ink.r<.2&&ink.b<.2)))rgb=vec3(.035,.045,.05);
+        rgb*=.72+.28*abs(dot(n,normalize(vec3(-.34,.83,.44))));
+        if(ink.a>.5)rgb*=texture(atlas,texCoord).rgb;
+      }
       if(vehiclePass) {
         vec3 n=normalize(cross(dFdx(world),dFdy(world)));
         vec3 sun=vec3(-.34,.83,.44);
@@ -133,6 +147,8 @@
   const panelFragment = `#version 300 es
     precision highp float;
     uniform bool vehiclePass;
+    uniform bool buildingPass;
+    uniform bool buildingObserve;
     uniform float seatBase;
     uniform vec3 eye;
     in vec2 material;
@@ -141,6 +157,7 @@
     void main() {
       float panel=abs(material.y);
       float id=vehiclePass && seatBase>=0. && panel>0. ? seatBase+panel : 0.;
+      if(buildingPass)id=buildingObserve?material.x:0.;
       float distanceCode=round(min(length(world-eye)*512.,65535.));
       outputColor=vec4(id,floor(distanceCode/256.),mod(distanceCode,256.),255.)/255.;
     }`;
@@ -215,7 +232,7 @@
     gl.deleteShader(vs);gl.deleteShader(fs);
     if (!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw Error('显卡无法打开场馆。'+gl.getProgramInfoLog(prog));
     const uniforms={};
-    for (const s of ['eye','heading','tilt','lens','unitScale','atlas','zoneCount','zones[0]','zoneInks[0]','zoneSurface[0]','fieldScale','terrainPass','hallPass','vehiclePass','carOrigin','carShape','rollCos','rollSin','flashing','shadowCount','shadows[0]','shadowShape[0]','seatBase']) uniforms[s]=gl.getUniformLocation(prog,s);
+    for (const s of ['eye','heading','tilt','lens','unitScale','atlas','zoneCount','zones[0]','zoneInks[0]','zoneSurface[0]','fieldScale','terrainPass','hallPass','vehiclePass','carOrigin','carShape','rollCos','rollSin','flashing','shadowCount','shadows[0]','shadowShape[0]','seatBase','buildingPass','buildingTransform','buildingObserve','buildingTeamColor','buildingSignalActive']) uniforms[s]=gl.getUniformLocation(prog,s);
     uniforms.cupPads=gl.getUniformLocation(prog,'cupPads');
     uniforms.useCupPads=gl.getUniformLocation(prog,'useCupPads');
     return {prog,uniforms};
@@ -257,7 +274,7 @@
     if(gl.getError()!==gl.NO_ERROR)throw Error('显卡未能完整加载场馆几何或贴图。');
     generation++;
     const hall=window.whugaHall.build(gl,50*scaleX,30*scaleZ);
-    return {terrain, tex, hall, props, moving, prog, uniforms, cupTexture, makePicker:()=>program(panelFragment), models:new Map(), bins:tree.bins,
+    return {terrain, tex, hall, props, moving, prog, uniforms, cupTexture, makePicker:()=>program(panelFragment), models:new Map(), buildingModels:new Map(), bins:tree.bins,
       info:{vertices:nv,triangles:ni/3,atlas:[tw,th]}};
   }
 
@@ -267,9 +284,10 @@
       gl=gpuCanvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance'});
       if(!gl)throw Error('无法启动三维场馆。请在 Edge 或 Chrome 打开图形加速，然后重新打开游戏。');
       scaleX=league ? .126 : .28; scaleZ=(league ? 8.6 : 16)/60;
-      const [response,catalog]=await Promise.all([fetch(meshUrl || (league ? "/arena/league.mesh" : "/arena/light.mesh")),fetch("/bodies.json")]);
+      const [response,catalog,buildings]=await Promise.all([fetch(meshUrl || (league ? "/arena/league.mesh" : "/arena/light.mesh")),fetch("/bodies.json"),league?Promise.resolve(null):fetch('/building-assets.json')]);
       if(!catalog.ok)throw Error("车辆模型读取失败，请重新打开房间。");
       setBodyCatalog(await catalog.json());
+      if(buildings?.ok)setBuildingCatalog(await buildings.json());else setBuildingCatalog(null);
       if(!response.ok)throw Error('房主缺少本场赛事的三维模型，请按部署说明复制模型后重新建房。');
       bytes=await response.arrayBuffer();
       arena=build(bytes);
@@ -291,6 +309,29 @@
 
   // Room collision and WebGL use one set of original miniature game pieces.
   let bodyCatalog;
+  function setBuildingCatalog(value){
+    buildingCatalog=value;buildingPickIds.clear();buildingPickSurfaces.clear();
+    if(value===null)return;
+    if(value.schema!=='whuga-building-assets-v1'||!Array.isArray(value.buildings))throw Error('建筑模型格式不符，请重新打开房间。');
+    let next=64;
+    for(const b of value.buildings){
+      if(!Array.isArray(b.parts)||!Array.isArray(b.surfaces))throw Error('建筑部件不完整。');
+      for(const surface of b.surfaces)if(surface.kind==='armorSide'||surface.kind==='armorTop'){
+        const key=b.id+'/'+surface.id;buildingPickIds.set(key,next);buildingPickSurfaces.set(next,{building:b,surface});next++;
+      }
+    }
+    if(next>255)throw Error('建筑可见面编号超出图像缓冲范围。');
+  }
+  function renderCoefficient(state,slot){
+    const p=state.players?.find(v=>v.slot===slot),item=state.logistics?.find(v=>v.team===p?.team),value=item?.coefficient;
+    return typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;
+  }
+  function rasterSize(canvas,state,slot,maxWidth){
+    const box=canvas.getBoundingClientRect(),coefficient=renderCoefficient(state,slot);
+    const outputWidth=Math.max(1,Math.min(maxWidth,Math.round(box.width*Math.min(devicePixelRatio,1.5)))),outputHeight=Math.max(1,Math.round(outputWidth*box.height/box.width));
+    // Preserve the original raster calculation exactly at lambda=1.
+    return {outputWidth,outputHeight,coefficient,width:coefficient===1?outputWidth:Math.max(1,Math.round(outputWidth*coefficient)),height:coefficient===1?outputHeight:Math.max(1,Math.round(outputHeight*coefficient))};
+  }
   function setBodyCatalog(catalog) {
     for (const role of [1,3,4,7]) {
       const parts=catalog[role];
@@ -386,6 +427,68 @@
     gl.bindTexture(gl.TEXTURE_2D,arena.cupTexture);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,map);
     gl.activeTexture(gl.TEXTURE0);arena.cupPadsReady=true;
+  }
+  function buildingModel(building,part){
+    const key=building.id+'/'+part.id;if(arena.buildingModels.has(key))return arena.buildingModels.get(key);
+    const faceIds=new Map();for(const s of building.surfaces){const id=buildingPickIds.get(building.id+'/'+s.id)||0;if(s.partId===part.id&&id)for(const f of s.faceIndices)faceIds.set(f,id);}
+    const verts=[],indices=[],map=new Map(),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(let f=0;f<part.faces.length;f++)for(const original of part.faces[f]){
+      const panel=faceIds.get(f)||0,k=original+'/'+panel;let index=map.get(k);
+      if(index===undefined){index=verts.length/11;map.set(k,index);const p=part.vertices[original],color=part.colors[original],uv=part.uv[original],tint=buildingCatalog.materials[part.faceMaterials[f]]?.tint?1:0;
+        verts.push(...p,...color.map(c=>c/255),...uv,panel,tint);for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}}
+      indices.push(index);
+    }
+    const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+    for(const [id,count,offset]of [[0,3,0],[1,4,12],[2,2,28],[4,2,36]]){gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,count,gl.FLOAT,false,44,offset);}
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
+    const model={vao,count:indices.length,lo,hi};arena.buildingModels.set(key,model);return model;
+  }
+  function transformBuildingPoint(m,p){return [0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);}
+  function transformBuildingNormal(m,p){const out=[0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]),n=Math.hypot(...out);return out.map(x=>x/n);}
+  function renderBuildingParts(state,u,observe,eye,look,pitch,vertical,aspect){
+    if(!buildingCatalog)return 0;let count=0;
+    gl.uniform1i(u.buildingPass,1);gl.uniform1i(u.buildingObserve,observe?1:0);gl.uniform1i(u.vehiclePass,0);gl.uniform1i(u.terrainPass,0);gl.uniform1i(u.hallPass,0);
+    const cs=Math.cos(look),sn=Math.sin(look),ct=Math.cos(pitch),st=Math.sin(pitch);
+    for(const b of state.structures||[]){const source=buildingCatalog.buildings.find(v=>v.id===b.id);if(!source)continue;
+      gl.uniform3fv(u.buildingTeamColor,b.team===0?[1,.08,.05]:[.05,.42,1]);
+      gl.uniform1f(u.buildingSignalActive,b.alive===false?0:1);
+      for(const live of b.parts||[]){if(live.visible===false)continue;const part=source.parts.find(p=>p.id===live.id);if(!part||!Array.isArray(live.matrix)||live.matrix.length!==16)continue;
+        const model=buildingModel(source,part),clip=[];
+        for(let k=0;k<8;k++){const p=transformBuildingPoint(live.matrix,[0,1,2].map(i=>k&(1<<i)?model.hi[i]:model.lo[i]));const dx=p[0]-eye[0],dy=p[1]-eye[1],dz=p[2]-eye[2],forward=dx*cs+dz*sn,depth=forward*ct+dy*st;clip.push([depth,(dz*cs-dx*sn)/(vertical*aspect),(dy*ct-forward*st)/vertical]);}
+        if(clip.every(p=>p[0]<.035)||clip.every(p=>p[0]>50)||clip.every(p=>p[1]>p[0])||clip.every(p=>p[1]<-p[0])||clip.every(p=>p[2]>p[0])||clip.every(p=>p[2]<-p[0]))continue;
+        gl.uniformMatrix4fv(u.buildingTransform,false,new Float32Array(live.matrix));gl.bindVertexArray(model.vao);gl.drawElements(gl.TRIANGLES,model.count,gl.UNSIGNED_INT,0);count++;
+      }
+    }
+    gl.uniform1i(u.buildingPass,0);gl.uniform1i(u.buildingObserve,0);return count;
+  }
+  // This function is a separate ideal-camera validation path. It is never
+  // called by observeMain, game.js, or the normal R-key inference client.
+  function observedBuildings(pick,state,slot,look,pitch,vertical,eye){
+    const me=state.players.find(p=>p.slot===slot),{w,h,pixels}=pick,armors=[],visibleSurfaceKeys=[];gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    const counts=new Map();for(let i=0;i<pixels.length;i+=4)if(pixels[i])counts.set(pixels[i],(counts.get(pixels[i])||0)+1);
+    const cs=Math.cos(look),sn=Math.sin(look),ct=Math.cos(pitch),st=Math.sin(pitch),focal=h/(2*vertical);
+    const project=p=>{const dx=p[0]-eye[0],dy=p[1]-eye[1],dz=p[2]-eye[2],forward=dx*cs+dz*sn,depth=forward*ct+dy*st;if(depth<=.035||depth>=50)return null;return [(w-1)/2+focal*(dz*cs-dx*sn)/depth,(h-1)/2-focal*(dy*ct-forward*st)/depth];};
+    const visibleCorner=(points,p,id)=>{
+      let sample=null,best=Infinity;
+      for(const x of [Math.floor(p[0]),Math.ceil(p[0])])for(const y of [Math.floor(p[1]),Math.ceil(p[1])]){
+        let positive=false,negative=false;for(let k=0;k<4;k++){const a=points[k],b=points[(k+1)%4],c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(c>1e-7)positive=true;if(c<-1e-7)negative=true;}
+        if(positive&&negative)continue;const d=(x-p[0])**2+(y-p[1])**2;if(d<best){sample=[x,y];best=d;}
+      }
+      return sample&&pixels[4*((h-1-sample[1])*w+sample[0])]===id;
+    };
+    for(const live of state.structures||[]){if(live.team===me.team)continue;const b=buildingCatalog?.buildings.find(b=>b.id===live.id);if(!b)continue;
+      for(const s of b.surfaces){const id=buildingPickIds.get(b.id+'/'+s.id);if(!id||!s.corners||s.corners.length!==4||(counts.get(id)||0)<9)continue;
+        const part=live.parts?.find(p=>p.id===s.partId);if(!part||part.visible===false)continue;
+        const world=s.corners.map(p=>transformBuildingPoint(part.matrix,p)),center=world.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0,0]),normal=transformBuildingNormal(part.matrix,s.normal);
+        if(normal.reduce((v,n,i)=>v+n*(eye[i]-center[i]),0)<=0)continue;
+        const points=world.map(project);if(points.some(p=>!p||p[0]<0||p[1]<0||p[0]>w-1||p[1]>h-1))continue;
+        if(points.some((p,i)=>Math.hypot(p[0]-points[(i+1)%4][0],p[1]-points[(i+1)%4][1])<2)||!points.every(p=>visibleCorner(points,p,id)))continue;
+        armors.push({points,color:live.team===0?'red':'blue',number:b.kind==='outpost'?8:9,type:'small',width:s.width,height:s.height});
+        visibleSurfaceKeys.push(b.id+'/'+s.id);
+      }
+    }
+    // Render diagnostics are kept outside the allowed observation packet.
+    arena.info.lastBuildingObservation={visibleSurfaceKeys};return {armors};
   }
   function buildingLights(structures) {
     const verts=[];
@@ -613,10 +716,9 @@
   function draw(canvas,s,slot,look,maxWidth,narrow=false,lookPitch,picking=false) {
     const box=canvas.getBoundingClientRect();
     if(!box.width||!box.height)return;
-    const w=Math.max(1,Math.min(maxWidth,Math.round(box.width*Math.min(devicePixelRatio,1.5))));
-    const h=Math.max(1,Math.round(w*box.height/box.width));
-    if(!picking && canvas.width!==w)canvas.width=w;
-    if(!picking && canvas.height!==h)canvas.height=h;
+    const raster=rasterSize(canvas,s,slot,maxWidth),w=raster.width,h=raster.height;
+    if(!picking && canvas.width!==raster.outputWidth)canvas.width=raster.outputWidth;
+    if(!picking && canvas.height!==raster.outputHeight)canvas.height=raster.outputHeight;
     const ctx=picking?null:canvas.getContext('2d',{alpha:false});
     if(!arena){
       if(picking)return null;
@@ -630,9 +732,9 @@
     // A centered control has the same five-degree downward bias as the venue replay.
     const pitch=(lookPitch ?? p.pitch ?? 0)-5*radians;
     if(!picking) {
-    const signature=[w,h,slot,look,pitch,narrow,generation,s.mode,s.center.x,s.center.y,s.center.z,s.center.r,...(s.zones || []).flatMap(z=>[z.owner,z.contested]),
+    const signature=[w,h,raster.coefficient,slot,look,pitch,narrow,generation,s.mode,s.center.x,s.center.y,s.center.z,s.center.r,...(s.zones || []).flatMap(z=>[z.owner,z.contested]),
       ...s.players.flatMap(v=>[v.slot,v.team,v.role,v.stance,v.x,v.y,v.z,v.yaw,v.bodyYaw,v.groundY,v.roll,v.eyeHeight,v.bodyHeight,v.bodyScale,v.online,v.respawn>0,v.hp===0,v.flashPanel]),
-      ...(s.structures||[]).flatMap(b=>[b.team,b.protected,b.alive]),...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team])].join('/');
+      ...(s.structures||[]).flatMap(b=>[b.id,b.team,b.protected,b.alive,...(b.parts||[]).flatMap(p=>[p.id,p.visible,...p.matrix])]),...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team])].join('/');
     if(cache.get(canvas)===signature)return;
     cache.set(canvas,signature);
     if(gpuCanvas.width<w)gpuCanvas.width=w;
@@ -646,7 +748,8 @@
     let pass=arena,backdropHit=false,boxes;
     if(picking) {
       boxes=[];
-      for(const v of driving)if(v.team!==p.team) {
+      if(picking==='observe-buildings')boxes.push({left:0,right:w-1,bottom:0,top:h-1,near:0});
+      for(const v of driving)if(picking!=='observe-buildings'&&v.team!==p.team) {
         const b=screenBounds(v,ux,uy,uz,cs,sn,ct,st,vertical,aspect,w,h);
         if(b)boxes.push(b);
       }
@@ -660,6 +763,7 @@
       gl.useProgram(pass.prog);gl.clearColor(0,0,0,1);gl.disable(gl.DITHER);
     }
     const u=pass.uniforms;
+    gl.uniform1i(u.buildingPass,0);gl.uniform1i(u.buildingObserve,0);
     gl.viewport(0,0,w,h);gl.scissor(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform3f(u.eye,ux,uy,uz);
     gl.uniform2f(u.heading,cs,sn);gl.uniform2f(u.tilt,ct,st);gl.uniform2f(u.lens,1/(vertical*aspect),1/vertical);
@@ -750,7 +854,7 @@
     for(const v of driving) {
       if(v.slot===slot)continue;
       const model=vehicleModel(v.role,v.team);
-      if(picking)gl.uniform1f(u.seatBase,v.team===p.team?-1:4*v.slot);
+      if(picking)gl.uniform1f(u.seatBase,picking==='observe-buildings'||v.team===p.team?-1:4*v.slot);
       gl.uniform3f(u.carOrigin,fieldX(v.x),v.y,fieldZ(v.z));
       gl.uniform4f(u.carShape,Math.cos(v.bodyYaw),Math.sin(v.bodyYaw),v.bodyScale,v.bodyHeight);
       gl.uniform4fv(u.rollCos,v.roll.map(Math.cos));gl.uniform4fv(u.rollSin,v.roll.map(Math.sin));
@@ -758,8 +862,9 @@
       gl.bindVertexArray(model.vao);gl.drawArrays(gl.TRIANGLES,0,model.count);
     }
     gl.uniform1i(u.vehiclePass,0);
+    arena.info.lastBuildingPartsDrawn=renderBuildingParts(s,u,picking==='observe-buildings',[ux,uy,uz],look,pitch,vertical,aspect);
     // Separate non-selectable geometry uses exactly the boxes the game host sends.
-    if(s.structures?.length){
+    if(s.structures?.some(b=>b.boxes?.length)){
       const key=s.structures.map(b=>[b.home,b.kind,b.team,b.protected,b.alive].join('.')).join('/');
       if(arena.lightKey!==key){
         arena.lightKey=key;const vertices=buildingLights(s.structures);
@@ -781,13 +886,15 @@
       gl.drawArrays(gl.TRIANGLES,0,props.length/6);
     }
     if(picking) {
-      try {return picking==='observe' ? observedPanels(pass,s,slot,look,pitch,vertical,[ux,uy,uz]) : selectedPanel(pass,look,pitch,vertical,aspect);}
+      try {return picking==='observe' ? observedPanels(pass,s,slot,look,pitch,vertical,[ux,uy,uz]) : picking==='observe-buildings'?observedBuildings(pass,s,slot,look,pitch,vertical,[ux,uy,uz]):selectedPanel(pass,look,pitch,vertical,aspect);}
       finally {
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(arena.prog);
         gl.clearColor(.33,.40,.46,1);gl.enable(gl.DITHER);
       }
     }
-    ctx.drawImage(gpuCanvas,0,gpuCanvas.height-h,w,h,0,0,w,h);
+    if(raster.coefficient!==1){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';}
+    ctx.drawImage(gpuCanvas,0,gpuCanvas.height-h,w,h,0,0,raster.outputWidth,raster.outputHeight);
+    arena.info.lastRaster={width:w,height:h,outputWidth:raster.outputWidth,outputHeight:raster.outputHeight,coefficient:raster.coefficient};
   }
   function pickMain(canvas,state,look,pitch,narrow) {
     return draw(canvas,state,state.me,look,384,narrow,pitch,true);
@@ -795,8 +902,7 @@
   function observeMain(canvas,state,look,lookPitch,narrow=false) {
     const box=canvas.getBoundingClientRect(),p=state.players.find(v=>v.slot===state.me);
     if(!box.width || !box.height || !p || !p.online || !arena)return null;
-    const width=Math.max(1,Math.min(640,Math.round(box.width*Math.min(devicePixelRatio,1.5))));
-    const height=Math.max(1,Math.round(width*box.height/box.width));
+    const raster=rasterSize(canvas,state,state.me,640),width=raster.width,height=raster.height;
     const pitch=(lookPitch ?? p.pitch ?? 0)-5*radians,vertical=Math.tan((narrow?38:62)*radians/2);
     const eyeHeight=p.eyeHeight ?? ((p.role ?? (state.mode==='coop' && p.slot===0 ? 1 : 3))===1 ? .64 : .56);
     const cs=Math.cos(look),sn=Math.sin(look),ct=Math.cos(pitch),st=Math.sin(pitch);
@@ -812,5 +918,13 @@
     return {schema:'whuga-observation-v1',camera:{width,height,fx:height/(2*vertical),fy:height/(2*vertical),cx:(width-1)/2,cy:(height-1)/2},
       yaw:look,pitch,armors:result?.armors || [],diagnostics};
   }
-  window.whugaArena={load,draw,pickMain,observeMain,get info(){return arena && arena.info;}};
+  function observeBuildingsMain(canvas,state,look,lookPitch,narrow=false){
+    const box=canvas.getBoundingClientRect(),p=state.players.find(v=>v.slot===state.me);if(!box.width||!box.height||!p?.online||!arena||!buildingCatalog)return null;
+    arena.info.lastBuildingObservation={visibleSurfaceKeys:[]};
+    const {width,height}=rasterSize(canvas,state,state.me,640),pitch=(lookPitch??p.pitch??0)-5*radians,vertical=Math.tan((narrow?38:62)*radians/2),result=draw(canvas,state,state.me,look,640,narrow,lookPitch,'observe-buildings');
+    // Strict public observation fields only. No part IDs, transforms, phase,
+    // position, velocity, protection state or lambda value leaves this path.
+    return {schema:'whuga-observation-v1',time:state.tick/(state.simulation?.tickHz||60),camera:{width,height,fx:height/(2*vertical),fy:height/(2*vertical),cx:(width-1)/2,cy:(height-1)/2},yaw:look,pitch,armors:result?.armors||[]};
+  }
+  window.whugaArena={load,draw,pickMain,observeMain,observeBuildingsMain,get info(){return arena && arena.info;}};
 })();

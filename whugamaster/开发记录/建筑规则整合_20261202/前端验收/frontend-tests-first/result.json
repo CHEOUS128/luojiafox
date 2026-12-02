@@ -1,0 +1,1751 @@
+{
+  "schema": "whuga-building-edge-render-check-v1",
+  "passed": false,
+  "checks": 71,
+  "newProjectileEmissions": 0,
+  "assetSha256": "e09ed36d7bf04beda9436c8d2de5e7357145af2607aebea56f7c56393b06b9ac",
+  "rendererSha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481",
+  "items": [
+    {
+      "name": "lambda1 vehicle pixels equal original HEAD",
+      "passed": true,
+      "before": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+      "after": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b"
+    },
+    {
+      "name": "lambda1 vehicle observation exact original parity",
+      "passed": true,
+      "armors": 1
+    },
+    {
+      "name": "missing logistics equals lambda1",
+      "passed": true
+    },
+    {
+      "name": "lambda reduces raster and keeps display canvas full size",
+      "passed": true,
+      "full": {
+        "width": 960,
+        "height": 540,
+        "outputWidth": 960,
+        "outputHeight": 540,
+        "coefficient": 1
+      },
+      "half": {
+        "width": 480,
+        "height": 270,
+        "outputWidth": 960,
+        "outputHeight": 540,
+        "coefficient": 0.5
+      }
+    },
+    {
+      "name": "lambda also reduces normal R ideal sampling dimensions",
+      "passed": true
+    },
+    {
+      "name": "lambda degraded view visibly changes pixels",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 26
+    },
+    {
+      "name": "outpost-0 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 0 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-0"
+      ]
+    },
+    {
+      "name": "outpost-1 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 20
+    },
+    {
+      "name": "outpost-1 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-1 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-1 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 1 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-1"
+      ]
+    },
+    {
+      "name": "outpost-2 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 6
+    },
+    {
+      "name": "outpost-2 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-2 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-2 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 2 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-2"
+      ]
+    },
+    {
+      "name": "outpost-phase-60 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 26
+    },
+    {
+      "name": "outpost-phase-60 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-phase-60 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-phase-60 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotated outpost independently observable",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-side-0-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-side-0-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-0-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "side 0 occluded when closed",
+      "passed": true,
+      "visible": []
+    },
+    {
+      "name": "side 0 visible when opened",
+      "passed": false,
+      "visible": []
+    },
+    {
+      "name": "base-side-1-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-side-1-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-1-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-1-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-side-1-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-side-1-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-1-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-1-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "side 1 occluded when closed",
+      "passed": true,
+      "visible": []
+    },
+    {
+      "name": "side 1 visible when opened",
+      "passed": false,
+      "visible": []
+    },
+    {
+      "name": "base-side-2-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "base-side-2-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-2-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-2-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-side-2-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "base-side-2-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-side-2-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-side-2-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "side 2 occluded when closed",
+      "passed": true,
+      "visible": []
+    },
+    {
+      "name": "side 2 visible when opened",
+      "passed": false,
+      "visible": []
+    },
+    {
+      "name": "base-alive-signals actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-alive-signals normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-alive-signals independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-alive-signals no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-dead-signals normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-rebuilt-blue normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "destroyed signals switch off while CAD geometry remains",
+      "passed": true,
+      "alive": {
+        "green": 64,
+        "red": 253,
+        "blue": 0
+      },
+      "dead": {
+        "green": 0,
+        "red": 0,
+        "blue": 0
+      }
+    },
+    {
+      "name": "rebuilt guide light and new-team signal restore",
+      "passed": true,
+      "rebuilt": {
+        "green": 64,
+        "red": 0,
+        "blue": 252
+      }
+    },
+    {
+      "name": "no JavaScript or WebGL shader page errors",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "records": [
+    {
+      "guard": {
+        "original": {
+          "digest": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 640,
+              "height": 360,
+              "fx": 299.57030682309323,
+              "fy": 299.57030682309323,
+              "cx": 319.5,
+              "cy": 179.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    311.51225926073147,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    204.73885840804664
+                  ],
+                  [
+                    311.51225926073147,
+                    204.73885840804664
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ]
+        },
+        "candidate": {
+          "digest": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 640,
+              "height": 360,
+              "fx": 299.57030682309323,
+              "fy": 299.57030682309323,
+              "cx": 319.5,
+              "cy": 179.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    311.51225926073147,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    204.73885840804664
+                  ],
+                  [
+                    311.51225926073147,
+                    204.73885840804664
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ],
+          "raster": {
+            "width": 960,
+            "height": 540,
+            "outputWidth": 960,
+            "outputHeight": 540,
+            "coefficient": 1
+          }
+        },
+        "half": {
+          "digest": "5837a67d2a2267f34fa02e7053422ed87315a39bee4d163e98549dc247b32e29",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 320,
+              "height": 180,
+              "fx": 149.78515341154662,
+              "fy": 149.78515341154662,
+              "cx": 159.5,
+              "cy": 89.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    155.50612963036573,
+                    96.45954433734163
+                  ],
+                  [
+                    163.49387036963427,
+                    96.45954433734163
+                  ],
+                  [
+                    163.49387036963427,
+                    102.11942920402332
+                  ],
+                  [
+                    155.50612963036573,
+                    102.11942920402332
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ],
+          "raster": {
+            "width": 480,
+            "height": 270,
+            "outputWidth": 960,
+            "outputHeight": 540,
+            "coefficient": 0.5
+          }
+        }
+      }
+    },
+    {
+      "label": "outpost-0",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-0",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 0.007005696488533237,
+          "pitch": 0.2617046007881266,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -5.499370280909498,
+              0.7863391292203467,
+              3.8757332307642667
+            ],
+            "cameraToWorld": [
+              -0.007005639182329625,
+              0.25872113759950255,
+              0.9659266504134081,
+              0,
+              -0.9659503546334949,
+              0.25872748671802426,
+              0.9999754602087229,
+              0.0018125514184974582,
+              0.006767099652605608
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 0.007005696488533237,
+          "pitch": 0.2617046007881266,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1527742682833,
+                  173.06658971263468
+                ],
+                [
+                  326.84723548359824,
+                  173.06658994795197
+                ],
+                [
+                  326.8472256580556,
+                  185.9334102228657
+                ],
+                [
+                  312.1527645501678,
+                  185.93341002248204
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791394875699069,
+              "height": 0.09449199466413645
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 26,
+        "signals": {
+          "green": 7,
+          "red": 25,
+          "blue": 10
+        }
+      }
+    },
+    {
+      "label": "outpost-1",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-1",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.098070824690699,
+          "pitch": 0.2844479045971975,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -1.9003328617687798,
+              0.9359976158911841,
+              5.958285038915775
+            ],
+            "cameraToWorld": [
+              0.8641816963745947,
+              -0.14120615500313144,
+              -0.4829604719232821,
+              0,
+              -0.9598167321289284,
+              0.2806275836858253,
+              -0.5031798839889446,
+              -0.24251322131912006,
+              -0.8294560517798973
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.098070824690699,
+          "pitch": 0.2844479045971975,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1366891669428,
+                  173.07446379383893
+                ],
+                [
+                  326.8633055583086,
+                  173.07446615814237
+                ],
+                [
+                  326.86330729206117,
+                  185.92553445455567
+                ],
+                [
+                  312.13669788994724,
+                  185.92553547344335
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10815008028433003,
+              "height": 0.09437634873462752
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-1"
+          ]
+        },
+        "drawn": 20,
+        "signals": {
+          "green": 36,
+          "red": 50,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "outpost-2",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-2",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.0910625130040468,
+          "pitch": 0.23910408135444222,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -1.9003385438419527,
+              0.942371409046847,
+              1.8012022277970194
+            ],
+            "cameraToWorld": [
+              -0.8676868862942109,
+              -0.11773196601236387,
+              -0.48296858234456697,
+              0,
+              -0.9715505472066474,
+              0.2368322913423423,
+              -0.49711112173542965,
+              0.20549627344876037,
+              0.8430016691831725
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.0910625130040468,
+          "pitch": 0.23910408135444222,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1364947466426,
+                  173.07455738474349
+                ],
+                [
+                  326.8635052086195,
+                  173.07455544664612
+                ],
+                [
+                  326.86351131071893,
+                  185.92544354753105
+                ],
+                [
+                  312.1364889316123,
+                  185.92544371007045
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10815301674467726,
+              "height": 0.09437499077390918
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-2"
+          ]
+        },
+        "drawn": 6,
+        "signals": {
+          "green": 32,
+          "red": 22,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "outpost-phase-60",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-0",
+      "open": 0,
+      "phase": 1.0471975511965976,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -1.043527132986447,
+          "pitch": 0.28444501079904894,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -4.295868413382112,
+              0.7317188634701814,
+              5.961600823378073
+            ],
+            "cameraToWorld": [
+              0.8641843652724974,
+              0.14120347111185563,
+              0.48295648102549993,
+              0,
+              -0.9598175442044917,
+              0.28062480616876795,
+              0.5031753002866602,
+              -0.24251156999867435,
+              -0.8294593152157659
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -1.043527132986447,
+          "pitch": 0.28444501079904894,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.0668086430944,
+                  173.1661101896226
+                ],
+                [
+                  326.75993752027307,
+                  172.9682359694361
+                ],
+                [
+                  326.93319128238244,
+                  185.83388974687566
+                ],
+                [
+                  312.2400625130915,
+                  186.03176400054588
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791394875699069,
+              "height": 0.09449199466413645
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 26,
+        "signals": {
+          "green": 5,
+          "red": 49,
+          "blue": 26
+        }
+      }
+    },
+    {
+      "label": "base-side-0-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-0",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.094095780521883,
+          "pitch": -1.9999998289443877e-7,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.3366260090258,
+              0.8217989399999623,
+              -2.164683657029905
+            ],
+            "cameraToWorld": [
+              -0.8661750259227011,
+              9.994814290385528e-8,
+              -0.4997407572610003,
+              0,
+              -0.99999999999998,
+              -1.9999998289443744e-7,
+              -0.4997407572610103,
+              -1.7323499036812914e-7,
+              0.8661750259226838
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.094095780521883,
+          "pitch": -1.9999998289443877e-7,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 35,
+          "red": 349,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-side-0-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-0",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.094095780521883,
+          "pitch": -1.9999998289443877e-7,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.3366260090258,
+              0.8217989399999623,
+              -2.164683657029905
+            ],
+            "cameraToWorld": [
+              -0.8661750259227011,
+              9.994814290385528e-8,
+              -0.4997407572610003,
+              0,
+              -0.99999999999998,
+              -1.9999998289443744e-7,
+              -0.4997407572610103,
+              -1.7323499036812914e-7,
+              0.8661750259226838
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.094095780521883,
+          "pitch": -1.9999998289443877e-7,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 35,
+          "red": 511,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-side-1-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-1",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.0946944280752886,
+          "pitch": 3.0000000074414945e-7,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.335330407267957,
+              0.8217978399999983,
+              2.16393619472877
+            ],
+            "cameraToWorld": [
+              0.8658757021494801,
+              -1.5007776074482368e-7,
+              -0.5002592012418385,
+              0,
+              -0.999999999999955,
+              3.0000000074414495e-7,
+              -0.5002592012418611,
+              -2.5976271128918105e-7,
+              -0.8658757021494411
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.0946944280752886,
+          "pitch": 3.0000000074414945e-7,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 35,
+          "red": 496,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-side-1-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-1",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.0946944280752886,
+          "pitch": 3.0000000074414945e-7,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.335330407267957,
+              0.8217978399999983,
+              2.16393619472877
+            ],
+            "cameraToWorld": [
+              0.8658757021494801,
+              -1.5007776074482368e-7,
+              -0.5002592012418385,
+              0,
+              -0.999999999999955,
+              3.0000000074414495e-7,
+              -0.5002592012418611,
+              -2.5976271128918105e-7,
+              -0.8658757021494411
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.0946944280752886,
+          "pitch": 3.0000000074414945e-7,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 35,
+          "red": 566,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-side-2-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-2",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -0.00029889999109863793,
+          "pitch": 9.999999556198347e-8,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -14.084672976724665,
+              0.8217982800000098,
+              0.0007474049706255907
+            ],
+            "cameraToWorld": [
+              0.00029889998664795706,
+              9.999999109492329e-8,
+              0.999999955329393,
+              0,
+              -0.999999999999995,
+              9.99999955619833e-8,
+              0.999999955329398,
+              -2.9889997338272576e-11,
+              -0.00029889998664795554
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -0.00029889999109863793,
+          "pitch": 9.999999556198347e-8,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 1,
+          "red": 496,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-side-2-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-2",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -0.00029889999109863793,
+          "pitch": 9.999999556198347e-8,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -14.084672976724665,
+              0.8217982800000098,
+              0.0007474049706255907
+            ],
+            "cameraToWorld": [
+              0.00029889998664795706,
+              9.999999109492329e-8,
+              0.999999955329393,
+              0,
+              -0.999999999999995,
+              9.99999955619833e-8,
+              0.999999955329398,
+              -2.9889997338272576e-11,
+              -0.00029889998664795554
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -0.00029889999109863793,
+          "pitch": 9.999999556198347e-8,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 1,
+          "red": 580,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-alive-signals",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [
+            {
+              "points": [
+                [
+                  313.45353216837066,
+                  203.00746170437648
+                ],
+                [
+                  326.2487315581486,
+                  203.0072077473013
+                ],
+                [
+                  326.24894827476743,
+                  214.65314403011786
+                ],
+                [
+                  313.4537499646318,
+                  214.65340292485604
+                ]
+              ],
+              "color": "red",
+              "number": 9,
+              "type": "small",
+              "width": 0.10050175015545516,
+              "height": 0.09147481558685978
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-base/top-0"
+          ]
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 64,
+          "red": 253,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-dead-signals",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": true,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [
+            {
+              "points": [
+                [
+                  313.45353216837066,
+                  203.00746170437648
+                ],
+                [
+                  326.2487315581486,
+                  203.0072077473013
+                ],
+                [
+                  326.24894827476743,
+                  214.65314403011786
+                ],
+                [
+                  313.4537499646318,
+                  214.65340292485604
+                ]
+              ],
+              "color": "red",
+              "number": 9,
+              "type": "small",
+              "width": 0.10050175015545516,
+              "height": 0.09147481558685978
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-base/top-0"
+          ]
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 0,
+          "red": 0,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-rebuilt-blue",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 64,
+          "red": 0,
+          "blue": 252
+        }
+      }
+    }
+  ],
+  "scope": "Headless Edge actual WebGL with isolated floor, exact CAD parts and synthetic server poses; not normal-room F11, inference, hit-rate or external-control acceptance."
+}

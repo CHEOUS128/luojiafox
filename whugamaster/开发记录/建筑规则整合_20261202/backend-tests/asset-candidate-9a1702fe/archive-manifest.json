@@ -1,0 +1,15 @@
+{
+  "schema": "whuga-building-geometry-posttest-archive-v1",
+  "collectedAt": "2026-12-02T13:40:38.844Z",
+  "assetSha256": "9a1702fee02b8d16b136dce34e33ba5b4312a1ebd3d551ca5113d18c126cdc13",
+  "assetBytes": 16213258,
+  "archive": "tested-building-assets.json.gz",
+  "archiveSha256": "23e763dfbef51060bf077841fc23328422c7170a6394cdf310ecd24574279ec7",
+  "testExeSha256": "b21187e1481a12ad3ab4e9367ecd8824bdcff2c60268d03feb8d940632151d77",
+  "meaning": "Post-test collection of exact tested asset bytes checked against the report; not a pre-compilation closed source freeze.",
+  "passed": true,
+  "groundViewCandidates": 3888,
+  "validStandingFrontViews": 1536,
+  "snapshots": 9,
+  "probes": 444
+}

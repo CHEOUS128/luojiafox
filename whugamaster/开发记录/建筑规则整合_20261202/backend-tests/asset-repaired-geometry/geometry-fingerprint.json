@@ -1,0 +1,9 @@
+{
+  "schema": "whuga-building-tested-geometry-fingerprint-v1",
+  "capturedAt": "2026-12-02T13:21:22.241Z",
+  "assetSha256": "e09ed36d7bf04beda9436c8d2de5e7357145af2607aebea56f7c56393b06b9ac",
+  "geometrySha256": "7f5c29ba578bf6a861d371732a16d17ab634d3e162361223aa75d63189803bdb",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "surfaceReviewStatus": "candidate-requires-numbered-source-plane-inspection",
+  "meaning": "Fingerprint of exact collision/transform fields. Metadata-only changes may be rebound only when this fingerprint remains equal; not a new experiment."
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "whuga-game-render-final-geometry-binding-v1",
+  "date": "2026-12-02",
+  "passed": true,
+  "finalAssetSha256": "ba99d1c39af41d1d44ae8dd09b2f63ffde56abd240058d28b23de89c72f8c1b6",
+  "testedAssetSha256": "abec6ba95f830d645701bcca3115a1a0b42ff8f59320fac333270a9cdd9e471b",
+  "testedResultSha256": "47737dd7543d37f9815aa6d0a32e6dd1e97f630c576d335fc6b28648d88085e5",
+  "testResult": "frontend-tests-both-teams/result.json",
+  "testedChecks": 101,
+  "finalAssetOnlyReviewMetadataChanged": true,
+  "allGeometryMaterialsCoordinatesAndSourceExactlyEqual": true,
+  "geometryBuildingsSha256": "e73e47e27581abaf7f50e3cf116a491ff531c2b82d83fc617a0cad49a4e0fb06",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "rendererSha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481",
+  "newProjectileEmissions": 0,
+  "algorithmWorkerRuns": 0,
+  "vehicleAutoaimChanged": false,
+  "normalRIncludesBuildings": false,
+  "scope": "101 headless Edge game-render checks on same final geometry; final asset review metadata rebound by exact deep comparison, no repeated new experiment or normal-room F11 claim",
+  "sources": [
+    {
+      "path": "tools/building-glb.cjs",
+      "sha256": "67667b4036710ca7a24ee003306497b5ed54f2cf88470d4fa4cafa0d61d5cbbc"
+    },
+    {
+      "path": "tools/export-cup-buildings.cjs",
+      "sha256": "514d60b065ef53ac53c760caf6acfe53c710928001216b39d2932686ad1da548"
+    },
+    {
+      "path": "tools/building-fixture-math.cjs",
+      "sha256": "6b2904a8e095af1c85a2189ac2c9e86069d42c50a93233c83977dae731b8e337"
+    },
+    {
+      "path": "tools/building-preview.cjs",
+      "sha256": "16c5b584f04520316af271969ecaed230fad279e36d896b6ee03d63861aad34d"
+    },
+    {
+      "path": "tools/inspect-building-surfaces.cjs",
+      "sha256": "4b9cf13b0ad276f8404c3ae724edcb29b49b5962a454778bb3e6547eef98bb00"
+    },
+    {
+      "path": "tools/check-building-render.cjs",
+      "sha256": "a848a1d109bbe6ab5b22abbf82682127d1a67dc0bd41315b1338dd149502c54d"
+    },
+    {
+      "path": "web/arena-render.js",
+      "sha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481"
+    },
+    {
+      "path": "tools/建筑资产与渲染说明.txt",
+      "sha256": "d24df28b1edead9ae1a733238284aebf166f95bc79835ba597bd2de832e9ec77"
+    }
+  ]
+}

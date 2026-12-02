@@ -71,6 +71,7 @@ public sealed partial class Game
     }
     private bool HasChassisRoom(Hull h)
     {
+        if(!CupHasVehicleRoom(h)) return false;
         // Check the corners and edges in addition to the terrain controller's
         // wheel/support probes. Allow suspension travel across small floor lips.
         for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) {
@@ -94,6 +95,103 @@ public sealed partial class Game
             }
         }
         return true;
+    }
+
+    // The cup's moving buildings are removed from the terrain mesh. Vehicle
+    // exclusion therefore uses their same solid triangles. Broad bounds only
+    // accelerate queries; empty openings never become solid building boxes.
+    private double[][] cupVehicleBounds;
+    private bool CupHasVehicleRoom(Hull h)
+    {
+        if(mode!="outpost") return true;
+        EnsureCupStructures();
+        if(cupVehicleBounds==null) {
+            cupVehicleBounds=new double[4][];
+            for(int i=0;i<4;i++) {
+                var lo=new[]{double.MaxValue,double.MaxValue,double.MaxValue};
+                var hi=new[]{double.MinValue,double.MinValue,double.MinValue};
+                double motionMargin=0;
+                foreach(var part in cupRuntime[i].Asset.Parts) {
+                    if(!part.Solid||part.Bvh==null)continue;
+                    if(part.Group=="outpostRotor")motionMargin=Math.Max(motionMargin,2*part.RotorRadius);
+                    else if(part.Group=="baseArmor")motionMargin=Math.Max(motionMargin,Math.Sqrt(CADot(part.OpenTranslation,part.OpenTranslation)));
+                    else if(part.Group=="dartSlide")motionMargin=Math.Max(motionMargin,.56);
+                    var matrix=CupPartMatrix(i,part,1);
+                    for(int c=0;c<8;c++) {
+                        var p=CATransform(matrix,new[]{(c&1)==0?part.Bvh.Min[0]:part.Bvh.Max[0],(c&2)==0?part.Bvh.Min[1]:part.Bvh.Max[1],(c&4)==0?part.Bvh.Min[2]:part.Bvh.Max[2]});
+                        for(int k=0;k<3;k++){lo[k]=Math.Min(lo[k],p[k]);hi[k]=Math.Max(hi[k],p[k]);}
+                    }
+                }
+                // Only a broad-phase margin: includes all approved motion.
+                // Detailed triangle checks below still decide collision.
+                cupVehicleBounds[i]=new[]{lo[0]-motionMargin,lo[1]-motionMargin,lo[2]-motionMargin,hi[0]+motionMargin,hi[1]+motionMargin,hi[2]+motionMargin};
+            }
+        }
+        double x=h.X-50*terrain.MetresX,z=h.Z-30*terrain.MetresZ;
+        double radius=Math.Sqrt(h.L*h.L+h.W*h.W);
+        for(int i=0;i<4;i++) {
+            var bound=cupVehicleBounds[i];
+            if(x+radius<bound[0]||x-radius>bound[3]||h.Y+h.H<bound[1]||h.Y>bound[4]||z+radius<bound[2]||z-radius>bound[5])continue;
+            foreach(var part in cupRuntime[i].Asset.Parts) {
+                if(!part.Solid||part.Bvh==null)continue;
+                var toWorld=CupPartMatrix(i,part,1);
+                // Vehicle body uses its existing horizontal collision hull.
+                // Separate rigid panel bounds preserve low-posture clearance.
+                if(CupBoxTouchesPart(part,toWorld,h,x,z,0,h.BodyHeight,h.L,h.W,0,0))return false;
+                foreach(var rigid in h.RigidParts) {
+                    if(CupBoxTouchesPart(part,toWorld,h,x,z,rigid.MinY,rigid.MaxY,
+                        (rigid.MaxZ-rigid.MinZ)/2,(rigid.MaxX-rigid.MinX)/2,
+                        (rigid.MaxZ+rigid.MinZ)/2,(rigid.MaxX+rigid.MinX)/2))return false;
+                }
+            }
+        }
+        return true;
+    }
+    private static bool CupBoxTouchesPart(CupAssetPart part,double[] world,Hull hull,double x,double z,
+        double bottom,double top,double length,double width,double forward,double side)
+    {
+        double cx=x+forward*hull.C-side*hull.S,cz=z+forward*hull.S+side*hull.C,cy=hull.Y+(bottom+top)/2;
+        var toBox=new[]{hull.C,0.0,-hull.S,0.0,0.0,1.0,0.0,0.0,hull.S,0.0,hull.C,0.0,
+            -hull.C*cx-hull.S*cz,-cy,hull.S*cx-hull.C*cz,1.0};
+        var half=new[]{Math.Max(0,length-ContactSlop),Math.Max(0,(top-bottom)/2-ContactSlop),Math.Max(0,width-ContactSlop)};
+        return CupBoxBvh(part.Bvh,part,CAMultiply(toBox,world),half);
+    }
+    private static bool CupBoxBvh(CupBvh node,CupAssetPart part,double[] transform,double[] half)
+    {
+        var lo=new[]{double.MaxValue,double.MaxValue,double.MaxValue};
+        var hi=new[]{double.MinValue,double.MinValue,double.MinValue};
+        for(int c=0;c<8;c++) {
+            var p=CATransform(transform,new[]{(c&1)==0?node.Min[0]:node.Max[0],(c&2)==0?node.Min[1]:node.Max[1],(c&4)==0?node.Min[2]:node.Max[2]});
+            for(int k=0;k<3;k++){lo[k]=Math.Min(lo[k],p[k]);hi[k]=Math.Max(hi[k],p[k]);}
+        }
+        for(int k=0;k<3;k++)if(lo[k]>half[k]||hi[k]<-half[k])return false;
+        if(node.Faces==null)return (node.Left!=null&&CupBoxBvh(node.Left,part,transform,half))||(node.Right!=null&&CupBoxBvh(node.Right,part,transform,half));
+        foreach(int index in node.Faces) {
+            var f=part.Faces[index];
+            var a=CATransform(transform,part.Vertices[f[0]]);var b=CATransform(transform,part.Vertices[f[1]]);var c=CATransform(transform,part.Vertices[f[2]]);
+            if(CupTriangleBox(a,b,c,half))return true;
+        }
+        return false;
+    }
+    internal static bool CupTriangleBox(double[] a,double[] b,double[] c,double[] half)
+    {
+        var edges=new[]{CASub(b,a),CASub(c,b),CASub(a,c)};
+        var normal=CACross(edges[0],edges[1]);
+        if(CADot(normal,normal)<1e-20)return false;
+        for(int k=0;k<3;k++)if(Math.Min(a[k],Math.Min(b[k],c[k]))>half[k]||Math.Max(a[k],Math.Max(b[k],c[k]))<-half[k])return false;
+        if(!CupTriangleAxis(a,b,c,half,normal))return false;
+        foreach(var e in edges) {
+            if(!CupTriangleAxis(a,b,c,half,new[]{0.0,e[2],-e[1]})||
+               !CupTriangleAxis(a,b,c,half,new[]{-e[2],0.0,e[0]})||
+               !CupTriangleAxis(a,b,c,half,new[]{e[1],-e[0],0.0}))return false;
+        }
+        return true;
+    }
+    private static bool CupTriangleAxis(double[] a,double[] b,double[] c,double[] half,double[] axis)
+    {
+        double pa=CADot(a,axis),pb=CADot(b,axis),pc=CADot(c,axis);
+        double radius=half[0]*Math.Abs(axis[0])+half[1]*Math.Abs(axis[1])+half[2]*Math.Abs(axis[2]);
+        return Math.Min(pa,Math.Min(pb,pc))<=radius+1e-12&&Math.Max(pa,Math.Max(pb,pc))>=-radius-1e-12;
     }
     private bool CanChangeHeight(Player p,double height)
     {

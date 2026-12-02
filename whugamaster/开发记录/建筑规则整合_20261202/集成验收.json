@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-02",
+  "status": "implementation_validated_package_pending",
+  "scope": "whugamaster virtual game buildings and packaging; not an aim improvement experiment",
+  "checks": [
+    {
+      "name": "existing_browser_logic",
+      "passed": true,
+      "tests": [
+        "DrivingEffectsTest",
+        "AutoAimClientTest",
+        "PostureAimLifecycleTest",
+        "AimControlTest",
+        "PlanRateControlTest",
+        "ReticleHudTest",
+        "AimQualityTest",
+        "HitBenchmarkClockTest"
+      ],
+      "note": "All listed existing tests passed; HitBenchmarkMotionTest also passed after C# integration (5808 scripted-driver contract assertions). This is regression verification, not a new aim-improvement result."
+    },
+    {
+      "name": "building_vehicle_contact",
+      "passed": true,
+      "test": "tests/CupVehicleContactTest.cs",
+      "checks": 10,
+      "kind": "synthetic wall and opening fixture",
+      "coverage": [
+        "triangle contact",
+        "free space",
+        "open gap stays open",
+        "overhead collision",
+        "low posture"
+      ]
+    },
+    {
+      "name": "baseline_browser_room",
+      "passed": true,
+      "hostSha256": "2b0097cdaca69654fd9a688a5ae3124035d69db6a6c8a0ef081072e6e01fe8b2",
+      "mode": "outpost",
+      "localSeats": 2,
+      "viewport": [
+        1600,
+        900
+      ],
+      "note": "Old normal EXE smoke, not the upgraded version. No cross-computer test."
+    },
+    {
+      "name": "complete_source_regression",
+      "passed": true,
+      "entry": "tests/verify.cmd",
+      "output": "完整回归测试输出.txt",
+      "newBuildingRulesAssertions": 102,
+      "buildingVehicleAssertions": 10,
+      "existingCupRulesAssertions": 70,
+      "projectileAssertions": 1256,
+      "heatProtectionAssertions": 323192,
+      "note": "Assertion counts include repeated time-step checks, not independent hit-rate experiments. Final visual asset review and normal EXE still pending."
+    },
+    {
+      "name": "normal_entry_and_f11",
+      "passed": true,
+      "evidence": "正常入口验收/normal-entry.json",
+      "note": "Normal EXE launch buttons, native F11 and two local seats were checked with ba99 geometry; geometry later rejected independently. Final geometry must still pass final normal-page and package smoke."
+    },
+    {
+      "name": "unchanged_vehicle_autoaim",
+      "passed": true,
+      "files": [
+        "autoaim_bridge/bin/whuga-autoaim-game.exe",
+        "web/aim-control.js",
+        "web/aim-quality.js",
+        "simulation-profile.json"
+      ],
+      "note": "SHA256 equality against the frozen pre-building baseline; ordinary normal-page R worker request also passed. No new aim improvement claim."
+    },
+    {
+      "name": "final_geometry_joint_acceptance",
+      "passed": true,
+      "finalAssetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+      "executedGeometryAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+      "metadataOnlyRebound": true,
+      "frontendAssertions": 119,
+      "backendLocalAssertions": 52,
+      "candidateViews": 5832,
+      "standableFrontViews": 2196,
+      "diagnosticSegments": 444,
+      "newProjectileEmissions": 0,
+      "frontendEvidence": "前端验收/final-render-binding.json",
+      "backendEvidence": "backend-tests/asset-final-c4166e77/archive-manifest.json"
+    },
+    {
+      "name": "final_normal_exe_browser",
+      "passed": true,
+      "hostSha256": "40160a29380a75493751ec7be9db1864150d68bb7d789f3f5d7ecf914acdce9d",
+      "mode": "outpost",
+      "localSeats": 2,
+      "headless": true,
+      "normalRWorkerResponse": true,
+      "file": "正常入口验收/final-normal-browser/browser-report.json",
+      "note": "Launched a new normal EXE process after final external asset replacement. First immediate connection raced startup; test now waits for /api/info readiness, then passed."
+    },
+    {
+      "name": "final_constructed_state_render",
+      "passed": true,
+      "views": 18,
+      "fixtureStates": 9,
+      "file": "正常入口验收/final-state-render/render-review.json",
+      "note": "Actual normal EXE renderer/assets with explicit constructed snapshots and inspection cameras. Not a natural game, hit-rate experiment or second F11 check."
+    }
+  ],
+  "pending": [
+    "clean-directory QQ runtime package",
+    "current implementation GitHub push and remote checksum",
+    "cross-computer WiFi and teammate playtest"
+  ]
+}

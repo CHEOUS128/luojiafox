@@ -1,0 +1,89 @@
+{
+  "schema": "whuga-building-final-evidence-index-v1",
+  "collectedAt": "2026-12-02T14:01:25.350Z",
+  "finalAssetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+  "executedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+  "metadataOnlyRebound": true,
+  "noTestsRerun": true,
+  "fullGeometryPublication": "Local/authorized package only; tested-building-assets.json.gz must not be published to GitHub.",
+  "passed": true,
+  "checks": 52,
+  "groundViewCandidates": 5832,
+  "validPostureFrontViews": 2196,
+  "closedStandingPassed": true,
+  "closedLowPassed": true,
+  "openStandingPassed": true,
+  "outpostFarPassed": true,
+  "files": [
+    {
+      "file": "building-asset-detailed-result.json",
+      "sha256": "5081d17d45b7f062b66c17491952137dbaa391ce499151c39b637bb38189805a",
+      "bytes": 964293
+    },
+    {
+      "file": "metadata-binding.json",
+      "sha256": "ea221670599435cd3ff26fed2ae7e61ed1e0696b5e43b494b48f14d3ceb4504e",
+      "bytes": 1016
+    },
+    {
+      "file": "geometry-fingerprint.json",
+      "sha256": "cb803d81a4ee66d5ae4ac362daca6e2a3f7147cf32f57f09962b43fad0ed0f02",
+      "bytes": 812
+    },
+    {
+      "file": "tested-building-assets.json.gz",
+      "sha256": "2eece331b68543850ec09d36b314f0670bfb4ccab292f038cc967ddec2f70810",
+      "bytes": 3105101
+    },
+    {
+      "file": "CupBuildingAssetTest.collected.cs",
+      "sha256": "e6c352972956797d1f60dd1385419af929cda2f197f5e5be3136a3d337ac6766",
+      "bytes": 20980
+    },
+    {
+      "file": "snapshots/outpost-0s.json",
+      "sha256": "bd3bd5a17edaa54182f2bc4d261646b35e064d53c0d1e466e6bdf837a36624b5",
+      "bytes": 17063
+    },
+    {
+      "file": "snapshots/outpost-5s.json",
+      "sha256": "c64062033560f86cb64cb95b405f6642c1f860f820f7b2a3d8129e3bfb858488",
+      "bytes": 17803
+    },
+    {
+      "file": "snapshots/outpost-before-stop.json",
+      "sha256": "3f3e9f4c2b4d5c54335186e5d967bcc75679972950d8d0a01f9458240993ca24",
+      "bytes": 18419
+    },
+    {
+      "file": "snapshots/outpost-near-stop.json",
+      "sha256": "a8f3dfc7448ec086968703f3386ef05e47598ed99a3dc1bd159a50005e6522a2",
+      "bytes": 18565
+    },
+    {
+      "file": "snapshots/outpost-stopped.json",
+      "sha256": "8e4d2fdd32e10d0fa3247bcbcd2281c596b7e1a97d8d449a0b2a665d4e0f3da4",
+      "bytes": 18199
+    },
+    {
+      "file": "snapshots/base-closed.json",
+      "sha256": "845c68f70c10edc51252ed6c10c50dd92b702dd2e7a3684bc852cb132cf2f0f0",
+      "bytes": 17104
+    },
+    {
+      "file": "snapshots/base-half-open.json",
+      "sha256": "a264831d0fc42510c31b4141fd8cd0e8ba20dc3eedc31643644942248af436fc",
+      "bytes": 17983
+    },
+    {
+      "file": "snapshots/base-open.json",
+      "sha256": "8c4fe7f11314de5f230e4a1961e3c8dbcad977e3d23aaac8394693e0869d4ab1",
+      "bytes": 17935
+    },
+    {
+      "file": "snapshots/low-lambda.json",
+      "sha256": "7c0f3928e695552e370ac9f8d2050224bdd58a39cc7343794be11a395e164a03",
+      "bytes": 17945
+    }
+  ]
+}

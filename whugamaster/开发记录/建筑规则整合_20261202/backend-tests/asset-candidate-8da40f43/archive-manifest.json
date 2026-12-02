@@ -1,0 +1,89 @@
+{
+  "schema": "whuga-building-geometry-posttest-archive-v1",
+  "collectedAt": "2026-12-02T13:47:00.608Z",
+  "assetSha256": "8da40f43d5f62821284d3d2655dbdd791f2017b2850266eb784e36b29da79ef9",
+  "archive": "tested-building-assets.json.gz",
+  "archiveSha256": "94e32f420e0485e4795748b39412ff7bce44a6e25ade1ab0fa805f8213803840",
+  "fullGeometryPublication": "Local/authorized package only. Do not publish this complete derived geometry to GitHub.",
+  "testExeSha256": "aa77a68a5e711c1f17c52f6a3e2f5f6109a91558de4680ffbb7c0cf96eabad44",
+  "testSourceSha256": "194259d4d8ef2aa63321f5a2f56f192a0120aedbb3197011a3e74bb3e8efbbd3",
+  "meaning": "Post-test collection; not a pre-compilation complete source closure.",
+  "passed": false,
+  "checks": 52,
+  "closedExposedReceivers": [
+    {
+      "structure": "red-base",
+      "receiver": "side-1",
+      "example": {
+        "test": "static-visibility-not-ballistic",
+        "expectedStructure": "red-base",
+        "expectedReceiver": "side-1",
+        "face": 884,
+        "radius": 1,
+        "angleRadians": 1.5707963267948966,
+        "standable": true,
+        "front": true,
+        "viewer": [
+          -11.5855431,
+          0.4529671124368906,
+          1.0000003
+        ],
+        "target": [
+          -11.812216566666667,
+          0.8309702,
+          0.04271626666666667
+        ],
+        "normal": [
+          -0.9658493887667526,
+          -0.0000030457560204721745,
+          0.25910414548905636
+        ],
+        "terrainContact": null,
+        "actualStructure": "red-base",
+        "actualPartId": "side-1",
+        "actualFace": 884,
+        "actualReceiver": "side-1",
+        "actualKind": "armorSide",
+        "visible": true
+      }
+    },
+    {
+      "structure": "blue-base",
+      "receiver": "side-1",
+      "example": {
+        "test": "static-visibility-not-ballistic",
+        "expectedStructure": "blue-base",
+        "expectedReceiver": "side-1",
+        "face": 884,
+        "radius": 1,
+        "angleRadians": 4.71238898038469,
+        "standable": true,
+        "front": true,
+        "viewer": [
+          11.5871482,
+          0.4529671124368906,
+          -0.9999997
+        ],
+        "target": [
+          11.813821666666666,
+          0.8309702333333334,
+          -0.04271566666666666
+        ],
+        "normal": [
+          0.9658494550943394,
+          -0.000003501183153593911,
+          -0.25910389823719254
+        ],
+        "terrainContact": null,
+        "actualStructure": "blue-base",
+        "actualPartId": "side-1",
+        "actualFace": 884,
+        "actualReceiver": "side-1",
+        "actualKind": "armorSide",
+        "visible": true
+      }
+    }
+  ],
+  "groundViewCandidates": 3888,
+  "validStandingFrontViews": 1464
+}

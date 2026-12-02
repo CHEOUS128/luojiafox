@@ -1,0 +1,63 @@
+{
+  "schema": "whuga-game-render-final-geometry-binding-v2",
+  "date": "2026-12-02",
+  "passed": true,
+  "priorBa99ReadinessWithdrawn": true,
+  "priorCorrection": "Complete-corner non-output did not prove all receiver triangles were shielded. ba99-readiness withdrawn after independent collision review; 8da and dad grazing paths retained, not alleged damage events because normal speed was below threshold.",
+  "finalAssetSha256": "c4166e772eb87d19f20edca2d0b565eae083a9a8ce08b53aaabba5a648a1adcc",
+  "testedAssetSha256": "53890964ae5ffb127506eb4018648c74b6cc6ce6ff0a23a0176b66fdc46318ae",
+  "testedResultSha256": "4ceda3ae383f4b6b4f3d83912738ecad5f7b802681290f79e35b2e62b13f070f",
+  "testResult": "frontend-tests-cap/result.json",
+  "testedChecks": 119,
+  "baselineCommit": "97e304acd42111e36f4efe0880b8ccc993912e52",
+  "baselineRendererSha256": "8858d5df097ccf9e010b51957a8091d789f4fd22975944994cc88b766523c694",
+  "finalAssetOnlyReviewMetadataChanged": true,
+  "allGeometryMaterialsCoordinatesAndSourceExactlyEqual": true,
+  "geometryBuildingsSha256": "01c5d3d84ec8b705b6540c959def948150eaa1e4a4815ae203b8625a73fa6f1c",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "rendererSha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481",
+  "backendReport": "../backend-tests/asset-candidate-53890964/building-asset-detailed-result.json",
+  "newProjectileEmissions": 0,
+  "algorithmWorkerRuns": 0,
+  "vehicleAutoaimChanged": false,
+  "normalRIncludesBuildings": false,
+  "scope": "119 headless Edge game-render checks on same final geometry plus independent backend triangle-contact verification. Final asset only review metadata rebound by exact deep comparison; not new experiment or normal-room F11 claim.",
+  "sources": [
+    {
+      "path": "tools/building-glb.cjs",
+      "sha256": "67667b4036710ca7a24ee003306497b5ed54f2cf88470d4fa4cafa0d61d5cbbc"
+    },
+    {
+      "path": "tools/export-cup-buildings.cjs",
+      "sha256": "b71755c9393e5710c7f8a3b0ef1375dbdea0baa07794f65ce096fbb5fd4c23e8"
+    },
+    {
+      "path": "tools/building-fixture-math.cjs",
+      "sha256": "6b2904a8e095af1c85a2189ac2c9e86069d42c50a93233c83977dae731b8e337"
+    },
+    {
+      "path": "tools/building-preview.cjs",
+      "sha256": "16c5b584f04520316af271969ecaed230fad279e36d896b6ee03d63861aad34d"
+    },
+    {
+      "path": "tools/inspect-building-surfaces.cjs",
+      "sha256": "4b9cf13b0ad276f8404c3ae724edcb29b49b5962a454778bb3e6547eef98bb00"
+    },
+    {
+      "path": "tools/search-building-mount.cjs",
+      "sha256": "bc135b0f3b62a509bf7d9f8afac99576000c34f09cbfd6c3e3a68c2c48828dff"
+    },
+    {
+      "path": "tools/check-building-render.cjs",
+      "sha256": "7f11cca2ce4153b211ca3696734880ca46efaa8b4c667de262f1de85235e3751"
+    },
+    {
+      "path": "web/arena-render.js",
+      "sha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481"
+    },
+    {
+      "path": "tools/建筑资产与渲染说明.txt",
+      "sha256": "51ee4798eb45050f209ba010a9f05d9c216e79c6c69b3f825ae14c8048573ce1"
+    }
+  ]
+}

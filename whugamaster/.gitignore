@@ -1,9 +1,18 @@
 # The host reads the team-provided arena meshes at runtime.
 /arena/*.mesh
+/arena/buildings-review.mesh.labels.json
+# Full derived CAD geometry stays in the local runtime package, per arena NOTICE.
+/arena/buildings-v1.json
+/开发记录/建筑规则整合_20261202/**/tested-building-assets.json.gz
+# Application-local Microsoft runtime files are imported from the QQ package.
+/autoaim_bridge/bin/msvcp140*.dll
+/autoaim_bridge/bin/vcruntime140*.dll
+/autoaim_bridge/bin/concrt140.dll
 /whugamaster.build.exe
 /whugamaster.test.exe
 /whugamaster.next.exe
 /whugamaster.integration-test.exe
+/whugamaster.building-review.exe
 /tests/integration-room-*.mesh
 /tests/integration-room-*.json*
 /tests/integration-room.stop

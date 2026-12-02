@@ -1,0 +1,8 @@
+{
+  "schema": "whuga-building-tested-geometry-fingerprint-v2",
+  "assetSha256": "dad5135297ecaaaa09b80c37032afd254aa069edf4ca4c25ccc8ed2e19c82d3a",
+  "geometrySha256": "53e9798e24ab48188a29413dc654e1b3aec0265acc7b74a8df71b21a933df4e7",
+  "visualMaterialSha256": "cd9cafacea21f8514fe064fc03ea3f5355f320735a521a9efe401b0c240b8201",
+  "staticMeshSha256": "aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98",
+  "meaning": "Exact collision/transform fields and display materials, excluding provenance/review metadata. Metadata-only rebind requires both fingerprints unchanged."
+}

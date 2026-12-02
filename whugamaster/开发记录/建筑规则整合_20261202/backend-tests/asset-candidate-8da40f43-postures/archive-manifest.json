@@ -1,0 +1,18 @@
+{
+  "schema": "whuga-building-posture-negative-check-v1",
+  "collectedAt": "2026-12-02T13:50:28.409Z",
+  "assetSha256": "8da40f43d5f62821284d3d2655dbdd791f2017b2850266eb784e36b29da79ef9",
+  "assetArchiveReference": "../asset-candidate-8da40f43/tested-building-assets.json.gz",
+  "assetPublication": "Complete derived asset remains local/authorized package only, not GitHub.",
+  "testExeSha256": "c4cc6d5465531fbd6501575686d8c41032e7434e88f1512db9909dcbecf7340e",
+  "testSourceSha256": "e6c352972956797d1f60dd1385419af929cda2f197f5e5be3136a3d337ac6766",
+  "passed": false,
+  "checks": 52,
+  "groundViewCandidates": 5832,
+  "validPostureFrontViews": 2196,
+  "closedStandingPassed": false,
+  "closedLowPassed": true,
+  "openStandingPassed": true,
+  "newProjectileEmissions": 0,
+  "meaning": "New negative posture coverage of the same failed candidate; not a new accuracy trial or reexecution of the 102 rule checks."
+}

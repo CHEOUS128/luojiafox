@@ -20,6 +20,7 @@ public sealed partial class Game
     {
         internal string Name;
         internal int Home, Owner, FullOwner, BuildingHp;
+        internal int GainDisabledUntil;
         internal bool IsBase, DestroyedOnce;
         internal object[] PadViews;
         internal Marker[] Pads;
@@ -201,9 +202,8 @@ public sealed partial class Game
     }
     private int Cooling(Player p)
     {
-        if (p.Role==7) return 30;
-        if (p.Role==1) return mode=="league" ? 66 : 100;
-        return InfantryHeat(p.Burst).cooling;
+        int basic=p.Role==7?30:p.Role==1?(mode=="league"?66:100):InfantryHeat(p.Burst).cooling;
+        return basic+CupCoolingBonus(p);
     }
 
     private static int ShotHeat(Player p) { return p.Role==1 ? 100 : 10; }
@@ -244,7 +244,7 @@ public sealed partial class Game
             Dx=planar*Math.Cos(p.Yaw)/terrain.MetresX,Dz=planar*Math.Sin(p.Yaw)/terrain.MetresZ,
             Vy=speed*Math.Sin(pitch),
             Owner=p.Slot,Team=p.Team,TicksLeft=(int)Math.Ceiling(simulation.lifetimeSeconds*simulation.tickHz),
-            Value=IsSeason ? (heavy ? 200 : 20) : 25};
+            Value=IsSeason ? (heavy ? 200 : 20) : 25,Diameter=heavy?42:17};
         ApplyShooterMotion(p,ball);
         balls.Add(ball);
         RegisterShot(p,ball);
@@ -263,7 +263,7 @@ public sealed partial class Game
         if(p.PaidWeakUntil>0 && tick>=p.PaidWeakUntil) { p.Weak=false;p.PaidWeakUntil=0; }
         bool supply=AtSupply(p);
         if(p.Weak && p.PaidWeakUntil==0 && (supply || mode=="outpost" &&
-            zones.Take(2).Any(z=>z.FullOwner==p.Team && z.Owner==p.Team && z.BuildingHp>0 && OnCupFloor(p,z.Pads[0])))) {
+            zones.Any(z=>z.FullOwner==p.Team && z.Owner==p.Team && z.BuildingHp>0 && tick>=z.GainDisabledUntil && OnCupFloor(p,z.Pads[0])))) {
             p.Weak=false;
             p.ProtectionUntil=mode=="league" ? tick : Math.Min(p.ProtectionUntil,Math.Max(tick,p.RevivedAt+10*Hz));
         }
@@ -277,14 +277,19 @@ public sealed partial class Game
             int gap=controls[1-p.Team]-controls[p.Team];
             int percent=mode=="outpost" ? (tick>=240*Hz && tick-p.LastCombat>=6*Hz ? 25 : 10) :
                 (gap>=400 ? 50 : gap>=200 ? 33 : 25);
-            p.Hp=Math.Min(MaxHp(p),p.Hp+MaxHp(p)*percent/100);
+            if(mode=="outpost") {
+                p.CupHealRemainder+=MaxHp(p)*percent/100.0*CupLambda(p.Team);
+                int healed=(int)Math.Floor(p.CupHealRemainder+1e-10);p.CupHealRemainder-=healed;
+                p.Hp=Math.Min(MaxHp(p),p.Hp+healed);if(p.Hp==MaxHp(p))p.CupHealRemainder=0;
+            }else p.Hp=Math.Min(MaxHp(p),p.Hp+MaxHp(p)*percent/100);
         }
     }
 
     private void ApplyHit(Player target, Ball b, string panel)
     {
         target.FlashPanel=panel;target.FlashUntil=tick+Hz/3;
-        int lost=Math.Min(target.Hp,b.Value);
+        double multiplier=CupEnemyVulnerable(target)?2:CupHomeBuff(target)?.5:1;
+        int lost=Math.Min(target.Hp,(int)Math.Round(b.Value*multiplier,MidpointRounding.AwayFromZero));
         target.Hp-=lost;
         target.LastCombat=tick;
         damage[b.Team]+=lost;
@@ -305,6 +310,7 @@ public sealed partial class Game
 
     private int ReviveTarget(Player p)
     {
+        if(mode=="outpost")return (int)Math.Ceiling(p.ReviveNeeded/CupLambda(p.Team)-1e-10);
         if (mode!="league") return p.ReviveNeeded;
         int gap=controls[1-p.Team]-controls[p.Team];
         int percent=gap>=400 ? 50 : gap>=200 ? 67 : 100;
@@ -333,6 +339,7 @@ public sealed partial class Game
         p.RevivedAt=tick;
         p.Weak=true;p.PaidWeakUntil=bought ? p.ProtectionUntil : 0;
         p.LastCombat=tick;p.HeatTenths=0;p.HeatLocked=false;
+        p.CupHealRemainder=0;
         p.Keys=0;p.FireHeld=p.FireTap=false;
         if(bought) p.Buybacks++;
         return true;

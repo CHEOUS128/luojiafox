@@ -1,0 +1,129 @@
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(23,32): warning CS0649: ��δ���ֶΡ�Game.ShotEventSink����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+src\GameShotTelemetry.cs(24,21): warning CS0649: ��δ���ֶΡ�Game.ShotDiagnostic����ֵ���ֶν�һֱ������Ĭ��ֵ null
+PASS: 607 shared model, pose, solid and illuminated face checks
+RMUF27V1 collision built in 279 ms
+slot 0 walked 22.5 m of path to (50,39), floor=0.236 m
+slot 1 walked 26.7 m of path to (52,39), floor=0.236 m
+slot 0 walked 23.3 m of path to (50,39), floor=0.236 m
+slot 1 walked 22.2 m of path to (52,39), floor=0.236 m
+slot 0 walked 3.1 m of path to (31,30), floor=-0.001 m
+duel role 1, rise 0.241 m, landing 0.199 m
+slot 0 walked 3.1 m of path to (31,30), floor=-0.001 m
+duel role 3, rise 0.241 m, landing 0.199 m
+slot 0 walked 12.6 m of path to (44,8), floor=-0.154 m
+duel role 4 stood at x=45.00, passed crouched and stood up at x=49.33
+slot 0 walked 12.6 m of path to (44,8), floor=-0.154 m
+duel role 7 stood at x=45.00, passed crouched and stood up at x=49.33
+slot 0 walked 3.9 m of path to (31,30), floor=-0.001 m
+coop role 1, rise 0.241 m, landing 0.199 m
+slot 0 walked 3.9 m of path to (31,30), floor=-0.001 m
+coop role 3, rise 0.241 m, landing 0.199 m
+slot 0 walked 11.8 m of path to (44,8), floor=-0.154 m
+coop role 4 stood at x=45.00, passed crouched and stood up at x=49.33
+slot 0 walked 11.8 m of path to (44,8), floor=-0.154 m
+coop role 7 stood at x=45.00, passed crouched and stood up at x=49.33
+slot 0 walked 13.3 m of path to (31,30), floor=-0.001 m
+outpost role 1, rise 0.241 m, landing 0.199 m
+slot 0 walked 13.3 m of path to (31,30), floor=-0.001 m
+outpost role 3, rise 0.241 m, landing 0.199 m
+slot 0 walked 22.8 m of path to (44,8), floor=-0.154 m
+outpost role 4 stood at x=45.00, passed crouched and stood up at x=49.33
+slot 0 walked 22.8 m of path to (44,8), floor=-0.154 m
+outpost role 7 stood at x=45.00, passed crouched and stood up at x=49.33
+full-footprint centre-deck overlap refused upward motion (+0.000 m)
+PASS: original match regression + four roles, ledge jump, real tunnel, head clearance and round reset
+league projectile: standing, 22 m/s, gravity 9.7833 m/s2
+league projectile: low, 22 m/s, gravity 9.7833 m/s2
+outpost projectile: standing, 22 m/s, gravity 9.7833 m/s2
+outpost projectile: low, 22 m/s, gravity 9.7833 m/s2
+duel projectile: standing, 22 m/s, gravity 9.7833 m/s2
+duel projectile: low, 22 m/s, gravity 9.7833 m/s2
+coop projectile: standing, 22 m/s, gravity 9.7833 m/s2
+coop projectile: low, 22 m/s, gravity 9.7833 m/s2
+League pads: 1.2 / 3.0 / 1.2 m, two 0.40 m neutral gaps; both old overlaps score only the centre.
+League role 1, open edge: lip 0.200 m, rise 0.241 m, landing 0.200 m
+League role 1, high guard: lip 0.400 m, rise 0.241 m, landing 0.007 m
+League role 3, open edge: lip 0.200 m, rise 0.241 m, landing 0.200 m
+League role 3, high guard: lip 0.400 m, rise 0.241 m, landing 0.007 m
+PASS 471 checks: league 4/6 seats, outpost 2/4/6/8, 300s and 420s game clock, capture contest, death, heat, coins and both respawns.
+coop driver=0 roles=1/3 one-second push=23.1% peak penetration=0.000mm
+coop driver=0 roles=3/1 one-second push=12.9% peak penetration=0.000mm
+duel driver=1 roles=3/1 one-second push=23.1% peak penetration=0.000mm
+duel driver=0 roles=3/3 one-second push=0.0% peak penetration=0.000mm
+three cars and concurrent pair: peak push=25.0%, peak penetration=0.374mm, front x=32.43, remote pair travel=6.00
+role 4: body 0.1267m, rigid top 0.1424m, 0.135m opening blocked at x=47.167
+role 7: body 0.1267m, rigid top 0.1424m, 0.135m opening blocked at x=47.167
+role 4: 0.220m tunnel passed with rigid panels, C blocked under roof and allowed outside
+role 7: 0.220m tunnel passed with rigid panels, C blocked under roof and allowed outside
+role 1: valid 0.72m headroom stopped jump at +0.068m and returned to floor
+role 3: valid 0.72m headroom stopped jump at +0.068m and returned to floor
+PASS 59 checks: weight, seats, both venues, lateral slide, wall chain, roof, respawn and payment
+PASS coop/2: team filtering, receipt, replace, withdraw, 12s expiry and new round
+PASS duel/2: team filtering, receipt, replace, withdraw, 12s expiry and new round
+PASS outpost/8: team filtering, receipt, replace, withdraw, 12s expiry and new round
+PASS league/4: team filtering, receipt, replace, withdraw, 12s expiry and new round
+role 1: 360 degrees / 3 seconds (120 degrees/s); own camera independent, partner view matched
+role 3: 360 degrees / 3 seconds (120 degrees/s); own camera independent, partner view matched
+role 4: 360 degrees / 3 seconds (120 degrees/s); own camera independent, partner view matched
+role 7: 360 degrees / 3 seconds (120 degrees/s); own camera independent, partner view matched
+league highland guard: chassis stops at 0.0 degrees without moving its centre
+PASS 55 spin checks: four seats, camera, movement, jump, posture, contact, peer view, lifecycle
+PASS 70 cup board checks: contest, building score events, recovery, scoring, victory and restart.
+PASS 102 building checks; actual Input/projectile assertions=8; remaining checks are explicit synthetic geometry/state-event unit tests.
+loading same-source building catalog
+asset bytes=16066244 static=aae69ca863df6d8d037003a19cca433456146d738052d1da4a6defa5f98ead98
+PASS 10 building vehicle checks: shared triangles, open gaps, height and low posture.
+PASS 1256 projectile checks: shared per-role rules, metric speed on both maps, gravity, camera origin, contacts, lifetime and own-seat context.
+120s duel role 1 cooling: 123 emitted, heat 250.0/300
+120s duel role 3 cooling: 372 emitted, heat 105.0/120
+120s duel role 3 burst: 266 emitted, heat 250.0/260
+120s duel role 4 cooling: 372 emitted, heat 105.0/120
+120s duel role 4 burst: 266 emitted, heat 250.0/260
+120s duel role 7 cooling: 386 emitted, heat 245.0/260
+120s coop role 1 cooling: 123 emitted, heat 250.0/300
+120s coop role 3 cooling: 372 emitted, heat 105.0/120
+120s coop role 3 burst: 266 emitted, heat 250.0/260
+120s coop role 4 cooling: 372 emitted, heat 105.0/120
+120s coop role 4 burst: 266 emitted, heat 250.0/260
+120s coop role 7 cooling: 386 emitted, heat 245.0/260
+120s outpost role 1 cooling: 123 emitted, heat 250.0/300
+120s outpost role 3 cooling: 372 emitted, heat 105.0/120
+120s outpost role 3 burst: 266 emitted, heat 250.0/260
+120s outpost role 4 cooling: 372 emitted, heat 105.0/120
+120s outpost role 4 burst: 266 emitted, heat 250.0/260
+120s outpost role 7 cooling: 386 emitted, heat 245.0/260
+120s league role 1 cooling: 81 emitted, heat 147.0/250
+120s league role 3 cooling: 296 emitted, heat 68.0/88
+120s league role 3 burst: 191 emitted, heat 223.0/230
+120s league role 7 cooling: 386 emitted, heat 245.0/260
+PASS 323192 heat-protection assertions
+Shot telemetry and moving collision: 197 checks passed.
+PASS driving effects: local/remote timing, forward/backward/blocked wheels, contact/respawn/round resets, one sound per event, background mute
+PASS AutoAimClient: whitelisted frame snapshots, single flight, timestamps, lifecycle isolation, stale/error handling and close races
+PASS 27 actual game posture lifecycle checks: late-result isolation, R preservation, quality clearing, rapid changes, unchanged pose and strict observation payload.
+{"test":"camera-timing-analytic-reference","timing":[{"cadence":"12fps","meanYawErrorRad":-0.0002960526315789485,"maxYawErrorRad":0.00029605263158380895,"meanPitchErrorRad":0.00006578947368419423},{"cadence":"30fps","meanYawErrorRad":1.5117719330556825e-16,"maxYawErrorRad":1.0413211676572032e-14,"meanPitchErrorRad":-1.3569392523196357e-17},{"cadence":"60fps","meanYawErrorRad":-1.8060459055610489e-16,"maxYawErrorRad":3.797643038629971e-15,"meanPitchErrorRad":5.3655625284809095e-17},{"cadence":"120fps","meanYawErrorRad":-2.1894755129085412e-17,"maxYawErrorRad":7.350356717430472e-15,"meanPitchErrorRad":-7.635678521239776e-17},{"cadence":"jitter","meanYawErrorRad":1.2791818316937614e-17,"maxYawErrorRad":3.3077843189710302e-15,"meanPitchErrorRad":3.868959025208879e-17}]}
+{"test":"game-aim-control","checks":344,"passed":true}
+{"test":"accepted-plan-angle-rate","before":{"meanAngleError":0.05055332082038973,"maxSpeed":0.6332139550844929},"candidate":{"meanAngleError":0.01657859548304255,"maxSpeed":0.7824395102393192},"passed":true,"scope":"known reference angles and time only; camera diagnostic, not hit rate"}
+PASS 62 reticle reference HUD checks: endpoints, calibration independence, asymmetric smoothing, immediate resets, expiry and real game lifecycle.
+PASS aim quality: projection/calibration preserved; aim-reference-v1 endpoint, monotonicity, bounds, age-once, unknown and hidden-input negative controls
+Hit benchmark timing: 374 constant-angular-speed checks passed.
+Hit benchmark scripted-driver contract: 5808 checks passed.

@@ -1,0 +1,4928 @@
+{
+  "schema": "whuga-building-edge-render-check-v1",
+  "passed": false,
+  "checks": 101,
+  "newProjectileEmissions": 0,
+  "assetSha256": "9a1702fee02b8d16b136dce34e33ba5b4312a1ebd3d551ca5113d18c126cdc13",
+  "rendererSha256": "6e7fe2fca2413cb236b32bb117c2d73847bcd6ef5dafedc9fa82f1a74c7f6481",
+  "items": [
+    {
+      "name": "lambda1 vehicle pixels equal original HEAD",
+      "passed": true,
+      "before": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+      "after": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b"
+    },
+    {
+      "name": "lambda1 vehicle observation exact original parity",
+      "passed": true,
+      "armors": 1
+    },
+    {
+      "name": "missing logistics equals lambda1",
+      "passed": true
+    },
+    {
+      "name": "lambda reduces raster and keeps display canvas full size",
+      "passed": true,
+      "full": {
+        "width": 960,
+        "height": 540,
+        "outputWidth": 960,
+        "outputHeight": 540,
+        "coefficient": 1
+      },
+      "half": {
+        "width": 480,
+        "height": 270,
+        "outputWidth": 960,
+        "outputHeight": 540,
+        "coefficient": 0.5
+      }
+    },
+    {
+      "name": "lambda also reduces normal R ideal sampling dimensions",
+      "passed": true
+    },
+    {
+      "name": "lambda degraded view visibly changes pixels",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 26
+    },
+    {
+      "name": "outpost-0 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-0 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 0 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-0"
+      ]
+    },
+    {
+      "name": "outpost-1 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 20
+    },
+    {
+      "name": "outpost-1 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-1 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-1 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 1 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-1"
+      ]
+    },
+    {
+      "name": "outpost-2 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 6
+    },
+    {
+      "name": "outpost-2 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-2 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-2 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotor 2 outer surface visible from external camera",
+      "passed": true,
+      "visible": [
+        "red-outpost/armor-module-2"
+      ]
+    },
+    {
+      "name": "outpost-phase-60 actual CAD parts rendered",
+      "passed": true,
+      "drawn": 26
+    },
+    {
+      "name": "outpost-phase-60 normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "outpost-phase-60 independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "outpost-phase-60 no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "rotated outpost independently observable",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-0-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-0-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-0-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base side 0 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "red-base side 0 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "red-base-side-1-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-1-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-1-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-1-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-1-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-1-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-1-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-1-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base side 1 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "red-base side 1 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "red-base-side-2-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-2-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-2-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-2-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-2-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "red-base-side-2-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-2-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "red-base-side-2-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "red-base side 2 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "red-base side 2 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base-side-0-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-0-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-0-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-0-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-0-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-0-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-0-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-0-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base side 0 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base side 0 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base-side-1-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-1-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-1-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-1-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-1-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-1-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-1-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-1-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base side 1 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base side 1 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base-side-2-closed actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-2-closed normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-2-closed independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-2-closed no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-2-opened actual CAD parts rendered",
+      "passed": true,
+      "drawn": 40
+    },
+    {
+      "name": "blue-base-side-2-opened normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-2-opened independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "blue-base-side-2-opened no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "blue-base side 2 occluded when closed at all sampled ground cameras",
+      "passed": true,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "blue-base side 2 has open-state four-corner visible ground viewpoint",
+      "passed": false,
+      "eye": null,
+      "visibleViews": 0,
+      "testedViews": 36
+    },
+    {
+      "name": "base-alive-signals actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-alive-signals normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-alive-signals independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-alive-signals no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-dead-signals normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-dead-signals no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue actual CAD parts rendered",
+      "passed": true,
+      "drawn": 14
+    },
+    {
+      "name": "base-rebuilt-blue normal R contains no building target",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue independent packet uses only allowed fields",
+      "passed": true
+    },
+    {
+      "name": "base-rebuilt-blue no ids phase world pose or velocity in armor",
+      "passed": true
+    },
+    {
+      "name": "destroyed signals switch off while CAD geometry remains",
+      "passed": true,
+      "alive": {
+        "green": 64,
+        "red": 251,
+        "blue": 0
+      },
+      "dead": {
+        "green": 0,
+        "red": 0,
+        "blue": 0
+      }
+    },
+    {
+      "name": "rebuilt guide light and new-team signal restore",
+      "passed": true,
+      "rebuilt": {
+        "green": 64,
+        "red": 0,
+        "blue": 250
+      }
+    },
+    {
+      "name": "no JavaScript or WebGL shader page errors",
+      "passed": true,
+      "errors": []
+    }
+  ],
+  "records": [
+    {
+      "guard": {
+        "original": {
+          "digest": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 640,
+              "height": 360,
+              "fx": 299.57030682309323,
+              "fy": 299.57030682309323,
+              "cx": 319.5,
+              "cy": 179.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    311.51225926073147,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    204.73885840804664
+                  ],
+                  [
+                    311.51225926073147,
+                    204.73885840804664
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ]
+        },
+        "candidate": {
+          "digest": "1238d497560e5a11c60389493b45cb0abbb6c7750d453ba945d875152204997b",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 640,
+              "height": 360,
+              "fx": 299.57030682309323,
+              "fy": 299.57030682309323,
+              "cx": 319.5,
+              "cy": 179.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    311.51225926073147,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    193.41908867468325
+                  ],
+                  [
+                    327.48774073926853,
+                    204.73885840804664
+                  ],
+                  [
+                    311.51225926073147,
+                    204.73885840804664
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ],
+          "raster": {
+            "width": 960,
+            "height": 540,
+            "outputWidth": 960,
+            "outputHeight": 540,
+            "coefficient": 1
+          }
+        },
+        "half": {
+          "digest": "5837a67d2a2267f34fa02e7053422ed87315a39bee4d163e98549dc247b32e29",
+          "packet": {
+            "schema": "whuga-observation-v1",
+            "camera": {
+              "width": 320,
+              "height": 180,
+              "fx": 149.78515341154662,
+              "fy": 149.78515341154662,
+              "cx": 159.5,
+              "cy": 89.5
+            },
+            "yaw": 0,
+            "pitch": 0,
+            "armors": [
+              {
+                "points": [
+                  [
+                    155.50612963036573,
+                    96.45954433734163
+                  ],
+                  [
+                    163.49387036963427,
+                    96.45954433734163
+                  ],
+                  [
+                    163.49387036963427,
+                    102.11942920402332
+                  ],
+                  [
+                    155.50612963036573,
+                    102.11942920402332
+                  ]
+                ],
+                "color": "red",
+                "number": 3,
+                "type": "small",
+                "width": 0.14629999999999999,
+                "height": 0.10366399999999999
+              }
+            ]
+          },
+          "canvas": [
+            960,
+            540
+          ],
+          "raster": {
+            "width": 480,
+            "height": 270,
+            "outputWidth": 960,
+            "outputHeight": 540,
+            "coefficient": 0.5
+          }
+        }
+      }
+    },
+    {
+      "label": "outpost-0",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-0",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -5.499370280909498,
+        0.7863391292203467,
+        3.8757332307642676
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 0.007005696488533237,
+          "pitch": 0.2617046007881266,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -5.499370280909498,
+              0.7863391292203467,
+              3.8757332307642667
+            ],
+            "cameraToWorld": [
+              -0.007005639182329625,
+              0.25872113759950255,
+              0.9659266504134081,
+              0,
+              -0.9659503546334949,
+              0.25872748671802426,
+              0.9999754602087229,
+              0.0018125514184974582,
+              0.006767099652605608
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 0.007005696488533237,
+          "pitch": 0.2617046007881266,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1527742682833,
+                  173.06658971263468
+                ],
+                [
+                  326.84723548359824,
+                  173.06658994795197
+                ],
+                [
+                  326.8472256580556,
+                  185.9334102228657
+                ],
+                [
+                  312.1527645501678,
+                  185.93341002248204
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791394875699069,
+              "height": 0.09449199466413645
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 26,
+        "signals": {
+          "green": 7,
+          "red": 25,
+          "blue": 10
+        }
+      }
+    },
+    {
+      "label": "outpost-1",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-1",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -1.9003328617687791,
+        0.9359976158911841,
+        5.958285038915775
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.098070824690699,
+          "pitch": 0.2844479045971975,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -1.9003328617687798,
+              0.9359976158911841,
+              5.958285038915775
+            ],
+            "cameraToWorld": [
+              0.8641816963745947,
+              -0.14120615500313144,
+              -0.4829604719232821,
+              0,
+              -0.9598167321289284,
+              0.2806275836858253,
+              -0.5031798839889446,
+              -0.24251322131912006,
+              -0.8294560517798973
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -2.098070824690699,
+          "pitch": 0.2844479045971975,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1366891669428,
+                  173.07446379383893
+                ],
+                [
+                  326.8633055583086,
+                  173.07446615814237
+                ],
+                [
+                  326.86330729206117,
+                  185.92553445455567
+                ],
+                [
+                  312.13669788994724,
+                  185.92553547344335
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10815008028433003,
+              "height": 0.09437634873462752
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-1"
+          ]
+        },
+        "drawn": 20,
+        "signals": {
+          "green": 36,
+          "red": 50,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "outpost-2",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-2",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -1.9003385438419524,
+        0.942371409046847,
+        1.80120222779702
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.0910625130040468,
+          "pitch": 0.23910408135444222,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -1.9003385438419527,
+              0.942371409046847,
+              1.8012022277970194
+            ],
+            "cameraToWorld": [
+              -0.8676868862942109,
+              -0.11773196601236387,
+              -0.48296858234456697,
+              0,
+              -0.9715505472066474,
+              0.2368322913423423,
+              -0.49711112173542965,
+              0.20549627344876037,
+              0.8430016691831725
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 2.0910625130040468,
+          "pitch": 0.23910408135444222,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.1364947466426,
+                  173.07455738474349
+                ],
+                [
+                  326.8635052086195,
+                  173.07455544664612
+                ],
+                [
+                  326.86351131071893,
+                  185.92544354753105
+                ],
+                [
+                  312.1364889316123,
+                  185.92544371007045
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10815301674467726,
+              "height": 0.09437499077390918
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-2"
+          ]
+        },
+        "drawn": 6,
+        "signals": {
+          "green": 32,
+          "red": 22,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "outpost-phase-60",
+      "buildingId": "red-outpost",
+      "surfaceId": "armor-module-0",
+      "open": 0,
+      "phase": 1.0471975511965976,
+      "dead": false,
+      "eye": [
+        -4.295868413382111,
+        0.7317188634701814,
+        5.961600823378072
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -1.043527132986447,
+          "pitch": 0.28444501079904894,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -4.295868413382112,
+              0.7317188634701814,
+              5.961600823378073
+            ],
+            "cameraToWorld": [
+              0.8641843652724974,
+              0.14120347111185563,
+              0.48295648102549993,
+              0,
+              -0.9598175442044917,
+              0.28062480616876795,
+              0.5031753002866602,
+              -0.24251156999867435,
+              -0.8294593152157659
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -1.043527132986447,
+          "pitch": 0.28444501079904894,
+          "armors": [
+            {
+              "points": [
+                [
+                  312.0668086430944,
+                  173.1661101896226
+                ],
+                [
+                  326.75993752027307,
+                  172.9682359694361
+                ],
+                [
+                  326.93319128238244,
+                  185.83388974687566
+                ],
+                [
+                  312.2400625130915,
+                  186.03176400054588
+                ]
+              ],
+              "color": "red",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791394875699069,
+              "height": 0.09449199466413645
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 26,
+        "signals": {
+          "green": 5,
+          "red": 49,
+          "blue": 26
+        }
+      }
+    },
+    {
+      "label": "red-base-side-0-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            -9.985543100000001,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009635,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732911,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.13277532932107,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.3855431,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-1"
+          ]
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257453,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.1855431,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257455,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.385543100000001,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.132775329321072,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-2",
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732913,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009637,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "red-base-side-0-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-0",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.020522061532567,
+          "pitch": 0.22316581990256357,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.12077503152066241,
+              -0.21969797059150897,
+              -0.9680631144089498,
+              0,
+              -0.9752016843797144,
+              0.22131803989500684,
+              -0.9926799039777037,
+              -0.02672969324441067,
+              -0.11778001416996309
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.020522061532567,
+          "pitch": 0.22316581990256357,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 149,
+          "red": 531,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "red-base-side-0-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-0",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.020522061532567,
+          "pitch": 0.22316581990256357,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.12077503152066241,
+              -0.21969797059150897,
+              -0.9680631144089498,
+              0,
+              -0.9752016843797144,
+              0.22131803989500684,
+              -0.9926799039777037,
+              -0.02672969324441067,
+              -0.11778001416996309
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.020522061532567,
+          "pitch": 0.22316581990256357,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 149,
+          "red": 586,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "red-base-side-1-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            -9.985543100000001,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009635,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732911,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.13277532932107,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-2"
+          ]
+        },
+        {
+          "eye": [
+            -12.3855431,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257453,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.1855431,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257455,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-0"
+          ]
+        },
+        {
+          "eye": [
+            -12.385543100000001,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.132775329321072,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732913,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009637,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "red-base-side-1-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-1",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.020554742096041,
+          "pitch": 0.2231823965549088,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.12074259011756223,
+              -0.21971489129493163,
+              -0.96806332100486,
+              0,
+              -0.9751980155335239,
+              0.22133420544388704,
+              -0.992683850443686,
+              0.026724465246907567,
+              0.11774793427302437
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.020554742096041,
+          "pitch": 0.2231823965549088,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 148,
+          "red": 522,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "red-base-side-1-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-1",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.020554742096041,
+          "pitch": 0.2231823965549088,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.12074259011756223,
+              -0.21971489129493163,
+              -0.96806332100486,
+              0,
+              -0.9751980155335239,
+              0.22133420544388704,
+              -0.992683850443686,
+              0.026724465246907567,
+              0.11774793427302437
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.020554742096041,
+          "pitch": 0.2231823965549088,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 148,
+          "red": 564,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "red-base-side-2-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            -9.985543100000001,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-0"
+          ]
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009635,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732911,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.13277532932107,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.3855431,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257453,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.1855431,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -13.161235504819533,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -13.089051293257455,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.971183746055102,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -12.811214208990366,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.614003275498463,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -12.385543100000001,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -12.132775329321072,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            -11.86338018426709,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.5855431,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.307706015732913,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -11.03831087067893,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.7855431,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.557082924501538,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.359871991009637,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.1999024539449,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.082034906742546,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            -10.009850695180468,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "red-base/side-1"
+          ]
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "red-base-side-2-closed",
+      "buildingId": "red-base",
+      "surfaceId": "side-2",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.1415579298324214,
+          "pitch": 0.18664111454996446,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.00003472375736482415,
+              -0.18555939596709708,
+              -0.9826330491910938,
+              0,
+              -0.9826330497834935,
+              0.1855593960789652,
+              -0.9999999993971304,
+              0.000006443319446209289,
+              0.0000341207115993392
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.1415579298324214,
+          "pitch": 0.18664111454996446,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 150,
+          "red": 510,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "red-base-side-2-opened",
+      "buildingId": "red-base",
+      "surfaceId": "side-2",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -9.985543100000001,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.1415579298324214,
+          "pitch": 0.18664111454996446,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -9.985543100000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.00003472375736482415,
+              -0.18555939596709708,
+              -0.9826330491910938,
+              0,
+              -0.9826330497834935,
+              0.1855593960789652,
+              -0.9999999993971304,
+              0.000006443319446209289,
+              0.0000341207115993392
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.1415579298324214,
+          "pitch": 0.18664111454996446,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 150,
+          "red": 514,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-0-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            13.1871482,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            12.812819308990365,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-2",
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            11.864985284267089,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.03991597067893,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.7871482,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.083640006742547,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            9.9871482,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.083640006742545,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.787148199999999,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.039915970678928,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.864985284267087,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-1"
+          ]
+        },
+        {
+          "eye": [
+            12.812819308990363,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "blue-base-side-0-closed",
+      "buildingId": "blue-base",
+      "surfaceId": "side-0",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.035306979353406,
+          "pitch": 0.19676417689270592,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.10608567532191833,
+              -0.1943937833649853,
+              -0.975170183342651,
+              0,
+              -0.9807043046165365,
+              0.19549697416225073,
+              -0.9943569929816416,
+              0.020739428527393987,
+              0.10403867844635757
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.035306979353406,
+          "pitch": 0.19676417689270592,
+          "armors": [
+            {
+              "points": [
+                [
+                  475.2325001424581,
+                  209.08563041215643
+                ],
+                [
+                  478.8762511152404,
+                  209.04697733079325
+                ],
+                [
+                  478.8628743293325,
+                  212.0538127631699
+                ],
+                [
+                  475.2214703323606,
+                  212.0885916288533
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 2,
+          "red": 0,
+          "blue": 1005
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-0-opened",
+      "buildingId": "blue-base",
+      "surfaceId": "side-0",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.035306979353406,
+          "pitch": 0.19676417689270592,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              -0.10608567532191833,
+              -0.1943937833649853,
+              -0.975170183342651,
+              0,
+              -0.9807043046165365,
+              0.19549697416225073,
+              -0.9943569929816416,
+              0.020739428527393987,
+              0.10403867844635757
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.035306979353406,
+          "pitch": 0.19676417689270592,
+          "armors": [
+            {
+              "points": [
+                [
+                  475.2325001424581,
+                  209.08563041215643
+                ],
+                [
+                  478.8762511152404,
+                  209.04697733079325
+                ],
+                [
+                  478.8628743293325,
+                  212.0538127631699
+                ],
+                [
+                  475.2214703323606,
+                  212.0885916288533
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 0,
+          "red": 0,
+          "blue": 1320
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-1-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            13.1871482,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.812819308990365,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-0"
+          ]
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.864985284267089,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.03991597067893,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.7871482,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.083640006742547,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            9.9871482,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.083640006742545,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.787148199999999,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.039915970678928,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.864985284267087,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-2"
+          ]
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.812819308990363,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "blue-base-side-1-closed",
+      "buildingId": "blue-base",
+      "surfaceId": "side-1",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.035350159955686,
+          "pitch": 0.19675282024660246,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.10604273828919202,
+              -0.19438360399856253,
+              -0.9751768824949963,
+              0,
+              -0.9807065247432438,
+              0.19548583663792432,
+              -0.9943615728979726,
+              -0.020729853413839153,
+              -0.10399680534185082
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.035350159955686,
+          "pitch": 0.19675282024660246,
+          "armors": [
+            {
+              "points": [
+                [
+                  401.5277683210506,
+                  211.4548259897367
+                ],
+                [
+                  404.6132057675525,
+                  211.48350951209895
+                ],
+                [
+                  404.49131860383056,
+                  214.24596033157698
+                ],
+                [
+                  401.4075838505201,
+                  214.22014977180905
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 1,
+          "red": 0,
+          "blue": 1008
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-1-opened",
+      "buildingId": "blue-base",
+      "surfaceId": "side-1",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.035350159955686,
+          "pitch": 0.19675282024660246,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.10604273828919202,
+              -0.19438360399856253,
+              -0.9751768824949963,
+              0,
+              -0.9807065247432438,
+              0.19548583663792432,
+              -0.9943615728979726,
+              -0.020729853413839153,
+              -0.10399680534185082
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.035350159955686,
+          "pitch": 0.19675282024660246,
+          "armors": [
+            {
+              "points": [
+                [
+                  401.5277683210506,
+                  211.4548259897367
+                ],
+                [
+                  404.6132057675525,
+                  211.48350951209895
+                ],
+                [
+                  404.49131860383056,
+                  214.24596033157698
+                ],
+                [
+                  401.4075838505201,
+                  214.22014977180905
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 0,
+          "red": 0,
+          "blue": 1323
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-2-ground-scan",
+      "scan": [
+        {
+          "eye": [
+            13.1871482,
+            0.48,
+            3e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            0.27783738426708854
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            0.5472325293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            12.812819308990365,
+            0.48,
+            1.0284604754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            1.3856409460551018
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            1.5035084932574534
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        {
+          "eye": [
+            11.864985284267089,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            1.6000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            1.5756927048195328
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.03991597067893,
+            0.48,
+            1.5035084932574536
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.7871482,
+            0.48,
+            1.385640946055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            1.2256714089903649
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            1.0284604754984632
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            0.8000002999999999
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.083640006742547,
+            0.48,
+            0.5472325293210701
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            0.2778373842670885
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-1"
+          ]
+        },
+        {
+          "eye": [
+            9.9871482,
+            0.48,
+            3.000000001959435e-7
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.011455795180467,
+            0.48,
+            -0.27783678426708874
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-base/side-0"
+          ]
+        },
+        {
+          "eye": [
+            10.083640006742545,
+            0.48,
+            -0.5472319293210699
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.201507553944898,
+            0.48,
+            -0.7999997000000003
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.361477091009634,
+            0.48,
+            -1.0284598754984628
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.558688024501537,
+            0.48,
+            -1.2256708089903647
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            10.787148199999999,
+            0.48,
+            -1.3856403460551017
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.039915970678928,
+            0.48,
+            -1.5035078932574533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.30931111573291,
+            0.48,
+            -1.575692104819533
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.5871482,
+            0.48,
+            -1.5999997000000001
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            11.864985284267087,
+            0.48,
+            -1.5756921048195331
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.13438042932107,
+            0.48,
+            -1.5035078932574537
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.3871482,
+            0.48,
+            -1.385640346055102
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.615608375498462,
+            0.48,
+            -1.2256708089903652
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.812819308990363,
+            0.48,
+            -1.0284598754984635
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            12.972788846055101,
+            0.48,
+            -0.7999997000000008
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.090656393257454,
+            0.48,
+            -0.5472319293210698
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": []
+        },
+        {
+          "eye": [
+            13.162840604819532,
+            0.48,
+            -0.27783678426709
+          ],
+          "visible": false,
+          "closedVisible": false,
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        }
+      ],
+      "criterion": "all four ideal image-corner footprints must be visible; no inferred hidden corner"
+    },
+    {
+      "label": "blue-base-side-2-closed",
+      "buildingId": "blue-base",
+      "surfaceId": "side-2",
+      "open": 0,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.141547419777688,
+          "pitch": 0.24111443216435513,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.0000452338120900023,
+              -0.23878496863196383,
+              -0.9710724672800348,
+              0,
+              -0.9710724682734894,
+              0.23878496887625253,
+              -0.9999999989769511,
+              -0.000010801154412065454,
+              -0.000043925309555657736
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.141547419777688,
+          "pitch": 0.24111443216435513,
+          "armors": [
+            {
+              "points": [
+                [
+                  437.5161692090197,
+                  223.9801952666656
+                ],
+                [
+                  440.8450757202345,
+                  223.97800911423542
+                ],
+                [
+                  440.82607837679853,
+                  226.87512400416608
+                ],
+                [
+                  437.4978368441921,
+                  226.87709301799023
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 2,
+          "red": 0,
+          "blue": 1015
+        }
+      }
+    },
+    {
+      "label": "blue-base-side-2-opened",
+      "buildingId": "blue-base",
+      "surfaceId": "side-2",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        13.1871482,
+        0.48,
+        3e-7
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.141547419777688,
+          "pitch": 0.24111443216435513,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              13.187148200000001,
+              0.48,
+              3.000000001899631e-7
+            ],
+            "cameraToWorld": [
+              0.0000452338120900023,
+              -0.23878496863196383,
+              -0.9710724672800348,
+              0,
+              -0.9710724682734894,
+              0.23878496887625253,
+              -0.9999999989769511,
+              -0.000010801154412065454,
+              -0.000043925309555657736
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": -3.141547419777688,
+          "pitch": 0.24111443216435513,
+          "armors": [
+            {
+              "points": [
+                [
+                  437.5161692090197,
+                  223.9801952666656
+                ],
+                [
+                  440.8450757202345,
+                  223.97800911423542
+                ],
+                [
+                  440.82607837679853,
+                  226.87512400416608
+                ],
+                [
+                  437.4978368441921,
+                  226.87709301799023
+                ]
+              ],
+              "color": "blue",
+              "number": 8,
+              "type": "small",
+              "width": 0.10791387929296085,
+              "height": 0.09449193367303187
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "blue-outpost/armor-module-0"
+          ]
+        },
+        "drawn": 40,
+        "signals": {
+          "green": 0,
+          "red": 0,
+          "blue": 1287
+        }
+      }
+    },
+    {
+      "label": "base-alive-signals",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -10.57248448805944,
+        3.271790066098107,
+        -0.000023569999933154484
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [
+            {
+              "points": [
+                [
+                  313.45353216837066,
+                  203.00746170437648
+                ],
+                [
+                  326.2487315581486,
+                  203.0072077473013
+                ],
+                [
+                  326.24894827476743,
+                  214.65314403011786
+                ],
+                [
+                  313.4537499646318,
+                  214.65340292485604
+                ]
+              ],
+              "color": "red",
+              "number": 9,
+              "type": "small",
+              "width": 0.10050175015545516,
+              "height": 0.09147481558685978
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-base/top-0"
+          ]
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 64,
+          "red": 251,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-dead-signals",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": true,
+      "eye": [
+        -10.57248448805944,
+        3.271790066098107,
+        -0.000023569999933154484
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [
+            {
+              "points": [
+                [
+                  313.45353216837066,
+                  203.00746170437648
+                ],
+                [
+                  326.2487315581486,
+                  203.0072077473013
+                ],
+                [
+                  326.24894827476743,
+                  214.65314403011786
+                ],
+                [
+                  313.4537499646318,
+                  214.65340292485604
+                ]
+              ],
+              "color": "red",
+              "number": 9,
+              "type": "small",
+              "width": 0.10050175015545516,
+              "height": 0.09147481558685978
+            }
+          ]
+        },
+        "diag": {
+          "visibleSurfaceKeys": [
+            "red-base/top-0"
+          ]
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 0,
+          "red": 0,
+          "blue": 0
+        }
+      }
+    },
+    {
+      "label": "base-rebuilt-blue",
+      "buildingId": "red-base",
+      "surfaceId": "dart-detector",
+      "open": 1,
+      "phase": 0,
+      "dead": false,
+      "eye": [
+        -10.57248448805944,
+        3.271790066098107,
+        -0.000023569999933154484
+      ],
+      "result": {
+        "normal": {
+          "schema": "whuga-observation-v1",
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": [],
+          "diagnostics": {
+            "candidates": 0,
+            "visible": 0,
+            "rejected": {
+              "hidden": 0,
+              "backFacing": 0,
+              "clipped": 0,
+              "partial": 0,
+              "tooSmall": 0
+            },
+            "keypoints": "dark-inset-corners; TL,TR,BR,BL; require four visible corner footprints",
+            "cornerVisibility": {
+              "method": "corner pixel or nearest interior pixel centre",
+              "maxOffsetPerAxisPixels": 1,
+              "limitation": "subpixel corner occlusion is unresolved; clipped keypoints are always rejected"
+            },
+            "pixelOrigin": "top-left pixel centre; overlay with (u+0.5)/width and (v+0.5)/height",
+            "cameraPosition": [
+              -10.57248448805944,
+              3.271790066098107,
+              -0.00002356999993272287
+            ],
+            "cameraToWorld": [
+              -0.0000023822559184297507,
+              0.8870115754966226,
+              -0.4617471872457094,
+              0,
+              -0.4617471872470197,
+              -0.8870115754991396,
+              -0.9999999999971624,
+              -0.000002113088575448523,
+              0.0000010999999696375029
+            ]
+          }
+        },
+        "building": {
+          "schema": "whuga-observation-v1",
+          "time": 2,
+          "camera": {
+            "width": 640,
+            "height": 360,
+            "fx": 299.57030682309323,
+            "fy": 299.57030682309323,
+            "cx": 319.5,
+            "cy": 179.5
+          },
+          "yaw": 3.141590271333875,
+          "pitch": -1.090832390128927,
+          "armors": []
+        },
+        "diag": {
+          "visibleSurfaceKeys": []
+        },
+        "drawn": 14,
+        "signals": {
+          "green": 64,
+          "red": 0,
+          "blue": 250
+        }
+      }
+    }
+  ],
+  "scope": "Headless Edge actual WebGL with isolated floor, exact CAD parts and synthetic server poses; not normal-room F11, inference, hit-rate or external-control acceptance."
+}

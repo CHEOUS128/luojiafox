@@ -74,7 +74,7 @@ public sealed partial class Game
 
     private void ResetCup(Zone z)
     {
-        z.FullOwner=z.Home;z.DestroyedOnce=false;z.BuildingHp=z.IsBase?10000:1000;
+        z.FullOwner=z.Home;z.DestroyedOnce=false;z.BuildingHp=z.IsBase?10000:1000;z.GainDisabledUntil=0;
         foreach(Marker m in z.Pads){m.LastTeam=-1;m.Seen[0]=m.Seen[1]=-10*Hz;}
         if(z.PadViews==null)z.PadViews=z.Pads.Select(CupPadView).ToArray();
     }
@@ -82,7 +82,8 @@ public sealed partial class Game
     private bool CupReader(Player p,Zone z,Marker pad)
     {
         if(p.Token==null || p.Weak || p.Hp<=0 || !OnCupFloor(p,pad))return false;
-        return pad.Name!="堡垒" || zones[z.Home].Owner!=z.Home && (p.Team==z.Home || tick>=180*Hz);
+        if((pad.Name=="前哨站"||pad.Name=="基地")&&tick<z.GainDisabledUntil)return false;
+        return pad.Name!="堡垒" || CupFortressEligible(p,z.Home);
     }
 
     private int CupPad(Player p)
@@ -136,16 +137,24 @@ public sealed partial class Game
 
     private bool HitCupBuilding(int index,Ball b)
     {
+        // Compatibility rule-event injection used by historical ownership
+        // tests. Live projectiles only enter through HitCupContact above.
+        if(CupDefense(index))return false;
+        return ApplyCupDamage(index,b.Team,b.Value);
+    }
+    private bool ApplyCupDamage(int index,int attackingTeam,int value)
+    {
         Zone z=zones[index];
-        if(z.BuildingHp<=0 || z.FullOwner==b.Team) return false;
-        if(z.IsBase && zones[z.Home].Owner==z.Home && zones[z.Home].FullOwner==z.Home && zones[z.Home].BuildingHp>0) return false;
-        int lost=Math.Min(z.BuildingHp,b.Value);
+        if(z.BuildingHp<=0 || z.FullOwner==attackingTeam) return false;
+        int lost=Math.Min(z.BuildingHp,value);
         z.BuildingHp-=lost;
-        damage[b.Team]+=lost;
+        damage[attackingTeam]+=lost;
+        EnsureCupStructures();cupRuntime[index].MinimumHp=Math.Min(cupRuntime[index].MinimumHp,z.BuildingHp);
         if(z.BuildingHp>0)return true;
         if(z.IsBase){EndSeason();return true;}
+        LatchCupStop(z.Home,"first_destroyed");
         z.DestroyedOnce=true;
-        if(z.Owner==b.Team)RebuildCup(z,b.Team);
+        if(z.Owner==attackingTeam)RebuildCup(z,attackingTeam);
         // When the tower falls first its current owner stays temporary. Retain any
         // existing capture progress. A completed capture now rebuilds for the other side.
         return true;
