@@ -1,9 +1,0 @@
-{
-  "schema": "whuga-campaign-manifest-v2",
-  "protocolSha256": "45fe260bf4f565fd0820310836cb1c49d806b985051c199e1e64c714df18b014",
-  "workerSha256": "3efdcb6e717d2549349e60db4c300d4e47532a517f3d74b053ef644546a6a932",
-  "worker": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\whugamaster\\autoaim_bridge\\bin-research-observation\\whuga-autoaim-game.exe",
-  "startedAt": "2026-12-02T10:30:40.810Z",
-  "concurrency": 1,
-  "reason": "paired scene scripts and seeded sensor process, alternating variant order"
-}

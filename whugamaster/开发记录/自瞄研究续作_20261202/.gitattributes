@@ -1,3 +1,0 @@
-# Preserve protocols, captured sources and logs byte-for-byte across checkouts.
-* -text
-*.gitattributes text eol=lf

@@ -1,0 +1,7 @@
+*.pdf binary
+*.gz binary -delta
+*.part* binary -delta
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.csv text eol=lf

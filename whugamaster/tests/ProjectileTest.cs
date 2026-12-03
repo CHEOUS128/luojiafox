@@ -109,6 +109,7 @@ internal static class ProjectileTest
         for(int n=1;n<=12;n++) {
             if(n>1)room.Step();
             var balls=room.Balls();Check(balls.Length==1,"clear analytic flight remains visible");
+            Check(Convert.ToInt32(balls[0]["diameter"])==(role==1?42:17),"snapshot preserves fired caliber for sphere rendering");
             double time=n*Dt;
             Near((Convert.ToDouble(balls[0]["x"])-50)*room.terrain.MetresX,-4+Speed*Math.Cos(elevation)*Math.Cos(yaw)*time,"metric flight X");
             Near((Convert.ToDouble(balls[0]["z"])-30)*room.terrain.MetresZ,Speed*Math.Cos(elevation)*Math.Sin(yaw)*time,"metric flight Z");

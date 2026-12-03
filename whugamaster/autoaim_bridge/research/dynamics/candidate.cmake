@@ -1,0 +1,6 @@
+guarded_replace(GAME_TARGET "#include \"game_adaptive.hpp\"" "#include \"game_adaptive.hpp\"\n#include \"dynamics_model.hpp\"" 1)
+guarded_replace(GAME_TARGET_HEADER "  void predict(double dt);" "  void predict(double dt);\n  void dynamics_forecast_only() { dynamics_forecast_only_=true; }" 1)
+guarded_replace(GAME_TARGET_HEADER "  int armor_num_ = 4;" "  bool dynamics_forecast_only_=false;\n  int armor_num_ = 4;" 1)
+guarded_replace(GAME_TARGET "  Eigen::MatrixXd P0 = P0_dig.asDiagonal();" "  whuga::dynamics::augment(x0,P0_dig);\n  Eigen::MatrixXd P0 = P0_dig.asDiagonal();" 2)
+guarded_replace(GAME_TARGET "  auto f = [&](const Eigen::VectorXd & x) -> Eigen::VectorXd {" "  whuga::dynamics::extend(F,Q,dt,dynamics_forecast_only_);\n  auto f = [&](const Eigen::VectorXd & x) -> Eigen::VectorXd {" 1)
+guarded_replace(GAME_TARGET "  return H_armor_xyza;" "  if(x.size()==14) { H_armor_xyza.conservativeResize(4,14); H_armor_xyza.rightCols(3).setZero(); }\n  return H_armor_xyza;" 1)

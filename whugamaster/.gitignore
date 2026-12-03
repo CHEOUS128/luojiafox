@@ -33,3 +33,11 @@ autoaim_bridge/bin-research*/
 # Deliberate experiment/build failure evidence is part of the requested handoff.
 !/开发记录/自瞄研究_20261202/**/*.log
 !/开发记录/自瞄研究续作_20261202/**/*.log
+
+# Unified research archive is versioned; expanded historical trees are restored
+# only on demand. Rendering previews and local manifests are not reading entries.
+/开发记录/自瞄研究_20261202/
+/开发记录/自瞄研究续作_20261202/
+/开发记录/自瞄总评_20261202/
+/开发记录/pdf-preview/
+/开发记录/*.manifest.json

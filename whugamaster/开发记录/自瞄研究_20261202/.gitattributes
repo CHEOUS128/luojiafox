@@ -1,3 +1,0 @@
-# Evidence hashes describe exact captured bytes on both Windows and Linux.
-* -text
-*.gitattributes text eol=lf

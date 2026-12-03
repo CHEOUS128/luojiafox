@@ -2,7 +2,7 @@ param([string]$Archive)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $manifestPath = Join-Path $taskRoot 'runtime-package.json'
-if (!(Test-Path -LiteralPath $manifestPath)) { throw 'runtime-package.json is missing. Pull the complete whugamaster branch.' }
+if (!(Test-Path -LiteralPath $manifestPath)) { throw 'runtime-package.json is missing. Pull the complete main branch.' }
 $runtimePackage = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 if (!$Archive) {
     Add-Type -AssemblyName System.Windows.Forms

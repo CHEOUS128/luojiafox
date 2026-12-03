@@ -16,10 +16,10 @@ GitHub网页下载ZIP是在拿工程文件，不自动替你安装依赖。完�
 
 ## 获取源码
 
-仓库是[CHEOUS128/luojiafox](https://github.com/CHEOUS128/luojiafox)，游戏工作分支为`whugamaster`，`main`独立。先确认实际发布提交；本机新代码未推送前，远端仍可能是旧版本。在准备保存源码的文件夹打开PowerShell：
+仓库是[CHEOUS128/luojiafox](https://github.com/CHEOUS128/luojiafox)，所有子项目统一在`main`维护。先确认实际发布提交；本机新代码未推送前，远端仍可能是旧版本。在准备保存源码的文件夹打开PowerShell：
 
 ```powershell
-git clone --branch whugamaster https://github.com/CHEOUS128/luojiafox.git
+git clone --branch main https://github.com/CHEOUS128/luojiafox.git
 ```
 
 已有仓库时，先查看本地改动，保存自己正在做的工作，再按团队流程拉取。不要用强制重置、清理工作树或覆盖目录来解决版本不一致。也可在对应分支点Code→Download ZIP；这是源码包。完整运行包从队内取得本地QQ ZIP，实际路径见发布记录。
@@ -70,11 +70,11 @@ git clone --branch whugamaster https://github.com/CHEOUS128/luojiafox.git
 
 当前九个 `WHUGA_RESEARCH_*` 构建宏互斥，研究程序分别输出到独立目录。OBS同类运行选项、D3/C6四臂等可按各自程序帮助组合；这不意味着不同构建宏可同时打开。研究二进制、冻结版本与正式bin不能混用。
 
-恢复旧数据只需按对应目录的压缩清单操作，不会重新发弹：
+全部自瞄研究集中到[统一入口](../开发记录/自瞄研究/README.md)。使用 Python 3.11 或更新版本校验压缩归档：
 
 ```powershell
-node tests/RestoreAimResearchData.cjs '开发记录/自瞄研究_20261202'
-node tests/RestoreAimResearchData.cjs '开发记录/自瞄研究续作_20261202'
+python tests/RestoreUnifiedAimResearch.py --verify-only
 ```
 
+恢复目的地、阶段选择和旧脚本路径见统一入口。恢复不会重新发弹。
 Node.js主要用于开发验证和数据恢复；正常房主开房与队友浏览器不需要它。研究报告里的Python、PDF、训练环境也不是普通游戏运行依赖。

@@ -58,11 +58,13 @@ def package(output, crt):
         records = ROOT / '开发记录'
         for name in ['README.md', '建筑开发历史.txt', '建筑开发历史.pdf']:
             copy(records / name, Path('开发记录') / name)
+        for name in ['README.md', '正常版之后全部自瞄研究汇总.pdf', '正常版之后全部自瞄研究汇总.txt', '方案与实验总表.csv']:
+            copy(records / '自瞄研究' / name, Path('开发记录/自瞄研究') / name)
         # The player package contains finished reading material, not work-in-
         # progress checkpoints, diagnostic fixture snapshots or old experiments.
         report_folder = records / '建筑规则整合_20261202'
         for name in ['阶段汇报.txt', '阶段汇报.pdf', '给老师的简短汇报.txt', '发布记录.txt',
-                     '文档整理清单.txt', '文档保留校验.json', '教程链接检查.json', '集成验收.json']:
+                     '文档整理清单.txt', '文档保留校验.json', '教程链接检查.json', '集成验收.json', '后续维护_20261203.json']:
             copy(report_folder / name, Path('开发记录/建筑规则整合_20261202') / name)
         (folder / '先看这里.txt').write_text(
             '珞珈狐 whugamaster · Windows x64 局域网游戏\n\n'

@@ -1,2 +1,0 @@
-uv_calibration_math_test.cpp
-{"test":"uv-public-calibration-math","passed":true,"checks":19689,"legacyBitExactCases":243,"calibratedCases":1458,"maxOpenCvProjectionErrorPixels":7.958078640513122e-13,"maxIndependentJacobianError":4.556002011213423e-07,"cudaEntryAcceptance":false,"newProjectiles":0}

@@ -1,5 +1,0 @@
-{
-  "passed": true,
-  "checks": 25,
-  "meaning": "measured work and injected delay cannot publish into capture time; pending frames are bounded"
-}

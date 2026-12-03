@@ -517,7 +517,7 @@
       const uv=window.fieldPings.project(node,s.world,mine.team),x=uv.u*W,y=uv.v*H;
       ctx.save();ctx.font='bold 15px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#172027dc';
       const status=zone.contested?'争夺中':zone.owner<0?'中立':['红控','蓝控'][zone.owner];
-      const label=s.mode==='outpost'?zone.name+' · '+(node.name||'占领点'):zone.name+' · '+status;
+      const label=s.mode==='outpost'?(zone.home===0?'R ':'B ')+(node.name||'占领点')+' · '+status:zone.name+' · '+status;
       const len=ctx.measureText(label).width+8;
       const left=clamp(x-len/2,0,W-len);
       let top=clamp(y+14,0,H-23);

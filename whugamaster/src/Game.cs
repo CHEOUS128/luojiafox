@@ -250,6 +250,7 @@ public sealed partial class Game
                 teamPings = TeamPingState(me),
                 remaining = matchSeconds - tick / Hz, duration = matchSeconds, seats = players.Length,
                 structures = mode=="outpost" ? CupStructureView() : new object[0],
+                cupObjective = CupObjectiveView(me),
                 logistics = CupLogisticsView(),
                 coins = coins.ToArray(), damage = damage.ToArray(), zones = zones.Select(ZoneView).ToArray(),
                 supplies = IsSeason ? Enumerable.Range(0,2).Select(SupplyView).ToArray() : new object[0],
@@ -271,7 +272,7 @@ public sealed partial class Game
                     role = p.Role, stance = p.Air ? "air" : p.Low ? "low" : "standing",
                     eyeHeight = p.Eye, bodyHeight = p.Height, bodyScale = p.BodyScale, blockedStand = p.BlockedStand
                 }),
-                balls = balls.ConvertAll(b => new { x = b.X, y = b.Y, z = b.Z, team = b.Team }),
+                balls = balls.ConvertAll(b => new { x = b.X, y = b.Y, z = b.Z, team = b.Team, diameter = b.Diameter }),
                 impacts = impacts.Select(i => new {x=i.X,y=i.Y,z=i.Z,scored=i.Scored}).ToArray(),
                 center = new { x = CenterX, y = Surface(CenterX, CenterZ), z = CenterZ, r = RingRadius },
                 practice = IsSeason ? new object[0] : new object[] {

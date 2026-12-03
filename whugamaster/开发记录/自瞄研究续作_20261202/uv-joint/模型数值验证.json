@@ -1,1 +1,0 @@
-{"test":"UV-joint-Schmidt-model","passed":true,"checks":166,"maxStackJacobianAbsoluteError":2.94682e-08,"maxSharedRotationJacobianAbsoluteError":2.73047e-08,"minimumTestedEigenvalue":-8.11913e-17,"scope":"numeric/PSD/association/ordering/duplicate/degenerate tests only; zero projectile emissions"}

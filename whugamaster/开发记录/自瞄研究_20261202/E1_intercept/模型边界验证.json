@@ -1,9 +1,0 @@
-{
-  "test": "bounded-intercept-model",
-  "passed": true,
-  "checks": 128,
-  "maxConvergedResidualSeconds": 9.46996E-05,
-  "executedBinary": "autoaim_bridge/build-research-intercept/whuga-intercept-model-test.exe",
-  "source": "Captured from completed execution, not a new experiment",
-  "measurementsAreHitRates": false
-}

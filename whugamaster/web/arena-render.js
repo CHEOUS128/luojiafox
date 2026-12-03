@@ -505,6 +505,22 @@
     }
     return new Float32Array(verts);
   }
+  // Unit sphere shared by all flying projectiles. World dimensions stay in
+  // metres: 17/42 mm are the diameters, independent of the viewing vehicle.
+  const projectileSphere=(()=>{
+    const vertices=[],rings=8,segments=16;
+    const point=(ring,segment)=>{
+      const latitude=Math.PI*ring/rings,longitude=2*Math.PI*segment/segments;
+      return [Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)];
+    };
+    const add=p=>vertices.push([...p,.66+.34*Math.max(0,(-.34*p[0]+.83*p[1]+.44*p[2])/Math.hypot(.34,.83,.44))]);
+    for(let ring=0;ring<rings;ring++)for(let segment=0;segment<segments;segment++){
+      const a=point(ring,segment),b=point(ring,segment+1),c=point(ring+1,segment),d=point(ring+1,segment+1);
+      if(ring>0)for(const p of [a,b,c])add(p);
+      if(ring<rings-1)for(const p of [b,d,c])add(p);
+    }
+    return vertices;
+  })();
   function sceneryProps(state,slot) {
     const verts=[];
     function vertex(point,color,shade) {
@@ -518,15 +534,11 @@
         vertex([cx,y+tip*r,cz],ink,1);vertex(pts[i],ink,.9);vertex(pts[(i+1)%4],ink,.9);
       }
     }
-    const tokenRadius=.085*(state.players[slot]?.bodyScale ?? 1);
     for(const b of state.balls){
-      const x=fieldX(b.x),z=fieldZ(b.z), y=b.y, r=tokenRadius;
-      const p=[[x+r,y,z],[x,y,z+r],[x-r,y,z],[x,y,z-r]];
-      const color=b.team?[.25,.82,1]:[1,.35,.23];
-      for(let i=0;i<4;i++){
-        for(const v of [[x,y+r,z],p[i],p[(i+1)%4]])vertex(v,color,1);
-        for(const v of [[x,y-r,z],p[(i+1)%4],p[i]])vertex(v,color,.74);
-      }
+      const x=fieldX(b.x),z=fieldZ(b.z),y=b.y,heavy=b.diameter===42;
+      const radius=(heavy?42:17)/2000,color=heavy?[1,1,1]:[1,.86,.04];
+      for(const [nx,ny,nz,shade] of projectileSphere)
+        vertex([x+nx*radius,y+ny*radius,z+nz*radius],color,shade);
     }
     return new Float32Array(verts);
   }
@@ -734,7 +746,7 @@
     if(!picking) {
     const signature=[w,h,raster.coefficient,slot,look,pitch,narrow,generation,s.mode,s.center.x,s.center.y,s.center.z,s.center.r,...(s.zones || []).flatMap(z=>[z.owner,z.contested]),
       ...s.players.flatMap(v=>[v.slot,v.team,v.role,v.stance,v.x,v.y,v.z,v.yaw,v.bodyYaw,v.groundY,v.roll,v.eyeHeight,v.bodyHeight,v.bodyScale,v.online,v.respawn>0,v.hp===0,v.flashPanel]),
-      ...(s.structures||[]).flatMap(b=>[b.id,b.team,b.protected,b.alive,...(b.parts||[]).flatMap(p=>[p.id,p.visible,...p.matrix])]),...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team])].join('/');
+      ...(s.structures||[]).flatMap(b=>[b.id,b.team,b.protected,b.alive,...(b.parts||[]).flatMap(p=>[p.id,p.visible,...p.matrix])]),...(s.impacts||[]).flatMap(b=>[b.x,b.y,b.z,b.scored]), ...s.balls.flatMap(b=>[b.x,b.y,b.z,b.team,b.diameter])].join('/');
     if(cache.get(canvas)===signature)return;
     cache.set(canvas,signature);
     if(gpuCanvas.width<w)gpuCanvas.width=w;

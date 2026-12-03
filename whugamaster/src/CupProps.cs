@@ -128,6 +128,27 @@ public sealed partial class Game
         if(mode!="outpost"||p.Token==null||p.Hp<=0||p.Weak||zones[home].Owner==home)return false;
         return OnCupFloor(p,zones[2+home].Pads[1])&&(p.Team==home||tick>=180*Hz&&zones[home].Owner==p.Team);
     }
+    // This is player-facing referee feedback, never an observation-worker input.
+    // An inactive fortress still needs its own name and its missing prerequisite.
+    private object CupObjectiveView(Player p)
+    {
+        if(mode!="outpost")return null;EnsureCupStructures();
+        int pointZone=-1;string pointName="";
+        for(int i=0;i<zones.Length;i++)foreach(var pad in zones[i].Pads)
+            if(OnCupFloor(p,pad)){pointZone=i;pointName=pad.Name;}
+        int enemy=1-p.Team;var armor=cupRuntime[2+enemy];
+        bool atEnemyFortress=pointZone==2+enemy&&pointName=="堡垒";
+        bool active=CupFortressEligible(p,enemy)&&armor.OpenStart<0;
+        double progress=cupFortressProgress[p.Slot]/(double)Hz;
+        int hold=Math.Max(0,3*Hz-(tick-cupFortressLastActive[p.Slot]));
+        string status=armor.OpenAmount>=1?"open":armor.OpenStart>=0?"opening":
+            p.Hp<=0||p.Weak?"unavailable":tick<180*Hz?"before_three_minutes":
+            zones[enemy].Owner!=p.Team?"need_enemy_outpost":active?"activating":
+            progress>0&&hold>0?"paused":"go_to_enemy_fortress";
+        return new {pointZone,pointName,atEnemyFortress,status,progressSeconds=progress,
+            remainingSeconds=Math.Max(0,10-progress),holdSeconds=hold/(double)Hz,
+            unlockSeconds=Math.Max(0,180-tick/(double)Hz)};
+    }
     private bool CupHomeBuff(Player p){return mode=="outpost"&&cupHomeFortressSlot[p.Team]==p.Slot&&CupFortressEligible(p,p.Team);}
     private bool CupEnemyVulnerable(Player p){return mode=="outpost"&&CupFortressEligible(p,1-p.Team)&&cupRuntime[3-p.Team].OpenAmount<1;}
     private int CupCoolingBonus(Player p){return CupHomeBuff(p)?Math.Min(75,(10000-cupRuntime[2+p.Team].MinimumHp)/80):0;}

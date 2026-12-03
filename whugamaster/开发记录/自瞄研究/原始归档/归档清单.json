@@ -1,0 +1,260 @@
+{
+  "schema": "whuga-unified-research-archive-v1",
+  "verified": true,
+  "originalFiles": 101675,
+  "originalBytes": 14652662574,
+  "uniqueObjects": 21472,
+  "stages": [
+    {
+      "stage": "自瞄研究_20261202",
+      "files": 1801,
+      "bytes": 565443770
+    },
+    {
+      "stage": "自瞄研究续作_20261202",
+      "files": 31725,
+      "bytes": 6055068677
+    },
+    {
+      "stage": "自瞄总评_20261202",
+      "files": 68149,
+      "bytes": 8032150127
+    }
+  ],
+  "pathIndex": {
+    "file": "原路径与逐文件SHA.json.gz",
+    "sha256": "d458e42931aef4fe2583a8f8da91f8766e605787cee9bc48297e00a5de32959f"
+  },
+  "parts": [
+    {
+      "file": "研究原始记录.tar.gz.part001",
+      "bytes": 41943040,
+      "sha256": "1b5dbe7803555903da6de4984b1b70873b098ddfd39cb15a4d11b3f9923c1df7"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part002",
+      "bytes": 41943040,
+      "sha256": "8440eddf9104927af7bf46288f101a07c8737505384897852d52094053bbba39"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part003",
+      "bytes": 41943040,
+      "sha256": "e33467443d2d74537394a25f413bbd3b5a1d214d16e9fd26e32a282abc0cd849"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part004",
+      "bytes": 41943040,
+      "sha256": "0a28aa810ec2ba095495ca42577cfc338ba6d36edc47904993369d8152dd0338"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part005",
+      "bytes": 41943040,
+      "sha256": "a9e44f1ab8ff7829423209fa7e0540da5dc48e505f8d2b88fa63f9c1fe5bec8d"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part006",
+      "bytes": 41943040,
+      "sha256": "c64b30d4458192be4182c07a8a84af77af121ad8e04c298dcbc2622cd13c6efe"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part007",
+      "bytes": 41943040,
+      "sha256": "afcb46737de503606a09bd7570d73ef7b3e34c9cb09eaf8a89a033a8f1fca81a"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part008",
+      "bytes": 41943040,
+      "sha256": "ba0fd1c71db811929ee13281b1997f3c61008f658bf28502a4d3f619bfe5ac3b"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part009",
+      "bytes": 41943040,
+      "sha256": "443dd5005ba4373a3116bab369af67958fb6b0484dc640c644c75efb221f011d"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part010",
+      "bytes": 41943040,
+      "sha256": "8e4daa47770c669835788688aa08a459250576c339c88cc8369a03677c9ea349"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part011",
+      "bytes": 41943040,
+      "sha256": "caf02e46201beaf87151a117f5c17fecc12dbec94b90e734607f9264cbc916c2"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part012",
+      "bytes": 41943040,
+      "sha256": "cd80fe0ecc84b12dbe9d9b822db3dbd933897568f8a8d7759900a587e1f6cc3b"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part013",
+      "bytes": 41943040,
+      "sha256": "333f80aa3af75c31f99802dbfe45969fba128c60cc9c08c48add651c0123a972"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part014",
+      "bytes": 41943040,
+      "sha256": "d3628041e250adcf85594f2cb003e1fc6ffe13c2e067d7651db70a9291ec3764"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part015",
+      "bytes": 41943040,
+      "sha256": "1c3fb4a19b6147b87c7c35d7826b6a677a3dd6b31f7a30b7d10d991dcbeae73d"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part016",
+      "bytes": 41943040,
+      "sha256": "eea20f0fcca60d68bdb3cd93fa05d29d75c49c70ea05434cb0daf87c28940da3"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part017",
+      "bytes": 41943040,
+      "sha256": "f143901b191439321ac511c643858cf8de72e98fdd3cd967d1af584419f12cf8"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part018",
+      "bytes": 41943040,
+      "sha256": "b97de463dd11511ab30807d37ba129bf91edcfd93ab4a81f76a8547404e36a7a"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part019",
+      "bytes": 41943040,
+      "sha256": "8040e933de26319717a3864eeacb100f2058ab72a178e5a25963a54bdbe4999a"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part020",
+      "bytes": 41943040,
+      "sha256": "9f1034d6a8bda5e99b5c726af832452f7c09df7fdba27b6fe4a8f2eada436b4d"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part021",
+      "bytes": 41943040,
+      "sha256": "c763c5f8baf5cf73192767800e7b8b222bfaac53881da3bdd9b849035921395a"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part022",
+      "bytes": 41943040,
+      "sha256": "822aff089560a828372abfea52b7aa8bb798882336aaf7ce1217bad72b0d19e6"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part023",
+      "bytes": 41943040,
+      "sha256": "57ebf1a29e959c26997738fbc5c7582fd21941f54ac80cf17aa946952f66d019"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part024",
+      "bytes": 41943040,
+      "sha256": "8d3eabd2aa6e4353e7c5fa2d8ed04e601e3e7d6b0ede7f1779d7e0f07376baf8"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part025",
+      "bytes": 41943040,
+      "sha256": "e18fbc293fd891f8faaa7945d8986e3935eaec5d253cf9aa92eabc6c6d791b46"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part026",
+      "bytes": 41943040,
+      "sha256": "9cac14b99474e194b4959fb24c082c7dbf1084ca7d63ca8e8b42b38a8251cc70"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part027",
+      "bytes": 41943040,
+      "sha256": "7f3f94e494148713b5ebc956e66a8369da6f3fbd70bdeaa2cc054710a2e04554"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part028",
+      "bytes": 41943040,
+      "sha256": "17e5cab8e5ccbd61a989b6af42a973bd6c7ebb64697360857e334d47740c7553"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part029",
+      "bytes": 41943040,
+      "sha256": "ae838dd7ff06334a23500871cf966fc527dd8d1585aa23d80654bce5b32db0b1"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part030",
+      "bytes": 41943040,
+      "sha256": "45e309ffee300eb0fca74ec414c7db395f4998c4709f1f4245bd8613be37d933"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part031",
+      "bytes": 41943040,
+      "sha256": "7ab0c0ffd3bfa522ba57b7c76583898d9229a6e782833eab917c03d3f9499df8"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part032",
+      "bytes": 41943040,
+      "sha256": "e96210319d1cf788daa2468ea4f1f88f41bf78ec35d0df3da0d46fcbc05eda0a"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part033",
+      "bytes": 41943040,
+      "sha256": "ce443e9437f242266baa0036f90f5f1f10992b90d46a8f4335dc38f56e5845cb"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part034",
+      "bytes": 41943040,
+      "sha256": "65c98302d094d5af2ebe97e668321ba20ef31effc22ab5675ee1ea5a398671a0"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part035",
+      "bytes": 41943040,
+      "sha256": "b158355e6fbdf0fbc1563a41173015e24a19b4f23f7c6bbcc9a689b27d83e35b"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part036",
+      "bytes": 41943040,
+      "sha256": "de8d0a07232d55fce9f37b4e6887c6306aac14233834928b41426eb4897599e0"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part037",
+      "bytes": 41943040,
+      "sha256": "c821c3529d202a8169ebcf1ea13a9add97d3ea07b12837d6f96f4755b6df70f3"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part038",
+      "bytes": 41943040,
+      "sha256": "8b9de3bf9954ef3baa68789f39ce8893f02a11120b038ec54abccb934b6f7425"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part039",
+      "bytes": 41943040,
+      "sha256": "b95f6276e654d9e7d4d77e950b0243ed4eb1285de14a7252ff4b0169933a0991"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part040",
+      "bytes": 41943040,
+      "sha256": "5e404cd856f7ce80e8b8d2cae7947d2e14124cd48ccf48a15454b50efd86bb58"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part041",
+      "bytes": 41943040,
+      "sha256": "50a30e6ca1ae0dabb671f77567bac101e4e34344b01bb39eda768521386beaa2"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part042",
+      "bytes": 41943040,
+      "sha256": "1bc3e6a0d3bef68f31def2804cdd9dfcce5e707c4ce9ff2fcb5a3facdc1b8f3b"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part043",
+      "bytes": 41943040,
+      "sha256": "94271057d6ae3a9efaef78d24aba2dbad0c3a08a254387b78e695669c0de4d08"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part044",
+      "bytes": 41943040,
+      "sha256": "bdd1053ce2353dfaa71274e8267c9fb31d7cde3f52aa62dbd913c528e705e3e4"
+    },
+    {
+      "file": "研究原始记录.tar.gz.part045",
+      "bytes": 18364911,
+      "sha256": "5c5a6db188e44cb113f109ec590b4be6110d1842f607d23fec1a7f23e8325eb4"
+    }
+  ],
+  "restoreTool": "../../../tests/RestoreUnifiedAimResearch.py",
+  "newProjectileEmissions": 0,
+  "longPathRecordsSupplemented": 1144,
+  "longPathSupplementUsesExistingVerifiedObjects": true,
+  "archiveBytes": 1863858671
+}

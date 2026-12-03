@@ -58,7 +58,8 @@
           const b=(s.structures||[]).find(v=>v.home===team && v.kind===kind);
           const prefix=side+'-'+kind;
           text(prefix+'-hp',b?b.hp+' / '+b.maxHp:'等待');
-          text(prefix+'-state',!b?'':!b.alive?'已毁':kind==='base'?(b.protected?'保护中':'可受损'):sideName[b.team]+'持有');
+          text(prefix+'-state',!b?'':!b.alive?'已毁':kind==='base'?
+            (b.armorOpen?'已开甲':b.armorOpening?'展开中':'护甲闭合')+' · '+(b.protected?'防御保护':'防御解除'):sideName[b.team]+'持有');
           const fill=el(prefix+'-fill');
           fill.style.width=(b&&b.maxHp>0?Math.max(0,Math.min(100,100*b.hp/b.maxHp)):0)+'%';
           fill.style.backgroundColor=b?(b.team?'#159dc9':'#c94044'):'';
@@ -252,6 +253,19 @@
     if(season){
       const here=s.zones[s.mode==='league'?p.leaguePad:p.cupPad];
       objective=here?here.name+' · '+(here.contested?'双方争夺':here.owner===p.team?s.mode==='outpost'?(here.full?'己方完全控制':'己方临时控制'):'己方控制':'占领进度 '+Number(here.progress[p.team]).toFixed(1)+' / 5'):(p.atSupply?'己方补给区 · Esc 兑换弹量':'M 查看阵地与补给区');
+      const cup=s.cupObjective;
+      if(s.mode==='outpost'&&cup){
+        if(cup.pointZone>=0&&here)objective=(here.home===0?'R ':'B ')+cup.pointName+' · '+(here.contested?'双方争夺':here.owner===p.team?(here.full?'己方完全控制':'己方临时控制'):'占领进度 '+Number(here.progress[p.team]).toFixed(1)+' / 5');
+        else if(cup.pointZone===2+p.team&&cup.pointName==='堡垒')objective='己方堡垒 · 己方前哨失控后生效';
+        if(cup.atEnemyFortress||cup.status==='paused'){
+          const title='敌方堡垒 · ';
+          const progress=(Math.floor(Number(cup.progressSeconds)*10+1e-6)/10).toFixed(1);
+          const states={open:'基地已开甲',opening:'基地护甲展开中',unavailable:'需存活且解除虚弱',need_enemy_outpost:'需先控制敌方前哨阵地',go_to_enemy_fortress:'进入堡垒启动10秒开甲'};
+          objective=title+(cup.status==='activating'?'开甲计时 '+progress+' / 10 秒':
+            cup.status==='before_three_minutes'?'开赛满3分钟解锁 · 还需 '+Math.ceil(cup.unlockSeconds)+' 秒':
+            cup.status==='paused'?'开甲暂停 '+progress+' / 10 秒 · '+Number(cup.holdSeconds).toFixed(1)+'秒内返回':states[cup.status]||'');
+        }
+      }
     } else objective=inside(p)?(inside(other)&&other.team!==p.team?'中央区 · 双方争夺中':'中央区 · 正在占领'):'进入中央圈占点';
     text('objective',!offline&&s.phase==='playing'&&p.respawn<=0?objective:'');
     if(s.phase==='ended') {
