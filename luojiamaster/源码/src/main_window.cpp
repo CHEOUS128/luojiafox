@@ -586,15 +586,6 @@ void HandleMqttMessage(State &state,
         GameStatus game_status;
         if (game_status.ParseFromString(payload)) {
             log_parse_success(topic, game_status);
-            constexpr uint32_t kGameStagePlaying = 4;
-            const bool was_playing = state.game_status.has_value()
-                                     && state.game_status->current_stage() == kGameStagePlaying;
-            const bool is_playing = game_status.current_stage() == kGameStagePlaying;
-            if (state.competition == RoboGo::app::Competition::Uc2026 && !was_playing && is_playing) {
-                ResetAirSupportCounterForMatchStart(state.air_support_custom_control);
-                SPDLOG_INFO("比赛开始，空中支援剩余反制次数初始化为{}",
-                            kInitialAirSupportCounterRemaining);
-            }
             RoboGo::app::ApplyMatchClock(state, std::move(game_status), received_at);
         } else {
             log_parse_failure(topic);
@@ -611,84 +602,6 @@ void HandleMqttMessage(State &state,
                     RoboGo::app::CanShowScoreChange(state, received_at);
                 for (bool blue : {false, true})
                     state.hud_changes.control[blue].Observe(RoboGo::app::ControlDegree2027(state, blue), received_at, playing);
-            }
-            // The 2027 display reads the raw roster with the current identity;
-            // the old five-slot team mapping below applies only to the 2026 client.
-            if (state.competition != RoboGo::app::Competition::Uc2026) return;
-
-            // GlobalUnitStatus 同时驱动左右双方血量/弹量面板，并把对方血量打包成
-            // CustomControl 下发给机器人电控使用。
-            const auto &robot_health = global_unit_status.robot_health();
-            const auto update_robot_health = [](RobotStatus &robot, uint32_t health) {
-                robot.health = health;
-                robot.max_health = std::max(robot.max_health, health);
-            };
-            bool is_red_team = state.robot_static_status.has_value() && state.robot_static_status->robot_id() < 100;
-            auto robot_health_size = robot_health.size();
-            auto half_robot_health_size = robot_health_size / 2;
-
-            // 根据 proto V1.3.0 规范，robot_health 数组顺序：
-            // 己方 1,2,3,4,7 + 对方 1,2,3,4,7 (共10个)
-            // 映射到客户端数组：red_robots/blue_robots[0-8]，其中：
-            // 0=英雄(1), 1=工程(2), 2=步兵(3), 3=步兵(4), 4=废弃步兵(5), 5=无人机(6), 6=哨兵(7), 7=飞镖(8), 8=雷达(9)
-            // 服务器发送的机器人 ID 顺序：1,2,3,4,7 (映射到客户端索引 0,1,2,3,6)
-
-            // 定义服务器发送的机器人 ID 数组（对应的客户端索引）
-            // const int robot_ids[] = {1, 2, 3, 4, 7};  // 服务器发送的机器人 ID
-            const int client_indices[] = {0, 1, 2, 3, 6};// 对应的客户端数组索引
-
-            for (int i = 0; i < half_robot_health_size && i < 5; i++) {
-                // 根据 proto 注释，robot_health 数组顺序固定为「己方在前，对方在后」
-                int self_index = i;
-                int enemy_index = i + half_robot_health_size;
-
-                // 映射到客户端数组的正确索引
-                int client_index = client_indices[i];
-                if (is_red_team) {
-                    update_robot_health(state.red_robots[client_index], robot_health[self_index]);
-                    update_robot_health(state.blue_robots[client_index], robot_health[enemy_index]);
-                } else {
-                    update_robot_health(state.blue_robots[client_index], robot_health[self_index]);
-                    update_robot_health(state.red_robots[client_index], robot_health[enemy_index]);
-                }
-            }
-            const auto &robot_bullets = global_unit_status.robot_bullets();
-            auto robot_bullets_size = robot_bullets.size();
-            auto half_robot_bullets_size = robot_bullets_size / 2;
-            for (int i = 0; i < half_robot_bullets_size; i++) {
-                int index = i;
-                // 由于官方没有明确说明顺序，以防万一，这里做一些容错处理
-                if (half_robot_bullets_size == 6) {
-                    // 实际顺序
-                    // 1 2 3 4 6 7
-                    if (i >= 4) {
-                        index = i + 1;
-                    }
-                } else if (half_robot_bullets_size == 5) {
-                    // 以防万一
-                    // 1 3 4 6 7
-                    if (i >= 3) {
-                        index = i + 2;
-                    } else if (i >= 1) {
-                        index = i + 1;
-                    }
-                }
-                int red_index;
-                int blue_index;
-                if (index >= static_cast<int>(std::size(state.red_robots))) continue;
-                if (is_red_team) {
-                    red_index = i;
-                    blue_index = i + half_robot_bullets_size;
-                } else {
-                    red_index = i + half_robot_bullets_size;
-                    blue_index = i;
-                }
-                if (red_index < robot_bullets_size) {
-                    state.red_robots[index].bullets = robot_bullets[red_index];
-                }
-                if (blue_index < robot_bullets_size) {
-                    state.blue_robots[index].bullets = robot_bullets[blue_index];
-                }
             }
         } else {
             log_parse_failure(topic);
@@ -713,7 +626,7 @@ void HandleMqttMessage(State &state,
         Event event;
         if (event.ParseFromString(payload)) {
             log_parse_success(topic, event);
-            if (state.competition != RoboGo::app::Competition::Uc2026) {
+            {
                 if (!event.has_event_id()) return;
                 const bool cup = state.competition == RoboGo::app::Competition::Uc2027;
                 std::string text;
@@ -924,7 +837,7 @@ void HandleMqttMessage(State &state,
         RobotStaticStatus robot_static_status;
         if (robot_static_status.ParseFromString(payload)) {
             log_parse_success(topic, robot_static_status);
-            const bool changed_seat = state.competition != RoboGo::app::Competition::Uc2026 &&
+            const bool changed_seat =
                 state.robot_static_status && state.robot_static_status->has_robot_id() && robot_static_status.has_robot_id() &&
                 state.robot_static_status->robot_id() != robot_static_status.robot_id();
             if (changed_seat) RoboGo::app::ResetMatchSnapshot(state, robot_static_status.robot_id());
@@ -937,7 +850,7 @@ void HandleMqttMessage(State &state,
         RobotDynamicStatus robot_dynamic_status;
         if (robot_dynamic_status.ParseFromString(payload)) {
             log_parse_success(topic, robot_dynamic_status);
-            if (state.competition != RoboGo::app::Competition::Uc2026 && robot_dynamic_status.has_current_health()) {
+            if (robot_dynamic_status.has_current_health()) {
                 const bool playing = !state.awaiting_clock_recovery && state.robot_static_status && state.robot_static_status->has_robot_id() &&
                     RoboGo::app::CanShowScoreChange(state, received_at);
                 state.hud_changes.own_health.Observe(robot_dynamic_status.current_health(), received_at, playing);

@@ -14,7 +14,7 @@ def require(condition, reason):
 def verify():
     repo = Path(__file__).resolve().parents[3]
     version = (repo / "luojiamaster/源码/VERSION").read_text().strip()
-    win = repo / "luojiamaster_windows"
+    win = repo / "luojiamaster/程序"
     exe = win / "luojiamaster.exe"
     with exe.open("rb") as stream:
         require(stream.read(2) == b"MZ", "missing Windows executable")

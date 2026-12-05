@@ -28,7 +28,6 @@ inline void MarkMatchReceptionGap(State &state) {
 inline void ResetMatchSnapshot(State &state, const std::optional<uint32_t> seat, bool keep_video = false) {
     State next{};
     next.competition = state.competition;
-    next.room_replay = state.room_replay;
     next.test_match_signal_paused = state.test_match_signal_paused;
     next.round_generation = state.round_generation + 1;
     next.next_log_sequence = state.next_log_sequence;
@@ -52,7 +51,7 @@ inline void ApplyMatchClock(State &state, GameStatus received,
                             std::chrono::steady_clock::time_point at = std::chrono::steady_clock::now()) {
     const bool new_round = received.has_current_round() && state.game_status && state.game_status->has_current_round() &&
                            state.game_status->current_round() != received.current_round();
-    if (state.competition != Competition::Uc2026 && new_round) {
+    if (new_round) {
         std::optional<uint32_t> seat;
         if (state.robot_static_status && state.robot_static_status->has_robot_id()) seat = state.robot_static_status->robot_id();
         ResetMatchSnapshot(state, seat, true);

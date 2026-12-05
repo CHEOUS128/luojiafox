@@ -142,7 +142,6 @@ using Handshake = std::array<std::uint8_t, kHandshakeSize>;
 
 int CompetitionCode(app::Competition competition) {
     switch (competition) {
-        case app::Competition::Uc2026: return 0;
         case app::Competition::Ul2027: return 1;
         case app::Competition::Uc2027: return 2;
     }
@@ -243,7 +242,7 @@ std::vector<int> TeamSeatIds(app::Competition competition, int local_robot_id) {
 
 const char *TeamSeatName(app::Competition competition, int robot_id) {
     switch (SeatIndex(robot_id)) {
-        case 0: return competition == app::Competition::Uc2026 ? "英雄 1 号" : "重装 1 号";
+        case 0: return "重装 1 号";
         case 1: return "步兵 3 号";
         case 2: return "步兵 4 号";
         default: return "未分配岗位";

@@ -4,7 +4,6 @@
 #include "io/mqtt_client.h"
 
 enum class MenuAction { None, Resume, SwitchLayout, ReturnToEvents, CommanderRed, CommanderBlue, ToggleMatchSignal };
-void PrepareRoomSeatSelection(int seat);
 void ResetStartPanelSession(RoboGo::app::Competition competition);
 void PositionMatchMenu();
 ImRect MatchMenuBounds();

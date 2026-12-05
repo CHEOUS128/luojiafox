@@ -190,7 +190,7 @@ MenuInputs menu_inputs;
 
 using RoboGo::app::Competition;
 const char *RoleLabel(int index, Competition competition) {
-    if (competition != Competition::Uc2026) {
+    {
         if (index == 0) return "重装 1 号";
         if (index == 2) return "步兵 3 号";
         if (index == 3) return "步兵 4 号";
@@ -1378,15 +1378,7 @@ MenuAction ShowMenuFooter(RoboGo::io::MqttClient &client, bool local_trial, bool
 
 void ResetStartPanelSession(RoboGo::app::Competition competition) {
     menu_inputs = {};
-    if (competition != RoboGo::app::Competition::Uc2026) menu_inputs.selection.selected_robot = 2;
-}
-
-void PrepareRoomSeatSelection(int seat) {
-    auto& choice = GetTeamRobotSelectionState();
-    choice.selected_team = seat / 100;
-    const auto& ids = kLoginRobotIds[choice.selected_team];
-    const auto it=std::find(ids.begin(),ids.end(),seat);
-    if (it!=ids.end()) choice.selected_robot=static_cast<int>(it-ids.begin());
+    menu_inputs.selection.selected_robot = 2;
 }
 
 ImRect MatchMenuBounds() {
@@ -1450,7 +1442,7 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
         ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
     MenuAction action = MenuAction::None;
     const bool connected = client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected;
-    const bool role_menu = connected && state.competition != Competition::Uc2026;
+    const bool role_menu = connected;
     if (role_menu) {
         ImGui::Text("%s  /  岗位菜单  /  %s", RoboGo::app::CompetitionName(state.competition),
                     local_trial ? "本地测试" : "正式登录 · 只读");

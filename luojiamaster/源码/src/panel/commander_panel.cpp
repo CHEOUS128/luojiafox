@@ -104,7 +104,7 @@ CommanderDeskActions ShowCommanderDesk(CommanderDeskState &desk, const TeammateV
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("指挥席");
         ImGui::SameLine();
-        ImGui::TextDisabled("%s · %s", score && score->room_replay ? "桌上联机" : "本地测试", desk.team == 0 ? "红方" : "蓝方");
+        ImGui::TextDisabled("%s · %s", "本地测试", desk.team == 0 ? "红方" : "蓝方");
         ImGui::SameLine();
         ImGui::BeginDisabled(benchmark_seconds >= 0.);
         bool use_floating = desk.floating_cards;

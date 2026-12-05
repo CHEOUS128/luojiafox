@@ -44,8 +44,7 @@ struct ReturnedPreference {
 };
 
 struct State {
-    RoboGo::app::Competition competition = RoboGo::app::Competition::Uc2026;
-    bool room_replay = false;
+    RoboGo::app::Competition competition = RoboGo::app::Competition::Ul2027;
     bool test_match_signal_paused = false;
     bool awaiting_clock_recovery = false;
     uint64_t round_generation = 0;

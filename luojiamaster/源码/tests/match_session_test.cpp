@@ -321,10 +321,6 @@ int main(int argc, char **argv) {
               !state.robot_module_status && state.active_buffs.empty() && state.system_logs.empty() &&
               state.vehicle_logs.empty(), "fresh round");
         check(!state.match_notice && !state.chassis_return, "no old notice or preference in next round");
-        state.competition = Competition::Uc2026;
-        run(42);
-        check(state.global_unit_status && state.global_unit_status->robot_health_size() == 10, "legacy roster");
-        check(!state.robot_dynamic_status && !state.robot_module_status, "legacy fixture preserved");
     }
     {
         State state{};
@@ -427,8 +423,6 @@ int main(int argc, char **argv) {
         zones=ReadCupZones(state,seat>100,received);
         check(!zones.site[0].blue && zones.site[1].blue==false && !zones.site[2+int(seat>100)].blue,
               "UC omitted and invalid statuses stay unknown independently of other sites");
-        state.competition=Competition::Uc2026;
-        check(!ReadCupZones(state,seat>100,received).site[1].blue, "legacy shield and outpost bytes never imply UC 2027 ownership");
         state.competition=Competition::Uc2027;
         state.global_unit_status=snapshot;
         sample(23);
@@ -561,20 +555,17 @@ int main(int argc, char **argv) {
               !ref.Receive("AssemblyCommand", operation.SerializeAsString()), "different seat has independent status");
     }
     {
-        for (bool room : {false, true}) {
             State session{};
             session.competition = Competition::Uc2027;
-            session.room_replay = room;
             session.robot_static_status.emplace().set_robot_id(3);
             for (unsigned round = 1; round <= 3; ++round) {
                 GameStatus clock;
                 clock.set_current_round(round);
                 ApplyMatchClock(session, std::move(clock));
-                check(session.room_replay == room && session.round_generation == round - 1 &&
+                check(session.round_generation == round - 1 &&
                       session.robot_static_status->robot_id() == 3 && !session.robot_dynamic_status,
                       "round reset keeps test source and identity while clearing previous health");
                 session.robot_dynamic_status.emplace().set_current_health(73);
-            }
         }
     }
     {

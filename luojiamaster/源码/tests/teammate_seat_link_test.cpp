@@ -196,8 +196,8 @@ int main() {
     check(TeamSeatIds(ul, 3) == std::vector<int>{1} && TeamSeatIds(ul, 101) == std::vector<int>{103},
           "UL opposite operator follows red/blue login");
     check(TeamSeatIds(uc, 104) == std::vector<int>({101,103}) &&
-          TeamSeatIds(Competition::Uc2026, 3) == std::vector<int>({1,4}), "UC stable order both seasons");
-    check(TeamSeatIds(Competition::Uc2026, 6).empty() && TeamSeatIds(ul, 4).empty() &&
+          TeamSeatIds(uc, 3) == std::vector<int>({1,4}), "UC stable order both teams");
+    check(TeamSeatIds(uc, 6).empty() && TeamSeatIds(ul, 4).empty() &&
           !TeamSeatLinkConfig(uc, 3, 101, true).seats.has_value(), "unsupported and opponent seats excluded");
     const auto config = TeamSeatLinkConfig(uc, 1, 3, true);
     Lane a3, a4, b1, b4, c1, c3;
@@ -247,7 +247,7 @@ int main() {
     check(ms < 2500ms, "idle sockets shut down promptly");
     const auto nals = RecordedNals();
     check(RecordedSeat(ul, 103, 101, nals, false), "UL blue real video with individually framed parameter sets");
-    check(RecordedSeat(Competition::Uc2026, 1, 4, nals, true), "2026 late login after camera parameters left full queue");
+    check(RecordedSeat(uc, 1, 4, nals, true), "UC late login after camera parameters left full queue");
     std::cout << "shutdown_ms=" << ms.count() << " failures=" << errors << '\n';
     return errors ? 1 : 0;
 }

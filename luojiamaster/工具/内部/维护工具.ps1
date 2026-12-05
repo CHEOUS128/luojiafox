@@ -1,7 +1,7 @@
 ﻿param([switch]$NoMenu)
 $ErrorActionPreference = 'Stop'
 $script:ClientRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$script:ProgramRoot = Join-Path (Split-Path -Parent $script:ClientRoot) 'luojiamaster_windows'
+$script:ProgramRoot = Join-Path $script:ClientRoot '程序'
 $script:ClientExe = Join-Path $script:ProgramRoot 'luojiamaster.exe'
 $script:PeerIni = Join-Path $script:ProgramRoot '队友视角.ini'
 $script:TeamAddresses = @('10.77.0.1','10.77.0.2','10.77.0.3')
@@ -101,7 +101,7 @@ function Show-LocalStatus {
         Off    { Write-Host '队友视角已关闭。菜单3可恢复自动。' }
     }
     if (Test-Path -LiteralPath $script:ClientExe) { Get-Item -LiteralPath $script:ClientExe | Select-Object Name,Length,LastWriteTime | Format-Table; Write-Host ('EXE MD5：'+(Get-FileMd5 -LiteralPath $script:ClientExe)) }
-    else { Write-Host '[缺少] luojiamaster_windows/luojiamaster.exe' -ForegroundColor Red }
+    else { Write-Host '[缺少] luojiamaster/程序/luojiamaster.exe' -ForegroundColor Red }
     try {
         $names = @('RM.Client.Seats.TCP','RM26.Client.Teammate.TCP','RM26.Client.Official.UDP','RM26.Client.ICMP')
         $legacyNames = @('RM Teammate Video 47700','RM Client UDP 3334','RM ICMP Echo')
@@ -171,7 +171,7 @@ function Set-TeammateMode {
     if (Get-Process -Name luojiamaster -ErrorAction SilentlyContinue) { throw '先关闭正在运行的客户端，再改设置。' }
     $selection=(Read-Host '选择队友模式：AUTO（跟随登录岗位）/ OFF（关闭）').Trim().ToUpperInvariant()
     if ($selection -notin @('AUTO','OFF')) { throw '没有选择有效设置，未修改。' }
-    Write-Host ('将替换luojiamaster_windows/队友视角.ini中的现有角色及自定义peer设置为：'+$selection)
+    Write-Host ('将替换luojiamaster/程序/队友视角.ini中的现有角色及自定义peer设置为：'+$selection)
     if ((Read-Host ('再次输入 '+$selection+' 才写入')) -cne $selection) { return }
     if (-not (Test-Path -LiteralPath $script:ProgramRoot -PathType Container)) { throw '程序目录不存在。' }
     if (Test-Path -LiteralPath $script:PeerIni) {
@@ -235,7 +235,7 @@ function Set-SelectedTeammateAddress {
 
 function Add-ClientFirewallRules {
     Require-Administrator
-    if (-not (Test-Path -LiteralPath $script:ClientExe -PathType Leaf)) { throw '找不到luojiamaster_windows/luojiamaster.exe，未设置规则。' }
+    if (-not (Test-Path -LiteralPath $script:ClientExe -PathType Leaf)) { throw '找不到luojiamaster/程序/luojiamaster.exe，未设置规则。' }
     Write-Host '将添加客户端的岗位视频 TCP 47710–47763、官方视频 UDP 3334 和本地子网 ping 规则。手填单路时也放行所填的本机监听端口。'
     if ((Read-Host '输入 FIREWALL 才设置') -cne 'FIREWALL') { return }
     $specs=@(@{Name='RM.Client.Seats.TCP';Title='RM client seats TCP 47710-47763';Protocol='TCP';Port='47710-47763'},

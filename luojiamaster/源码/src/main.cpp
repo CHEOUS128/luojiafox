@@ -1,7 +1,6 @@
 #include "app/application.h"
 #include "app/ul_preview.h"
 #include <cstdio>
-#include "app/trial_room.h"
 #include <charconv>
 #include "app/video_stability_test.h"
 #include "logging/logging.h"
@@ -69,11 +68,12 @@ int RunMain(const std::vector<std::string> &args) {
     const auto has = [&](std::string_view opt) {
         return std::find(args.begin(), args.end(), opt) != args.end();
     };
-    const bool check_uc = has("--window-check-uc");
-    const bool check_ul = has("--window-check-ul");
-    if (check_uc && check_ul) return 2;
-
-    const bool diagnostic = has("--ul-preview") || check_uc || check_ul;
+    for (const auto& arg : args) {
+        if (arg == "--ul-preview" || arg.starts_with("--window-check-") ||
+            arg.starts_with("--trial-host") || arg.starts_with("--trial-join") ||
+            arg == "--full-match" || arg == "--trial-arena-video" || arg.starts_with("--match-start="))
+            return 2;
+    }
     const bool local_trial = has("--local-trial");
     const bool welcome = args.empty() || has("--welcome");
     if (welcome && local_trial) return 2;
@@ -81,22 +81,9 @@ int RunMain(const std::vector<std::string> &args) {
     for (const auto &arg : args) {
         if (!arg.starts_with("--competition=")) continue;
         if (requested_event || welcome) return 2;
-        if (arg == "--competition=uc2026") requested_event = app::Competition::Uc2026;
-        else if (arg == "--competition=ul2027") requested_event = app::Competition::Ul2027;
+        if (arg == "--competition=ul2027") requested_event = app::Competition::Ul2027;
         else if (arg == "--competition=uc2027") requested_event = app::Competition::Uc2027;
         else return 2;
-    }
-    if (diagnostic) {
-        logging::initialize(platform_backend->application_name(), false);
-        struct LogShutdown { ~LogShutdown() { logging::shutdown(); } } logs;
-        const auto entry = check_uc ? app::EntryScreen::CheckUc :
-                           check_ul ? app::EntryScreen::CheckUl : app::EntryScreen::Welcome;
-        try {
-            return app::RunUlPreview(*platform_backend, entry);
-        } catch (const std::exception &error) {
-            SPDLOG_ERROR("离线检修窗口启动失败 {}", error.what());
-            return 1;
-        }
     }
     app::LaunchOptions options;
     try {
@@ -111,44 +98,6 @@ int RunMain(const std::vector<std::string> &args) {
     struct LogShutdown { ~LogShutdown() { logging::shutdown(); } } logs;
     try {
         app::SessionChoice choice{requested_event.value_or(app::Competition::Ul2027), local_trial};
-        std::optional<luojiamaster::trial_room::Config> room_config;
-        for (const auto& arg : args) {
-            constexpr std::string_view host="--trial-host=", guest="--trial-join=";
-            if (!arg.starts_with(host) && !arg.starts_with(guest)) continue;
-            if (room_config || !local_trial || welcome ||
-                (requested_event!=app::Competition::Ul2027 && requested_event!=app::Competition::Uc2027))
-                throw std::invalid_argument("桌上联机需要选择 2027 赛事的本地测试");
-            const bool hosting=arg.starts_with(host);
-            const auto endpoint=std::string_view(arg).substr(hosting?host.size():guest.size());
-            const auto split=endpoint.find(',');
-            if (split==std::string_view::npos) throw std::invalid_argument("桌上联机地址格式为 IPv4,岗位号");
-            int seat=0;
-            const auto id=endpoint.substr(split+1);
-            const auto parsed=std::from_chars(id.data(),id.data()+id.size(),seat);
-            if (parsed.ec!=std::errc{} || parsed.ptr!=id.data()+id.size()) throw std::invalid_argument("无效的联机岗位号");
-            room_config.emplace(luojiamaster::trial_room::Config{hosting,requested_event==app::Competition::Ul2027,
-                seat,std::string(endpoint.substr(0,split))});
-        }
-        if ((has("--full-match") && !room_config) || has("--trial-arena-video") ||
-            std::any_of(args.begin(), args.end(), [](const auto& arg){ return arg.starts_with("--match-start="); })) {
-            SPDLOG_ERROR("场馆录像模式已移除。请从本地测试选择实车实录或桌上联机。");
-            return 2;
-        }
-        if (room_config) {
-            using namespace luojiamaster::trial_room;
-            auto room = std::make_shared<Room>(*room_config);
-            const auto limit = Clock::now() + std::chrono::seconds(6);
-            do {
-                room->Poll();
-                if (room->State() != Status::Waiting) break;
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            } while (Clock::now() < limit);
-            if (room->State() != Status::Ready) {
-                SPDLOG_ERROR("联机测试未进入：{}", Describe(room->State()));
-                return 2;
-            }
-            choice.trial_room = std::move(room);
-        }
         if (welcome) {
             auto selected = app::RunCompetitionLauncher(*platform_backend);
             if (!selected) return 0;
@@ -157,7 +106,6 @@ int RunMain(const std::vector<std::string> &args) {
         }
         options.competition = choice.competition;
         options.local_trial = choice.local_trial;
-        options.trial_room = std::move(choice.trial_room);
         options.uc_classic = choice.competition != app::Competition::Ul2027;
         SPDLOG_INFO("进入赛事 {} / {}", app::CompetitionName(choice.competition),
                     choice.local_trial ? "本地测试" : "正式登录");

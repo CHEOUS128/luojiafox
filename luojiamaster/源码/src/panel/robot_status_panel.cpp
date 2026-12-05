@@ -107,7 +107,7 @@ void ShowRobotStatusPanel(const State &state) {
         ImGui::End();
         return;
     }
-    if (state.competition != RoboGo::app::Competition::Uc2026) {
+    {
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {ImGui::GetStyle().ItemSpacing.x, 2.f});
         Show2027Status(state);
         ImGui::PopStyleVar();

@@ -2,7 +2,7 @@
       [ValidateRange(1,3600)][int]$Seconds=20, [switch]$NoLaunch, [switch]$CI)
 $ErrorActionPreference='Stop'
 $script:ClientRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$script:ProgramRoot=Join-Path (Split-Path -Parent $script:ClientRoot) 'luojiamaster_windows'
+$script:ProgramRoot=Join-Path $script:ClientRoot '程序'
 $script:ClientExe=Join-Path $script:ProgramRoot 'luojiamaster.exe'
 
 function Get-OfflineArguments {
@@ -43,7 +43,7 @@ try {
             $Capture=$dialog.FileName
         } finally { $dialog.Dispose() }
     }
-    if (-not (Test-Path -LiteralPath $script:ClientExe -PathType Leaf)) { throw '缺少luojiamaster_windows/luojiamaster.exe。' }
+    if (-not (Test-Path -LiteralPath $script:ClientExe -PathType Leaf)) { throw '缺少luojiamaster/程序/luojiamaster.exe。' }
     $Capture=(Get-Item -LiteralPath $Capture -ErrorAction Stop).FullName
     $session=Join-Path ([IO.Path]::GetTempPath()) ('luojiamaster-offline-'+[DateTime]::Now.ToString('yyyyMMdd-HHmmss')+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
     [void][IO.Directory]::CreateDirectory($session)

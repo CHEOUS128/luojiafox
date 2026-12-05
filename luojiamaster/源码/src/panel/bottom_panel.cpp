@@ -117,7 +117,7 @@ void ShowBottomPanel(const State &state) {
     for (const auto &line: status_lines) {
         ImVec2 text_size = ImGui::CalcTextSize(line.text.c_str());
         ImGui::SetCursorPosX(std::max(0.f, (viewport->Size.x - text_size.x) / 2.0f));
-        if (state.competition != RoboGo::app::Competition::Uc2026) {
+        {
             const ImVec2 p = ImGui::GetCursorScreenPos();
             ImGui::GetWindowDrawList()->AddRectFilled({p.x - 5.f, p.y - 2.f},
                     {p.x + text_size.x + 5.f, p.y + text_size.y + 2.f}, IM_COL32(10, 17, 23, 215), 4.f);

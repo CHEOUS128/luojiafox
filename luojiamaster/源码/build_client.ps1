@@ -62,7 +62,10 @@ try {
     $buildDir=Join-Path $portal 'build\release'
     $logFile=Join-Path $sourceRoot 'cmake_build_log.txt'
     [IO.File]::WriteAllText($logFile,('RM26 build '+[DateTime]::Now.ToString('o')+"`r`n"),(New-Object Text.UTF8Encoding($false)))
-    if (-not $SkipConfigure) { Invoke-BuildCommand -Executable $cmake -Arguments @('--preset','release','-DFETCHCONTENT_FULLY_DISCONNECTED=ON') -LogFile $logFile }
+    if (-not $SkipConfigure) {
+        $ninja=(Get-Command ninja.exe -ErrorAction Stop).Source
+        Invoke-BuildCommand -Executable $cmake -Arguments @('--preset','release',("-DCMAKE_MAKE_PROGRAM="+$ninja),'-DFETCHCONTENT_FULLY_DISCONNECTED=ON') -LogFile $logFile
+    }
     foreach ($target in $Targets) { if ($target -notmatch '^[A-Za-z0-9_.+-]+$') { throw '构建目标名称无效。' } }
     $buildTargets=@($Targets)
     if ($Verify -or $SyncDelivery) {
@@ -96,7 +99,7 @@ try {
         $builtMd5=(Get-FileMd5 -LiteralPath $builtExe)
         Write-Host ('编译EXE MD5：'+$builtMd5)
         if ($SyncDelivery) {
-            $delivery=Join-Path ([IO.Path]::GetFullPath((Join-Path $sourceRoot '..\..\luojiamaster_windows'))) 'luojiamaster.exe'
+            $delivery=Join-Path ([IO.Path]::GetFullPath((Join-Path $sourceRoot '..\程序'))) 'luojiamaster.exe'
             $pending=$delivery+'.'+[Guid]::NewGuid().ToString('N')+'.tmp'
             try {
                 Copy-Item -LiteralPath $builtExe -Destination $pending
@@ -107,7 +110,7 @@ try {
                 if ([IO.File]::Exists($pending)) { [IO.File]::Delete($pending) }
             }
             if ((Get-FileMd5 -LiteralPath $delivery) -ne $builtMd5) { throw '交付 EXE 的 MD5 不一致。' }
-            Write-Host '[已同步] luojiamaster_windows/luojiamaster.exe与本次构建字节一致。'
+            Write-Host '[已同步] luojiamaster/程序/luojiamaster.exe与本次构建字节一致。'
         } else { Write-Host '[待同步] 未更新 Windows 成品。交付前运行本入口 -SyncDelivery，或按客户端README复制后核对MD5。' }
     }
     Write-Host ('构建日志：'+$logFile)

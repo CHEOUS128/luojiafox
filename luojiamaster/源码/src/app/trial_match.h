@@ -251,10 +251,7 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
     if (!ul && tick < 3) return;
 
     GlobalUnitStatus units;
-    constexpr std::array<int,5> old_roles{1,2,3,4,7};
-    constexpr std::array<int,4> new_roles{1,3,4,7};
-    const auto roles = competition == Competition::Uc2026 ? std::span<const int>(old_roles)
-                                                          : std::span<const int>(new_roles);
+    constexpr std::array<int,4> roles{1,3,4,7};
     for (int team = 0; team < 2; ++team) {
         const bool blue = (robot_id >= 100) != (team != 0);
         for (auto role : roles) {

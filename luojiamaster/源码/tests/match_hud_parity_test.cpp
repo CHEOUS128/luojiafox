@@ -16,7 +16,7 @@
 
 namespace {
 using Competition = RoboGo::app::Competition;
-enum class Source { Formal, Recording, Room };
+enum class Source { Formal, Recording };
 enum class View { Driving, NoVideo, MissingPeer, Collapsed, Overview, Map };
 enum Image { Main, Secondary, Field, Peer1, Peer2, Count };
 using Pictures = std::array<std::vector<std::array<float,8>>, Count>;
@@ -76,7 +76,6 @@ Pictures render(Competition event, int seat, Source source, View view) {
     const bool ready = view != View::NoVideo;
     State state{};
     state.competition = event;
-    state.room_replay = source == Source::Room;
     state.robot_static_status.emplace().set_robot_id(seat);
     // This in-process client gives both UI branches the same signed-in status.
     // It opens no socket, starts no platform backend and sends nothing to hardware.
@@ -229,7 +228,7 @@ void expect_counts(const Pictures& p, Competition event, View v) {
 void check_layout(const Pictures& p, Competition event, int seat, View view) {
     if (p[Field].empty()) return;
     const auto& field = p[Field].front();
-    if (event != Competition::Uc2026) {
+    {
         const ImVec2 size = field_size(event);
         require(equal_pixels((field[2]-field[0])/(field[3]-field[1]), size.x/size.y), "distorted field");
         const float first = seat > 100 ? 1.f : 0.f;
@@ -264,8 +263,7 @@ void check(Competition event, int seat) {
         if (view == View::Driving) small_width = formal[Field][0][2]-formal[Field][0][0];
         if (view == View::Map)
             require(formal[Field][0][2]-formal[Field][0][0] > small_width*2,"M did not enlarge the field");
-        for (auto source : {Source::Recording, Source::Room}) {
-            if (source == Source::Room && event == Competition::Uc2026) continue;
+        for (auto source : {Source::Recording}) {
             const auto sample = render(event,seat,source,view);
             expect_counts(sample,event,view);
             check_layout(sample,event,seat,view);
@@ -554,7 +552,7 @@ int main() {
         enter_game_mode();
         for (auto screen : {ImVec2{1920,1080}, ImVec2{1366,768}}) {
             io.DisplaySize = screen;
-            for (auto event : {Competition::Uc2026,Competition::Ul2027,Competition::Uc2027}) {
+            for (auto event : {Competition::Ul2027,Competition::Uc2027}) {
                 for (int seat : {3,103}) {
                     try { check(event,seat); }
                     catch (...) {

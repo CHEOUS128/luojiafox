@@ -27,7 +27,7 @@ for name in avcodec swscale avutil; do
     install -m 644 "$lib" "$target/lib/$soname"
     patchelf --set-rpath '$ORIGIN' "$target/lib/$soname"
 done
-install -m 644 "$repo/luojiamaster_windows/arena/NOTICE.md" "$target/arena/"
+install -m 644 "$repo/luojiamaster/程序/arena/NOTICE.md" "$target/arena/"
 install -m 644 "$here/luojiamaster.desktop" "$payload/usr/share/applications/"
 python3 - "$src/resources/app_icon.ico" "$payload" <<'PY'
 from PIL import Image

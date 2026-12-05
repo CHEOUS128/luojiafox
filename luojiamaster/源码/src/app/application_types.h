@@ -2,16 +2,14 @@
 
 #include <pch.h>
 
-namespace luojiamaster::trial_room { class Room; }
 
 namespace RoboGo::app {
 
-enum class Competition { Uc2026, Ul2027, Uc2027 };
+enum class Competition { Ul2027, Uc2027 };
 enum class CommanderComparison { Arenas, Markers, Layouts };
 
 inline constexpr const char *CompetitionName(Competition competition) {
     switch (competition) {
-        case Competition::Uc2026: return "2026 超级对抗赛";
         case Competition::Ul2027: return "2027 高校联盟赛";
         case Competition::Uc2027: return "2027 超级对抗赛";
     }
@@ -73,7 +71,6 @@ struct TextureView {
 struct LaunchOptions {
     Competition competition = Competition::Ul2027;
     bool local_trial = false;
-    std::shared_ptr<luojiamaster::trial_room::Room> trial_room;
     bool uc_classic = false;
     bool commander_benchmark = false;
     bool cup_layout_benchmark = false;

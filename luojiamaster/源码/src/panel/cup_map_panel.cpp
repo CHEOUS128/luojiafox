@@ -142,7 +142,7 @@ MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, I
     if (ImGui::Begin("超级对抗赛全场图###CupExpandedMap",nullptr,flags)) {
         const bool operator_view = replay && recordings;
         const auto now = CupMapReplay::Samples::Clock::now();
-        const auto competition = cup_2027 ? RoboGo::app::Competition::Uc2027 : RoboGo::app::Competition::Uc2026;
+        const auto competition = RoboGo::app::Competition::Uc2027;
         ImGui::AlignTextToFramePadding();
         ImGui::Text("%d 超级对抗赛 · %s方",cup_2027?2027:2026,blue?"蓝":"红");
         RecordingSlot slots[2]{};
@@ -154,7 +154,7 @@ MainWindowActions ShowCupExpandedMap(const State& state, ImTextureRef texture, I
             }
             ImGui::SameLine(0,pad);
             if (replay->Local()) {
-                ImGui::TextDisabled(state.room_replay ? "桌上联机 · 位置：本地样例" : "本地测试 · 位置：本地样例");
+                ImGui::TextDisabled("本地测试 · 位置：本地样例");
                 ImGui::SameLine(0,pad);
                 LocalSignalMenu(*replay,slots,now,actions);
             } else ImGui::TextDisabled("正式 · 全场图位置未接入");
