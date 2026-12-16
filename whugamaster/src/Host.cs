@@ -56,7 +56,7 @@ internal sealed class RoomServer : IDisposable
         files.Add("/bodies.json", Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(ArcadeBody.Graphics())));
         files.Add("/autoaim-court.mesh", AutoAimLabAssets.Court());
         game = new Game(mode, meshPath, seats == 0 ? (league ? 4 : 2) : seats);
-        foreach (string name in new[] { "index.html", "style.css", "game.js", "autoaim-client.js", "aim-control.js", "aim-quality.js", "reticle-hud.js", "venue-hall.js", "arena-render.js", "driving-effects.js", "field-pings.js", "key-bindings.js", "match-hud.js", "autoaim-lab.html", "autoaim-lab.css", "autoaim-lab.js", "field.png", "league-field.png", "match-font.ttf" })
+        foreach (string name in new[] { "index.html", "style.css", "match-hud.css", "seat-map.css", "seat-map.js", "game.js", "autoaim-client.js", "aim-control.js", "aim-quality.js", "reticle-hud.js", "venue-hall.js", "arena-render.js", "driving-effects.js", "field-pings.js", "key-bindings.js", "match-hud.js", "autoaim-lab.html", "autoaim-lab.css", "autoaim-lab.js", "field.png", "league-field.png", "match-font.ttf" })
         {
             using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
             {

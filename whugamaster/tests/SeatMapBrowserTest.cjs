@@ -1,0 +1,71 @@
+'use strict';
+// Actual packaged localhost outpost room (4/6/8 seats); no fixture player data is substituted.
+// Headless viewport checks are recorded separately from native Windows F11 acceptance.
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const room=new URL(process.argv[2]||'http://127.0.0.1:47972');
+const out=path.resolve(process.argv[3]||path.join(require('node:os').tmpdir(),'whugamaster-seat-map'));
+const sourceOverlay=process.argv.includes('--source-ui');
+if(!['127.0.0.1','localhost','[::1]'].includes(room.hostname))throw Error('Use an isolated localhost outpost room.');
+fs.mkdirSync(out,{recursive:true});
+(async()=>{
+  const browser=await chromium.launch({channel:'msedge',headless:true});
+  const page=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],tokens=[],checks=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  let timer, latest, ownToken;
+  page.on('response',async r=>{if(r.url().includes('/api/state?'))try{latest=await r.json();}catch{}});
+  const post=async(endpoint,data)=>{const r=await page.request.post(new URL('/api/'+endpoint,room).href,{data});assert(r.ok(),await r.text());return r.json();};
+  try{
+    if(sourceOverlay)for(const asset of ['seat-map.js','seat-map.css'])await page.route('**/'+asset,r=>r.fulfill({path:path.join(__dirname,'../web',asset),contentType:asset.endsWith('.js')?'application/javascript':'text/css'}));
+    await page.goto(room.href,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.whugaArena?.info,{timeout:120000});
+    await page.locator('#team-select').selectOption('0');await page.locator('#role-select').selectOption('3');await page.locator('#join').click();
+    await page.locator('#match').waitFor({state:'visible'});
+    ownToken=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('whugamaster.room.seat.v1')).token);
+    const roomInfo=await (await page.request.get(new URL('/api/info',room).href)).json();
+    const roomRoles=[3,4,1,7].slice(0,roomInfo.room.seats/2);
+    for(const team of [0,1])for(const role of roomRoles)if(!(team===0&&role===3))tokens.push((await post('join',{team,role})).token);
+    timer=setInterval(()=>{for(const token of tokens)void page.request.get(new URL('/api/state?token='+encodeURIComponent(token),room).href).catch(()=>{});},1000);
+    await page.waitForFunction(()=>document.querySelector('#stage').textContent.includes('比赛中'));
+    await page.waitForFunction(()=>document.querySelector('#map-peers canvas')?.dataset.lastFrameAt);
+    const small=page.locator('.peer-tile').first();await small.click();
+    await page.locator('.peer-tile.large').waitFor({state:'visible'});
+    await small.hover();await page.mouse.wheel(0,-200);
+    const zoom=await small.locator('canvas').evaluate(c=>c.style.transform);assert.match(zoom,/1.25/);
+    await page.keyboard.press('m');await page.locator('#map-layer').waitFor({state:'visible'});
+    assert.equal(await page.locator('.map-peer.selected').count(),1);checks.push('video selection highlights matching map/peer seat');
+    await page.screenshot({path:path.join(out,'map-selected-1920x1080.png')});
+    await page.keyboard.press('m');await page.locator('.peer-tile.large').waitFor({state:'visible'});
+    assert.equal(await small.locator('canvas').evaluate(c=>c.style.transform),zoom);checks.push('M returns to same enlarged peer and video zoom');
+    await page.keyboard.press('l');await page.keyboard.press('Escape');
+    await page.locator('#key-settings summary').click();await page.locator('#hold-map').check();await page.keyboard.press('Escape');
+    await page.keyboard.press('l');
+    await page.keyboard.down('m');await page.waitForTimeout(380);await page.keyboard.up('m');
+    assert(await page.locator('#map-layer').isHidden());assert(await page.locator('.peer-tile.large').isVisible());checks.push('opt-in hold M restores peer view on release');
+    await page.keyboard.press('m');assert(await page.locator('#map-layer').isVisible());checks.push('short M still toggles');
+    await page.keyboard.press('m');
+    await page.keyboard.down('m');await page.waitForTimeout(330);
+    const rect=await page.locator('#large-map').evaluate(c=>window.fieldPings.mapRect(c));
+    await page.mouse.click(rect.left+rect.width*.1,rect.top+rect.height*.1);await page.keyboard.up('m');
+    assert(await page.locator('#map-layer').isVisible());checks.push('map click cancels release-close');
+    const canvas=page.locator('#large-map');await canvas.hover();await page.mouse.wheel(0,-150);await page.waitForTimeout(150);
+    const before=await page.evaluate(()=>({zoom:whugaSeats.camera.zoom,u:whugaSeats.camera.u,v:whugaSeats.camera.v}));
+    assert(before.zoom>1);await page.locator('#map-near').click();assert((await page.evaluate(()=>whugaSeats.camera.zoom))>=2);
+    await page.locator('#map-return').click();const returned=await page.evaluate(()=>({zoom:whugaSeats.camera.zoom,u:whugaSeats.camera.u,v:whugaSeats.camera.v}));
+    assert.deepEqual(returned,before);checks.push('map zoom / near / exact previous view return');
+    const own=latest.players.find(p=>p.slot===latest.me),mate=latest.players.find(p=>p.team===own.team&&p.slot!==own.slot);
+    const target=await page.evaluate(({p,s})=>{const uv=fieldPings.project(p,s.world,s.players.find(x=>x.slot===s.me).team),out=whugaSeats.mapOutput(uv.u,uv.v),r=fieldPings.mapRect(document.querySelector('#large-map'));return {x:r.left+out.u*r.width,y:r.top+out.v*r.height};},{p:mate,s:latest});
+    await page.mouse.click(target.x,target.y);assert.equal(await page.evaluate(()=>whugaSeats.selected),mate.slot);checks.push('click real teammate token selects stable seat identity');
+    await page.route('**/api/state?*',route=>route.abort());await page.waitForTimeout(1800);
+    assert.match(await page.locator('.map-peer .peer-state').first().textContent(),/画面中断/);
+    assert.match(await page.locator('.map-peer .tile-label small').first().textContent(),/房主断开/);checks.push('connection loss distinguished from video and position');
+    await page.unroute('**/api/state?*');await page.waitForTimeout(1500);
+    await page.waitForFunction(()=>document.querySelector('.map-peer .peer-state')?.textContent.includes('仿真画面'));
+    checks.push('reconnection resumes actual simulated video');
+    await page.screenshot({path:path.join(out,'map-recovered-1920x1080.png')});
+    assert.deepEqual(errors,[]);
+    const report={passed:true,kind:sourceOverlay?'actual-local-host-source-ui-overlay':'actual-local-host-headless-browser-ui',mode:latest.mode,viewports:[[1920,1080]],nativeF11:false,checks,errors,
+      source:'Host player positions and connection flags; local rendered peer frame timestamp. No independent video network is claimed.',newProjectileEmissions:0};
+    fs.writeFileSync(path.join(out,'seat-map-browser-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+  }finally{clearInterval(timer);for(const token of [...tokens,ownToken].filter(Boolean))try{await post('leave',{token});}catch{}await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

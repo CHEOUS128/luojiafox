@@ -8,6 +8,7 @@
   const storageKey = 'whugamaster.room.seat.v1';
   let venueReady = false, shopBusy = false, shopSeq = 0;
   let selectedPeer = null;
+  let expandedMapSlot = null;
   const teamMates = (s, me) => s.players.filter(p=>p.team===me.team && p.slot!==me.slot).sort((a,b)=>a.role-b.role);
   const seasonMode = s => s.mode==='league' || s.mode==='outpost';
   let token = '', state = null, info = null, polling = false, sending = false;
@@ -215,6 +216,8 @@
     setAssist(false);
     keybinds.cancelCapture();
     window.fieldPings.reset();
+    window.whugaSeats.reset();
+    selectedPeer=expandedMapSlot=null;
     window.whugaDriving.clear();
     window.matchHud.reset();
     releasePointer(); remember(''); token = ''; state = null; clearInput(); view = ''; peerLarge = false;
@@ -247,6 +250,7 @@
   function applyState(s) {
     const mine = player(s,s.me);
     const reset = !state || s.round !== state.round || state.phase !== s.phase;
+    if(reset){selectedPeer=expandedMapSlot=null;window.whugaSeats.reset();}
     if (reset || mine.hp<=0 || spinOrder && (spinOrder.lifeId!==mine.lifeId || mine.spinSeq>=spinOrder.spinSeq)) spinOrder=null;
     const oldMine=state && player(state,state.me);
     if (reset || !oldMine || mine.lifeId!==oldMine.lifeId || (oldMine.respawn>0 && mine.respawn<=0)) {
@@ -262,7 +266,8 @@
       if (s.phase === 'ended') { keybinds.cancelCapture(); releasePointer(); view = ''; clearInput(); }
       if (s.phase === 'playing') {
         narrowMain = false;
-        $('shop-status').textContent=''; delete $('ammo-packs').dataset.unit; selectedPeer=null;
+        $('shop-status').textContent=''; delete $('ammo-packs').dataset.unit; selectedPeer=expandedMapSlot=null;
+        window.whugaSeats.reset();
         message(s.mode==='league'?'开局 · 到补给区兑换弹量，争夺三处控制区':s.mode==='outpost'?'开局 · M 查看基地、前哨与各阵地的占领区':'比赛开始 · 争夺中央区域');
       }
       if (!state) { view = ''; peerVisible = true; peerLarge = false; }
@@ -316,6 +321,7 @@
   function stopAndSend() { clearInput(); if (signIn()) void sendInput(performance.now(),true); }
   function toggleView(next) {
     if (!signIn() || state.phase === 'ended') return;
+    window.whugaSeats.peek.cancel();
     view = view === next ? '' : next;
     pauseAssist();
     if (view!=='menu') keybinds.cancelCapture();
@@ -329,6 +335,7 @@
     if (peerLarge) { pauseAssist();releasePointer(); stopAndSend(); }
     updateHud(performance.now());
   }
+  window.whugaSeats.bind((slot,expand,mapTile)=>window.chooseMate(slot,expand,mapTile));
   $('join').onclick = enter;
   $('exit').onclick = leave; $('finish-exit').onclick = leave;
   $('restart').onclick = async () => {
@@ -405,7 +412,11 @@
       e.preventDefault();
       if (e.code==='Escape' && window.fieldPings.cancel()) return;
       if (e.code==='Escape' && performance.now()-escapeMenuAt>130) { if (peerLarge && !view) togglePeer(); else toggleView(view || 'menu'); }
-      if (e.code==='KeyM' && view!=='menu') toggleView('map');
+      if (e.code==='KeyM' && view!=='menu') {
+        const wasOpen=view==='map';
+        toggleView('map');
+        window.whugaSeats.peek.press(wasOpen,window.whugaSeats.holdEnabled(),performance.now());
+      }
       if (e.code==='KeyL') togglePeer();
       if (e.code==='KeyK' && !view && teamMates(state,player(state,state.me)).length) { peerLarge=false; peerVisible=!peerVisible; updateHud(performance.now()); }
       return;
@@ -415,8 +426,11 @@
       if(!e.repeat && !(aimOwnsView() && lookKeys.has(e.code))) down.add(e.code);
     }
   });
-  window.addEventListener('keyup', e => down.delete(e.code));
-  window.addEventListener('blur', () => { keybinds.cancelCapture(); focusOwned=false; pauseAssist();releasePointer(); stopAndSend(); });
+  window.addEventListener('keyup', e => {
+    down.delete(e.code);
+    if(e.code==='KeyM' && window.whugaSeats.peek.release(view==='map',performance.now()))toggleView('map');
+  });
+  window.addEventListener('blur', () => { window.whugaSeats.peek.cancel(); keybinds.cancelCapture(); focusOwned=false; pauseAssist();releasePointer(); stopAndSend(); });
   window.addEventListener('focus', () => { focusOwned=true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseAssist();releasePointer(); stopAndSend(); } });
   window.addEventListener('pagehide', event => {
@@ -486,6 +500,8 @@
     const w=s.world.width,d=s.world.depth, mine=player(s,s.me);
     fitCanvas(canvas,canvas===largeMap?1150:350,field.naturalHeight/field.naturalWidth || (s.mode==='league'?723/1060:499/903));
     const W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d');
+    ctx.save();
+    if(canvas===largeMap)window.whugaSeats.applyMapTransform(ctx,W,H);
     ctx.save();ctx.fillStyle='#49565a';ctx.fillRect(0,0,W,H);
     if(mine.team===1){ctx.translate(W,H);ctx.rotate(Math.PI);}
     if(field.complete&&field.naturalWidth) ctx.drawImage(field,0,0,W,H);
@@ -545,25 +561,38 @@
       ctx.fillRect(left,y-9,width,18);ctx.fillStyle='#ffdc9d';ctx.fillText(label,left+4,y);ctx.restore();
     }
     for(const p of s.players) {
-      if(!p.online || p.respawn>0) continue;
+      const position=window.whugaSeats.pointState(p,performance.now()-lastNetwork);
+      if(!position.hasPosition || p.respawn>0) continue;
       const uv=window.fieldPings.project(p,s.world,mine.team),x=uv.u*W,y=uv.v*H;
       ctx.save();ctx.translate(x,y);
+      if(position.stale)ctx.globalAlpha=.35;
+      if(p.slot===selectedPeer && p.team===mine.team){
+        ctx.strokeStyle='#5cefcd';ctx.lineWidth=2.5;ctx.strokeRect(-marker-4,-marker-4,marker*2+8,marker*2+8);
+      }
       ctx.beginPath();ctx.arc(0,0,marker,0,Math.PI*2);
       ctx.fillStyle=p.team?'#2574a1':'#af4147';ctx.fill();
       ctx.lineWidth=1.5;ctx.strokeStyle=p.slot===s.me?'#ffd46d':'#e6e7e2';ctx.stroke();
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
       ctx.font='bold '+Math.round(marker*1.4)+'px "Microsoft YaHei",sans-serif';
       ctx.fillText(p.role===1?'重':p.role===7?'哨':'步',0,0);
-      if(full){
+      {
         const text=(p.team?'蓝':'红')+p.role+(p.slot===s.me?' 我':'');
+        ctx.font='bold '+Math.round(marker*(full?1.3:1.05))+'px "Microsoft YaHei",sans-serif';
         const tw=ctx.measureText(text).width+6;
-        const tx=x+marker+tw+3<W ? marker+3 : -marker-tw-3;
-        ctx.fillStyle='#121a1dd9';ctx.fillRect(tx,-marker,tw,2*marker);
-        ctx.textAlign='left';ctx.fillStyle=p.slot===s.me?'#ffdb86':'#fff';ctx.fillText(text,tx+3,0);
+        let label;
+        for(const [dx,dy] of [[marker+3,-marker],[-marker-tw-3,-marker],[marker+3,-3*marker-3],[-marker-tw-3,marker+3],[marker+3,3*marker+3],[-marker-tw-3,-5*marker-6]]){
+          label={x:clamp(x+dx,0,W-tw),y:clamp(y+dy,0,H-2*marker),w:tw,h:2*marker};
+          if(occupiedLabels.every(r=>label.x+label.w+2<r.x||label.x>r.x+r.w+2||label.y+label.h+2<r.y||label.y>r.y+(r.h||24)+2))break;
+        }
+        occupiedLabels.push(label);
+        const tx=label.x-x,ty=label.y-y;
+        ctx.fillStyle='#121a1dd9';ctx.fillRect(tx,ty,tw,2*marker);
+        ctx.textAlign='left';ctx.fillStyle=p.slot===s.me?'#ffdb86':'#fff';ctx.fillText(text,tx+3,ty+marker);
       }
       ctx.restore();
     }
     window.fieldPings.draw(ctx,s,mine,full);
+    ctx.restore();
   }
   function updateHud(now) {
     if (!signIn()) return;
@@ -581,6 +610,8 @@
       offline:now-lastNetwork>1400, hint:now<hintUntil?hint:'', flash:now<flashUntil,
       view, peerVisible, peerLarge, narrowMain, shopBusy
     });
+    window.whugaSeats.update({state,player:player(state,state.me),others:teamMates(state,player(state,state.me)),
+      view,peerVisible,peerLarge,selectedPeer,expandedMapSlot,now,networkAgeMs:now-lastNetwork});
   }
   function swapCameras() {
     if (!signIn() || view || state.phase === 'ended') return;
@@ -590,9 +621,12 @@
     updateHud(performance.now());
   }
   $('camera-btn').onclick = swapCameras;
-  window.chooseMate=slot=>{
+  window.chooseMate=(slot,expand=true,mapTile=false)=>{
+    if(!signIn() || !teamMates(state,player(state,state.me)).some(q=>q.slot===slot))return;
+    if(expand && mapTile){expandedMapSlot=expandedMapSlot===slot?null:slot;}
     const same=selectedPeer===slot && peerLarge;
-    selectedPeer=slot;peerVisible=true;peerLarge=!same;
+    selectedPeer=slot;peerVisible=true;
+    if(expand && !mapTile)peerLarge=!same;
     if(peerLarge){pauseAssist();releasePointer();stopAndSend();}
     updateHud(performance.now());
   };
@@ -671,6 +705,7 @@
         if(!peer || !peer.online || peer.hp===0 || peer.heatLocked || !canvas.getBoundingClientRect().width)continue;
         const expanded=canvas.closest('.expanded,.large');
         window.whugaArena.draw(canvas,display,peer.slot,peer.yaw,expanded?800:280,false);
+        canvas.dataset.lastFrameAt=String(now);
       }
     }
   }

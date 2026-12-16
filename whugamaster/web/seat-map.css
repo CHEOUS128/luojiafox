@@ -1,0 +1,17 @@
+/* Same teal seat selection as luojiamaster 1.8 replay_cards::focus_color. */
+.peer-tile.selected,.map-peer.selected{border-color:#5cefcda0;box-shadow:inset 0 0 0 1px #5cefcd60,0 1px 2px #08131a70}
+.peer-tile.selected:after,.map-peer.selected:after{content:"";position:absolute;inset:2px;pointer-events:none;background:linear-gradient(#5cefcd,#5cefcd) left top/16px 3px no-repeat,linear-gradient(#5cefcd,#5cefcd) left top/3px 16px no-repeat,linear-gradient(#5cefcd,#5cefcd) right top/16px 3px no-repeat,linear-gradient(#5cefcd,#5cefcd) right top/3px 16px no-repeat,linear-gradient(#5cefcd,#5cefcd) left bottom/16px 3px no-repeat,linear-gradient(#5cefcd,#5cefcd) left bottom/3px 16px no-repeat,linear-gradient(#5cefcd,#5cefcd) right bottom/16px 3px no-repeat,linear-gradient(#5cefcd,#5cefcd) right bottom/3px 16px no-repeat}
+.peer-screen{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;background:#0e171a}
+.peer-screen canvas{width:100%;height:100%;display:block;transform-origin:center;object-fit:cover}
+.peer-screen .peer-placeholder{position:absolute;inset:0;display:grid;place-items:center;aspect-ratio:auto;background:#0e171ab8;pointer-events:none}
+.peer-state{display:block;color:#c3cfce;font-size:.70em;line-height:1.5;padding:0 .35em;white-space:nowrap}
+.peer-zoom{position:absolute;right:4px;bottom:3px;color:#5cefcd;background:#14201b9c;font-size:.78em}
+.peer-tile.large .peer-screen{height:calc(100% - 3.2em);aspect-ratio:auto}
+.peer-tile.large .peer-screen canvas{height:100%;width:100%}
+.peer-tile.large .peer-screen .peer-placeholder{height:100%}
+.map-peer.expanded{border-color:#5cefcd}
+.map-view-tools{display:flex;white-space:nowrap;font-size:.8em}
+.map-view-tools button{font-size:inherit;padding:.45em .55em}
+.map-view-tools button:disabled{opacity:.35;cursor:default}
+.hold-map-option{display:block;padding:.6em 0;color:#d1dedb}
+@media(max-width:800px){.map-view-tools{font-size:.68em}.sheet-title{flex-wrap:wrap}.peer-state{font-size:9px}.map-peer{max-width:28vw}.map-peer.expanded{max-width:65vw}}

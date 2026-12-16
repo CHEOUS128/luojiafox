@@ -92,7 +92,7 @@ function gameHarness(){
  class TestClient extends Client {constructor(options){super({...options,fetch,clock:now.clock,makeSession:()=>(++serial).toString(16).padStart(32,'0'),setTimeout:()=>1,clearTimeout(){}});}}
  const window={WhugaAimControl:Controller,WhugaAutoAimClient:TestClient,WhugaReticleHud:{create:()=>hud},WhugaAimQuality:{evaluate:b=>b},
   whugaKeys:{cancelCapture(){},code:x=>x,label:x=>x},fieldPings:{bind(){},snapshot(){},reset(){},controls(){}},
-  whugaDriving:{accept(){},clear(){}},matchHud:{reset(){},update(){}},addEventListener(){},
+  whugaDriving:{accept(){},clear(){}},matchHud:{reset(){},update(){}},whugaSeats:{bind(){},reset(){},update(){},peek:{cancel(){}}},addEventListener(){},
   whugaArena:{observeMain:()=>({schema:'whuga-observation-v1',camera,yaw:0,pitch:0,armors:[armor]})}};
  const filename=path.resolve(__dirname,'../web/game.js'),source=fs.readFileSync(filename,'utf8'),bootstrap=source.lastIndexOf('  (async()=>{');
  assert.ok(bootstrap>source.indexOf('function frame(now)'));

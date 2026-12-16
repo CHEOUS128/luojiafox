@@ -1,0 +1,39 @@
+/* Windows luojiamaster 1.8 match layout. All bars use host readings. */
+#match[data-hud-mode="league"]{--score-font:clamp(10px,min(1.25vw,2.439vh),34px)}
+#match[data-hud-mode="league"] .cup-header{grid-template-columns:minmax(0,1fr) 11em minmax(0,1fr)}
+.score-ribbon{border:0;border-radius:0;clip-path:polygon(0 22%,1.2% 0,100% 0,99.5% 100%,.5% 100%);background:#481825b9;box-shadow:inset 0 1px #ffffff66;position:relative}
+.blue-side .score-ribbon{clip-path:polygon(0 0,98.8% 0,100% 22%,99.5% 100%,.5% 100%);background:#0b2b42b9}
+.score-ribbon>i:not(.score-trail){opacity:.96}
+.score-ribbon>span,.score-ribbon>strong{white-space:nowrap;z-index:1}
+.blue-side .score-ribbon{flex-direction:row-reverse}
+.red-side .score-ribbon>i:not(.score-trail){left:auto;right:0}
+.blue-side .score-ribbon>i:not(.score-trail){left:0;right:auto}
+.season-meter .score-trail{background:#ffe8c6;opacity:0;z-index:-1}
+.red-side .score-ribbon .score-trail{left:auto;right:var(--trail-start,0%)}
+.blue-side .score-ribbon .score-trail{right:auto;left:var(--trail-start,0%)}
+#match[data-hud-mode="league"] .score-ribbon{height:1.61em;padding:0 .55em}
+.control-context{position:absolute;left:calc(6.2 * var(--score-font));right:calc(6.2 * var(--score-font));top:50%;transform:translateY(-50%);text-align:center;font-size:.74em;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.roster-seat{min-width:0}.roster-seat small{white-space:nowrap}
+.roster .own-seat>small{color:#ffd68a}
+#match[data-hud-mode="league"] .roster{gap:.55em;margin-top:.20em}
+#match[data-hud-mode="league"] .roster-rail{height:.35em;margin:.12em 0 .13em;background:#20252cb1;border:1px solid #ebf1f5ae;overflow:hidden}
+.roster-rail>i{display:block;width:0;height:100%;background:var(--tint)}
+.clock-face{background:#08131e7a;border-radius:.13em;padding:0 .19em;min-width:4.2em}
+.clock-face strong{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";letter-spacing:.025em}
+#stage[data-state="stale"],#stage[data-state="ended"]{color:#ffd68a;background:#0f1a26b0;border-radius:.22em;margin:0 auto;width:max-content;max-width:100%;padding:0 .6em}
+#stage[data-state="stale"]::before{content:'○ ';font-size:.8em}
+#stage[data-state="ended"]::before{content:'◆ ';font-size:.65em}
+.building-detail{display:flex;justify-content:space-between;min-height:1em;line-height:1.05;font-size:.56em;color:#d4dfe1;text-align:center;gap:.4em}.building-detail>small{font-size:inherit;white-space:nowrap}
+#match[data-hud-mode="outpost"] .station-line{margin-top:.08em}
+#match[data-hud-mode="outpost"] .roster{margin-top:.12em}
+#match[data-hud-mode="outpost"] .zone-status{display:grid;grid-template-columns:36% 32% 32%;align-items:start;gap:.08em;font-size:.71em;margin-top:.22em;min-height:2.2em}
+.zone-group{align-self:center;white-space:nowrap}.zone-token{min-width:0}.zone-token>span{display:block;white-space:nowrap}
+.zone-token[data-owner="0"]>span{color:#ffa9ae}.zone-token[data-owner="1"]>span{color:#8ed5ef}
+.zone-token>small{display:block;font-size:.86em;min-height:1.1em;color:#e8d8b7;white-space:nowrap}
+.zone-token>i{height:2px;display:block;background:#c8d8e13d;margin:0 .35em}.zone-token>i>b{display:block;height:100%}
+.points-gain{color:#ffdb98;text-shadow:0 0 calc(8px * var(--gain-strength,0)) #ffdb98;text-decoration:underline;text-decoration-color:rgb(255 219 152 / var(--gain-strength,0));text-underline-offset:.17em}
+#important-message{position:absolute;z-index:4;top:17.6vh;left:50%;max-width:57vw;transform:translateX(-50%);padding:.18em .65em;border-left:2px solid #ffd68a;background:#0f1a26b0;color:#ffe6b3;font-size:clamp(12px,1.8vh,22px);line-height:1.35;text-align:center;text-shadow:var(--rim);pointer-events:none}
+#important-message:empty{display:none}
+#damage{z-index:6;box-shadow:none;transition:none;background:linear-gradient(to bottom,#aa1a1c69,transparent) top/100% 3.5vmin no-repeat,linear-gradient(to top,#aa1a1c69,transparent) bottom/100% 3.5vmin no-repeat,linear-gradient(to right,#aa1a1c69,transparent) left/3.5vmin 100% no-repeat,linear-gradient(to left,#aa1a1c69,transparent) right/3.5vmin 100% no-repeat}
+@media(max-width:1400px){.control-context{position:static;transform:none;left:auto;right:auto;font-size:.66em;white-space:normal;line-height:1.05;flex:1}.score-ribbon{gap:.18em}.score-ribbon>span,.score-ribbon>strong{font-size:.94em}.zone-group{white-space:normal}}
+@media(max-width:900px){#match[data-hud-mode="league"] .control-context{font-size:.62em}.cup-clock #identity{white-space:normal;font-size:.75em}.building-detail{font-size:.51em}}

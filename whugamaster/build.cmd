@@ -24,6 +24,7 @@ for %%F in ("%FIELD%") do set "RMASSETS=%%~dpF"
   /resource:simulation-profile.json,simulation-profile.json ^
   /resource:"%FIELD%",field.png /resource:"%RMASSETS%rmul-2027-3v3-base.png",league-field.png /resource:"%RMASSETS%zcool.ttf",match-font.ttf ^
   /resource:web\index.html,index.html /resource:web\style.css,style.css /resource:web\game.js,game.js ^
+  /resource:web\match-hud.css,match-hud.css /resource:web\seat-map.css,seat-map.css /resource:web\seat-map.js,seat-map.js ^
   /resource:web\key-bindings.js,key-bindings.js /resource:web\driving-effects.js,driving-effects.js /resource:web\field-pings.js,field-pings.js ^
   /resource:web\venue-hall.js,venue-hall.js /resource:web\arena-render.js,arena-render.js /resource:web\match-hud.js,match-hud.js ^
   /resource:web\autoaim-lab.html,autoaim-lab.html /resource:web\autoaim-lab.css,autoaim-lab.css /resource:web\autoaim-lab.js,autoaim-lab.js ^

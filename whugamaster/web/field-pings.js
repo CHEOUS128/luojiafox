@@ -6,8 +6,14 @@
   const mini=el('mini'),miniPlace=el('mini-ping');
   let state = null, send = null, sequence = 0, pending = null, armed = false;
   let stamp = 0, view = '', offline = false, signature = '', toastUntil = 0, errorUntil = 0;
+  const displaySent = new Set();
+  let drawReceipt = 0;
+  const markKey = mark => mark.slot+':'+mark.id;
   const roleName = role => ({1:'重装 1',3:'步兵 3',4:'步兵 4',7:'哨兵 7'})[role] || '队友';
-  const person = slot => roleName(state.players.find(p=>p.slot===slot)?.role);
+  const person = slot => {
+    const p=state?.players.find(p=>p.slot===slot);
+    return p ? (p.team?'蓝':'红')+p.role : '队友';
+  };
   const age = mark => mark.ageMs + performance.now() - stamp;
   // The canvas uses object-fit:contain. Use the visible field, not its CSS box.
   function mapRect(node) {
@@ -41,12 +47,15 @@
   }
   function reset() {
     state=null;pending=null;sequence=0;toastUntil=errorUntil=0;
+    displaySent.clear(); if(drawReceipt) cancelAnimationFrame(drawReceipt); drawReceipt=0;
     signature='';toast.textContent='';responses.replaceChildren();cancel();
   }
   function snapshot(next) {
     if(!state || state.round!==next.round || state.me!==next.me || state.phase!==next.phase) reset();
     const prev=state?.teamPings.marks || [];
     state=next;stamp=performance.now();
+    const active=new Set(next.teamPings.marks.map(markKey));
+    for(const key of displaySent) if(!active.has(key)) displaySent.delete(key);
     sequence=Math.max(sequence,next.teamPings.seq);
     for(const mark of next.teamPings.marks) {
       const old=prev.find(p=>p.id===mark.id && p.slot===mark.slot);
@@ -61,10 +70,12 @@
   async function action(type, fields) {
     if(pending || offline || !state || state.phase!=='playing') return;
     const command={action:type,round:state.round,seq:++sequence,...fields};
-    pending=command;errorUntil=0;cancel();
+    pending=command;
+    if(type!=='display') {errorUntil=0;cancel();}
     try { await send(command); }
     catch (err) {
-      if(pending===command) {
+      if(type==='display') displaySent.delete(fields.slot+':'+fields.id);
+      else if(pending===command) {
         status.textContent=err.status ? err.message : '未收到房主回复，请稍后再试';
         errorUntil=performance.now()+3000;
       }
@@ -85,7 +96,9 @@
       if(armed!==node || !state || (node===canvas ? view!=='map' : view!=='')) return;
       event.stopPropagation();event.preventDefault();
       const team=state.players.find(p=>p.slot===state.me).team;
-      const location=unproject(event.clientX,event.clientY,mapRect(node),state.world,team);
+      const rect=mapRect(node);
+      const point=node===canvas && window.whugaSeats?.mapInput ? window.whugaSeats.mapInput(event.clientX,event.clientY,rect) : event;
+      const location=unproject(point.clientX,point.clientY,rect,state.world,team);
       if(location) void action('place',location);
     });
   }
@@ -103,7 +116,7 @@
     miniPlace.textContent=armed===mini?'取消标点':'标点 P';
     if(view!=='map')return;
     const marks=state.teamPings.marks.filter(mark=>age(mark)<12000);
-    const key=marks.map(p=>[p.slot,p.id,...p.received].join('.')).join('/')+'|'+disabled;
+    const key=marks.map(p=>[p.slot,p.id,(p.displayed||[]).join(','),(p.received||[]).join(',')].join('.')).join('/')+'|'+disabled+'|'+state.players.map(p=>p.slot+':'+p.online).join(',');
     if(signature===key) return;
     signature=key;
     responses.replaceChildren();
@@ -115,9 +128,14 @@
       button.disabled=disabled || acknowledged;
       button.onclick=()=>void action(own?'withdraw':'ack',{slot:mark.slot,id:mark.id});
       responses.append(button);
-      if(own && mark.received.length) {
+      if(own) {
         const summary=document.createElement('span');
-        summary.textContent=mark.received.map(person).join('、')+' 已收到';
+        summary.className='ping-receipts';
+        summary.title='已显示：队友画面已出现标点；已收到：队友主动点了收到。';
+        const me=state.players.find(p=>p.slot===state.me);
+        const mates=state.players.filter(p=>p.team===me.team && p.slot!==me.slot);
+        summary.textContent=mates.length ? mates.map(p=>person(p.slot)+' '+
+          (mark.received.includes(p.slot)?'已收到':(mark.displayed||[]).includes(p.slot)?'已显示':p.online?'待显示':'离线')).join(' · ') : '暂无队友';
         responses.append(summary);
       }
     }
@@ -126,6 +144,7 @@
     if(!s.teamPings.marks.length) return;
     const {width:w,height:h}=ctx.canvas;
     const radius=full?7:4;
+    const visible=[];
     for(const mark of s.teamPings.marks) {
       const elapsed=age(mark);
       if(elapsed>=12000) continue;
@@ -148,7 +167,39 @@
       ctx.fillStyle='#29241ee6';ctx.fillRect(left,top,tw,size+5);
       ctx.fillStyle='#ffe3a5';ctx.fillText(label,left+3,top+(size+5)/2);
       ctx.restore();
+      if(mark.slot!==s.me && !(mark.displayed||[]).includes(s.me) && !displaySent.has(markKey(mark))) {
+        // Capture the camera projection used by this bitmap. A wheel/near-view
+        // change before the next rAF must not make an undrawn point count.
+        const drawn=full && window.whugaSeats?.mapOutput ? window.whugaSeats.mapOutput(u,v) : {u,v};
+        visible.push({mark,u,v,drawn:{u:drawn.u,v:drawn.v}});
+      }
+    }
+    // Report only after drawing to the currently visible canvas. Merely receiving
+    // a snapshot, drawing a hidden map, or seeing an overlay does not count.
+    if(visible.length && !drawReceipt && !offline && !pending && state===s && !document.hidden) {
+      drawReceipt=requestAnimationFrame(()=>{
+        drawReceipt=0;
+        if(offline || pending || !state || state.round!==s.round || state.me!==s.me ||
+          document.hidden || !send || state.phase!=='playing')return;
+        const node=ctx.canvas, rect=mapRect(node);
+        if(!rect.width || !rect.height || node.width!==w || node.height!==h)return;
+        const item=visible.find(p=>{
+          const current=state.teamPings.marks.find(m=>m.slot===p.mark.slot && m.id===p.mark.id);
+          if(!current || age(current)>=12000 || (current.displayed||[]).includes(state.me))return false;
+          const currentUv=full && window.whugaSeats?.mapOutput ? window.whugaSeats.mapOutput(p.u,p.v) : p;
+          const uv=p.drawn;
+          if(Math.abs(currentUv.u-uv.u)>1e-7 || Math.abs(currentUv.v-uv.v)>1e-7)return false;
+          const x=rect.left+uv.u*rect.width,y=rect.top+uv.v*rect.height;
+          return uv.u>=0 && uv.u<=1 && uv.v>=0 && uv.v<=1 && x>=0 && y>=0 &&
+            x<innerWidth && y<innerHeight && document.elementFromPoint(x,y)===node;
+        });
+        if(!item)return;
+        const key=markKey(item.mark);
+        if(displaySent.has(key))return;
+        displaySent.add(key);
+        void action('display',{slot:item.mark.slot,id:item.mark.id});
+      });
     }
   }
-  window.fieldPings={bind,reset,cancel,snapshot,controls,draw,mapRect,project,unproject,armMini:()=>miniPlace.click()};
+  window.fieldPings={bind,reset,cancel,snapshot,controls,draw,mapRect,project,unproject,isArmed:()=>!!armed,armMini:()=>miniPlace.click()};
 })();

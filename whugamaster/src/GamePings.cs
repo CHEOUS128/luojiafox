@@ -8,6 +8,8 @@ public sealed partial class Game
     {
         internal int Id, Slot, Born;
         internal double X, Z;
+        // A rendered marker is a delivery receipt, never the player's confirmation.
+        internal readonly HashSet<int> Displayed = new HashSet<int>();
         internal readonly HashSet<int> Received = new HashSet<int>();
     }
 
@@ -32,6 +34,7 @@ public sealed partial class Game
                 .OrderBy(p => p.Slot).Select(p => new {
                     id = p.Id, slot = p.Slot, x = p.X, z = p.Z,
                     ageMs = (tick - p.Born) * 1000 / Hz,
+                    displayed = p.Displayed.OrderBy(slot => slot).ToArray(),
                     received = p.Received.OrderBy(slot => slot).ToArray()
                 }).ToArray()
         };
@@ -62,7 +65,8 @@ public sealed partial class Game
                 if (!mapPings.TryGetValue(slot, out mark) || players[slot].Team != me.Team ||
                     mark.Id != id || !LivePing(mark))
                     throw new InvalidOperationException("这条标点已失效。");
-                if (action == "ack" && slot != me.Slot) mark.Received.Add(me.Slot);
+                if (action == "display" && slot != me.Slot) mark.Displayed.Add(me.Slot);
+                else if (action == "ack" && slot != me.Slot) mark.Received.Add(me.Slot);
                 else if (action == "withdraw" && slot == me.Slot) mapPings.Remove(slot);
                 else throw new InvalidOperationException("当前席位无法执行这个标点操作。");
             }

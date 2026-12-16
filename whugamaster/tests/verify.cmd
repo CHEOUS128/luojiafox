@@ -28,6 +28,9 @@ for %%T in (BodyTest GameTest SeasonTest ContactTest PingTest SpinTest CupBattle
 "%TESTOUT%\HeatProtectionTest.exe" || goto failed
 "%TESTOUT%\ShotTelemetryTest.exe" || goto failed
 where node >nul 2>nul && (node tests\DrivingEffectsTest.js || goto failed)
+where node >nul 2>nul && (node tests\MatchHudParityTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\SeatMapTest.cjs || goto failed)
+where node >nul 2>nul && (node tests\FieldPingsTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\ProjectileVisualTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\AutoAimClientTest.cjs || goto failed)
 where node >nul 2>nul && (node tests\PostureAimLifecycleTest.cjs || goto failed)

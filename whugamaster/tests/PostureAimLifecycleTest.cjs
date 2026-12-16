@@ -28,7 +28,7 @@ function harness(){
   class TestControl extends Controller {reset(...args){resets++;return super.reset(...args);}}
   const window={WhugaAimControl:TestControl,WhugaAutoAimClient:TestClient,WhugaReticleHud:{create:()=>({update(){},resetReference(){}})},
     whugaKeys:{cancelCapture(){},code:x=>x,label:x=>x},fieldPings:{bind(){},snapshot(){},reset(){}},
-    whugaDriving:{accept(){},clear(){}},matchHud:{reset(){}},addEventListener(){},
+    whugaDriving:{accept(){},clear(){}},matchHud:{reset(){}},whugaSeats:{bind(){},reset(){},peek:{cancel(){}}},addEventListener(){},
     whugaArena:{observeMain:()=>({schema:'whuga-observation-v1',camera,yaw:0,pitch:0,armors:[armor],
       diagnostics:{cameraPosition:[99,99,99],velocity:[99,99,99]}})}};
   const bootstrap=source.lastIndexOf('  (async()=>{');

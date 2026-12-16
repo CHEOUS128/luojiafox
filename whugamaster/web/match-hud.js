@@ -1,5 +1,79 @@
 'use strict';
 (() => {
+  function cupCapture(zone,structures,kind){
+    // CupZoneView sends complementary control shares. The structure's current
+    // team is FullOwner, so only the opposite side's charge is an attack timer.
+    const b=(structures||[]).find(v=>v.kind===kind&&v.home===zone.home);
+    if(!b||(b.team!==0&&b.team!==1))return null;
+    const team=1-b.team,seconds=zone.progress?.[team];
+    return Number.isFinite(seconds)&&seconds>0&&seconds<5?{team,seconds}:null;
+  }
+  // Pure display state: only room snapshots enter here. It is never fed to aim/control.
+  // Match seconds (not wall-clock render frames) define the 10-second comparison.
+  function createMetrics() {
+    let key='',last=null,history=[],second=null,packetAt=null;
+    const changes=new Map();
+    const reset=()=>{key='';last=null;history=[];second=null;packetAt=null;changes.clear();};
+    function observeChange(id,value,increasing,now,playing) {
+      if(!Number.isFinite(value)){changes.delete(id);return;}
+      let q=changes.get(id);
+      if(!q || !playing || now<q.received || now-q.received>=4000)q={value,before:value,changed:null,received:now};
+      else if(increasing?value>q.value:value<q.value){
+        q.before=strength(q,now)>0?(increasing?Math.min(q.before,q.value):Math.max(q.before,q.value)):q.value;
+        q.changed=now;
+      }else if(value!==q.value){q.before=value;q.changed=null;}
+      q.value=value;q.received=now;changes.set(id,q);
+    }
+    function strength(q,now){return q&&q.changed!==null?Math.max(0,Math.min(1,1-(now-q.changed)/520)):0;}
+    return {reset,changes,strength,
+      observe(s,p,offline,now){
+        const nextKey=[s.mode,s.round,s.me].join(':');
+        const newSession=nextKey!==key;
+        if(newSession){reset();key=nextKey;}
+        const events=[],playing=s.phase==='playing'&&!offline;
+        if(offline){last=null;history=[];second=null;packetAt=null;changes.clear();return {events,newSession,trend:[null,null]};}
+        const scores=s.scores||[],valid=scores.length===2&&scores.every(Number.isFinite);
+        if(!playing||!valid){history=[];second=null;packetAt=null;}
+        else {
+          const t=Math.floor(s.remaining);
+          if(!Number.isFinite(t)||t<0){history=[];second=null;}
+          else {
+            if(second!==null&&((t!==second&&second-t!==1)||(packetAt!==null&&now-packetAt>=4000)))history=[];
+            if(t!==second||!history.length){history.push(scores.slice());if(history.length>11)history.shift();}
+            else if(!s.paused)history[history.length-1]=scores.slice();
+            second=t;packetAt=now;
+          }
+        }
+        scores.forEach((v,i)=>observeChange('control-'+i,v,false,now,playing));
+        scores.forEach((v,i)=>observeChange('points-'+i,v,true,now,playing));
+        for(const b of s.structures||[])if(b.kind==='base')observeChange('base-'+b.home,b.hp,false,now,playing);
+        observeChange('own-hp',p.hp,false,now,playing&&(!last||last.lifeId===p.lifeId));
+        if(last){
+          if(last.phase!==s.phase)events.push(s.phase==='playing'?'比赛开始':s.phase==='ended'?'本局结束 · '+(s.result||'查看结算'):'等待玩家入场');
+          if(playing&&last.phase==='playing'){
+            if(p.hp<last.hp&&p.lifeId===last.lifeId)events.push('本车掉血　'+last.hp+' → '+p.hp);
+            if(last.hp===0&&p.hp>0)events.push('本车已回场');
+            for(const [i,z] of (s.zones||[]).entries()){
+              const old=last.zones[i];
+              if(old&&(old.owner!==z.owner||old.full!==z.full))events.push(z.name+' · '+(z.owner<0?'未控制':(z.owner?'蓝方':'红方')+(s.mode==='outpost'?(z.full?'完全控制':'临时控制'):'控制')));
+            }
+            for(const b of s.structures||[]){
+              const old=last.structures.find(v=>v.kind===b.kind&&v.home===b.home);
+              if(!old)continue;
+              const title=(b.home?'B ':'R ')+(b.kind==='base'?'基地':'前哨站');
+              if(old.alive&&!b.alive)events.push(title+'已被摧毁');
+              else if(b.kind==='base'&&!old.armorOpen&&b.armorOpen)events.push(title+'护甲已展开');
+              else if(old.team!==b.team)events.push(title+' · '+(b.team?'蓝方':'红方')+'持有');
+            }
+          }
+        }
+        last={phase:s.phase,hp:p.hp,lifeId:p.lifeId,zones:(s.zones||[]).map(z=>({owner:z.owner,full:z.full})),structures:(s.structures||[]).map(b=>({...b}))};
+        return {events,newSession,trend:history.length===11?scores.map((v,i)=>v-history[0][i]):[null,null]};
+      }
+    };
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={createMetrics,cupCapture};
+  if(typeof document==='undefined')return;
   const el = id => document.getElementById(id);
   const names = {1:'重装 1',3:'步兵 3',4:'步兵 4',7:'哨兵 7'};
   const sideName = ['红方','蓝方'];
@@ -8,26 +82,9 @@
   const orderSize=el('ammo-packs'), presets=Array.from(el('ammo-presets').querySelectorAll('button'));
   let previous = null;
   let secondaryAvailable = false;
-  const smallTiles=el('map-peers'), mapContainer=el('large-map').parentElement;
-  let expandedMapSlot=null, displayed='', headerMode='';
-  const peerTiles=new Map();
-  function resetPeers(){
-    for(const pair of peerTiles.values()){pair.small.remove();pair.map.remove();}
-    peerTiles.clear();expandedMapSlot=null;displayed='';
-  }
-  function makeTile(slot,map){
-    const box=document.createElement('button');
-    box.className=map?'map-peer':'peer-tile';box.type='button';
-    const label=document.createElement('span');label.className='tile-label';
-    const title=document.createElement('span'),status=document.createElement('small');
-    label.append(title,status);
-    const screen=document.createElement('canvas');screen.dataset.peerSlot=slot;
-    const wait=document.createElement('span');wait.className='peer-placeholder';
-    box.append(label,screen,wait);
-    box.onclick=()=>{if(map)expandedMapSlot=expandedMapSlot===slot?null:slot;else window.chooseMate(slot);};
-    (map?mapContainer:smallTiles).append(box);
-    return box;
-  }
+  let headerMode='',importantUntil=0;
+  const metrics=createMetrics();
+  const important=document.createElement('div');important.id='important-message';important.setAttribute('role','status');el('match').append(important);
   function text(id,value) {
     const node = el(id);
     if (node && node.textContent !== value) node.textContent = value;
@@ -37,35 +94,63 @@
     const side=team===0?'red':'blue',season=mode==='league'||mode==='outpost';
     const activeRoles=mode==='league'?[1,3,7]:roles;
     const bars=mode==='outpost'?
-      '<div class="health-meter season-meter"><i id="'+side+'-base-fill"></i><span>'+sideName[team]+'基地 <small id="'+side+'-base-state"></small></span><strong id="'+side+'-base-hp">等待</strong></div>'+
-      '<div class="station-line"><div class="health-meter season-meter"><i id="'+side+'-outpost-fill"></i><span>'+(team?'B':'R')+' 前哨 <small id="'+side+'-outpost-state"></small></span><strong id="'+side+'-outpost-hp">等待</strong></div><span class="control">累计控制度　<b id="'+side+'-control">0</b></span></div>':season?
-      '<div class="health-meter season-meter"><i id="'+side+'-control-fill"></i><span>'+sideName[team]+(mode==='league'?'控制度':'累计控制度')+'</span><strong id="'+side+'-control">等待</strong></div>':
+      '<div class="health-meter season-meter score-ribbon"><i id="'+side+'-base-fill"></i><i class="score-trail" id="'+side+'-base-trail"></i><span>'+sideName[team]+'基地</span><strong id="'+side+'-base-hp">等待</strong></div>'+
+      '<div class="station-line"><div class="health-meter season-meter"><i id="'+side+'-outpost-fill"></i><span>'+(team?'B':'R')+' 前哨站</span><strong id="'+side+'-outpost-hp">等待</strong></div><span class="control">累计控制度　<b id="'+side+'-control">等待</b></span></div><div class="building-detail"><small id="'+side+'-base-state"></small><small id="'+side+'-outpost-state"></small></div>':season?
+      '<div class="health-meter season-meter score-ribbon"><i id="'+side+'-control-fill"></i><i class="score-trail" id="'+side+'-control-trail"></i><span>'+sideName[team]+'控制度</span><strong id="'+side+'-control">等待</strong><small class="control-context" id="'+side+'-context"></small></div>':
       '<div class="health-meter"><span>'+sideName[team]+'基地</span><span>等待</span></div><div class="station-line"><div class="health-meter"><span>'+(team?'B':'R')+' 前哨站</span><span>等待</span></div><span class="control">累计控制度　等待</span></div>';
-    el(side+'-team').innerHTML=bars+'<div class="roster" style="grid-template-columns:repeat('+activeRoles.length+',1fr)">'+activeRoles.map(role=>'<span><small>'+names[role]+'</small><span id="'+side+'-hp-'+role+'">等待</span></span>').join('')+'</div><div class="zone-status" id="'+side+'-zones"></div>';
+    el(side+'-team').innerHTML=bars+'<div class="roster" style="grid-template-columns:repeat('+activeRoles.length+',1fr)">'+activeRoles.map(role=>'<span class="roster-seat" id="'+side+'-seat-'+role+'"><small id="'+side+'-title-'+role+'">'+names[role]+'</small>'+(mode==='league'?'<span class="roster-rail"><i id="'+side+'-hp-fill-'+role+'"></i></span>':'')+'<span id="'+side+'-hp-'+role+'">等待</span></span>').join('')+'</div><div class="zone-status" id="'+side+'-zones"></div>';
   }
-  function syncHeader(s){
+  function paintTrail(prefix,id,cap,now,playing){
+    const node=el(prefix+'-trail');if(!node)return;
+    const q=metrics.changes.get(id),fade=playing?metrics.strength(q,now):0;
+    const current=q?Math.max(0,Math.min(100,q.value/cap*100)):0;
+    node.style.setProperty('--trail-start',current+'%');
+    node.style.width=(q?Math.max(0,Math.min(100,q.before/cap*100)-current):0)+'%';node.style.opacity=String(fade*.79);
+  }
+  function syncHeader(s,p,offline,now,trend){
     if(headerMode!==s.mode){headerMode=s.mode;teamHeader(0,s.mode);teamHeader(1,s.mode);}
+    el('match').dataset.hudMode=s.mode;
     if(s.mode!=='league' && s.mode!=='outpost')return;
     for(let team=0;team<2;team++){
       const side=team?'blue':'red',league=s.mode==='league';
-      text(side+'-control',s.scores[team]+(league?' / 600':' 点'));
+      text(side+'-control',offline?'等待':s.scores[team]+(league?' / 600':' 点'));
       if(league){
-        el(side+'-control-fill').style.width=Math.min(100,s.scores[team]/6)+'%';
+        el(side+'-control-fill').style.width=(offline?0:Math.max(0,Math.min(100,s.scores[team]/6)))+'%';
+        paintTrail(side+'-control','control-'+team,600,now,s.phase==='playing'&&!offline);
+        const delta=s.scores[team]-s.scores[1-team];
+        const lead=team===p.team?(delta===0?'我方持平':delta>0?'我方领先 '+delta:'我方落后 '+(-delta)):'';
+        const change=s.phase==='playing'?'近10秒 '+(trend[team]===null?'等待':(trend[team]>0?'+':'')+trend[team]):'';
+        text(side+'-context',offline?'等待赛况':[lead,change].filter(Boolean).join(' · '));
         const held=s.zones.filter(z=>z.owner===team).map(z=>z.name);
-        text(side+'-zones',held.length?'控制　'+held.join(' · '):'尚未控制阵地');
+        text(side+'-zones',offline?'阵地状态待更新':held.length?'控制　'+held.join(' · '):'尚未控制阵地');
       }else{
         for(const kind of ['base','outpost']){
           const b=(s.structures||[]).find(v=>v.home===team && v.kind===kind);
           const prefix=side+'-'+kind;
-          text(prefix+'-hp',b?b.hp+' / '+b.maxHp:'等待');
-          text(prefix+'-state',!b?'':!b.alive?'已毁':kind==='base'?
+          text(prefix+'-hp',b&&!offline?b.hp+' / '+b.maxHp:'等待');
+          text(prefix+'-state',!b||offline?'':!b.alive?'已毁':kind==='base'?
             (b.armorOpen?'已开甲':b.armorOpening?'展开中':'护甲闭合')+' · '+(b.protected?'防御保护':'防御解除'):sideName[b.team]+'持有');
           const fill=el(prefix+'-fill');
-          fill.style.width=(b&&b.maxHp>0?Math.max(0,Math.min(100,100*b.hp/b.maxHp)):0)+'%';
-          fill.style.backgroundColor=b?(b.team?'#159dc9':'#c94044'):'';
+          fill.style.width=(b&&b.maxHp>0&&!offline?Math.max(0,Math.min(100,100*b.hp/b.maxHp)):0)+'%';
+          fill.style.backgroundColor=kind==='outpost'?'#667d8c':b?(b.team?'#159dc9':'#c94044'):'';
+          if(kind==='base')paintTrail(prefix,'base-'+team,b?.maxHp||10000,now,s.phase==='playing'&&!offline);
         }
-        const held=s.zones.filter(z=>z.owner===team).map(z=>z.name+(z.contested?'（争夺）':z.full?'（完全）':'（临时）'));
-        text(side+'-zones',held.length?held.join('　'):'当前未控制阵地');
+        const q=metrics.changes.get('points-'+team),fade=s.phase==='playing'&&!offline?metrics.strength(q,now):0;
+        el(side+'-control').style.setProperty('--gain-strength',String(fade));
+        el(side+'-control').classList.toggle('points-gain',fade>0);
+        const box=el(side+'-zones'),first=team===0?0:2;
+        if(box.dataset.kind!=='cup'){box.dataset.kind='cup';box.innerHTML='<span class="zone-group"></span>'+[0,1].map(i=>'<span class="zone-token"><span></span><small></small><i><b></b></i></span>').join('');}
+        const group=s.zones.slice(first,first+2),pairOwner=group.length===2&&group[0].owner>=0&&group[0].owner===group[1].owner?group[0].owner:null;
+        box.firstChild.textContent=(team===0?'前哨阵地':'基地阵地')+(!offline&&s.phase==='playing'&&!s.paused&&pairOwner!==null?' · '+(pairOwner?'蓝':'红')+' +'+(team===0?1:3)+'/秒':'');
+        for(const [i,z] of group.entries()){
+          const token=box.children[i+1],capture=cupCapture(z,s.structures,first===0?'outpost':'base');
+          token.firstChild.textContent=(i?'B':'R')+' · '+(offline?'等待':z.owner<0?'未控制':sideName[z.owner]+(z.full?'完全':'临时'));
+          token.dataset.owner=offline?'unknown':String(z.owner);
+          token.children[1].textContent=offline?'':capture?(z.contested?'争夺 · ':'')+(capture.team?'蓝':'红')+'方占领 '+capture.seconds.toFixed(1)+' / 5秒':z.contested?'双方争夺':'';
+          token.lastChild.hidden=offline||!capture;
+          token.lastChild.firstChild.style.width=(capture?Math.max(0,Math.min(100,capture.seconds*20)):0)+'%';
+          token.lastChild.firstChild.style.background=capture?.team?'#159dc9':'#c94044';
+        }
       }
     }
   }
@@ -92,50 +177,17 @@
       for (const role of roles) {
         const p=s.players.find(p=>p.online && p.team===team && seatRole(p)===role);
         const id=(team?'blue':'red')+'-hp-'+role;
-        text(id,p && !stale ? p.hp+' / '+(p.maxHp||100) : '待入座');
+        text(id,p && !stale ? p.hp+(s.mode==='league'?' / '+p.maxHp:'') : stale?'等待':'待入座');
         if(el(id))el(id).classList.toggle('zero',!!p && !stale && p.hp===0);
+        const own=!!p&&p.slot===s.me;
+        text((team?'blue':'red')+'-title-'+role,(own?'我 · ':'')+names[role]);
+        const tile=el((team?'blue':'red')+'-seat-'+role);if(tile)tile.classList.toggle('own-seat',own);
+        const fill=el((team?'blue':'red')+'-hp-fill-'+role);
+        if(fill)fill.style.width=(p&&!stale&&p.maxHp>0?Math.max(0,Math.min(100,p.hp/p.maxHp*100)):0)+'%';
       }
     }
   }
-  function peers(args){
-    const {state:s,player:p,others,view,offline,peerVisible,peerLarge,selectedPeer}=args;
-    const code=[s.mode,s.round,s.me,others.map(q=>q.slot).join('/')].join(':');
-    if(displayed!==code){resetPeers();displayed=code;}
-    text('map-title','场馆 · '+sideName[p.team]+'　[M]');
-    text('large-map-title',(s.mode==='league'?'2027 高校联盟赛':'2027 超级对抗赛')+' · '+sideName[p.team]);
-    smallTiles.hidden=!peerVisible || !!view;
-    const rect=view==='map'?window.fieldPings.mapRect(el('large-map')):null;
-    for(const [index,q] of others.entries()){
-      let pair=peerTiles.get(q.slot);
-      if(!pair){pair={small:makeTile(q.slot,false),map:makeTile(q.slot,true)};peerTiles.set(q.slot,pair);}
-      const active=q.online && !offline && q.hp>0 && !q.heatLocked;
-      const status=!q.online?'待入座':offline?'掉线':q.hp===0?'复活中':q.heatLocked?'超热':'在线';
-      const labelKey=q.role+'|'+status;
-      if(labelKey!==pair.labelKey)for(const node of [pair.small,pair.map]){
-        const [label,screen,wait]=node.children;
-        label.firstChild.textContent=(names[q.role]||'队友')+(q.role?' 号':'');
-        label.lastChild.textContent=status;label.lastChild.className=active?'online':'';
-        screen.hidden=!active;wait.hidden=active;wait.textContent=status==='超热'?'等待冷却':'等待队友视角';
-      }
-      pair.labelKey=labelKey;
-      pair.small.style.order=index;
-      pair.small.classList.toggle('large',!!peerLarge && q.slot===(selectedPeer??others[0].slot));
-      pair.map.hidden=view!=='map';pair.map.classList.toggle('expanded',expandedMapSlot===q.slot);
-      if(!rect?.width)continue;
-      const {left,top,width:w,height:h}=rect;
-      const uv=window.fieldPings.project(q,s.world,p.team);
-      const x=left+uv.u*w,y=top+uv.v*h;
-      const bw=pair.map.offsetWidth,bh=pair.map.offsetHeight;
-      if(!pair.map.matches(':hover') || !pair.map.style.left) {
-        const tx=q.online?(index%2===1?x-bw-16:x+16):left+bw*index;
-        const ty=q.online?(index%2===1?y-bh-6:y+6):top+h-bh;
-        pair.map.style.left=Math.round(Math.max(left,Math.min(tx,left+w-bw)))+'px';
-        pair.map.style.top=Math.round(Math.max(top,Math.min(ty,top+h-bh)))+'px';
-      }
-      pair.map.style.zIndex=expandedMapSlot===q.slot?'3':'1';
-    }
-  }
-  function updateLog(s,p,other,offline) {
+  function updateLog(s,p,other,offline,events) {
     const current={round:s.round,mode:s.mode,me:s.me,phase:s.phase,hp:p.hp,other:other.online,offline,stance:p.stance,blocked:!!p.blockedStand};
     const lines=[];
     if(!previous || previous.me!==s.me || previous.mode!==s.mode || previous.round!==s.round || (s.phase==='waiting' && previous.phase!=='waiting')) {
@@ -150,6 +202,7 @@
       if(current.blocked && !previous.blocked)lines.push('头顶空间不足，保持低姿');
       if(previous.stance!==p.stance && stanceText[p.stance])lines.push('本车姿态　'+stanceText[p.stance]);
     }
+    for(const line of events||[])if(!lines.includes(line))lines.push(line);
     previous=current;
     if(!lines.length)return;
     for(const line of lines) logs.unshift('['+mmss(s.remaining)+'] '+line);
@@ -181,9 +234,15 @@
   function update(args) {
     const {state:s,player:p,other,view,offline,peerVisible,peerLarge,info,hint,flash,narrowMain}=args;
     const season=s.mode==='league'||s.mode==='outpost', coop=s.mode==='coop',role=seatRole(p),stage=offline?'赛况待更新':phaseLabel[s.phase];
-    const identity=sideName[p.team]+(names[role]||'身份待确认'),score='第 '+(s.round||1)+' 局 · '+(coop?'占点 '+s.scores[0]+' / '+s.goal:'比分 '+s.scores[0]+' : '+s.scores[1]);
-    text('clock',mmss(s.remaining));text('stage',stage);text('round-score',score);text('identity',s.seats+' 人房 · '+identity);syncHeader(s);
-    setRoster(s,offline);updateLog(s,p,other,offline);showSeatMenu(role,season,p);
+    const now=performance.now(),observation=metrics.observe(s,p,offline,now);
+    const identity=sideName[p.team]+(names[role]||'身份待确认'),score='第 '+(s.round||1)+' 局 · '+(offline?'等待赛况':season?'控制度计分':coop?'占点 '+s.scores[0]+' / '+s.goal:'比分 '+s.scores[0]+' : '+s.scores[1]);
+    if(season)text('event-name',s.mode==='league'?'2027 高校联盟赛':'2027 超级对抗赛');
+    text('clock',offline?'--:--':mmss(s.remaining));text('stage',stage);text('round-score',score);text('identity',s.seats+' 人房 · '+identity+' · 我');syncHeader(s,p,offline,now,observation.trend);
+    el('stage').dataset.state=offline?'stale':s.phase;
+    setRoster(s,offline);updateLog(s,p,other,offline,observation.events);showSeatMenu(role,season,p);
+    if(offline||observation.newSession){important.textContent='';importantUntil=0;}
+    else if(observation.events.length){important.textContent=observation.events.slice(-2).join(' · ');importantUntil=now+3200;}
+    else if(now>=importantUntil)important.textContent='';
     if(season){
       text('vehicle-buff',offline?'等待状态':p.weak?(p.invincible?'虚弱 · 复活保护':'虚弱 · 返回补给区'):p.invincible?'复活保护中':'正常');
     }else {text('vehicle-buff','等待增益数据');}
@@ -203,11 +262,10 @@
     el('menu-layer').hidden=view!=='menu';el('map-layer').hidden=view!=='map';el('finish-layer').hidden=s.phase!=='ended';
     el('coop-help').hidden=!args.others.length;
     el('reticle').hidden=!!view || !!p.heatLocked || peerLarge || s.phase!=='playing' || p.respawn>0;
-    el('damage').style.opacity=flash?'.86':'0';
+    el('damage').style.opacity=String(offline||s.phase!=='playing'?0:metrics.strength(metrics.changes.get('own-hp'),now));
     text('second-label',narrowMain?'仿真全幅':'仿真窄视野');
     el('secondary-canvas').hidden=!secondaryAvailable || offline || p.heatLocked;
     el('secondary-wait').hidden=secondaryAvailable && !offline && !p.heatLocked;
-    peers(args);
     const heatReady=!offline && Number.isFinite(p.heat) && p.heatLimit>0;
     const heatLabel=p.heatProfile?heatName(p.heatProfile)+'　热量':'枪口热量';
     text('heat-caption',heatLabel+'　'+(offline?'等待':heatReady?Math.ceil(p.heat)+' / '+p.heatLimit+'　每秒冷却 '+p.cooling+(p.fireWaitReason==='heat'?' · 冷却等待':''):'等待热量数据'));
@@ -273,5 +331,5 @@
       text('result-score',coop?'合作积分 '+s.scores[0]+' / '+s.goal:'红方 '+s.scores[0]+'　—　蓝方 '+s.scores[1]);
     }
   }
-  window.matchHud = {update,setSecondaryAvailable(available){secondaryAvailable=!!available;},reset(){previous=null;logs.length=0;resetPeers();}};
+  window.matchHud = {update,setSecondaryAvailable(available){secondaryAvailable=!!available;},reset(){previous=null;logs.length=0;metrics.reset();important.textContent='';importantUntil=0;}};
 })();
