@@ -1,5 +1,5 @@
 'use strict';
-// Compare HEAD's UI and the synchronized UI against the same real host/terrain.
+// Compare the frozen pre-sync UI and the synchronized UI on the same real host/terrain.
 // Counts calls submitted to the local renderer, not unique pixels/decoder frames or native F11.
 const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process'),assert=require('node:assert/strict');
@@ -7,6 +7,7 @@ const room=new URL(process.argv[2]||'http://127.0.0.1:47863'),out=path.resolve(p
 if(!['127.0.0.1','localhost','[::1]'].includes(room.hostname))throw Error('Use an isolated localhost outpost room.');
 const sourceOverlay=process.argv.includes('--source-ui');
 const reverse=process.argv.includes('--reverse');
+const baselineRef='bc94ad3c6bd5036dab0267da71113b7d5a4b2547';
 const root=path.resolve(__dirname,'..'),legacyAssets=['index.html','style.css','game.js','match-hud.js','field-pings.js'];
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
@@ -17,7 +18,7 @@ fs.mkdirSync(out,{recursive:true});
     page.on('pageerror',e=>errors.push(String(e)));
     try{
       if(variant==='HEAD-before-sync')for(const asset of legacyAssets){
-        const body=execFileSync('git',['show','HEAD:whugamaster/web/'+asset],{cwd:root});
+        const body=execFileSync('git',['show',baselineRef+':whugamaster/web/'+asset],{cwd:root});
         await page.route('**/'+(asset==='index.html'?'':asset),r=>r.fulfill({body,contentType:asset.endsWith('.html')?'text/html':asset.endsWith('.css')?'text/css':'application/javascript'}));
       }
       if(variant==='synchronized'&&sourceOverlay)for(const asset of ['seat-map.js','seat-map.css'])await page.route('**/'+asset,r=>r.fulfill({path:path.join(root,'web',asset),contentType:asset.endsWith('.css')?'text/css':'application/javascript'}));
@@ -48,6 +49,6 @@ fs.mkdirSync(out,{recursive:true});
     }finally{clearInterval(timer);for(const token of [...tokens,ownToken].filter(Boolean))try{await post('leave',{token});}catch{}await page.close();}
   }}finally{await browser.close();}
   const before=results.find(r=>r.variant==='HEAD-before-sync'),after=results.find(r=>r.variant==='synchronized'),comparison=Object.entries(after.records).map(([slot,p])=>({slot,oldDrawCalls:before.records[slot].drawCalls,newDrawCalls:p.drawCalls,retainedRatio:p.drawCalls/before.records[slot].drawCalls,oldMaxGapMs:before.records[slot].maxGapMs,newMaxGapMs:p.maxGapMs}));
-  const report={kind:'same-host-local-game-render-submission-throughput',nativeF11:false,secondsPerVariant:30,comparison,target95Percent:comparison.every(p=>p.retainedRatio>=.95),results,note:'Counts local whugaArena.draw calls only. The renderer can return a cached signature without changing pixels, so these are not unique new image frames or decoder frames. No cross-machine video transport claim. Sequential timing is subject to machine load.'};
+  const report={kind:'same-host-local-game-render-submission-throughput',baselineRef,nativeF11:false,secondsPerVariant:30,comparison,target95Percent:comparison.every(p=>p.retainedRatio>=.95),results,note:'Counts local whugaArena.draw calls only. The renderer can return a cached signature without changing pixels, so these are not unique new image frames or decoder frames. No cross-machine video transport claim. Sequential timing is subject to machine load.'};
   fs.writeFileSync(path.join(out,'peer-throughput-report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({target95Percent:report.target95Percent,comparison}));
 })().catch(e=>{console.error(e);process.exitCode=1;});
