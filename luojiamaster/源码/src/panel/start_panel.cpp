@@ -1,4 +1,6 @@
 #include "panel/display_seats.h"
+#include "panel/match_check.h"
+#include "panel/hud_text.h"
 #include "start_panel.h"
 #include "header_panel.h"
 #include "app/cup_role_status.h"
@@ -465,7 +467,7 @@ const char *GetLoginConnectionStateText(RoboGo::io::MqttClient::ConnectionState 
         case RoboGo::io::MqttClient::ConnectionState::Connecting:
             return "连接中";
         case RoboGo::io::MqttClient::ConnectionState::Connected:
-            return "已登录";
+            return "已连接 · 等待身份核对";
         case RoboGo::io::MqttClient::ConnectionState::Failed:
             return "连接失败，重试中";
         default:
@@ -701,7 +703,18 @@ bool ShowLabeledRadioPair(const char *label,
 
 bool ShowCompactSelectionButton(const char *label, bool is_selected, const ButtonStyle &selected_style, const ImVec2 &size) {
     ScopedStyle style = MakeButtonStyle(is_selected ? selected_style : kCompactOptionButtonStyle);
-    return ImGui::Button(label, size);
+    const bool pressed=ImGui::Button(label,size);
+    if (is_selected && size.x > ImGui::GetFontSize()*6.f) {
+        const auto a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
+        auto* draw=ImGui::GetWindowDrawList();
+        const float r=std::min(9.f,(b.y-a.y)*.28f);
+        for (const float s : {-1.f,1.f}) {
+            const float x=s<0 ? b.x-3.f : a.x+3.f;
+            draw->AddLine({x,a.y+3.f},{x+s*r,a.y+3.f},IM_COL32_WHITE,1.5f);
+            draw->AddLine({x,a.y+3.f},{x,a.y+3.f+r},IM_COL32_WHITE,1.5f);
+        }
+    }
+    return pressed;
 }
 
 const ButtonStyle &GetSelectedRobotButtonStyle(const TeamRobotSelectionState &selection_state) {
@@ -710,7 +723,9 @@ const ButtonStyle &GetSelectedRobotButtonStyle(const TeamRobotSelectionState &se
 
 bool SubmitLoginSelection(RoboGo::io::MqttClient &mqtt_client, bool local_trial) {
     const auto &selection_state = GetTeamRobotSelectionState();
-    const int current_robot_id = kLoginRobotIds[selection_state.selected_team][selection_state.selected_robot];
+    // 9/109 are internal team slots only. MQTT uses the air-system seat, never the radar ID.
+    const int current_robot_id = selection_state.commander ? luojiamaster::SourceSeat(9 + selection_state.selected_team * 100) :
+        kLoginRobotIds[selection_state.selected_team][selection_state.selected_robot];
     if (local_trial) {
         SPDLOG_INFO("进入本地测试 client_id={}", current_robot_id);
         mqtt_client.set_client_id(std::to_string(current_robot_id));
@@ -817,13 +832,13 @@ void ShowLoginRobotSelection(TeamRobotSelectionState &selection_state, Competiti
     std::span<const int> roles = cup_roles;
     if (competition == Competition::Ul2027) roles = alliance_roles;
     if (competition == Competition::Uc2027) roles = cup_2027_roles;
-    const bool offer_commander = competition == Competition::Uc2027 && local_trial;
+    const bool offer_commander = competition == Competition::Uc2027;
     const float count = static_cast<float>(roles.size() + offer_commander);
     const float button_width = (ImGui::GetContentRegionAvail().x - button_gap * (count - 1)) / count;
     const float button_height = kLoginRobotButtonHeight * ImGui::GetScale();
 
     ImGui::TextDisabled(competition == Competition::Uc2027 && !local_trial ?
-                        "岗位 · 指挥手正式身份待官方端联调" : "岗位");
+                        "岗位 · 指挥手按空中系统席接入，待现场确认" : "岗位");
     for (const int i : roles) {
         if (i != roles.front()) {
             ImGui::SameLine();
@@ -906,6 +921,10 @@ bool ShowTeamRobotSelection(RoboGo::io::MqttClient &mqtt_client, bool local_tria
     ImGui::Dummy(ImVec2(0.0f, kLoginTargetGap * ImGui::GetScale()));
     ImGui::TextDisabled("登录目标");
     ImGui::TextUnformatted(GetSelectedLoginTargetText(selection_state, competition).c_str());
+    if (!local_trial && selection_state.commander) {
+        ImGui::SameLine();
+        ImGui::TextDisabled("空中系统席 ID %d · 仅接收比赛数据", 6 + selection_state.selected_team * 100);
+    }
     return false;
 }
 
@@ -1281,7 +1300,7 @@ void ShowInfantryChassis(const State &state, RoboGo::io::MqttClient &client, boo
     const auto &sync = state.chassis_return;
     if (request) {
         const bool newer = sync && sync->received_at > request->received_at;
-        const std::string status = !newer ? "等待状态同步" :
+        const std::string status = !newer ? (now - request->received_at > std::chrono::seconds(3) ? "尚未收到回传" : "等待状态同步") :
             sync->value == request->value ? "回传值一致" : "回传值不同：" + CupChassisName(sync->value);
         ImGui::TextWrapped("申请：%s  ·  %s%s", CupChassisName(request->value).c_str(),
                            local_trial ? "本地测试 / " : "", status.c_str());
@@ -1299,7 +1318,7 @@ void ShowRoleMenu2027(const State &state, RoboGo::io::MqttClient &client, bool l
         menu_inputs.chassis_request_round = state.round_generation;
     }
     const bool eligible = IsOneOf(robot, 1, 3, 101, 103) || (!league && IsOneOf(robot, 4, 104));
-    if (!eligible || client.get_client_id() != std::to_string(robot)) {
+    if (!eligible || (!local_trial && !state.seat_confirmed) || client.get_client_id() != std::to_string(robot)) {
         ImGui::TextUnformatted("等待裁判同步本席身份");
         return;
     }
@@ -1362,8 +1381,10 @@ MenuAction ShowMenuFooter(RoboGo::io::MqttClient &client, bool local_trial, bool
     if (ImGui::Button(label, size)) {
         if (!logged_in) {
             const auto &seat = GetTeamRobotSelectionState();
-            if (local_trial && competition == Competition::Uc2027 && seat.commander)
+            if (competition == Competition::Uc2027 && seat.commander) {
+                if (!local_trial && !SubmitLoginSelection(client, false)) return MenuAction::None;
                 return seat.selected_team == 0 ? MenuAction::CommanderRed : MenuAction::CommanderBlue;
+            }
             (void)SubmitLoginSelection(client, local_trial);
         } else if (over_ul_desk) {
             return MenuAction::Resume;
@@ -1398,35 +1419,6 @@ void PositionMatchMenu() {
     ImGui::SetNextWindowSize(bounds.GetSize());
 }
 
-namespace {
-void DrawConnectionDetails(const State& state) {
-    if (!ImGui::CollapsingHeader("连接与画面")) return;
-    using Clock = std::chrono::steady_clock;
-    const auto now = Clock::now();
-    const auto row = [&](const char* name, Clock::time_point received, const char* empty) {
-        if (received == Clock::time_point{} || received == Clock::time_point::min()) {
-            ImGui::Text("%s　%s", name, empty);
-            return;
-        }
-        const auto age = std::max(0., std::chrono::duration<double>(now-received).count());
-        ImGui::Text("%s　上次更新 %.1f 秒前", name, age);
-    };
-    row("裁判赛况", state.cup_clock_received_at, "等待裁判数据");
-    row("官方图传", state.official_image_at, "等待画面");
-    row("工业相机", state.industrial_image_at, "等待画面");
-    for (const auto &peer : state.peer_images) {
-        if (peer.name.empty()) continue;
-        if (peer.connected) {
-            row(peer.name.c_str(), peer.image_at, "已连接，等待画面");
-        } else if (peer.seen && peer.image_at != Clock::time_point::min() && peer.image_at != Clock::time_point{}) {
-            const auto age = std::max(0., std::chrono::duration<double>(now-peer.image_at).count());
-            ImGui::Text("%s　已断开，上次画面 %.1f 秒前", peer.name.c_str(), age);
-        } else {
-            ImGui::Text("%s　等待队友", peer.name.c_str());
-        }
-    }
-}
-} // namespace
 
 MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool local_trial,
                       bool over_ul_desk, bool waiting_for_video, luojiamaster::DisplaySeats *displays) {
@@ -1443,15 +1435,16 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
     MenuAction action = MenuAction::None;
     const bool connected = client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected;
     const bool role_menu = connected;
+    const char* mode = local_trial ? "本地测试" : state.loopback_source ? "本机联调 · 只读" : "正式登录 · 只读";
     if (role_menu) {
         ImGui::Text("%s  /  岗位菜单  /  %s", RoboGo::app::CompetitionName(state.competition),
-                    local_trial ? "本地测试" : "正式登录 · 只读");
+                    mode);
     } else if (over_ul_desk) {
         ImGui::TextUnformatted("比赛菜单");
     } else {
         ImGui::Text("%s  /  %s", RoboGo::app::CompetitionName(state.competition),
-                    local_trial ? "本地测试" : "正式登录 · 只读");
-        if (waiting_for_video && client.get_connection_state() != RoboGo::io::MqttClient::ConnectionState::Connected) {
+                    mode);
+        if (!local_trial && waiting_for_video && client.get_connection_state() != RoboGo::io::MqttClient::ConnectionState::Connected) {
             ImGui::SameLine();
             ImGui::TextDisabled("等待图传");
         }
@@ -1463,11 +1456,32 @@ MenuAction StartPanel(const State &state, RoboGo::io::MqttClient &client, bool l
         if (local_trial && connected && ImGui::Button(state.test_match_signal_paused ? "恢复赛况接收" : "断开赛况接收"))
             action = MenuAction::ToggleMatchSignal;
         if (role_menu && displays) displays->Controls();
-        if (role_menu) DrawConnectionDetails(state);
+        if (role_menu) {
+            if (local_trial || displays) ImGui::SameLine();
+            bool clean = state.clean_peer_video;
+            if (ImGui::Checkbox("队友纯视频", &clean)) action = MenuAction::TogglePeerStyle;
+            ImGui::SameLine();
+            ImGui::Checkbox("分数变化留痕", &hud::score_trail);
+            ImGui::Checkbox("长按 M 松手收图（轻点仍为开关）", &luojiamaster::hold_map);
+            luojiamaster::MatchCheck(state, local_trial, false, displays, client.get_client_id());
+        }
+        if (role_menu && !local_trial) {
+            const auto gate=luojiamaster::links.gate;
+            ImGui::TextColored(gate==luojiamaster::Gate::Ready ? ImVec4(.45f,.92f,.77f,1) : ImVec4(1,.76f,.41f,1),
+                "%s  ·  只读，以下选项不向裁判端发送申请", luojiamaster::GateLabel(gate));
+        }
         ImGui::BeginDisabled(!local_trial);
         if (role_menu) ShowRoleMenu2027(state, client, local_trial);
         ImGui::EndDisabled();
         if (ShowTeamRobotSelection(client, local_trial, state.competition, over_ul_desk || role_menu)) action = MenuAction::ReturnToEvents;
+        if (!role_menu) {
+            const auto &seat = GetTeamRobotSelectionState();
+            const bool league = state.competition == Competition::Ul2027;
+            const bool commander = !league && seat.commander;
+            ImGui::TextDisabled("v" LUOJIAMASTER_VERSION_STRING "   /   %s   /   %s",
+                commander ? "三路队友" : league ? "本车双路 + 一位队友" : "本车双路 + 两位队友",
+                commander ? (local_trial ? "进场后点「测试信号」查看赛前检查" : "进场后点「赛前检查」核对身份和三路队友") : "进场后按 Esc 查看赛前检查");
+        }
         if (!role_menu && connected) {
             ImGui::BeginDisabled(!local_trial);
             const StartPanelVisibility visibility = GetStartPanelVisibility(state);

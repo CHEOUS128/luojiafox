@@ -1,6 +1,8 @@
 #include "main_window.h"
 #include "panel/cup_map_panel.h"
 #include "app/match_values.h"
+#include "app/official_positions.h"
+#include "app/cup_zones.h"
 #include "app/ul_drawing.h"
 #include "app/cup_role_status.h"
 #include "keyboard_mouse_state_manager.h"
@@ -83,7 +85,15 @@ namespace {
     }
 
     void AppendLogBuffer(State &state, std::vector<LogEntry> &buffer, int type, const std::string &text) {
+        const auto at = std::chrono::steady_clock::now();
+        for (auto it = buffer.rbegin(); it != buffer.rend() && at - it->recorded < std::chrono::seconds(3); ++it) {
+            if (it->text == text && it->type == type) {
+                ++it->repeats;
+                return;
+            }
+        }
         LogEntry log_entry;
+        log_entry.recorded = at;
         time_t now = time(nullptr);
         tm *timeinfo = localtime(&now);
         strftime(log_entry.time, sizeof(log_entry.time), "%H:%M:%S", timeinfo);
@@ -241,18 +251,33 @@ MainWindowActions ShowMainWindow(const State &state,
 
     const bool alliance = state.competition == RoboGo::app::Competition::Ul2027;
     const bool cup_2027 = state.competition == RoboGo::app::Competition::Uc2027;
-    if (!local_trial || (!cup_2027 && !alliance)) pings = nullptr;
+    if (!cup_2027 && !alliance) pings = nullptr;
     const bool menu_open = alliance ? alliance_menu_open : !is_in_game_mode();
+    const auto display_now = std::chrono::steady_clock::now();
+    if (RoboGo::app::MatchDisplayBlocked(state, display_now)) {
+        // Skip all match windows, including full-map, menu and teammate views.
+        ImGui::GetBackgroundDrawList()->AddRectFilled(viewport->Pos,
+            {viewport->Pos.x+viewport->Size.x,viewport->Pos.y+viewport->Size.y},IM_COL32(12,17,23,255));
+        ImGui::SetNextWindowPos(viewport->GetCenter(),ImGuiCond_Always,{.5f,.5f});
+        ImGui::Begin("###SeatDisplayBlocked",nullptr,ImGuiWindowFlags_NoDecoration |
+                     ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize |
+                     ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoMove);
+        ImGui::TextColored({1.f,.81f,.39f,1.f},"%s",RoboGo::app::MatchDisplayBlockLabel(state,display_now).c_str());
+        const bool leave = menu_open && ImGui::Button("返回赛事选择",{-1.f,0.f});
+        ImGui::End();
+        return {.return_to_events = leave};
+    }
     const bool waiting_for_video = !udp_video_display_ready && !custom_video_display_ready;
 
     const bool heavy_front = displays && displays->platform.GetAuxDisplayStatus().open;
+    const bool compact = heavy_front && displays->layout.compact;
     const bool expanded_map = map_open;
     if (!menu_open && (alliance || cup_2027) && mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected)
         DrawDamageEdges(*viewport, state.hud_changes.own_health.Strength(std::chrono::steady_clock::now()));
     if (!menu_open && (alliance || cup_2027) &&
         RoboGo::app::MatchClockFreshness(state, std::chrono::steady_clock::now()) == RoboGo::app::MatchReception::Stale &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
-        DrawMatchNotice({"赛况未更新 · 显示上次数据", std::chrono::steady_clock::time_point::max()}, *viewport);
+        DrawMatchNotice({"赛况中断 · 等待更新", std::chrono::steady_clock::time_point::max()}, *viewport);
     } else if (state.match_notice && !menu_open &&
         mqtt_client.get_connection_state() == RoboGo::io::MqttClient::ConnectionState::Connected) {
         DrawMatchNotice(*state.match_notice, *viewport);
@@ -276,7 +301,8 @@ MainWindowActions ShowMainWindow(const State &state,
         return {.return_to_events = action == MenuAction::ReturnToEvents,
                 .close_menu = action == MenuAction::Resume,
                 .teammate_slot_clicked = clicked, .map_drawn_mask = drawn_mask,
-                .toggle_match_signal = action == MenuAction::ToggleMatchSignal};
+                .toggle_match_signal = action == MenuAction::ToggleMatchSignal,
+                .toggle_peer_style = action == MenuAction::TogglePeerStyle};
     }
 
     const ImTextureRef background_video_texture_ref = using_custom_video_as_main
@@ -336,7 +362,7 @@ MainWindowActions ShowMainWindow(const State &state,
         return {.return_to_events = action == MenuAction::ReturnToEvents};
     }
     if (expanded_map) {
-        ShowAllianceExpandedMap(mini_map_texture_ref, mini_map_texture_size, blue, local_trial,pings);
+        ShowAllianceExpandedMap(mini_map_texture_ref, mini_map_texture_size, blue, local_trial,pings,state.loopback_source);
         return {};
     }
     // The first click after opening the menu must not hit an underlying HUD widget.
@@ -363,12 +389,12 @@ MainWindowActions ShowMainWindow(const State &state,
         open_menu = ShowAllianceHeader(state, local_trial, blue, heavy);
     } else ShowHeaderPanel(state, local_trial);
 
-    const float legacy_status_height = font_size * 10 + style.SeparatorSize + 4.0f * 4 + style.ItemSpacing.y * 10 + style.WindowPadding.y * 2;
+    const float legacy_status_height = font_size * (compact ? 9 : 12) + style.SeparatorSize + 4.0f * 4 + style.ItemSpacing.y * 10 + style.WindowPadding.y * 2;
     const float robot_status_panel_height = alliance ? std::min(legacy_status_height, (viewport->Size.y-left_panel_top)*.49f)
                                                     : legacy_status_height;
     ImGui::SetNextWindowPos(ImVec2(0, viewport->Size.y - robot_status_panel_height), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(left_panel_width, robot_status_panel_height));
-    ShowRobotStatusPanel(state);
+    ShowRobotStatusPanel(state,compact);
 
     const float left_panel_total_height = viewport->Size.y - (alliance ? left_panel_top : viewport->Size.y * .2f) - robot_status_panel_height;
     bool toggle_main_video = false;
@@ -470,9 +496,11 @@ MainWindowActions ShowMainWindow(const State &state,
     if (buff_panel_height < 0.0f) {
         buff_panel_height = 0.0f;
     }
-    ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - buff_panel_width, buff_panel_top), ImGuiCond_Always);
-    ImGui::SetNextWindowSize(ImVec2(buff_panel_width, buff_panel_height));
-    ShowBuffPanel(state);
+    if (!compact || !state.active_buffs.empty()) {
+        ImGui::SetNextWindowPos(ImVec2(viewport->Size.x - buff_panel_width, buff_panel_top), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(buff_panel_width, buff_panel_height));
+        ShowBuffPanel(state);
+    }
 
     ShowBottomPanel(state);
     if (large_view > 0.f) ImGui::PopFont();
@@ -491,7 +519,8 @@ MainWindowActions ShowMainWindow(const State &state,
                              .commander_team = menu_action == MenuAction::CommanderRed ? 0 :
                                                menu_action == MenuAction::CommanderBlue ? 1 : -1,
                              .map_drawn_mask = mini_drawn,
-                             .toggle_match_signal = menu_action == MenuAction::ToggleMatchSignal};
+                             .toggle_match_signal = menu_action == MenuAction::ToggleMatchSignal,
+                             .toggle_peer_style = menu_action == MenuAction::TogglePeerStyle};
 }
 
 void UpdateState(State &state) {
@@ -570,7 +599,10 @@ void HandleMqttMessage(State &state,
                        const std::string &payload,
                        const CustomByteBlockPacketHandler &custom_byte_block_packet_handler,
                        std::chrono::steady_clock::time_point received_at) {
-    (void) mqtt_client;
+    const auto for_login = [&] {
+        return state.seat_confirmed && state.robot_static_status && state.robot_static_status->has_robot_id() &&
+               mqtt_client.get_client_id() == std::to_string(state.robot_static_status->robot_id());
+    };
     // MQTT 入站消息的统一分发入口：
     // 1. 根据 topic 选择对应的 protobuf 类型并反序列化 payload。
     // 2. 把最新数据写入 State，供各个 ImGui 面板读取显示。
@@ -586,6 +618,17 @@ void HandleMqttMessage(State &state,
         GameStatus game_status;
         if (game_status.ParseFromString(payload)) {
             log_parse_success(topic, game_status);
+            const bool comparable = state.game_status && state.game_status->has_is_paused() &&
+                game_status.has_is_paused() && !state.awaiting_clock_recovery &&
+                state.game_status->current_round() == game_status.current_round() &&
+                state.game_status->current_stage() == 4 && game_status.current_stage() == 4 &&
+                RoboGo::app::MatchClockFreshness(state, received_at) == RoboGo::app::MatchReception::Current;
+            if (comparable && game_status.is_paused() != state.game_status->is_paused())
+                AppendSystemLog(state, 0, game_status.is_paused() ? "比赛暂停" : "比赛恢复");
+            if (state.awaiting_clock_recovery || game_status.current_stage() != 4 ||
+                !game_status.current_round() ||
+                RoboGo::app::MatchClockFreshness(state, received_at) != RoboGo::app::MatchReception::Current)
+                state.radar_info_to_client.reset();
             RoboGo::app::ApplyMatchClock(state, std::move(game_status), received_at);
         } else {
             log_parse_failure(topic);
@@ -594,14 +637,27 @@ void HandleMqttMessage(State &state,
         GlobalUnitStatus global_unit_status;
         if (global_unit_status.ParseFromString(payload)) {
             log_parse_success(topic, global_unit_status);
+            RoboGo::app::TrackCupOwnership(state, global_unit_status, received_at);
             state.global_unit_status = global_unit_status;
             state.units_received_at = received_at;
             RoboGo::app::ObserveUlHealthCaps(state);
             if (state.competition == RoboGo::app::Competition::Ul2027) {
+                RoboGo::app::ObserveLeagueControl(state, received_at);
                 const bool playing = !state.awaiting_clock_recovery &&
                     RoboGo::app::CanShowScoreChange(state, received_at);
                 for (bool blue : {false, true})
                     state.hud_changes.control[blue].Observe(RoboGo::app::ControlDegree2027(state, blue), received_at, playing);
+            } else if (state.competition == RoboGo::app::Competition::Uc2027) {
+                const bool playing = RoboGo::app::CanShowScoreChange(state, received_at);
+                for (bool blue : {false, true})
+                    state.hud_changes.cup_base[blue].Observe(RoboGo::app::CupBaseHp(state, blue), received_at, playing);
+                // Keep the wire order even for a commander with no robot identity.
+                const auto ally = global_unit_status.has_total_cp_ally()
+                    ? std::optional<uint32_t>(global_unit_status.total_cp_ally()) : std::nullopt;
+                const auto opponent = global_unit_status.has_total_cp_enemy()
+                    ? std::optional<uint32_t>(global_unit_status.total_cp_enemy()) : std::nullopt;
+                state.hud_changes.cup_points[0].Observe(ally, received_at, playing);
+                state.hud_changes.cup_points[1].Observe(opponent, received_at, playing);
             }
         } else {
             log_parse_failure(topic);
@@ -619,6 +675,7 @@ void HandleMqttMessage(State &state,
         if (global_special_mechanism.ParseFromString(payload)) {
             log_parse_success(topic, global_special_mechanism);
             state.global_special_mechanism = global_special_mechanism;
+            state.cup_mechanism_at = received_at;
         } else {
             log_parse_failure(topic);
         }
@@ -638,7 +695,9 @@ void HandleMqttMessage(State &state,
                 } else {
                     text = MatchEvent2027(event, cup);
                 }
-                state.match_notice = TimedMatchNotice{text, received_at + std::chrono::seconds(5)};
+                if (!text.starts_with("比赛事件 ") && (!state.match_notice || state.match_notice->text != text ||
+                    received_at >= state.match_notice->until))
+                    state.match_notice = TimedMatchNotice{text, received_at + std::chrono::seconds(5)};
                 AppendSystemLog(state, 0, text);
                 return;
             }
@@ -842,6 +901,8 @@ void HandleMqttMessage(State &state,
                 state.robot_static_status->robot_id() != robot_static_status.robot_id();
             if (changed_seat) RoboGo::app::ResetMatchSnapshot(state, robot_static_status.robot_id());
             state.robot_static_status = robot_static_status;
+            state.seat_confirmed = robot_static_status.has_robot_id();
+            if (!state.seat_confirmed) state.radar_info_to_client.reset();
             RoboGo::app::ObserveUlHealthCaps(state);
         } else {
             log_parse_failure(topic);
@@ -853,9 +914,15 @@ void HandleMqttMessage(State &state,
             if (robot_dynamic_status.has_current_health()) {
                 const bool playing = !state.awaiting_clock_recovery && state.robot_static_status && state.robot_static_status->has_robot_id() &&
                     RoboGo::app::CanShowScoreChange(state, received_at);
-                state.hud_changes.own_health.Observe(robot_dynamic_status.current_health(), received_at, playing);
+                auto &hp = state.hud_changes.own_health;
+                const auto next = robot_dynamic_status.current_health();
+                if (playing && hp.current && next < *hp.current && received_at >= hp.received &&
+                    received_at - hp.received < RoboGo::app::kMatchClockTimeout)
+                    AppendSystemLog(state, 0, "本车血量降至 " + std::to_string(next));
+                hp.Observe(next, received_at, playing);
             }
             state.robot_dynamic_status = robot_dynamic_status;
+            state.body_received_at = received_at;
         } else {
             log_parse_failure(topic);
         }
@@ -864,11 +931,12 @@ void HandleMqttMessage(State &state,
         if (robot_module_status.ParseFromString(payload)) {
             log_parse_success(topic, robot_module_status);
             state.robot_module_status = robot_module_status;
+            state.modules_received_at = received_at;
         } else {
             log_parse_failure(topic);
         }
     } else if (topic == "RobotPosition") {
-        // TODO 这里文档没有把坐标系没说清楚，需要实际测试。猜测也许与雷达站是一样的？
+        // 2027 §2.2.13 未给出坐标单位和原点，不与 §2.2.19 的厘米坐标混画。
         RobotPosition robot_position;
         if (robot_position.ParseFromString(payload)) {
             log_parse_success(topic, robot_position);
@@ -907,6 +975,7 @@ void HandleMqttMessage(State &state,
         PenaltyInfo penalty_info;
         if (penalty_info.ParseFromString(payload)) {
             log_parse_success(topic, penalty_info);
+            if (for_login()) RoboGo::app::ApplySeatPenalty(state, penalty_info, received_at);
             LogEntry log_entry;
             time_t now = time(nullptr);
             tm *timeinfo = localtime(&now);
@@ -961,10 +1030,13 @@ void HandleMqttMessage(State &state,
         }
     } else if (topic == "RadarInfoToClient") {
         RadarInfoToClient radar_info_to_client;
-        if (radar_info_to_client.ParseFromString(payload)) {
+        if (!for_login()) {
+            RoboGo::app::ApplyOfficialPositions(state, {}, received_at);
+        } else if (radar_info_to_client.ParseFromString(payload)) {
             log_parse_success(topic, radar_info_to_client);
-            state.radar_info_to_client = radar_info_to_client;
+            RoboGo::app::ApplyOfficialPositions(state, std::move(radar_info_to_client), received_at);
         } else {
+            RoboGo::app::ApplyOfficialPositions(state, {}, received_at);
             log_parse_failure(topic);
         }
     } else if (topic == "CustomByteBlock") {

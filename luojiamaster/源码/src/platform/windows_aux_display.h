@@ -23,6 +23,7 @@ public:
     std::optional<ImVec2> TakeClick();
     bool TakeCancel();
     bool HasInput(HWND main) const;
+    int PointerDisplay(HWND main) const;
     void Maintain(HWND main, ID3D12Device *, ID3D12CommandQueue *, UINT64 completed, bool fullscreen, WINDOWPLACEMENT &restore);
     void Record(ID3D12GraphicsCommandList *, ImDrawData *, std::uint64_t frame_id);
     void Submitted(UINT64 fence);

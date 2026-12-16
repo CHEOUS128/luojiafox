@@ -170,6 +170,12 @@ bool RunCupReplayCases() {
     Place(layout,canvas,0,0,20,2);
     if (layout.boxes[0].GetWidth() <= first.GetWidth() * 1.8f || layout.boxes[0].Overlaps(layout.boxes[1]))
         return false;
+    if (layout.boxes[0].Contains(canvas.pins[0].screen)) return false;
+    // An already expanded, hovered tile must yield to its own tracked piece.
+    canvas.pins[0].screen = ImGui::GetIO().MousePos = layout.boxes[0].GetCenter();
+    Place(layout,canvas,0,0,20,2);
+    if (layout.boxes[0].Contains(canvas.pins[0].screen) || layout.boxes[0].Overlaps(layout.boxes[1]))
+        return false;
     for (auto &pin : canvas.pins) pin.has_position = pin.inside = false;
     Place(layout,canvas,-1,-1,20,2);
     for (int i = 0; i < 2; ++i)

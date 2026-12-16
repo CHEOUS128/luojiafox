@@ -61,18 +61,45 @@ inline void Place(Layout &layout, const RoboGo::arena::ReplayCanvas &canvas, int
         const ImVec2 size{width * factor, height * factor};
         const ImRect prev = layout.boxes[slot];
         if (layout.valid && slot == hovered && on_map) {
+            // Do not freeze the enlarged video on top of its own moving piece.
+            // Keep a held press stable until release so it can't land elsewhere.
+            const auto q = pin.screen;
+            const ImRect guard{{q.x-gap,q.y-gap},{q.x+gap,q.y+gap}};
+            const auto safe = [&](const ImRect &r) {
+                return slot != focused || layout.pressed == slot || !r.Overlaps(guard);
+            };
             // Retain the exact old corners when the box size has not changed.
             // Subtracting its rounded screen coordinates can differ by a few
             // ULPs from the original computed width, even at a fixed DPI.
             if (std::abs(prev.GetWidth()-size.x) < .01f &&
-                std::abs(prev.GetHeight()-size.y) < .01f && bounds.Contains(prev)) continue;
+                std::abs(prev.GetHeight()-size.y) < .01f && bounds.Contains(prev) && safe(prev)) continue;
             // Resize about the pointer when a held card is enlarged/shrunk.
             const ImVec2 mouse = ImGui::GetIO().MousePos;
             const float fx = std::clamp((mouse.x - prev.Min.x)/std::max(1.f,prev.GetWidth()),0.f,1.f);
             const float fy = std::clamp((mouse.y - prev.Min.y)/std::max(1.f,prev.GetHeight()),0.f,1.f);
-            layout.boxes[slot] = Fit({prev.Min.x - fx*(size.x-prev.GetWidth()),
+            const auto resized = Fit({prev.Min.x - fx*(size.x-prev.GetWidth()),
                                       prev.Min.y - fy*(size.y-prev.GetHeight())},size,bounds);
-            continue;
+            if (safe(resized)) {
+                layout.boxes[slot] = resized;
+                continue;
+            }
+            // Prefer a nearby edge still under the pointer. When the piece
+            // reaches the pointer itself, let the normal placement take over.
+            const ImVec2 a = resized.Min;
+            const std::array<ImVec2,4> shifts{{
+                {guard.Min.x-size.x,a.y}, {guard.Max.x,a.y},
+                {a.x,guard.Min.y-size.y}, {a.x,guard.Max.y}
+            }};
+            float distance = std::numeric_limits<float>::max();
+            for (const auto &pos : shifts) {
+                const auto moved = Fit(pos,size,bounds);
+                const float d = std::hypot(moved.Min.x-a.x,moved.Min.y-a.y);
+                if (safe(moved) && moved.Contains(mouse) && d < distance) {
+                    layout.boxes[slot] = moved;
+                    distance = d;
+                }
+            }
+            if (distance < std::numeric_limits<float>::max()) continue;
         }
         // Without a visible position, dock the recording at the lower edge.
         // A disconnected picture with a known position stays with its own piece.

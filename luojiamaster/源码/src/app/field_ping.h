@@ -28,6 +28,14 @@ struct Ping {
     float u = 0, v = 0, height = 0;
     Clock::time_point created{};
     std::uint8_t acknowledgements = 0;
+    std::uint8_t displayed = 0;
+    bool sent = false;
+    bool sample = false;
+
+    bool DisplayedBy(int seat) const {
+        const auto i = SeatIndex(seat);
+        return i >= 0 && (displayed & (1u << i));
+    }
 
     bool SeenBy(int seat) const {
         const auto i = SeatIndex(seat);
@@ -39,6 +47,19 @@ class Board {
     std::array<std::optional<Ping>, Seats.size()> marks_{};
     std::uint32_t sequence_ = 0;
 public:
+    Ping* Current(int sender, Clock::time_point now) {
+        const int i = SeatIndex(sender);
+        if (i < 0 || !marks_[i] || now - marks_[i]->created >= Lifetime) return nullptr;
+        return &*marks_[i];
+    }
+    bool Display(int actor, int sender, std::uint32_t id, Clock::time_point now = Clock::now()) {
+        auto* mark = Current(sender, now);
+        const int i = SeatIndex(actor);
+        if (!mark || mark->id != id || i < 0 || sender == actor || actor / 100 != sender / 100 ||
+            mark->DisplayedBy(actor)) return false;
+        mark->displayed |= static_cast<std::uint8_t>(1u << i);
+        return true;
+    }
     std::vector<Ping> Active(Clock::time_point now = Clock::now()) const {
         std::vector<Ping> result;
         for (const auto& mark : marks_)
@@ -72,7 +93,10 @@ public:
         if (i < 0) return;
         marks_[i].reset();
         for (auto& mark : marks_)
-            if (mark) mark->acknowledgements &= static_cast<std::uint8_t>(~(1u << i));
+            if (mark) {
+                mark->acknowledgements &= static_cast<std::uint8_t>(~(1u << i));
+                mark->displayed &= static_cast<std::uint8_t>(~(1u << i));
+            }
     }
     void Clear() { marks_ = {}; }
 };

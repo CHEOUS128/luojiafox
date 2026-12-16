@@ -21,6 +21,7 @@ public:
         full_route_ = route;
         start_ = now;
         paused_at_.fill(std::nullopt);
+        offline_at_.fill(std::nullopt);
         visible_.clear();
         visible_.reserve(routes_.size());
     }
@@ -37,7 +38,14 @@ public:
 
     bool PositionPaused(int seat) const {
         const auto index = RouteIndex(seat);
-        return index < routes_.size() && paused_at_[index].has_value();
+        return index < routes_.size() && (paused_at_[index] || offline_at_[index]);
+    }
+
+    void SetSeatOffline(int seat, bool offline, Time now) {
+        const auto i = RouteIndex(seat);
+        if (i == routes_.size()) return;
+        if (!offline) offline_at_[i].reset();
+        else if (!offline_at_[i]) offline_at_[i] = now;
     }
 
     void TogglePosition(int seat, Time now) {
@@ -53,7 +61,7 @@ public:
         if (!start_ || now < *start_) return visible_;
         for (std::size_t i = 0; i < routes_.size(); ++i) {
             const auto& route = routes_[i];
-            const Time through = paused_at_[i] ? std::min(now, *paused_at_[i]) : now;
+            const Time through = std::min({now,paused_at_[i].value_or(now),offline_at_[i].value_or(now)});
             if (full_route_) {
                 const auto age = std::chrono::duration_cast<std::chrono::seconds>(now-through).count();
                 if (age >= 10) continue;
@@ -119,6 +127,7 @@ private:
         return routes_.size();
     }
     std::array<std::optional<Time>,routes_.size()> paused_at_{};
+    std::array<std::optional<Time>,routes_.size()> offline_at_{};
     std::vector<arena::ReplayMarker> visible_;
 };
 } // namespace RoboGo::app

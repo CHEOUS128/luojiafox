@@ -103,6 +103,9 @@ inline GameStatus CupTrialClock(int second) {
 }
 
 inline void FillCupTrialScore(GlobalUnitStatus &units, bool blue, int tick) {
+    // Commander and operators get the same roster, ordered relative to the viewer.
+    for (const bool side : {blue, !blue})
+        for (const int role : {1, 3, 4, 7}) units.add_robot_health(TrialHealth((side ? 100 : 0) + role, tick));
     const int red_base = tick < 7 ? 10000 : 9800;
     const int blue_base = tick < 7 ? 10000 : 9250;
     units.set_base_health(blue ? blue_base : red_base);
@@ -124,6 +127,22 @@ inline void FillCupTrialScore(GlobalUnitStatus &units, bool blue, int tick) {
     const int blue_points = 3*std::clamp(tick-28,0,5);
     units.set_total_cp_ally(blue ? blue_points : red_points);
     units.set_total_cp_enemy(blue ? red_points : blue_points);
+}
+
+// The same signed §2.2.6 payload reaches the operator and commander views.
+// B base pauses at four seconds until play resumes. Each completed change
+// clears its timer explicitly so the preceding progress arc does not linger.
+inline void EmitCupTrialActivation(bool blue, int tick, const TrialMessageSink& emit) {
+    GlobalSpecialMechanism activation;
+    const auto advance = [&](unsigned site, bool by_blue, int seconds) {
+        activation.add_mechanism_id(site);
+        activation.add_mechanism_time_sec(blue == by_blue ? seconds : -seconds);
+    };
+    if (tick >= 6 && tick < 15) advance(6,false,std::min(tick-5,4));
+    else if (tick >= 19 && tick < 23) advance(5,true,tick-18);
+    else if (tick >= 24 && tick < 28) advance(6,true,tick-23);
+    else if (tick != 15 && tick != 23 && tick != 28) return;
+    emit("GlobalSpecialMechanism",activation.SerializeAsString());
 }
 
 inline void EmitCupTrialEvent(int tick, const TrialMessageSink &emit) {
@@ -154,6 +173,7 @@ inline int UlTrialMaxHealth(int id, int seat, int chassis, int tick) {
 inline int UlTrialHealth(int id, int tick, int seat, int chassis) {
     if (id % 100 == 1) return LeagueMatchTimeline::initial_heavy_hp;
     if (id == 103 && tick >= 19) return 0;
+    if (id % 100 == 3 && tick >= 8) return 135;
     if (id % 100 == 3 && tick >= 6) return 150;
     return UlTrialMaxHealth(id, seat, chassis, tick);
 }
@@ -188,7 +208,7 @@ inline void EmitUlHudSample(int id, int tick, int chassis, const TrialMessageSin
     body.set_current_buffer_energy(60 + active_seconds);
     body.set_current_experience(20 + active_seconds);
     body.set_experience_for_upgrade(80 - active_seconds);
-    body.set_current_heat(0);
+    body.set_current_heat(static_cast<float>((active_seconds % 8) * 9));
     body.set_remaining_ammo(100);
     emit("RobotDynamicStatus", body.SerializeAsString());
 
@@ -239,6 +259,7 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
         const int role = robot_id % 100;
         if (tick >= 3) {
             identity.set_alive_state(TrialHealth(robot_id, tick) ? 1 : 2);
+            identity.set_max_heat(100); // UI sample, independent of game profile
             if (role == 3 || role == 4) identity.set_level(1);
         }
         if (role == 3 || role == 4) {
@@ -251,15 +272,10 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
     if (!ul && tick < 3) return;
 
     GlobalUnitStatus units;
-    constexpr std::array<int,4> roles{1,3,4,7};
-    for (int team = 0; team < 2; ++team) {
-        const bool blue = (robot_id >= 100) != (team != 0);
-        for (auto role : roles) {
-            const int id = (blue ? 100 : 0) + role;
-            units.add_robot_health(ul ? UlTrialHealth(id, tick, robot_id, chassis) : TrialHealth(id, tick));
-        }
-    }
     if (ul) {
+        for (const bool side : {robot_id >= 100, robot_id < 100})
+            for (const int role : {1, 3, 4, 7})
+                units.add_robot_health(UlTrialHealth((side ? 100 : 0) + role, tick, robot_id, chassis));
         units.set_total_cp_ally(robot_id >= 100 ? UlTrialBlueControl(tick) : 600);
         units.set_total_cp_enemy(robot_id >= 100 ? 600 : UlTrialBlueControl(tick));
     } else if (cup) {
@@ -275,6 +291,8 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
         emit("GlobalLogisticsStatus", logistics.SerializeAsString());
         RobotDynamicStatus body;
         body.set_current_health(TrialHealth(robot_id, tick));
+        body.set_current_heat(static_cast<float>(((std::max(0, std::min(tick,9)-3) +
+                                               std::clamp(tick-14,0,19)) % 8) * 9));
         body.set_can_remote_heal(body.current_health() > 0 && tick >= 16 && tick < 33);
         emit("RobotDynamicStatus", body.SerializeAsString());
         RobotRespawnStatus revival;
@@ -284,6 +302,7 @@ inline void EmitTrialMatch(Competition competition, int robot_id, int elapsed_se
         revival.set_can_pay_for_respawn(waiting);
         if (waiting) revival.set_gold_cost_for_respawn(580); // Last minute, level 1, table 5-7.
         emit("RobotRespawnStatus", revival.SerializeAsString());
+        EmitCupTrialActivation(robot_id >= 100,tick,emit);
         EmitCupTrialEvent(tick, emit);
     }
 }
@@ -476,6 +495,7 @@ inline void EmitCommanderScore(bool blue, int second, bool full_match, const Tri
         const int tick = CupTrialExcerptSecond(second) % kTrialRoundSeconds;
         if (tick < 3) return;
         FillCupTrialScore(units,blue,tick);
+        EmitCupTrialActivation(blue,tick,emit);
         EmitCupTrialEvent(tick,emit);
     }
     emit("GlobalUnitStatus",units.SerializeAsString());

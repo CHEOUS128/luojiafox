@@ -261,6 +261,7 @@ add_executable(luojiamaster WIN32
     src/io/mqtt_client.cpp
     src/io/video_stream_receiver.cpp
     src/net/teammate_link.cpp
+    src/net/team_session.cpp
     src/video/custom_byte_block_video_decoder.cpp
     src/video/custom_byte_block_video_decoder_worker.cpp
     src/video/rgba_frame_converter.cpp
@@ -333,6 +334,12 @@ if(BUILD_TESTING)
     target_include_directories(commander_card_layout_test PRIVATE src)
     target_link_libraries(commander_card_layout_test PRIVATE imgui)
     add_test(NAME commander_card_layout_test COMMAND commander_card_layout_test)
+    add_executable(seat_layout_test tests/seat_layout_test.cpp)
+    target_include_directories(seat_layout_test PRIVATE src)
+    if(MSVC)
+        target_compile_options(seat_layout_test PRIVATE /utf-8)
+    endif()
+    add_test(NAME seat_layout_test COMMAND seat_layout_test)
     add_executable(match_scene_route_test tests/match_scene_route_test.cpp)
     target_include_directories(match_scene_route_test PRIVATE src)
     if(MSVC)
@@ -381,12 +388,23 @@ if(BUILD_TESTING)
     add_executable(match_session_test tests/match_session_test.cpp gen/messages.pb.cc)
     add_executable(teammate_seat_link_test tests/teammate_seat_link_test.cpp
         src/net/teammate_link.cpp src/video/teammate_video_receiver.cpp src/video/rgba_frame_converter.cpp)
+    target_include_directories(teammate_seat_link_test PRIVATE "${GENERATED_RESOURCE_DIR}")
+    target_compile_definitions(teammate_seat_link_test PRIVATE LUOJIAMASTER_TEAM_TEST_PORTS)
+    target_sources(teammate_seat_link_test PRIVATE "${GENERATED_RESOURCE_DIR}/embedded_peer_view_one.cpp"
+        "${GENERATED_RESOURCE_DIR}/embedded_peer_view_two.cpp" "${GENERATED_RESOURCE_DIR}/embedded_peer_view_three.cpp")
+    add_executable(team_session_test tests/team_session_test.cpp src/net/team_session.cpp)
     add_executable(match_hud_parity_test tests/match_hud_parity_test.cpp ${MATCH_PANEL_SOURCES}
         src/main_window.cpp src/custom_control_payload.cpp src/keyboard_mouse_state_manager.cpp
         src/io/mqtt_client.cpp src/logging/logging.cpp src/net/teammate_link.cpp
         gen/messages.pb.cc "${GENERATED_RESOURCE_DIR}/embedded_messages_proto.cpp")
     target_include_directories(match_hud_parity_test PRIVATE "${GENERATED_RESOURCE_DIR}")
-    foreach(test_target rgba_converter_test input_response_test match_session_test teammate_seat_link_test match_hud_parity_test)
+    add_executable(local_session_replay_test tests/local_session_replay_test.cpp
+        src/io/video_stream_receiver.cpp src/logging/logging.cpp
+        src/video/video_shards_manager.cpp src/video/video_decoder.cpp src/video/video_stream_manager.cpp
+        src/video/custom_byte_block_video_decoder.cpp src/video/custom_byte_block_video_decoder_worker.cpp
+        "${GENERATED_RESOURCE_DIR}/embedded_messages_proto.cpp" "${GENERATED_RESOURCE_DIR}/embedded_ul_capture.cpp")
+    target_include_directories(local_session_replay_test PRIVATE "${GENERATED_RESOURCE_DIR}")
+    foreach(test_target rgba_converter_test input_response_test match_session_test teammate_seat_link_test team_session_test match_hud_parity_test local_session_replay_test)
         target_include_directories(${test_target} PRIVATE include gen src)
         target_precompile_headers(${test_target} PRIVATE include/pch.h)
         target_link_libraries(${test_target} PRIVATE spdlog::spdlog utf8_validity protobuf::libprotobuf-lite

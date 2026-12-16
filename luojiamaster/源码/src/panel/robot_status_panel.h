@@ -2,4 +2,4 @@
 
 #include "main_window.h"
 
-void ShowRobotStatusPanel(const State &state);
+void ShowRobotStatusPanel(const State &state, bool compact = false);

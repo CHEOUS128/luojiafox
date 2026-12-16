@@ -1,5 +1,8 @@
 #include "keyboard_mouse_state_manager.h"
 #include "app/match_values.h"
+#include "app/official_positions.h"
+#include "panel/hud_text.h"
+#include "app/cup_zones.h"
 #include "app/trial_match.h"
 #include "main_window.h"
 #include "net/teammate_link.h"
@@ -29,6 +32,12 @@ void require(bool result, const char* message) {
 bool equal_pixels(float a, float b) { return std::abs(a-b) < .01f; }
 void check_ping_figures() {
     using namespace luojiamaster::ping_ui;
+    PinLabels labels;
+    std::array<ImRect,4> placed{};
+    for (size_t i=0; i<placed.size(); ++i) {
+        placed[i]=labels.Place({400,320},{120,20},12,{0,0,900,600});
+        for (size_t j=0; j<i; ++j) require(!placed[i].Overlaps(placed[j]),"overlapping labels at same team point");
+    }
     for (bool cup : {false,true}) for (bool blue : {false,true}) {
         for (const ImVec2 sample : {ImVec2{.07f,.83f},ImVec2{.5f,.5f},ImVec2{.94f,.16f}}) {
             auto uv=ToFigure(sample.x,sample.y,cup,blue);
@@ -119,6 +128,7 @@ void check_operator_ping_input() {
     };
     auto& io=ImGui::GetIO();
     auto frame=[&] {
+        ui.BeginFrame();
         ImGui::NewFrame();
         ShowAllianceExpandedMap(texture(Field),field_size(Competition::Ul2027),true,true,&ui);
         ImGui::Render();
@@ -140,6 +150,170 @@ void check_operator_ping_input() {
     require(std::abs(received.x-(1.f-(point.x-field[0])/(field[2]-field[0])))<.002f &&
             std::abs(received.y-(1.f-(point.y-field[1])/(field[3]-field[1])))<.002f,
             "blue seat picked wrong map location");
+    luojiamaster::field_ping::Board marks;
+    marks.Place(101,luojiamaster::field_ping::Kind::Mark,.24f,.37f);
+    ui.active=marks.Active();
+    frame();
+    require(ui.drawn.size()==1 && ui.aux_drawn.empty() && !ui.active[0].SeenBy(ui.seat),
+            "a painted mark belongs to its actual display, never a manual reply");
+    ui.ExcludeCoveredPins([](ImVec2){return true;});
+    require(ui.drawn.empty(),"hidden pin counted as displayed");
+    ui.active[0].sample=true;
+    frame();
+    require(ui.drawn.empty(),"sample must not produce a receipt");
+    ui.duplicate=true;
+    ui.armed=luojiamaster::field_ping::Kind::Mark;
+    frame();
+    require(!ui.armed && !ui.Place(.1f,.4f) && sent==1,"duplicate seat could send");
+}
+
+void check_official_positions() {
+    using namespace RoboGo::app;
+    using namespace std::chrono_literals;
+    const auto start = std::chrono::steady_clock::now();
+    RadarInfoToClient report;
+    for (unsigned i=0; i<8; ++i) {
+        auto* p=report.add_robots_info();
+        p->set_target_pos_x(700 + 150*i);
+        p->set_target_pos_y(375 + 80*i);
+        p->set_is_high_light(i%3);
+    }
+    for (const int seat : {1,103,4,104,6,106,9,109}) {
+        State state{};
+        state.competition = Competition::Uc2027;
+        RoboGo::io::MqttClient client;
+        client.set_client_id(std::to_string(seat));
+        const int team = seat>=100 ? 1 : 0;
+        const auto receive=[&](const char* topic, const auto& msg, auto offset) {
+            HandleMqttMessage(state,client,topic,msg.SerializeAsString(),{},start+offset);
+        };
+        GameStatus game;
+        game.set_current_round(1);
+        game.set_current_stage(4);
+        receive("GameStatus",game,0s);
+        receive("RadarInfoToClient",report,0s);
+        RobotStaticStatus identity;
+        identity.set_robot_id(seat);
+        receive("RobotStaticStatus",identity,0s);
+        require(OfficialMarkers(state,team,start).empty(),"unconfirmed seat inherited positions");
+        client.set_client_id(std::to_string(team ? 1 : 101));
+        receive("RadarInfoToClient",report,0s);
+        require(OfficialMarkers(state,team,start).empty(),"seat mismatch showed radar positions");
+        client.set_client_id(std::to_string(seat));
+        receive("RadarInfoToClient",report,0s);
+        const auto all=OfficialMarkers(state,team,start);
+        if (seat%100==9) {
+            require(all.empty(),"internal commander IDs were accepted as official login sources");
+            continue;
+        }
+        require(all.size()==8 && all[0].team==1-team && all[0].number==1 &&
+                all[1].number==3 && all[2].special==2 && all[4].team==team && all[7].number==7,
+                "2027 radar enemy/own order or special marks");
+        require(equal_pixels(all[0].u,.25f) && equal_pixels(all[0].v,.75f) &&
+                OfficialMarkers(state,1-team,start).empty(),"radar coordinate or perspective mismatch");
+        CupMapReplay replay;
+        replay.Reset(seat,start,nullptr,false);
+        replay.SyncOfficial(state,start+2900ms);
+        require(replay.Visible(start+2900ms).size()==8 && !replay.Local(),"official projection had no points");
+        replay.SyncOfficial(state,start+3s);
+        require(replay.Visible(start+3s).empty(),"old radar report retained");
+        replay.Reset(seat,start,nullptr,true);
+        replay.SyncOfficial(state,start);
+        require(replay.Local() && replay.official.empty(),"local trial imported a live position");
+        auto partial=report;
+        partial.mutable_robots_info(0)->clear_target_pos_y();
+        partial.mutable_robots_info(2)->set_target_pos_x(2801);
+        partial.mutable_robots_info(3)->set_is_high_light(3);
+        partial.mutable_robots_info(5)->set_target_pos_y(1501);
+        partial.mutable_robots_info(6)->Clear();
+        receive("RadarInfoToClient",partial,20ms);
+        const auto remaining=OfficialMarkers(state,team,start+20ms);
+        require(remaining.size()==3 && remaining[0].number==3 && remaining[1].number==1 &&
+                remaining[1].team==team && remaining[2].number==7,"empty or invalid slots shifted IDs");
+        for (int i=0; i<4; ++i) partial.add_robots_info();
+        receive("RadarInfoToClient",partial,30ms);
+        receive("RadarInfoToClient",report,25ms);
+        require(OfficialMarkers(state,team,start+30ms).empty(),"old 12-car layout or delayed report accepted");
+        receive("RadarInfoToClient",report,40ms);
+        HandleMqttMessage(state,client,"RadarInfoToClient",std::string(1,'\x0a'),{},start+45ms);
+        require(OfficialMarkers(state,team,start+45ms).empty(),"broken report retained old positions");
+        receive("RadarInfoToClient",report,50ms);
+        MarkMatchReceptionGap(state);
+        receive("GameStatus",game,60ms);
+        require(OfficialMarkers(state,team,start+60ms).empty(),"position survived a match gap");
+        receive("RadarInfoToClient",report,70ms);
+        PenaltyInfo card;
+        card.set_penalty_type(1);
+        card.set_penalty_effect_sec(2);
+        card.set_total_penalty_num(1);
+        receive("PenaltyInfo",card,80ms);
+        receive("PenaltyInfo",card,85ms);
+        receive("RadarInfoToClient",report,90ms);
+        const bool operator_seat=seat%100<=4;
+        require(MatchDisplayBlocked(state,start+90ms)==operator_seat &&
+                !MatchDisplayBlocked(state,start+2080ms) &&
+                OfficialMarkers(state,team,start+2080ms).empty()==operator_seat,
+                "wrong seat, duplicate card, or blocked positions leaked after recovery");
+        receive("RadarInfoToClient",report,2090ms);
+        require(OfficialMarkers(state,team,start+2090ms).size()==8,"new positions did not recover");
+        game.set_current_round(2);
+        receive("GameStatus",game,2100ms);
+        require(OfficialMarkers(state,team,start+2100ms).empty(),"round carried over radar positions");
+        state.competition=Competition::Ul2027;
+        receive("RobotStaticStatus",identity,2200ms);
+        receive("RadarInfoToClient",report,2200ms);
+        require(OfficialMarkers(state,team,start+2200ms).empty(),"league used UC coordinates");
+    }
+}
+
+void check_penalty_screens() {
+    using namespace RoboGo::app;
+    using namespace std::chrono_literals;
+    const ImVec2 size{1200,800};
+    ImGui::GetIO().DisplaySize=size;
+    const TextureView map{texture(Field),{903,499}};
+    TeammateViewState peers{};
+    RoboGo::io::MqttClient session([](const auto&, const auto&){});
+    session.set_client_id("1");
+    for (const auto event : {Competition::Uc2027,Competition::Ul2027}) {
+        State state{};
+        state.competition=event;
+        state.seat_confirmed=true;
+        state.robot_static_status.emplace().set_robot_id(1);
+        state.game_status.emplace().set_current_round(1);
+        state.game_status->set_current_stage(4);
+        const auto now=std::chrono::steady_clock::now();
+        state.cup_clock_received_at=now;
+        PenaltyInfo card;
+        card.set_penalty_type(4);
+        card.set_penalty_effect_sec(5);
+        ApplySeatPenalty(state,card,now);
+        require(!MatchDisplayBlocked(state,now),"unrelated penalty blocked UI");
+        card.set_penalty_type(2);
+        ApplySeatPenalty(state,card,now);
+        ApplySeatPenalty(state,card,now+1s);
+        require(MatchDisplayBlocked(state,now+9s) && !MatchDisplayBlocked(state,now+10s),
+                "two consecutive yellow cards did not stack");
+        AuxVideoPanel desk;
+        for (int i=0;i<3;++i) {
+            if (i == 2) {
+                state.display_blocked_until={};
+                state.requested_seat=1;
+                state.mismatched_seat=101;
+                require(MatchDisplayBlockLabel(state, now).find("101")!=std::string::npos,
+                        "wrong seat should be reported to the user");
+            }
+            ImGui::NewFrame();
+            ShowMainWindow(state,session,texture(Main),{1280,720},texture(Secondary),{640,360},
+                           false,false,true,true,true,false,texture(Field),field_size(event),peers,false,false,true);
+            auto* side=desk.Build(size,false,false,map,nullptr,state,false,peers);
+            ImGui::Render();
+            for (const auto& layer : pictures()) require(layer.empty(),"blocked main screen retained a match texture");
+            for (const auto* list : side->CmdLists) for (const auto& cmd : list->CmdBuffer)
+                require(cmd.GetTexID()<first_texture || cmd.GetTexID()>=first_texture+Count,
+                        "blocked auxiliary screen retained a match texture");
+        }
+    }
 }
 
 void check_dual_screen_pings() {
@@ -158,6 +332,7 @@ void check_dual_screen_pings() {
     ui.confirm=[&](int sender,std::uint32_t id){return board.Confirm(ui.seat,sender,id);};
     ui.withdraw=[&](std::uint32_t id){return board.Withdraw(ui.seat,id);};
     auto frame=[&](bool commander,std::optional<ImVec2> click={}) {
+        ui.BeginFrame();
         ImGui::NewFrame();
         ui.active=board.Active();
         auto* data=desk.Build(size,commander,true,map,nullptr,state,true,peers,click,false,&ui);
@@ -191,6 +366,7 @@ void check_dual_screen_pings() {
     // Switch the local viewer to the allied commander, including a focused video.
     ui.seat=109;
     frame(true);
+    require(ui.drawn.empty() && ui.aux_drawn.size()==1,"auxiliary receipt leaked to primary display");
     frame(true,ImVec2{100,150});
     frame(true,menu);
     frame(true,action);
@@ -290,6 +466,141 @@ void expect_text(const std::string &text, std::string_view part, bool visible = 
     std::fprintf(stderr, "Expected menu text %s: %.*s\n%s\n", visible ? "present" : "absent",
                  static_cast<int>(part.size()), part.data(), text.c_str());
     throw std::runtime_error("unexpected league menu contents");
+}
+
+void check_match_brief() {
+    using namespace RoboGo::app;
+    using namespace std::chrono_literals;
+    const auto start = std::chrono::steady_clock::now();
+    for (int seat : {3, 103}) {
+        State state{};
+        RoboGo::io::MqttClient client;
+        client.set_client_id(std::to_string(seat));
+        const auto step = [&](int second) {
+            EmitTrialMatch(Competition::Ul2027, seat, second, [&](const auto &topic, const auto &bytes) {
+                HandleMqttMessage(state, client, topic, bytes, {}, start + second*1s);
+            }, DefaultUlChassis(seat));
+        };
+        auto &history = state.hud_changes.history;
+        for (int i=0; i<=17; ++i) {
+            step(i);
+            if (i == 3) require(state.robot_dynamic_status->has_current_heat() &&
+                    state.robot_dynamic_status->current_heat() == 0.f, "zero is a real reading");
+            if (i == 8) require(state.hud_changes.own_health.Strength(start+8s) > 0, "loss near pause");
+            if (i >= 9 && i < 14) require(history.count == 7, "paused clock consumed history");
+            require(!history.Delta(true, state.game_status->stage_countdown_sec()), "premature 10s comparison");
+        }
+        step(18);
+        require(history.Delta(false,15)==0 && history.Delta(true,15)==-5, "first complete interval");
+        step(19);
+        step(19);
+        require(history.Delta(seat>=100,14)==(seat>=100 ? -15 : 0), "independent of login colour");
+        require(state.system_logs.back().repeats == 2 && state.match_notice, "repeat announcements coalesced");
+        require(!history.Delta(true,13), "old sample shown for new clock");
+        MarkMatchReceptionGap(state);
+        step(20);
+        require(history.count == 1 && !history.Delta(true,13), "gap must clear trend");
+        step(22);
+        require(history.count == 1, "skipped game second was invented");
+        ExpireHudTimers(state,start+26s);
+        require(!state.robot_dynamic_status && !state.global_unit_status && !history.count,
+                "stale status left on screen");
+        step(kTrialRoundSeconds);
+        require(!history.count && state.system_logs.empty(), "round retained prior cues");
+    }
+    for (bool blue : {false,true}) {
+        State desk{};
+        desk.competition = Competition::Uc2027;
+        RoboGo::io::MqttClient client;
+        EmitCommanderScore(blue, kCupTrialPreparationSeconds+33, false, [&](const auto &topic, const auto &bytes) {
+            HandleMqttMessage(desk, client, topic, bytes, {}, start);
+        });
+        require(!desk.robot_static_status && ControlForTeam2027(blue, desk, false) == 41 &&
+                ControlForTeam2027(blue, desk, true) == 15, "commander score or orientation");
+        TeammateViewState feeds{};
+        feeds.count = 1;
+        auto &peer = feeds.peers[0];
+        peer.robot_id = blue ? 103 : 3;
+        peer.label = RoboGo::net::TeamSeatName(desk.competition, peer.robot_id);
+        CommanderMarkerReplay markers;
+        markers.Start(start);
+        PrepareTeammateCards(feeds, desk, &markers, blue, false, start+500ms);
+        require(peer.health == (blue ? 0u : 103u) && peer.position == PeerPosition::Current,
+                "teammate HP or position mismatch");
+        markers.TogglePosition(peer.robot_id, start+500ms);
+        PrepareTeammateCards(feeds, desk, &markers, blue, true, start+4s);
+        require(!peer.health && peer.video_only && peer.position == PeerPosition::Stale, "expired teammate state");
+        peer.label = "手工地址";
+        PrepareTeammateCards(feeds, desk, &markers, blue, false, start+1s);
+        require(!peer.health && peer.position == PeerPosition::Unavailable, "unverified peer got roster data");
+    }
+}
+
+void check_cup_sites() {
+    using namespace RoboGo::app;
+    using namespace std::chrono_literals;
+    const auto start = std::chrono::steady_clock::time_point{} + 1000s;
+    for (bool blue : {false,true}) for (bool commander : {false,true}) {
+        State state{};
+        state.competition = Competition::Uc2027;
+        RoboGo::io::MqttClient client;
+        CupTrialSeat fixture;
+        for (int tick=3; tick<=28; ++tick) {
+            const auto at = start + std::chrono::seconds(tick);
+            const auto consume = [&](const auto& topic, const auto& data) {
+                HandleMqttMessage(state,client,topic,data,{},at);
+            };
+            const int second = kCupTrialPreparationSeconds+tick;
+            if (commander) EmitCommanderScore(blue,second,false,consume);
+            else fixture.Tick(blue ? 101 : 1,second,consume);
+            const auto sites = ReadCupZones(state,blue,at).site;
+            require(commander == !state.robot_static_status,"commander must not require a robot identity");
+            require(sites[0].blue == false && sites[0].temporary == (tick >= 6) && !sites[0].pulse,
+                    "same-owner temporary control triggered an ownership pulse");
+            const int changed = tick==15 || tick==28 ? 3 : tick==16 ? 1 : tick==23 ? 2 : -1;
+            for (int i=0; i<4; ++i)
+                require((sites[i].pulse>0.f)==(i==changed),"wrong initial, repeated or mirrored ownership pulse");
+            if (changed >= 0) {
+                require(!sites[changed].activation,"timer persisted after handover");
+                HandleMqttMessage(state,client,"GlobalUnitStatus",state.global_unit_status->SerializeAsString(),{},at+400ms);
+                const auto next = ReadCupZones(state,blue,at+450ms);
+                require(equal_pixels(next.site[changed].pulse,.5f) &&
+                        !ReadCupZones(state,blue,at+900ms).site[changed].pulse,
+                        "repeat packet reset the 900 ms handover pulse");
+            }
+            if (tick >= 6 && tick < 15)
+                require(sites[3].activation && !sites[3].activation->blue &&
+                        sites[3].activation->seconds==std::min(tick-5,4) && sites[3].blue==true,
+                        "B base: red activation is separate from blue ownership and holds during pause");
+            if (tick >= 19 && tick < 23)
+                require(sites[2].activation && sites[2].activation->blue && sites[2].activation->seconds==tick-18,
+                        "R base: blue activation inconsistent across seats");
+        }
+        const auto now = start+29s;
+        GlobalSpecialMechanism packet;
+        for (const auto& [id,seconds] : {std::pair{3,1},{4,-2},{5,0},{6,6},{3,2}}) {
+            packet.add_mechanism_id(id);
+            packet.add_mechanism_time_sec(seconds);
+        }
+        HandleMqttMessage(state,client,"GlobalSpecialMechanism",packet.SerializeAsString(),{},now);
+        const auto partial = ReadCupZones(state,blue,now);
+        require(!partial.site[0].activation && partial.site[1].activation &&
+                partial.site[1].activation->blue==!blue && !partial.site[2].activation && !partial.site[3].activation,
+                "duplicate, stopped and out-of-range activations must not fabricate progress");
+        state.cup_mechanism_at -= kMatchClockTimeout;
+        require(!ReadCupZones(state,blue,now).site[1].activation,"stale mechanism timer");
+        packet.add_mechanism_id(4);
+        HandleMqttMessage(state,client,"GlobalSpecialMechanism",packet.SerializeAsString(),{},now);
+        require(!ReadCupZones(state,blue,now).site[1].activation,"misaligned timer arrays");
+        GlobalUnitStatus next;
+        FillCupTrialScore(next,blue,3);
+        HandleMqttMessage(state,client,"GlobalUnitStatus",next.SerializeAsString(),{},now+4s);
+        const auto recovered = ReadCupZones(state,blue,now+4s);
+        require(!recovered.site[1].pulse && !recovered.site[2].pulse,"signal gap replayed missed handovers");
+        ResetMatchSnapshot(state,{});
+        require(!ReadCupZones(state,blue,now+4s).site[3].blue && !state.global_special_mechanism,
+                "next round inherited ownership or activation");
+    }
 }
 
 void check_scoreboard_continuity() {
@@ -433,6 +744,9 @@ void check_score_cues() {
     expect_cues(false,false);
     update(130, 473);
     expect_cues(true,true);
+    hud::score_trail=false;
+    expect_cues(true,false);
+    hud::score_trail=true;
     update(130, 473);
     expect_cues(true,true);
     expect_cues(false,true,true);
@@ -475,8 +789,14 @@ void check_league_menu(int seat, bool local) {
     const bool blue = seat >= 100;
     const bool heavy = seat % 100 == 1;
     const std::string title = std::string(blue ? "蓝方" : "红方") + (heavy ? "重装 1 号" : "步兵 3 号");
-    auto &identity = state.robot_static_status.emplace();
-    identity.set_robot_id(seat);
+    RobotStaticStatus reported_seat;
+    reported_seat.set_robot_id(seat);
+    // A cached ID is insufficient after reconnect. Confirm it through the actual message route.
+    state.robot_static_status = reported_seat;
+    if (!local) expect_text(render(), "等待裁判同步本席身份");
+    HandleMqttMessage(state,session,"RobotStaticStatus",reported_seat.SerializeAsString());
+    require(state.seat_confirmed,"seat not confirmed after static status");
+    auto &identity = *state.robot_static_status;
     const auto missing = render();
     expect_text(missing, "断开赛况接收", local);
     state.test_match_signal_paused = true;
@@ -564,11 +884,18 @@ int main() {
         }
         std::printf("PASS %d official/local HUD comparisons, video loss, K/L, M and map orientation\n",scenario_count);
         check_ping_figures();
+        check_official_positions();
+        check_penalty_screens();
+        std::puts("PASS UC 8-slot MQTT reports, role/team, age, recovery, invalid packets and both penalty screens");
         check_operator_ping_input();
         check_dual_screen_pings();
         std::puts("PASS dual-screen blue heavy placement, focused commander receipt and heavy withdrawal");
         std::puts("PASS team ping coordinate round trips on both fields and teams, blue operator click, drag, one-shot and disarmed map");
+        check_cup_sites();
+        std::puts("PASS 7v7 site ownership, single handover pulse, signed activation, pause, recovery and reset");
         check_scoreboard_continuity();
+        check_match_brief();
+        std::puts("PASS 10s red/blue history, pause, repeated notices, expiry, missing seconds, recovery, new round");
         io.DisplaySize = {1920, 1080};
         check_score_cues();
         std::puts("PASS live HUD vertices: initial join, real drops to zero, duplicate, menu, stale, recovery, new round and pause");

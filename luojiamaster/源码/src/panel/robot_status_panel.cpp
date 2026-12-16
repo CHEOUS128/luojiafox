@@ -1,5 +1,6 @@
 #include "robot_status_panel.h"
 #include "app/cup_role_status.h"
+#include "app/match_values.h"
 #include "hud_text.h"
 
 namespace {
@@ -15,29 +16,65 @@ std::string NumberOrWait(std::optional<uint32_t> value) {
 }
 
 void StatusMeter(const char *label, std::optional<uint32_t> current,
-                   std::optional<uint32_t> limit, const ImVec4 &color) {
-    hud::Text(ImGui::GetColorU32(color), "%s  %s / %s", label, NumberOrWait(current).c_str(), NumberOrWait(limit).c_str());
-    if (current && limit && *limit != 0) {
-        ImGui::PushStyleColor(ImGuiCol_PlotHistogram, color);
-        ImGui::ProgressBar(std::min(1.f, static_cast<float>(*current) / *limit), {-1.f, 3.f}, "");
-        ImGui::PopStyleColor();
+                 std::optional<uint32_t> limit, const ImVec4 &color, const State *body = nullptr) {
+    const auto p = ImGui::GetCursorScreenPos();
+    const float h = ImGui::GetFontSize();
+    const float w = std::max(1.f, ImGui::GetContentRegionAvail().x);
+    auto *draw = ImGui::GetWindowDrawList();
+    const ImU32 tint = ImGui::GetColorU32(color);
+    const auto value = NumberOrWait(current) + " / " + NumberOrWait(limit);
+    const float labels = ImGui::CalcTextSize(label).x;
+    const float numbers = ImGui::CalcTextSize(value.c_str()).x;
+    const float fit = std::min(1.f, w / (labels + h*.4f + numbers));
+    const float y = p.y + h * (1.f-fit)*.5f;
+    hud::Outline(draw, {p.x,y}, tint, label, h*fit);
+    hud::Outline(draw, {p.x+w-numbers*fit,y}, current ? hud::white : hud::muted, value.c_str(), h*fit);
+    ImGui::Dummy({w,h});
+    const auto track = ImGui::GetCursorScreenPos();
+    const float height = std::max(3.f, h*.18f);
+    // Keep the text below fixed during a telemetry gap. No ratio without the maximum.
+    ImGui::Dummy({w,height});
+    if (!current || !limit || !*limit) return;
+    const float fill = w * static_cast<float>(std::min(*current, *limit)) / *limit;
+    draw->AddRectFilled({track.x,track.y-1.f}, {track.x+w,track.y+height+1.f}, IM_COL32(6,17,28,173));
+    if (fill > 0.f) draw->AddRectFilled(track, {track.x+fill,track.y+height}, tint);
+    if (body && hud::score_trail) {
+        const auto now = std::chrono::steady_clock::now();
+        const auto &drop = body->hud_changes.own_health;
+        const float strength = drop.Strength(now);
+        if (strength > 0.f && drop.current == current && RoboGo::app::CanShowScoreChange(*body, now)) {
+            const float previous = w * static_cast<float>(std::min(drop.before, *limit)) / *limit;
+            if (previous > fill)
+                draw->AddRectFilled({track.x+fill,track.y}, {track.x+previous,track.y+height},
+                                    IM_COL32(255,235,191,static_cast<int>(230.f*strength)));
+        }
     }
 }
 
-void Show2027Status(const State &state) {
+void SectionTag(const char *title, ImU32 tint) {
+    const auto p = ImGui::GetCursorScreenPos();
+    const auto h = ImGui::GetFontSize();
+    auto *d = ImGui::GetWindowDrawList();
+    const float w = ImGui::CalcTextSize(title).x + 1.45f*h;
+    d->AddRectFilledMultiColor(p, {p.x+w+2*h,p.y+h*1.12f}, IM_COL32(9,22,32,148), 0, 0, IM_COL32(9,22,32,148));
+    d->AddRectFilled(p, {p.x+.16f*h,p.y+h*1.12f}, tint);
+    hud::Outline(d, {p.x+.5f*h,p.y}, hud::white, title);
+    ImGui::Dummy({w,h*1.12f});
+}
+
+void Show2027Status(const State &state, bool compact) {
     const auto &s = state.robot_static_status;
     const auto &d = state.robot_dynamic_status;
-    hud::Label("本车状态");
-    ImGui::Separator();
+    SectionTag("本车状态", IM_COL32(245,154,69,255));
     StatusMeter("血量", Received(d, &RobotDynamicStatus::has_current_health, &RobotDynamicStatus::current_health),
                   Received(s, &RobotStaticStatus::has_max_health, &RobotStaticStatus::max_health),
-                  {1.f,.68f,.64f,1.f});
+                  {1.f,.68f,.64f,1.f}, &state);
     if (state.competition == RoboGo::app::Competition::Uc2027 && s && s->has_robot_id()) {
         switch (s->robot_id()) {
             case 1: case 101: {
                 const auto tech = Received(state.global_logistics_status, &GlobalLogisticsStatus::has_tech_level,
                                            &GlobalLogisticsStatus::tech_level);
-                hud::Text(hud::white, "己方科技等级  %s", NumberOrWait(tech).c_str());
+                if (!compact) hud::Text(hud::white, "己方科技等级  %s", NumberOrWait(tech).c_str());
                 const auto result = state.cup_last_assembly_result;
                 const auto text = result ? RoboGo::app::CupAssemblyResultName(*result) : "等待";
                 hud::Text(hud::white, "最近装配通报  %s", text.c_str());
@@ -57,12 +94,17 @@ void Show2027Status(const State &state) {
     const auto level = Received(s, &RobotStaticStatus::has_level, &RobotStaticStatus::level);
     const auto exp = Received(d, &RobotDynamicStatus::has_current_experience, &RobotDynamicStatus::current_experience);
     const auto to_upgrade = Received(d, &RobotDynamicStatus::has_experience_for_upgrade, &RobotDynamicStatus::experience_for_upgrade);
-    hud::Text(hud::white, "等级 %s   经验 %s", NumberOrWait(level).c_str(), NumberOrWait(exp).c_str());
-    hud::Text(hud::white, "升级还需 %s", NumberOrWait(to_upgrade).c_str());
+    if (!compact) {
+        hud::Text(hud::white, "等级 %s   经验 %s", NumberOrWait(level).c_str(), NumberOrWait(exp).c_str());
+        if (to_upgrade) hud::Text(hud::white, "升级还需 %u", *to_upgrade);
+    }
     const auto ammo = Received(d, &RobotDynamicStatus::has_remaining_ammo, &RobotDynamicStatus::remaining_ammo);
     hud::Text(hud::white, "允许发弹量  %s", NumberOrWait(ammo).c_str());
-    ImGui::Separator();
-    hud::Label("设备状态");
+    if (d && d->has_current_heat() && std::isfinite(d->current_heat()) && d->current_heat() >= 0) {
+        const auto cap = Received(s, &RobotStaticStatus::has_max_heat, &RobotStaticStatus::max_heat);
+        hud::Text(hud::white, "热量  %.1f / %s", d->current_heat(), NumberOrWait(cap).c_str());
+    } else hud::Label("热量  等待", hud::muted);
+    if (!compact) SectionTag("设备状态", IM_COL32(93,207,228,255));
     const auto &module = state.robot_module_status;
     using M = RobotModuleStatus;
     struct Module {
@@ -88,8 +130,8 @@ void Show2027Status(const State &state) {
     }
     if (received == 0) hud::Label("等待设备上报", hud::muted);
     else {
-        hud::Text(hud::white, "已上报 %d 项 · 在线 %d 项", received, online);
-        if (!offline.empty()) hud::Label((std::string("离线：") + offline.c_str()).c_str(), hud::white, true);
+        if (!compact) hud::Text(hud::white, "已上报 %d 项 · 在线 %d 项", received, online);
+        if (!offline.empty()) hud::Label((std::string("离线：") + offline.c_str()).c_str(), IM_COL32(255,205,136,255), true);
     }
 }
 }
@@ -101,7 +143,7 @@ void ShowProgressBar(const ImVec4 &bar_color, float ratio, float width, float he
     ImGui::Spacing();
 }
 
-void ShowRobotStatusPanel(const State &state) {
+void ShowRobotStatusPanel(const State &state, bool compact) {
     ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings;
     if (!ImGui::Begin("VehicleStatusPanel", nullptr, window_flags)) {
         ImGui::End();
@@ -109,7 +151,7 @@ void ShowRobotStatusPanel(const State &state) {
     }
     {
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {ImGui::GetStyle().ItemSpacing.x, 2.f});
-        Show2027Status(state);
+        Show2027Status(state,compact);
         ImGui::PopStyleVar();
         ImGui::End();
         return;

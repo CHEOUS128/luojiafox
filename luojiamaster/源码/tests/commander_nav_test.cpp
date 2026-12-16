@@ -107,6 +107,21 @@ int main() {
     camera.Orbit(67.f,-57.f);
     camera.Pan(width,height,35.f,-91.f);
     const auto pixel=camera.Project(width,height,false,ledge);
+    const auto closeup=camera.Closeup(ledge);
+    check(near(closeup.yaw,camera.yaw) && near(closeup.tilt,camera.tilt) && near(closeup.zoom,2.4f),
+          "closeup preserves orientation and magnifies the selected seat");
+    for (bool flat : {false,true}) {
+        check(same(closeup.Project(width,height,flat,ledge),{width*.5f,height*.5f}) &&
+              same(closeup.Project(1920,1080,flat,ledge),{960.f,540.f}),
+              "selected seat is centred in 2D, 3D and on resized screens");
+    }
+    auto manual=closeup;
+    manual.Pan(width,height,-111.f,72.f);
+    manual.Orbit(-52.f,36.f);
+    check(same(camera.Project(width,height,false,ledge),pixel) && near(camera.zoom,1.f),
+          "manual closeup gestures do not disturb the saved return view");
+    manual.zoom=3.4f;
+    check(near(manual.Closeup(ledge).zoom,4.f),"seat closeup respects the manual wheel limit");
     const auto hit=camera.PickAtHeight(width,height,false,pixel,ledge.y);
     const auto uv=RoboGo::arena::FieldUV(hit);
     check(uv && near(uv->x,.5f+ledge.x/28.f) && near(uv->y,.5f+ledge.z/15.f),
@@ -117,6 +132,6 @@ int main() {
           "operator figure and commander identify the same landmark");
     check(!RoboGo::arena::FieldUV({14.1f,0,0}) && !RoboGo::arena::FieldUV({0,0,-7.6f}),
           "printed map border and outside terrain cannot receive commands");
-    std::puts("PASS: orbit scale, cursor anchoring, pan, pivot, mode/size changes and bounds");
+    std::puts("PASS: orbit scale, cursor anchoring, pan, pivot, closeup, mode/size changes and bounds");
     return 0;
 }

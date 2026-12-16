@@ -1,6 +1,13 @@
 #pragma once
 
 #include <pch.h>
+#include <chrono>
+#include <optional>
+
+struct State;
+namespace RoboGo::app { class CommanderMarkerReplay; }
+
+enum class PeerPosition { Unavailable, Waiting, Current, Stale };
 
 // 槽位按本方岗位固定排序。即便其中一人断线，另一个人的位置也不变。
 struct TeammatePeerView {
@@ -15,6 +22,10 @@ struct TeammatePeerView {
     bool paused = false;  // 本地测试中手动断开这一份录像
     int robot_id = 0;
     bool just_recovered = false;
+    bool seen = false;
+    bool video_only = false;
+    PeerPosition position = PeerPosition::Unavailable;
+    std::optional<uint32_t> health;
 };
 
 struct TeammateViewState {
@@ -26,9 +37,14 @@ struct TeammateViewState {
     float zoom = 1.f;
 };
 
+// Prepare all views once. The desk screen uses exactly the same status as the map and sidebar.
+void PrepareTeammateCards(TeammateViewState& view, const State& state,
+                          RoboGo::app::CommanderMarkerReplay* samples, std::optional<bool> commander_blue,
+                          bool video_only, std::chrono::steady_clock::time_point now);
+
 // 仅当该格实际提交了视频画面时返回 true，等待文字不算更新。
 bool DrawTeammateTile(ImDrawList *draw, const TeammatePeerView &peer, const ImRect &rect,
-                      float zoom, bool large);
+                      float zoom, bool large, const char* map_hint = nullptr);
 
 // 返回右栏实际占用的高度，其他状态从小窗下方开始排。
 float ShowTeammateSidebar(const TeammateViewState &view, ImVec2 top_left, float width, float max_height);

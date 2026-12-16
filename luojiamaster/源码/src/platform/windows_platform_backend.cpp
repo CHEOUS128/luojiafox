@@ -127,6 +127,7 @@ public:
     std::optional<ImVec2> TakeAuxClick() override { return aux_.TakeClick(); }
     bool TakeAuxCancel() override { return aux_.TakeCancel(); }
     bool AuxOwnsFocus() const override { return aux_.HasInput(hwnd_); }
+    int PointerDisplay() const override { return aux_.PointerDisplay(hwnd_); }
     bool IsMainWindowFocused() const override { return GetForegroundWindow() == hwnd_; }
     void SetDesktopWindowKind(DesktopWindowKind kind) override { window_kind_ = kind; }
 

@@ -63,6 +63,8 @@ public:
     virtual std::optional<ImVec2> TakeAuxClick() { return {}; }
     virtual bool TakeAuxCancel() { return false; }
     virtual bool AuxOwnsFocus() const { return false; }
+    // 0 = neither, 1 = main, 2 = auxiliary. Pointer location is independent of keyboard focus.
+    virtual int PointerDisplay() const { return 0; }
     virtual bool IsMainWindowFocused() const { return true; }
 
     [[nodiscard]] virtual bool UploadTexture(app::TextureSlot slot, const app::VideoFrame &frame) = 0;

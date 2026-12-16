@@ -24,6 +24,16 @@ struct NavCamera {
         return std::min(width / 903.f, height / 499.f) * zoom;
     }
 
+    // Save the caller's pose in canvas-relative units. A later resize or a
+    // switch between 2D and 3D must not change the point under the centre.
+    NavCamera Closeup(NavWorld point) const {
+        NavCamera pose = *this;
+        pose.pivot = point;
+        pose.anchor = {.5f,.5f};
+        pose.zoom = std::clamp(zoom * 1.6f, 2.4f, 4.f);
+        return pose;
+    }
+
     // Calibration of the field plane to the original 903 x 499 rule figure.
     static constexpr float figure_x0 = 14.7967f, figure_y0 = 15.6429f;
     static constexpr float figure_u_x = 869.8846f, figure_v_x = 2.5220f;

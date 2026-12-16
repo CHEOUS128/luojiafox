@@ -5,16 +5,20 @@
 
 namespace hud {
 
+// Shared by the settings panel and both 2027 scoreboards. Rendering preference only.
+inline bool score_trail = true;
 constexpr ImU32 white = IM_COL32(247, 248, 250, 255);
 constexpr ImU32 muted = IM_COL32(217, 224, 228, 255);
 
-// A one-pixel edge follows the glyphs. Everything between labels stays transparent.
+// The glyph's own shadow fades with it. Keep a crisp edge over both white and dark video.
 inline void Outline(ImDrawList *list, ImVec2 pos, ImU32 color, const char *text,
                     float font_size = 0.f, float wrap_width = 0.f) {
     auto *font = ImGui::GetFont();
     if (font_size <= 0.f) font_size = ImGui::GetFontSize();
-    constexpr ImU32 edge = IM_COL32(10, 14, 18, 230);
-    for (const auto delta : {ImVec2{-1, 0}, ImVec2{1, 0}, ImVec2{0, -1}, ImVec2{0, 1}})
+    const unsigned alpha = (color >> IM_COL32_A_SHIFT) & 255u;
+    const ImU32 edge = IM_COL32(5, 12, 21, alpha * 241u / 255u);
+    const float stroke = font_size >= 34.f ? 2.f : 1.f;
+    for (const auto delta : {ImVec2{-stroke, 0}, ImVec2{stroke, 0}, ImVec2{0, -stroke}, ImVec2{0, stroke}})
         list->AddText(font, font_size, {pos.x + delta.x, pos.y + delta.y}, edge, text, nullptr, wrap_width);
     list->AddText(font, font_size, pos, color, text, nullptr, wrap_width);
 }

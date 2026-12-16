@@ -1,6 +1,7 @@
 #include "mini_map.h"
 #include "panel/ping_ui.h"
 #include "panel/cup_map_panel.h"
+#include "panel/replay_video_cards.h"
 #include "hud_text.h"
 #include "panel/cup_zone_marks.h"
 #include "app/ul_drawing.h"
@@ -24,7 +25,7 @@ void ShowAllianceVenueMap(ImTextureRef texture, const ImVec2 &size, bool blue,lu
     ImGui::End();
 }
 
-void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial,luojiamaster::PingUi* pings) {
+void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue, bool local_trial,luojiamaster::PingUi* pings, bool loopback) {
     using namespace RoboGo::app::ul_drawing;
     const auto *viewport = ImGui::GetMainViewport();
     const float base = ImGui::GetFontSize();
@@ -39,9 +40,9 @@ void ShowAllianceExpandedMap(ImTextureRef texture, const ImVec2 &size, bool blue
     if (ImGui::Begin("AllianceExpandedMap", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                      (pings ? ImGuiWindowFlags_None : ImGuiWindowFlags_NoInputs) | ImGuiWindowFlags_NoSavedSettings)) {
         ImGui::Text("2027 高校联盟赛 · %s方", blue ? "蓝" : "红");
-        if (local_trial) {
+        if (local_trial || loopback) {
             ImGui::SameLine(0.f, pad);
-            ImGui::TextDisabled("本地测试");
+            ImGui::TextDisabled(local_trial ? "本地测试" : "本机联调");
         }
         const char *hint = "M / Esc 收起";
         const float x = ImGui::GetWindowWidth() - pad - ImGui::CalcTextSize(hint).x;
@@ -70,6 +71,7 @@ void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &siz
         hud::Label(label);
         if (pings && interactive) luojiamaster::ping_ui::MiniButton(*pings);
         if (local_replay && local_replay->Local()) { ImGui::SameLine(); ImGui::TextDisabled("位置：本地样例"); }
+        else if (local_replay) { ImGui::SameLine(); ImGui::TextDisabled("位置：按本席回传显示"); }
         if (peers && cards_height > 0.f && local_replay) {
             const auto ids = CupMapReplay::PeerSeats(local_replay->seat);
             const auto top = ImGui::GetCursorScreenPos();
@@ -84,6 +86,9 @@ void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &siz
                 if (DrawTeammateTile(ImGui::GetWindowDrawList(),peer,
                         {{x,top.y},{x+width,top.y+cards_height}},1.f,false) && drawn && slot >= 0)
                     *drawn |= 1u << slot;
+                if (local_replay->focus.Is(ids[i]))
+                    luojiamaster::replay_cards::FocusBorder(ImGui::GetWindowDrawList(),
+                        {{x,top.y},{x+width,top.y+cards_height}});
             }
             ImGui::Dummy({1.f,cards_height});
         }
@@ -96,7 +101,8 @@ void ShowCupVenueMap(const State& state, ImTextureRef texture, const ImVec2 &siz
             const ImVec2 uv0 = blue ? ImVec2(1, 1) : ImVec2(0, 0);
             const ImVec2 uv1 = blue ? ImVec2(0, 0) : ImVec2(1, 1);
             ImGui::GetWindowDrawList()->AddImage(texture, box.a, box.b, uv0, uv1);
-            if (local_replay && local_replay->Local()) DrawCupReplayMini(*local_replay,{box.a,box.b},true);
+            if (local_replay)
+                DrawCupReplayMini(*local_replay,{box.a,box.b},true,nullptr,0.f,&local_replay->focus);
             luojiamaster::cup_sites::Map(ImGui::GetWindowDrawList(),{box.a,box.b},blue,
                 RoboGo::app::ReadCupZones(state),false,std::clamp((box.b.x-box.a.x)*.045f,11.f,17.f));
             if (pings) {
@@ -233,51 +239,7 @@ void ShowMiniMap(const State &state,
     // 只有确定己方阵营后才显示机器人位置
     if (local_replay) {
         DrawCupReplayMini(*local_replay,{map_min,map_max},false);
-        hud::Outline(draw_list,{map_min.x+3.f,map_min.y+2.f},hud::white,"[M] 位置：本地样例");
-    } else if (team_known && state.radar_info_to_client.has_value()) {
-        const auto &radar_info = *state.radar_info_to_client;
-
-        // robots_info 按顺序：对方 1,2,3,4,6,7 号 (索引 0-5)，己方 1,2,3,4,6,7 号 (索引 6-11)
-        // 如果己方是红方，则对方是蓝方(100+)，如果己方是蓝方，则对方是红方(1-99)
-        const std::array<uint32_t, 12> robot_ids = is_red_team
-            ? std::array<uint32_t, 12>{101, 102, 103, 104, 106, 107, 1, 2, 3, 4, 6, 7}  // 红方视角：对方蓝方在前，己方红方在后
-            : std::array<uint32_t, 12>{1, 2, 3, 4, 6, 7, 101, 102, 103, 104, 106, 107}; // 蓝方视角：对方红方在前，己方蓝方在后
-
-        const int robot_count = std::min(radar_info.robots_info_size(), static_cast<int>(robot_ids.size()));
-        for (int i = 0; i < robot_count; ++i) {
-            const auto &robot_info = radar_info.robots_info(i);
-            uint32_t robot_id = robot_ids[i];
-
-            // 跳过未定位的机器人
-            if (robot_info.target_pos_x() == 0 && robot_info.target_pos_y() == 0) {
-                continue;
-            }
-
-            float screen_x = map_min.x + static_cast<float>(robot_info.target_pos_x()) / kMapWidth * map_content_width;
-            float screen_y = map_min.y + static_cast<float>(robot_info.target_pos_y()) / kMapHeight * map_content_height;
-
-            ImU32 unit_color = robot_id < 100 ? kTeamRedColor : kTeamBlueColor;
-            ImU32 unit_fill_color = robot_id < 100 ? kTeamRedFillColor : kTeamBlueFillColor;
-            float unit_radius = 10.0f * scale;
-            ImVec2 unit_center(screen_x, screen_y);
-
-            // 绘制单位图标
-            draw_list->AddCircleFilled(unit_center, unit_radius, unit_fill_color);
-            draw_list->AddCircleFilled(unit_center, unit_radius - 2.0f * scale, kUnitCoreColor);
-
-            // 特殊标识（高亮）显示
-            if (robot_info.is_high_light() > 0) {
-                draw_list->AddCircle(unit_center, unit_radius + 3.0f * scale, kHighlightColor, 0, 2.0f * scale);
-            }
-            draw_list->AddCircle(unit_center, unit_radius, unit_color, 0, 2.0f * scale);
-
-            // 绘制编号
-            ImFormatStringToTempBuffer(&text_begin, &text_end, "%d", robot_id < 100 ? robot_id : robot_id - 100);
-            ImGui::PushFont(ImGui::GetFont(), 12);
-            ImVec2 text_size = ImGui::CalcTextSize(text_begin, text_end);
-            draw_list->AddText(ImVec2(screen_x - text_size.x / 2, screen_y - text_size.y / 2), kUnitTextColor, text_begin, text_end);
-            ImGui::PopFont();
-        }
+        hud::Outline(draw_list,{map_min.x+3.f,map_min.y+2.f},hud::white,local_replay->Local() ? "[M] 位置：本地样例" : "[M] 本席位置");
     }
 
     // 绘制哨兵路径

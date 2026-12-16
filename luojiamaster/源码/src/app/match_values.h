@@ -29,6 +29,7 @@ inline void ResetMatchSnapshot(State &state, const std::optional<uint32_t> seat,
     State next{};
     next.competition = state.competition;
     next.test_match_signal_paused = state.test_match_signal_paused;
+    next.clean_peer_video = state.clean_peer_video;
     next.round_generation = state.round_generation + 1;
     next.next_log_sequence = state.next_log_sequence;
     if (keep_video) {
@@ -41,7 +42,21 @@ inline void ResetMatchSnapshot(State &state, const std::optional<uint32_t> seat,
 }
 
 inline void ExpireHudTimers(State &state, std::chrono::steady_clock::time_point now) {
+    // Independent publishers can stop even while the clock keeps updating.
+    if (state.global_unit_status && state.units_received_at != std::chrono::steady_clock::time_point{} &&
+        now - state.units_received_at >= kMatchClockTimeout) {
+        state.global_unit_status.reset();
+        state.hud_changes.ResetTeamChanges();
+        state.hud_changes.history = {};
+    }
+    if (state.robot_dynamic_status && state.body_received_at != std::chrono::steady_clock::time_point{} &&
+        now - state.body_received_at >= kMatchClockTimeout) {
+        state.robot_dynamic_status.reset();
+        state.hud_changes.own_health = {};
+    }
     if (state.match_notice && now >= state.match_notice->until) state.match_notice.reset();
+    if (state.robot_module_status && state.modules_received_at != std::chrono::steady_clock::time_point{} &&
+        now - state.modules_received_at >= kMatchClockTimeout) state.robot_module_status.reset();
     std::erase_if(state.active_buffs, [now](const BuffWithTimestamp &entry) {
         return now - entry.update_time >= std::chrono::seconds(entry.buff.buff_left_time());
     });
@@ -62,6 +77,15 @@ inline void ApplyMatchClock(State &state, GameStatus received,
     }
     state.awaiting_clock_recovery = false;
     state.game_status = std::move(received);
+    if (state.game_status->current_stage() != 4 ||
+        !state.game_status->has_is_paused() || state.game_status->is_paused()) {
+        // A short pause must not resurrect an earlier 520 ms cue on resume.
+        state.hud_changes.ResetTeamChanges();
+        state.hud_changes.own_health = {};
+    }
+    if (state.game_status->current_stage() != 4 ||
+        !state.game_status->has_stage_countdown_sec() || !state.game_status->has_is_paused())
+        state.hud_changes.history = {};
     state.cup_clock_received_at = at;
 }
 
@@ -75,16 +99,20 @@ inline std::optional<bool> BlueIdentity2027(const std::optional<RobotStaticStatu
     return {};
 }
 
-inline std::optional<uint32_t> Health2027(const std::optional<RobotStaticStatus> &identity,
+inline std::optional<uint32_t> HealthForTeam2027(std::optional<bool> own_blue,
                                           const std::optional<GlobalUnitStatus> &units,
                                           bool blue, int role) {
-    const auto own_blue = BlueIdentity2027(identity);
     if (!own_blue || !units || units->robot_health_size() != 8) return {};
     constexpr std::array<int, 4> roles{1,3,4,7};
     auto slot = std::find(roles.begin(), roles.end(), role);
     if (slot == roles.end()) return {};
     const int side = *own_blue == blue ? 0 : 4;
     return units->robot_health(side + static_cast<int>(slot - roles.begin()));
+}
+
+inline std::optional<uint32_t> Health2027(const std::optional<RobotStaticStatus> &identity,
+                                          const std::optional<GlobalUnitStatus> &units, bool blue, int role) {
+    return HealthForTeam2027(BlueIdentity2027(identity), units, blue, role);
 }
 
 inline constexpr uint32_t kUlStartingControlDegree = 600;
@@ -115,8 +143,7 @@ inline std::optional<uint32_t> CupOutpostHp(const State &state, bool b_site) {
     return {};
 }
 
-inline std::optional<uint32_t> ControlDegree2027(const State &state, bool blue) {
-    const auto own_blue = BlueIdentity2027(state.robot_static_status);
+inline std::optional<uint32_t> ControlForTeam2027(std::optional<bool> own_blue, const State &state, bool blue) {
     const auto &units = state.global_unit_status;
     if (!own_blue || !units) return {};
     if (*own_blue == blue) {
@@ -125,6 +152,23 @@ inline std::optional<uint32_t> ControlDegree2027(const State &state, bool blue) 
         return units->total_cp_enemy();
     }
     return {};
+}
+
+inline std::optional<uint32_t> ControlDegree2027(const State &state, bool blue) {
+    return ControlForTeam2027(BlueIdentity2027(state.robot_static_status), state, blue);
+}
+
+inline void ObserveLeagueControl(State &state, std::chrono::steady_clock::time_point at) {
+    const auto &game = state.game_status;
+    const auto red = ControlDegree2027(state, false), blue = ControlDegree2027(state, true);
+    auto &history = state.hud_changes.history;
+    if (state.awaiting_clock_recovery || MatchClockFreshness(state, at) != MatchReception::Current ||
+        game->current_stage() != 4 || !game->has_stage_countdown_sec() || !game->has_is_paused() ||
+        !red || !blue || *red > kUlStartingControlDegree || *blue > kUlStartingControlDegree) {
+        history = {};
+        return;
+    }
+    history.Observe(game->stage_countdown_sec(), game->is_paused(), {*red, *blue}, at);
 }
 
 // A reading above the *lower rule limit* proves which configuration is active.

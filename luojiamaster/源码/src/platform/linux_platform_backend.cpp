@@ -23,6 +23,10 @@ std::vector<Screen> Screens() {
         if (!mode) continue;
         int x{},y{};
         glfwGetMonitorPos(monitors[i],&x,&y);
+        // Cloned X11 outputs share one desktop origin. Never put the desk over the match.
+        if (std::any_of(screens.begin(),screens.end(),[x,y](const Screen& s) {
+                return s.bounds.x==x && s.bounds.y==y;
+            })) continue;
         const char* name=glfwGetMonitorName(monitors[i]);
         std::string id=name ? name : "显示器";
         const int n=++occurrences[id];
@@ -102,6 +106,11 @@ public:
                 if (action==GLFW_PRESS) self->ToggleFullscreen();
                 return;
             }
+            // A preview can be under the mouse while the main window still has keyboard
+            // focus. Ignore new display shortcuts there, but always forward key releases.
+            if (action!=GLFW_RELEASE && self->display_shortcuts_ && self->desk_ &&
+                (key==GLFW_KEY_H || key==GLFW_KEY_I || key==GLFW_KEY_K || key==GLFW_KEY_L ||
+                 (key==GLFW_KEY_M && self->map_key_)) && self->AuxOwnsFocus()) return;
             if (self->imgui_key_callback_) self->imgui_key_callback_(w,key,scancode,action,mods);
         });
         glGetIntegerv(GL_MAX_TEXTURE_SIZE,&max_texture_size_);
@@ -127,6 +136,12 @@ public:
     bool ProcessEvents() override {
         glfwPollEvents();
         if (desk_ && glfwWindowShouldClose(desk_)) CloseAuxDisplay();
+        if (desk_ && status_.preview) {
+            // Keep the single-screen preview above the match, not above other applications.
+            const bool floating=IsMainWindowFocused() || glfwGetWindowAttrib(desk_,GLFW_FOCUSED);
+            if (floating!=static_cast<bool>(glfwGetWindowAttrib(desk_,GLFW_FLOATING)))
+                glfwSetWindowAttrib(desk_,GLFW_FLOATING,floating ? GLFW_TRUE : GLFW_FALSE);
+        }
         if (desk_ && !status_.preview) {
             const auto screens=Screens();
             auto live=[&](GLFWmonitor* m){return std::any_of(screens.begin(),screens.end(),
@@ -186,7 +201,19 @@ public:
     }
     bool IsFullscreen() const override { return window_ && glfwGetWindowMonitor(window_); }
     bool IsMainWindowFocused() const override { return window_ && glfwGetWindowAttrib(window_,GLFW_FOCUSED); }
-    bool AuxOwnsFocus() const override { return desk_ && glfwGetWindowAttrib(desk_,GLFW_FOCUSED); }
+    int PointerDisplay() const override {
+        if (!desk_ || (!IsMainWindowFocused() && !glfwGetWindowAttrib(desk_,GLFW_FOCUSED))) return 0;
+        if (glfwGetWindowAttrib(desk_,GLFW_HOVERED)) return 2;
+        return glfwGetWindowAttrib(window_,GLFW_HOVERED) ? 1 : 0;
+    }
+    bool AuxOwnsFocus() const override {
+        return desk_ && (glfwGetWindowAttrib(desk_,GLFW_FOCUSED) ||
+            (IsMainWindowFocused() && glfwGetWindowAttrib(desk_,GLFW_HOVERED)));
+    }
+    void SetMatchDisplayShortcuts(bool enabled,bool map_key) override {
+        display_shortcuts_=enabled && ImGui::GetCurrentContext() && !ImGui::GetIO().WantTextInput;
+        map_key_=map_key;
+    }
     RenderDiagnostics GetRenderDiagnostics() const override { return diagnostics_; }
     void RequestTestWindowAction(int a) override {
         if (!test_mode_ || !window_) return;
@@ -222,6 +249,10 @@ public:
             glfwWindowHint(GLFW_VISIBLE,GLFW_TRUE);
             if (!desk_) { status_.message="桌边窗口创建失败"; return false; }
             glfwSetWindowUserPointer(desk_,this);
+            glfwSetWindowFocusCallback(desk_,[](GLFWwindow* win,int focused){
+                // GLFW synthesizes mouse releases on focus loss. They must not place a ping.
+                if (!focused) static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_tap_={};
+            });
             glfwSetKeyCallback(desk_,[](GLFWwindow* win,int key,int,int action,int){
                 if (key==GLFW_KEY_ESCAPE && action==GLFW_PRESS)
                     static_cast<LinuxPlatformBackend*>(glfwGetWindowUserPointer(win))->desk_cancel_=true;
@@ -245,9 +276,15 @@ public:
         const Bounds b=side->bounds;
         int w=b.w,h=b.h,x=b.x,y=b.y;
         if (preview) {
-            w=std::min(900,std::max(1,b.w*2/5)); h=std::min(b.h,w*9/16);
-            x+=std::max(0,b.w-w-16); y+=16;
+            Bounds area{};
+            glfwGetMonitorWorkarea(side->handle,&area.x,&area.y,&area.w,&area.h);
+            if (area.w<1 || area.h<1) area=b;
+            w=std::clamp(area.w*2/5,std::min(300,area.w),std::min(900,area.w));
+            h=std::clamp(w*9/16,1,area.h);
+            x=area.x+std::max(0,area.w-w-16);
+            y=area.y+std::min(48,area.h-h); // leave room for the draggable title bar
         }
+        glfwSetWindowAttrib(desk_,GLFW_FLOATING,preview?GLFW_TRUE:GLFW_FALSE);
         glfwSetWindowAttrib(desk_,GLFW_DECORATED,preview?GLFW_TRUE:GLFW_FALSE);
         glfwSetWindowSize(desk_,w,h); glfwSetWindowPos(desk_,x,y);
         if (!preview && front->handle!=here) MoveMain(*front);
@@ -265,7 +302,7 @@ public:
     bool SwapAuxMonitors() override { return desk_ && !status_.preview && OpenAuxDisplay(desk_id_,false); }
     AuxDisplayStatus GetAuxDisplayStatus() const override { return status_; }
     ImVec2 AuxDisplaySize() const override {
-        if (!desk_) return {};
+        if (!desk_ || glfwGetWindowAttrib(desk_,GLFW_ICONIFIED)) return {};
         int w{},h{}; glfwGetWindowSize(desk_,&w,&h);
         return {static_cast<float>(w),static_cast<float>(h)};
     }
@@ -361,6 +398,7 @@ private:
     std::uint64_t desk_frame_{};
     AuxTap desk_tap_;
     bool desk_cancel_{};
+    bool display_shortcuts_{},map_key_{};
     bool captured_{},select_1080_{},test_mode_{},restore_maximized_{};
     Bounds restore_{};
     DesktopWindowKind kind_=DesktopWindowKind::Classic;

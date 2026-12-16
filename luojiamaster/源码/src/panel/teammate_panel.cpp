@@ -1,5 +1,52 @@
 #include "teammate_panel.h"
+#include "app/commander_marker_replay.h"
+#include "app/match_values.h"
+#include "app/official_positions.h"
 #include "hud_text.h"
+#include "net/teammate_link.h"
+
+void PrepareTeammateCards(TeammateViewState& view, const State& state,
+                          RoboGo::app::CommanderMarkerReplay* samples, std::optional<bool> commander_blue,
+                          bool video_only, std::chrono::steady_clock::time_point now) {
+    using namespace RoboGo::app;
+    const auto own_side = commander_blue.has_value() ? commander_blue : BlueIdentity2027(state.robot_static_status);
+    const auto* markers = samples ? &samples->Visible(now) : nullptr;
+    // The formal match and the M map must agree on which reports may be displayed.
+    // An unconfirmed login, another seat, or a restricted feed is not a local sample.
+    std::vector<RoboGo::arena::ReplayMarker> official;
+    bool report_expired = false;
+    if (!samples && own_side && own_side == BlueIdentity2027(state.robot_static_status) &&
+        ReceiveCupPositions(state, now)) {
+        official = OfficialMarkers(state, *own_side ? 1 : 0, now);
+        markers = &official;
+        report_expired = state.radar_info_to_client && now >= state.radar_received_at &&
+            now - state.radar_received_at >= std::chrono::seconds(3);
+    }
+    const bool health_current = state.global_unit_status && state.units_received_at != decltype(now){} &&
+        now >= state.units_received_at && now - state.units_received_at < kMatchClockTimeout;
+    for (int i = 0; i < view.count && i < static_cast<int>(view.peers.size()); ++i) {
+        auto& peer = view.peers[i];
+        peer.seen = state.peer_images[i].seen;
+        peer.video_only = video_only;
+        peer.health.reset();
+        peer.position = PeerPosition::Unavailable;
+        // A manually specified address does not establish a player identity.
+        const int id = peer.robot_id;
+        if (id <= 0 || !own_side || (id >= 100) != *own_side ||
+            peer.label != RoboGo::net::TeamSeatName(state.competition, id)) continue;
+        if (health_current)
+            peer.health = HealthForTeam2027(own_side, state.global_unit_status, *own_side, id % 100);
+        if (!markers) continue;
+        const auto found = std::find_if(markers->begin(), markers->end(), [id](const auto& point) {
+            return point.team * 100 + point.number == id;
+        });
+        if (found != markers->end())
+            peer.position = found->age_seconds >= 3 ? PeerPosition::Stale : PeerPosition::Current;
+        else
+            peer.position = (samples ? samples->PositionPaused(id) : report_expired)
+                ? PeerPosition::Stale : PeerPosition::Waiting;
+    }
+}
 
 namespace {
 
@@ -8,29 +55,84 @@ bool HasImage(const TeammatePeerView &peer) {
            && peer.texture_size.x > 0.f && peer.texture_size.y > 0.f;
 }
 
-const char *Status(const TeammatePeerView &peer) {
-    if (peer.paused) return "测试信号已断开";
-    if (peer.just_recovered && HasImage(peer) && peer.live) return "已恢复";
-    if (HasImage(peer)) return peer.live ? "在线" : "画面暂停";
-    return peer.peer_connected || peer.peer_served ? "等待图传" : "等待连接";
+// Keep the entire status strip in the original title line, outside the image.
+void DrawTitle(ImDrawList* draw, const TeammatePeerView& peer, const ImRect& rect,
+               bool live, const char* map_hint) {
+    const bool interrupted = !live && (peer.paused || peer.seen || HasImage(peer));
+    const char* position = peer.position == PeerPosition::Stale ? "位置过期" :
+                           peer.position == PeerPosition::Waiting ? "位置待更新" : map_hint;
+    const char* status = interrupted ? "视频中断" :
+                         !live ? (peer.peer_connected || peer.peer_served ? "等待图传" : "等待连接") :
+                         peer.just_recovered ? "已恢复" : position ? position : "在线";
+    const ImU32 ink = interrupted ? IM_COL32(255,165,132,255) : !live ? hud::muted :
+                      position && !peer.just_recovered ? IM_COL32(255,205,128,255) : IM_COL32(132,224,191,255);
+    const float font = ImGui::GetFontSize();
+    const float gap = font * .38f;
+    const float w = rect.GetWidth();
+    const float accent = w > 7.f*font ? font*.92f : 0.f;
+    const float x = rect.Min.x + accent;
+    const auto width = [](const char* text) { return ImGui::CalcTextSize(text).x; };
+    if (accent) {
+        const ImVec2 p{rect.Min.x, rect.Min.y + font*.13f};
+        const float d = font*.72f;
+        // A broken link, waiting link and live link must also read in monochrome.
+        const float stroke = std::max(1.f,font*.1f);
+        if (interrupted) {
+            draw->AddLine(p, {p.x+d,p.y+d}, ink, stroke);
+            draw->AddLine({p.x+d,p.y}, {p.x,p.y+d}, ink, stroke);
+        } else if (!live) {
+            draw->AddCircle({p.x+d*.5f,p.y+d*.5f}, d*.42f, ink, 0, stroke);
+        } else {
+            draw->AddTriangleFilled(p, {p.x+d*.7f,p.y+d*.56f}, {p.x+d*.28f,p.y+d}, ink);
+            draw->AddTriangleFilled({p.x+d,p.y}, {p.x+d*.79f,p.y+d*.73f}, {p.x+d*.53f,p.y+d*.4f}, ink);
+        }
+    }
+    const char* label = peer.label.c_str();
+    const auto hp = peer.health ? "HP " + std::to_string(*peer.health) : std::string{};
+    const auto hp_color = peer.health == 0 ? IM_COL32(255,165,132,255) : hud::muted;
+    // A thumbnail may only fit two fields. Keep the green link light and
+    // replace the redundant "online" text with HP, never a warning.
+    const bool compact_hp = !hp.empty() && live && !position && !peer.just_recovered &&
+        width(label) + width(hp.c_str()) + width(status) + 2*gap > w - accent;
+    if (compact_hp) status = hp.c_str();
+    if (width(label) + width(status) + gap > w - accent && peer.robot_id > 0 && peer.label != "手工地址") {
+        switch (peer.robot_id % 100) {
+        case 1: label = "重装1"; break;
+        case 3: label = "步兵3"; break;
+        case 4: label = "步兵4"; break;
+        }
+    }
+    const float text_width = width(label) + gap + width(status);
+    const float scale = std::min(1.f, (w - accent) / text_width);
+    const float y = rect.Min.y + (1.f - scale) * font * .5f;
+    hud::Outline(draw, {x,y}, hud::white, label, font*scale);
+    const float status_x = rect.Max.x - width(status)*scale;
+    hud::Outline(draw, {status_x,y}, compact_hp ? hp_color : ink, status, font*scale);
+    if (scale < 1.f) return;
+    float next = x + width(label) + gap;
+    if (position && (interrupted || !live || peer.just_recovered) && next + width(position) + gap <= status_x) {
+        hud::Outline(draw, {next,y}, IM_COL32(255,205,128,255), position);
+        next += width(position) + gap;
+    }
+    if (!compact_hp && !hp.empty() && next + width(hp.c_str()) + gap <= status_x) {
+        hud::Outline(draw, {next,y}, hp_color, hp.c_str());
+        next += width(hp.c_str()) + gap;
+    }
+    if (peer.position == PeerPosition::Current && !map_hint && next + width("位置同步") + gap <= status_x)
+        hud::Outline(draw, {next,y}, hud::muted, "位置同步");
 }
 
 } // namespace
 
 // 标题始终在视频上方。收不到画面时仍在原槽位显示岗位和原因。
 bool DrawTeammateTile(ImDrawList *draw, const TeammatePeerView &peer, const ImRect &rect,
-              float zoom, bool large) {
+              float zoom, bool large, const char* map_hint) {
     if (rect.GetWidth() <= 0.f || rect.GetHeight() <= 0.f) return false;
     draw->PushClipRect(rect.Min, rect.Max, true);
-    const float line = ImGui::GetTextLineHeightWithSpacing();
-    const char *status = Status(peer);
-    const ImU32 status_color = HasImage(peer) && peer.live ? IM_COL32(144, 225, 185, 255)
-                               : HasImage(peer) ? IM_COL32(250, 202, 122, 255) : hud::muted;
-    hud::Outline(draw, rect.Min, hud::white, peer.label.c_str());
-    const float status_width = ImGui::CalcTextSize(status).x;
-    if (rect.GetWidth() >= ImGui::CalcTextSize(peer.label.c_str()).x + status_width + 8.f) {
-        hud::Outline(draw, {rect.Max.x - status_width, rect.Min.y}, status_color, status);
-    }
+    const bool live = HasImage(peer) && peer.live;
+    const bool clean = peer.video_only && live;
+    const float line = clean ? 0.f : ImGui::GetTextLineHeightWithSpacing();
+    if (!clean) DrawTitle(draw, peer, rect, live, map_hint);
     const ImRect picture({rect.Min.x, std::min(rect.Max.y, rect.Min.y + line)}, rect.Max);
     const bool draw_image = picture.GetHeight() > 0.f && HasImage(peer);
     if (draw_image) {
@@ -44,16 +146,26 @@ bool DrawTeammateTile(ImDrawList *draw, const TeammatePeerView &peer, const ImRe
         const float b = .5f + extent;
         const ImVec2 uv0 = peer.frame_inverted ? ImVec2(b, b) : ImVec2(a, a);
         const ImVec2 uv1 = peer.frame_inverted ? ImVec2(a, a) : ImVec2(b, b);
-        draw->AddImage(peer.texture_ref, {center.x - half.x, center.y - half.y},
-                       {center.x + half.x, center.y + half.y}, uv0, uv1);
+        const ImVec2 a0{center.x - half.x, center.y - half.y}, b0{center.x + half.x, center.y + half.y};
+        draw->AddImage(peer.texture_ref, a0, b0, uv0, uv1);
+        if (!live && half.x > line && half.y > line) {
+            // Last picture held while waiting. Two bars in the corner distinguish
+            // a frozen image from a live camera that happens to be stationary.
+            const ImVec2 c{b0.x-line*.78f, a0.y+line*.78f};
+            draw->AddCircleFilled(c, line*.55f, IM_COL32(12,21,32,201));
+            for (float dx : {-.22f,.07f})
+                draw->AddRectFilled({c.x+line*dx,c.y-.26f*line}, {c.x+line*(dx+.15f),c.y+.26f*line},
+                                    IM_COL32(255,198,128,255));
+        }
     } else if (large) {
-        const char *waiting = peer.paused ? "等待恢复测试信号" :
-                              peer.peer_connected || peer.peer_served ? "已连接，等待队友画面" : "等待队友连接";
+        const char *waiting = peer.paused || peer.seen ? "等待视频恢复" :
+                              peer.peer_connected || peer.peer_served ? "等待队友画面" : "等待队友连接";
         const ImVec2 text = ImGui::CalcTextSize(waiting);
         const ImVec2 c = picture.GetCenter();
-        hud::Outline(draw, {c.x - text.x * .5f, c.y - text.y * .5f}, hud::muted, waiting);
+        if (text.x < picture.GetWidth() && text.y < picture.GetHeight())
+            hud::Outline(draw, {c.x - text.x * .5f, c.y - text.y * .5f}, hud::muted, waiting);
     }
-    if (draw_image && peer.just_recovered && peer.live)
+    if (!clean && draw_image && peer.just_recovered && peer.live)
         draw->AddRect(picture.Min, picture.Max, IM_COL32(141,220,181,218), 2.f, 1.5f);
     draw->PopClipRect();
     return draw_image;
@@ -135,7 +247,19 @@ int ShowTeammateOverview(const TeammateViewState &view, bool menu_open, bool loc
             ImGui::SetCursorScreenPos(rect.Min);
             ImGui::PushID(index);
             if (ImGui::InvisibleButton("peer", rect.GetSize())) clicked = index;
-            if (ImGui::IsItemHovered()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                if (!view.peers[index].video_only) {
+                    const float wing = std::min({line, rect.GetWidth()*.1f, rect.GetHeight()*.1f});
+                    const float stroke = std::max(1.f,wing*.09f);
+                    for (float side : {-1.f, 1.f}) {
+                        const float x0 = side < 0.f ? rect.Min.x - pad*.38f : rect.Max.x + pad*.38f;
+                        const float y0 = rect.Min.y - pad*.28f;
+                        const ImVec2 fold[] = {{x0, y0+wing}, {x0, y0}, {x0-side*wing, y0+wing*.15f}};
+                        draw->AddPolyline(fold, 3, IM_COL32(255,171,85,244), stroke);
+                    }
+                }
+            }
             ImGui::PopID();
         }
     }

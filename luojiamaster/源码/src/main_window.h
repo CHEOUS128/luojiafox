@@ -14,6 +14,8 @@ struct LogEntry {
     std::string text;
     int type;// 0: INFO, 1: WARNING, 2: ERROR
     uint64_t sequence = 0;
+    std::chrono::steady_clock::time_point recorded{};
+    unsigned repeats = 1;
 };
 
 struct RobotStatus {
@@ -46,6 +48,7 @@ struct ReturnedPreference {
 struct State {
     RoboGo::app::Competition competition = RoboGo::app::Competition::Ul2027;
     bool test_match_signal_paused = false;
+    bool clean_peer_video = false;
     bool awaiting_clock_recovery = false;
     uint64_t round_generation = 0;
     RoboGo::app::HudChanges hud_changes;
@@ -72,18 +75,28 @@ struct State {
     std::optional<uint8_t> cup_last_assembly_result;
     std::optional<GlobalUnitStatus> global_unit_status;
     std::chrono::steady_clock::time_point units_received_at{};
+    std::array<std::chrono::steady_clock::time_point,4> cup_owner_changed_at{};
     std::optional<GlobalLogisticsStatus> global_logistics_status;
     std::optional<GlobalSpecialMechanism> global_special_mechanism;
+    std::chrono::steady_clock::time_point cup_mechanism_at{};
     std::optional<RobotInjuryStat> robot_injury_stat;
     std::optional<RobotRespawnStatus> robot_respawn_status;
     std::optional<RobotStaticStatus> robot_static_status;
     std::optional<RobotDynamicStatus> robot_dynamic_status;
+    std::chrono::steady_clock::time_point body_received_at{};
+    bool seat_confirmed = false;
+    bool loopback_source = false;
+    int mismatched_seat = 0, requested_seat = 0;
     std::optional<RobotModuleStatus> robot_module_status;
+    std::chrono::steady_clock::time_point modules_received_at{};
     std::optional<RobotPosition> robot_position;
     std::vector<BuffWithTimestamp> active_buffs;
     std::optional<RobotPathPlanInfo> robot_path_plan_info;
     std::optional<MapClickInfo> map_click_info;
     std::optional<RadarInfoToClient> radar_info_to_client;
+    std::chrono::steady_clock::time_point radar_received_at{};
+    std::chrono::steady_clock::time_point display_blocked_until{};
+    uint32_t display_penalty_count = 0;
     std::optional<TechCoreMotionStateSync> tech_core_motion_state_sync;
     std::chrono::steady_clock::time_point cup_core_received_at{};
     std::optional<RobotPerformanceSelectionSync> robot_performance_selection_sync;
@@ -149,6 +162,7 @@ struct MainWindowActions {
     unsigned map_drawn_mask = 0;              // Source slots actually drawn by the overview or local map
     int toggle_replay_feed = -1;              // Test recordings only
     bool toggle_match_signal = false;         // Local scoreboard reception only
+    bool toggle_peer_style = false;
 };
 
 namespace luojiamaster { struct PingUi; }

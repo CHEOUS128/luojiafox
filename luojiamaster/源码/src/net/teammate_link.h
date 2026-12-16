@@ -5,6 +5,8 @@
 // 同队视频专线。每对登录岗位各有独立收发线程和有界队列。接收回调在网络线程里运行。
 namespace RoboGo::net {
 
+inline constexpr std::array<const char *, 4> kTeamHosts{"10.77.0.1", "10.77.0.2", "10.77.0.3", "10.77.0.4"};
+
 struct TeammateEndpoint {
     std::string host;
     std::uint16_t port = 0;
@@ -35,6 +37,9 @@ std::vector<int> TeamSeatIds(app::Competition competition, int local_robot_id);
 const char *TeamSeatName(app::Competition competition, int robot_id);
 TeammateLinkConfig TeamSeatLinkConfig(app::Competition competition, int local_robot_id,
                                       int remote_robot_id, bool loopback = false);
+// Keep the test server on different loopback ports from local recording playback.
+TeammateLinkConfig OfficialSeatLinkConfig(app::Competition competition, int local_robot_id,
+                                          int remote_robot_id, bool loopback = false);
 
 struct TeammateLinkStats {
     // 发送侧

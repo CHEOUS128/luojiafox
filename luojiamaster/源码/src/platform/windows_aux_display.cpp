@@ -208,6 +208,16 @@ ImVec2 WindowsAuxDisplay::Size() const {
 std::optional<ImVec2> WindowsAuxDisplay::TakeClick() { return std::exchange(click_, std::nullopt); }
 bool WindowsAuxDisplay::TakeCancel() { return std::exchange(cancel_,false); }
 
+int WindowsAuxDisplay::PointerDisplay(HWND main) const {
+    if (!status_.open || !window_) return 0;
+    const HWND active = GetForegroundWindow();
+    if (active != main && active != window_) return 0;
+    POINT p{};
+    if (!GetCursorPos(&p)) return 0;
+    const HWND target = WindowFromPoint(p);
+    return target == main ? 1 : target == window_ ? 2 : 0;
+}
+
 bool WindowsAuxDisplay::HasInput(HWND main) const {
     if (!status_.open || !window_) return false;
     const HWND active = GetForegroundWindow();

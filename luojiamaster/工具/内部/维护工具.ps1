@@ -4,7 +4,7 @@ $script:ClientRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $script:ProgramRoot = Join-Path $script:ClientRoot '程序'
 $script:ClientExe = Join-Path $script:ProgramRoot 'luojiamaster.exe'
 $script:PeerIni = Join-Path $script:ProgramRoot '队友视角.ini'
-$script:TeamAddresses = @('10.77.0.1','10.77.0.2','10.77.0.3')
+$script:TeamAddresses = @('10.77.0.1','10.77.0.2','10.77.0.3','10.77.0.4')
 
 function Get-FileMd5 {
     param([string]$LiteralPath)
@@ -92,7 +92,7 @@ function Show-LocalStatus {
     } | Format-Table -AutoSize
     $settings = Read-TeammateSettings
     switch ($settings.Mode) {
-        Auto   { Write-Host '当前按登录岗位自动配对。队友专线用 10.77.0.1、.2 或 .3，每台选不同地址。' }
+        Auto   { Write-Host '当前按登录岗位自动配对。队友专线用 10.77.0.1、.2、.3 或 .4，每台选不同地址。' }
         Manual {
             $receive = if ($settings.ListenPort) { '本机监听 '+$settings.ListenPort } else { '仅发送' }
             Write-Host ('当前手填单路：对端 {0}:{1}，{2}。菜单3可恢复自动。' -f $settings.PeerHost,$settings.PeerPort,$receive)
@@ -103,7 +103,7 @@ function Show-LocalStatus {
     if (Test-Path -LiteralPath $script:ClientExe) { Get-Item -LiteralPath $script:ClientExe | Select-Object Name,Length,LastWriteTime | Format-Table; Write-Host ('EXE MD5：'+(Get-FileMd5 -LiteralPath $script:ClientExe)) }
     else { Write-Host '[缺少] luojiamaster/程序/luojiamaster.exe' -ForegroundColor Red }
     try {
-        $names = @('RM.Client.Seats.TCP','RM26.Client.Teammate.TCP','RM26.Client.Official.UDP','RM26.Client.ICMP')
+        $names = @('RM.Client.Seats.TCP','RM.Client.Commander.TCP','RM.Client.Pings.UDP','RM26.Client.Teammate.TCP','RM26.Client.Official.UDP','RM26.Client.ICMP')
         $legacyNames = @('RM Teammate Video 47700','RM Client UDP 3334','RM ICMP Echo')
         $rules = @(Get-NetFirewallRule | Where-Object { $_.Name -in $names -or $_.Name -like 'RM.Client.Manual.*' -or $_.DisplayName -in $legacyNames })
         if ($rules.Count) { $rules | Select-Object DisplayName,Enabled,Direction,Action | Format-Table -AutoSize }
@@ -154,13 +154,13 @@ function Test-Peers {
         return
     }
     $local = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -in $script:TeamAddresses } | ForEach-Object { $_.IPAddress })
-    if ($local.Count -ne 1) { Write-Host '先在本机队友专线上确认一个地址（10.77.0.1、.2 或 .3），再检查队友。'; return }
+    if ($local.Count -ne 1) { Write-Host '先在本机队友专线上确认一个地址（10.77.0.1、.2、.3 或 .4），再检查队友。'; return }
     foreach ($peer in $script:TeamAddresses) {
         if ($peer -ne $local[0]) { Test-RemoteEndpoint -Label '队友专线' -EndpointHost $peer -Port 0 }
     }
     $links = @(Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue | Where-Object {
         $_.LocalAddress -eq $local[0] -and $_.RemoteAddress -in $script:TeamAddresses -and
-        (($_.LocalPort -ge 47710 -and $_.LocalPort -le 47763) -or ($_.RemotePort -ge 47710 -and $_.RemotePort -le 47763))
+        (($_.LocalPort -ge 47710 -and $_.LocalPort -le 47769) -or ($_.RemotePort -ge 47710 -and $_.RemotePort -le 47769))
     })
     if ($links.Count) { $links | Select-Object LocalAddress,LocalPort,RemoteAddress,RemotePort | Format-Table -AutoSize }
     else { Write-Host '还没看到岗位连接。双方先登录同一赛事、同一阵营、不同岗位，再看对应的小窗是否有图。' }
@@ -198,8 +198,8 @@ function Set-SelectedTeammateAddress {
     $defaultRoutes=@(Get-NetRoute -InterfaceIndex $selectedIndex -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)
     $reason=Get-AdapterProtectionReason -Adapter $adapter -IPv4Addresses @($ipv4 | ForEach-Object { $_.IPAddress }) -DefaultRoutes $defaultRoutes
     if ($reason) { throw $reason }
-    $number=(Read-Host '本机队友专线地址选几号（1 / 2 / 3），每台电脑选不同的号').Trim()
-    if ($number -notin @('1','2','3')) { throw '地址编号无效，未修改。' }
+    $number=(Read-Host '本机队友专线地址选几号（1 / 2 / 3 / 4），每台电脑选不同的号').Trim()
+    if ($number -notin @('1','2','3','4')) { throw '地址编号无效，未修改。' }
     $want='10.77.0.'+$number
     Write-Host ('选中：编号{0}，{1}，MAC {2}，当前IPv4 {3}' -f $selectedIndex,$adapter.Name,$adapter.MacAddress,(@($ipv4 | ForEach-Object {$_.IPAddress}) -join ', '))
     Write-Host ('只将此网卡设为{0}/24，不设置网关；不改其他网卡或路由。' -f $want)
@@ -236,9 +236,11 @@ function Set-SelectedTeammateAddress {
 function Add-ClientFirewallRules {
     Require-Administrator
     if (-not (Test-Path -LiteralPath $script:ClientExe -PathType Leaf)) { throw '找不到luojiamaster/程序/luojiamaster.exe，未设置规则。' }
-    Write-Host '将添加客户端的岗位视频 TCP 47710–47763、官方视频 UDP 3334 和本地子网 ping 规则。手填单路时也放行所填的本机监听端口。'
+    Write-Host '将添加客户端的岗位视频 TCP 47710–47769、队内标点 UDP 47816–47831、官方视频 UDP 3334 和本地子网 ping 规则。手填单路时也放行所填的本机监听端口。'
     if ((Read-Host '输入 FIREWALL 才设置') -cne 'FIREWALL') { return }
     $specs=@(@{Name='RM.Client.Seats.TCP';Title='RM client seats TCP 47710-47763';Protocol='TCP';Port='47710-47763'},
+             @{Name='RM.Client.Commander.TCP';Title='RM client commander TCP 47764-47769';Protocol='TCP';Port='47764-47769';TeamOnly=$true},
+             @{Name='RM.Client.Pings.UDP';Title='RM client team pings UDP 47816-47831';Protocol='UDP';Port='47816-47831';TeamOnly=$true},
              @{Name='RM26.Client.Official.UDP';Title='RM26 client official UDP3334';Protocol='UDP';Port=3334})
     $settings = Read-TeammateSettings
     if ($settings.Mode -in @('Manual','Listen') -and $settings.ListenPort) {
@@ -247,7 +249,8 @@ function Add-ClientFirewallRules {
     }
     foreach($spec in $specs) {
         if (Get-NetFirewallRule -Name $spec.Name -ErrorAction SilentlyContinue) { Write-Host ('[保留] 同名规则已存在，请用菜单1核对启用状态：'+$spec.Name);continue }
-        New-NetFirewallRule -Name $spec.Name -DisplayName $spec.Title -Group 'RM26 Client' -Direction Inbound -Action Allow -Profile Any -Program $script:ClientExe -Protocol $spec.Protocol -LocalPort $spec.Port -RemoteAddress LocalSubnet | Out-Null
+        $remote = if ($spec['TeamOnly']) { $script:TeamAddresses } else { 'LocalSubnet' }
+        New-NetFirewallRule -Name $spec.Name -DisplayName $spec.Title -Group 'RM26 Client' -Direction Inbound -Action Allow -Profile Any -Program $script:ClientExe -Protocol $spec.Protocol -LocalPort $spec.Port -RemoteAddress $remote | Out-Null
         Write-Host ('[已添加] '+$spec.Title)
     }
     if (-not (Get-NetFirewallRule -Name 'RM26.Client.ICMP' -ErrorAction SilentlyContinue)) {

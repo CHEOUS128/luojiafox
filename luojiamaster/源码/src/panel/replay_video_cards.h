@@ -4,6 +4,21 @@
 
 namespace luojiamaster::replay_cards {
 
+inline constexpr ImU32 focus_color = IM_COL32(92,239,205,255);
+
+// Small corner strokes remain readable on light footage without covering the image.
+inline void FocusBorder(ImDrawList *draw, const ImRect &box) {
+    const float leg = std::min(18.f, std::min(box.GetWidth(),box.GetHeight())*.16f);
+    if (leg < 2.f) return;
+    draw->AddRect(box.Min, box.Max, IM_COL32(92,239,205,155), 3.f, 1.5f);
+    for (float x : {-1.f,1.f}) for (float y : {-1.f,1.f}) {
+        const ImVec2 p{(x > 0 ? box.Min.x : box.Max.x) + x*1.5f,
+                       (y > 0 ? box.Min.y : box.Max.y) + y*1.5f};
+        const ImVec2 stroke[]{{p.x+leg*x,p.y},p,{p.x,p.y+leg*y}};
+        draw->AddPolyline(stroke,3,focus_color,3.f,ImDrawFlags_None);
+    }
+}
+
 struct RecordingSlot {
     const char *label = "";
     const TeammatePeerView *picture = nullptr;
@@ -15,7 +30,7 @@ struct RecordingSlot {
 inline void DrawRecordingCards(Layout &layout, int focused, std::array<float,3> &zoom,
         const RecordingSlot *slots, int count, const RoboGo::arena::ReplayCanvas &canvas,
         bool show_markers, bool interactive, int previous_hit, int &clicked,
-        unsigned &drawn_mask, ImVec2 *thumbnail_pixels = nullptr) {
+        unsigned &drawn_mask, ImVec2 *thumbnail_pixels = nullptr, int selected = -1) {
     namespace cards = luojiamaster::replay_cards;
     const auto &io = ImGui::GetIO();
     const bool accepts_mouse = interactive && !canvas.map_dragging && ImGui::IsWindowHovered()
@@ -43,8 +58,15 @@ inline void DrawRecordingCards(Layout &layout, int focused, std::array<float,3> 
         const auto &pin = canvas.pins[slot];
         if (!pin.has_position || !pin.inside) continue;
         const auto end = cards::Closest(layout.boxes[slot],pin.screen);
-        draw->AddLine(pin.screen,end,IM_COL32(10,19,23,215),3.f);
-        draw->AddLine(pin.screen,end,slot == focused ? accent : IM_COL32(212,227,223,225),1.3f);
+        // Keep the line off the character printed on the piece.
+        const float dx = end.x - pin.screen.x, dy = end.y - pin.screen.y;
+        const float length = std::hypot(dx,dy);
+        const float offset = ImGui::GetFontSize() * (slot == selected ? 1.f : .78f);
+        if (length <= offset) continue;
+        const ImVec2 start{pin.screen.x + dx * offset / length, pin.screen.y + dy * offset / length};
+        draw->AddLine(start,end,IM_COL32(10,19,23,215),3.f);
+        draw->AddLine(start,end,slot == selected ? focus_color : IM_COL32(212,227,223,225),
+                      slot == selected ? 2.4f : 1.3f);
     }
     const float inset = std::max(3.f, ImGui::GetFontSize() * .24f);
     const float rounding = std::max(3.f, inset);
@@ -61,20 +83,16 @@ inline void DrawRecordingCards(Layout &layout, int focused, std::array<float,3> 
         TeammatePeerView waiting{};
         waiting.label = slots[slot].label;
         const auto &feed = slots[slot].picture ? *slots[slot].picture : waiting;
-        if (DrawTeammateTile(draw, feed, content, zoom[slot], true)) drawn_mask |= 1u << slots[slot].source;
+        const auto &pin = canvas.pins[slot];
+        const char *hint = !show_markers ? "棋子已隐藏" : !pin.has_position ? "位置待更新" :
+                           !pin.inside ? "在画面外" : pin.age_seconds >= 3 ? "位置过期" : nullptr;
+        if (DrawTeammateTile(draw, feed, content, zoom[slot], true, hint) && slots[slot].source >= 0)
+            drawn_mask |= 1u << slots[slot].source;
+        if (slot == selected) FocusBorder(draw,box);
         if (thumbnail_pixels && slot != focused) {
             const auto scale = io.DisplayFramebufferScale;
             *thumbnail_pixels = {content.GetWidth() * scale.x,
-                (content.GetHeight() - ImGui::GetTextLineHeightWithSpacing()) * scale.y};
-        }
-        const auto &pin = canvas.pins[slot];
-        const char *hint = !show_markers ? "棋子已隐藏" : !pin.has_position ? "位置待更新" :
-                           !pin.inside ? "在画面外" : pin.age_seconds >= 3 ? "位置未更新" : nullptr;
-        if (hint && content.GetWidth() > ImGui::CalcTextSize(hint).x + inset) {
-            const ImVec2 text = ImGui::CalcTextSize(hint);
-            const ImVec2 badge{content.Min.x, content.Max.y-text.y-inset};
-            draw->AddRectFilled(badge, {badge.x+text.x+inset*2,content.Max.y}, IM_COL32(16,28,33,233),2.f);
-            draw->AddText({badge.x+inset,badge.y+inset*.5f},IM_COL32(239,206,156,255),hint);
+                (content.GetHeight() - (feed.video_only ? 0.f : ImGui::GetTextLineHeightWithSpacing())) * scale.y};
         }
     }
     draw->PopClipRect();

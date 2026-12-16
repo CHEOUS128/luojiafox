@@ -134,7 +134,11 @@ bool ConnectWithTimeout(boost::asio::io_context &io_context,
 }
 
 constexpr std::array<int, 3> kSeats{1, 3, 4};
-constexpr std::array<const char *, 3> kTeamHosts{"10.77.0.1", "10.77.0.2", "10.77.0.3"};
+#ifdef LUOJIAMASTER_TEAM_TEST_PORTS
+constexpr int kSeatPortBase = 48710;
+#else
+constexpr int kSeatPortBase = 47710;
+#endif
 constexpr std::uint8_t kSeatVersion = 2;
 using tcp = boost::asio::ip::tcp;
 using Error = boost::system::error_code;
@@ -157,7 +161,7 @@ int SeatIndex(int id) {
 // One deterministic port per competition, team and directed seat pair.
 // The receiving computer's physical address is independent of its logged-in role.
 std::uint16_t SeatPort(app::Competition competition, int sender, int receiver) {
-    return static_cast<std::uint16_t>(47710 + 18 * CompetitionCode(competition)
+    return static_cast<std::uint16_t>(kSeatPortBase + 18 * CompetitionCode(competition)
                                     + (sender > 100 ? 9 : 0) + 3 * SeatIndex(sender) + SeatIndex(receiver));
 }
 
@@ -230,6 +234,8 @@ struct SocketInterrupt {
 }// namespace
 
 std::vector<int> TeamSeatIds(app::Competition competition, int local_robot_id) {
+    if (competition == app::Competition::Uc2027 && (local_robot_id == 9 || local_robot_id == 109))
+        return {local_robot_id - 8, local_robot_id - 6, local_robot_id - 5};
     const int self = SeatIndex(local_robot_id);
     const int count = competition == app::Competition::Ul2027 ? 2 : 3;
     if (self < 0 || self >= count || CompetitionCode(competition) < 0) return {};
@@ -241,6 +247,7 @@ std::vector<int> TeamSeatIds(app::Competition competition, int local_robot_id) {
 }
 
 const char *TeamSeatName(app::Competition competition, int robot_id) {
+    if (competition == app::Competition::Uc2027 && (robot_id == 9 || robot_id == 109)) return "指挥手";
     switch (SeatIndex(robot_id)) {
         case 0: return "重装 1 号";
         case 1: return "步兵 3 号";
@@ -252,13 +259,37 @@ const char *TeamSeatName(app::Competition competition, int robot_id) {
 TeammateLinkConfig TeamSeatLinkConfig(app::Competition competition, int local_robot_id,
                                       int remote_robot_id, bool loopback) {
     TeammateLinkConfig config;
-    const auto teammates = TeamSeatIds(competition, local_robot_id);
-    if (std::find(teammates.begin(), teammates.end(), remote_robot_id) == teammates.end()) return config;
+    // The UC commander receives three streams and never publishes one.
+    // 9/109 only identify team peers here. They are not MQTT client IDs.
+    // Reserve six additional directions after the original two three-seat tables.
+    const bool receiving = local_robot_id == 9 || local_robot_id == 109;
+    if (receiving || remote_robot_id == 9 || remote_robot_id == 109) {
+        const int sender = receiving ? remote_robot_id : local_robot_id;
+        const int receiver = receiving ? local_robot_id : remote_robot_id;
+        if (competition != app::Competition::Uc2027 || SeatIndex(sender) < 0 ||
+            receiver != (sender > 100 ? 109 : 9)) return {};
+        const auto port = static_cast<std::uint16_t>(kSeatPortBase + 54 + (sender > 100 ? 3 : 0) + SeatIndex(sender));
+        if (receiving) config.listen_port = port;
+        else config.peer.port = port;
+    } else {
+        const auto teammates = TeamSeatIds(competition, local_robot_id);
+        if (std::find(teammates.begin(), teammates.end(), remote_robot_id) == teammates.end()) return {};
+        config.listen_port = SeatPort(competition, remote_robot_id, local_robot_id);
+        config.peer.port = SeatPort(competition, local_robot_id, remote_robot_id);
+    }
     config.seats = TeamSeatPair{competition, local_robot_id, remote_robot_id, loopback};
-    config.listen_port = SeatPort(competition, remote_robot_id, local_robot_id);
-    config.peer.port = SeatPort(competition, local_robot_id, remote_robot_id);
-    config.connect_timeout = std::chrono::milliseconds(400);
-    config.reconnect_delay = std::chrono::milliseconds(220);
+    config.connect_timeout = std::chrono::milliseconds(loopback ? 100 : 400);
+    config.reconnect_delay = std::chrono::milliseconds(loopback ? 90 : 220);
+    return config;
+}
+
+TeammateLinkConfig OfficialSeatLinkConfig(app::Competition competition, int local_robot_id,
+                                          int remote_robot_id, bool loopback) {
+    auto config = TeamSeatLinkConfig(competition, local_robot_id, remote_robot_id, loopback);
+    if (loopback) {
+        if (config.listen_port) config.listen_port += 100;
+        if (config.peer.port) config.peer.port += 100;
+    }
     return config;
 }
 
@@ -304,7 +335,8 @@ TeammateLink::TeammateLink(TeammateLinkConfig config, FrameHandler on_frame) : s
 TeammateLink::~TeammateLink() { stop(); }
 
 void TeammateLink::push_frame(const Bytes &frame) {
-    if (frame.empty() || frame.size() > kMaxPayloadBytes || !shared_->running) return;
+    if (frame.empty() || frame.size() > kMaxPayloadBytes || !shared_->running ||
+        (shared_->config.seats && !shared_->config.peer.port)) return;
     {
         std::lock_guard lock(shared_->mutex);
         if (!shared_->running) return;

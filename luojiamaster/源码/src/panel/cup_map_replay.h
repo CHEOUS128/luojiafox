@@ -1,18 +1,25 @@
 #pragma once
 #include "app/commander_marker_replay.h"
+#include "app/seat_focus.h"
 #include "app/match_scene_route.h"
 #include "arena/replay_projection.h"
 #include "panel/replay_card_layout.h"
+#include <vector>
+
+struct State;
 
 // Both inputs share the card layout. Only a local session owns fictional positions.
 struct CupMapReplay {
     using Samples = RoboGo::app::CommanderMarkerReplay;
     using Time = Samples::Time;
     int seat = 0;
+    luojiamaster::SeatFocus focus;
     int focused = -1;
     luojiamaster::replay_cards::Layout cards;
     std::array<float,3> zoom{1.f,1.f,1.f};
     std::optional<Samples> samples;
+    std::vector<RoboGo::arena::ReplayMarker> official;
+    void SyncOfficial(const State& state, Time now);
     bool Local() const { return samples.has_value(); }
     bool Full() const { return samples && samples->FullMatch(); }
 
@@ -26,16 +33,18 @@ struct CupMapReplay {
     }
     void Reset(int new_seat, Time now, const RoboGo::app::MatchSceneRoute* route, bool local_trial) {
         seat = new_seat;
+        focus.Reset(new_seat);
         focused = -1;
         cards = {};
         zoom.fill(1.f);
         samples.reset();
+        official.clear();
         if (local_trial) samples.emplace().Start(now, route);
     }
     void TogglePosition(int id, Time now) { if (samples) samples->TogglePosition(id,now); }
     bool PositionPaused(int id) const { return samples && samples->PositionPaused(id); }
     std::span<const RoboGo::arena::ReplayMarker> Visible(Time now) {
-        if (!samples) return {};
+        if (!samples) return official;
         return samples->Visible(now);
     }
     std::optional<RoboGo::app::FullMatchTimeline::LandmarkCue> Landmark(Time now) const {

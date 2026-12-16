@@ -3,6 +3,11 @@
 #include "app/ul_live_view.h"
 #include "app/local_session_replay.h"
 #include "app/local_peer_replay.h"
+#include "app/paired_replay.h"
+#include "net/team_session.h"
+#include "net/commander_sink.h"
+#include "app/official_positions.h"
+#include "panel/match_check.h"
 #include "video/video_shards_manager.h"
 #include "platform/platform_util.h"
 #include "app/trial_match.h"
@@ -139,6 +144,8 @@ struct PeerChannel {
     int robot_id;
     std::string label;
     bool paused = false;
+    bool online = true;
+    bool awaiting_peer_keyframe = true;
     RoboGo::app::LatestVideoFrameMailbox<VideoFrame> mailbox;
     RoboGo::video::TeammateVideoReceiver decoder;
     std::unique_ptr<RoboGo::net::TeammateLink> link;
@@ -193,9 +200,9 @@ public:
                             reinterpret_cast<const char *>(bytes.data()), bytes.size()));
                     }
                 },
-                [this]() {
-                    video_stream_manager_->restart_recording();
-                    custom_byte_block_decoder_worker_.restart_recording();
+                [this](unsigned lane) {
+                    if (lane == 0) video_stream_manager_->restart_recording();
+                    else custom_byte_block_decoder_worker_.restart_recording();
                 });
             SPDLOG_INFO("本地双路实录就绪，等待选择身份");
             return;
@@ -206,6 +213,7 @@ public:
         video_stream_manager_ = std::make_unique<RoboGo::video::VideoStreamManager>(io_context_,
             boost::asio::ip::udp::endpoint(boost::asio::ip::udp::v4(), options.parsed_video_port),
             on_frame, [this](const std::vector<uint8_t> &frame) {
+                commander_sink_.Publish(frame);
                 const std::lock_guard lock(peer_publish_mutex_);
                 for (const auto &channel : peers_) {
                     if (channel->link) channel->link->push_frame(frame);
@@ -238,6 +246,7 @@ public:
     }
 
     void SetUdpVideoInverted(const bool enabled) {
+        commander_sink_.SetInverted(enabled);
         udp_frame_converter_.SetInvertUdpVideo(enabled);
         // 队友那一路是原样透传的字节，翻转状态得跟着一起同步，
         // 否则队友画面的朝向会和我们主画面不一致。
@@ -252,7 +261,7 @@ public:
 
     // Only the UI thread replaces sessions. The UDP worker may be publishing a frame
     // concurrently, so detach the old channels under a short lock and join outside it.
-    void SelectPeerIdentity(const LaunchOptions &options, int login_id) {
+    void SelectPeerIdentity(const LaunchOptions &options, int login_id, bool loopback = false) {
         StopPeers();
         if ((!options.local_trial && options.teammate_off) || login_id == 0) return;
         auto ids = RoboGo::net::TeamSeatIds(options.competition, login_id);
@@ -261,6 +270,8 @@ public:
         if (manual && ids.size() > 1) ids.resize(1);
         if (ids.empty()) return;
 
+        if (!options.local_trial && !manual)
+            commander_sink_.Start(options.competition, login_id, loopback, IsUdpVideoInverted());
         decltype(peers_) next;
         for (const int remote_id : ids) {
             auto channel = std::make_unique<PeerChannel>(remote_id,
@@ -283,7 +294,7 @@ public:
                         }
                     }
                 } else {
-                    config = RoboGo::net::TeamSeatLinkConfig(options.competition, login_id, remote_id);
+                    config = RoboGo::net::OfficialSeatLinkConfig(options.competition, login_id, remote_id, loopback);
                 }
                 channel->link = std::make_unique<RoboGo::net::TeammateLink>(std::move(config),
                     [target = channel.get()](std::vector<std::uint8_t> &&frame) {
@@ -318,15 +329,18 @@ public:
 
     void ToggleReplayPeer(std::size_t slot) {
         if (slot >= peers_.size()) return;
-        if (!local_peers_) return;
+        if (!local_peers_ && !paired_replay_) return;
+        const std::lock_guard lock(peer_publish_mutex_);
         auto &channel = peers_[slot];
         if (channel->paused) {
             // Replace the stopped decoder while that producer is parked. Its
             // next input begins with a keyframe and its mailbox starts empty.
+            const bool online = channel->online;
             channel = std::make_unique<PeerChannel>(channel->robot_id, channel->label, peers_.size() == 3);
-            local_peers_->SetPaused(slot, false);
+            channel->online = online;
+            if (local_peers_) local_peers_->SetPaused(slot, false);
         } else {
-            local_peers_->SetPaused(slot, true);
+            if (local_peers_) local_peers_->SetPaused(slot, true);
             channel->paused = true;
             channel->decoder.stop();
             channel->mailbox.Clear();
@@ -335,6 +349,44 @@ public:
     }
 
     [[nodiscard]] const auto &Peers() const { return peers_; }
+
+    // Switch once, after a bidirectional seat handshake. Never replace a lost
+    // peer with the single-window demonstration clip while the match continues.
+    std::uint32_t PairRecordings(RoboGo::app::Competition event, int seat, const std::vector<int>& online) {
+        const bool first = !paired_replay_;
+        if (first) {
+            local_peers_.reset();
+            paired_replay_ = std::make_unique<RoboGo::app::PairedReplay>(event,seat,
+                [this](int id, std::vector<std::uint8_t>&& frame) {
+                    const std::lock_guard lock(peer_publish_mutex_);
+                    for (auto& channel: peers_) {
+                        if (channel->robot_id == id && channel->online && !channel->paused) {
+                            if (channel->awaiting_peer_keyframe && !RoboGo::app::PairedReplay::StartsGroup(frame)) return;
+                            channel->awaiting_peer_keyframe = false;
+                            channel->decoder.submit_frame(std::move(frame));
+                            return;
+                        }
+                    }
+                });
+        }
+        std::uint32_t changed = 0;
+        {
+            const std::lock_guard lock(peer_publish_mutex_);
+            for (size_t slot=0; slot<peers_.size(); ++slot) {
+                auto& channel = peers_[slot];
+                const bool available = std::ranges::find(online,channel->robot_id) != online.end();
+                if (!first && available == channel->online) continue;
+                const bool paused = channel->paused;
+                channel = std::make_unique<PeerChannel>(channel->robot_id, channel->label, peers_.size()==3);
+                channel->online = available;
+                channel->paused = paused;
+                changed |= 1u << slot;
+                SPDLOG_INFO("队内实录 seat={} peer={} online={}", seat, channel->robot_id, available);
+            }
+        }
+        paired_replay_->SetOnline(online);
+        return changed;
+    }
 
     void ToggleLocalMatchSignal(State &state) {
         const std::lock_guard lock(trial_writer_mutex_);
@@ -364,14 +416,9 @@ public:
         }
     }
 
-    void StartLocalReplay(std::chrono::steady_clock::time_point start,
-                          RoboGo::app::Competition cup, int login_id) {
-        if (!replay_) return;
-        RoboGo::app::LocalSessionReplay::MatchTick tick;
-        {
-            tick = [this, cup, login_id](int second) { EmitRecordedTick(cup, login_id, second); };
-        }
-        replay_->Start(start, std::move(tick));
+    void StartLocalReplay(std::chrono::steady_clock::time_point start) {
+        // Video time never jumps when a late seat adopts the shared match clock.
+        if (replay_) replay_->Start(start, {});
     }
 
     void EmitRecordedTick(RoboGo::app::Competition event, int seat, int second) {
@@ -473,6 +520,8 @@ private:
     }
 
     void StopPeers() {
+        commander_sink_.Stop();
+        paired_replay_.reset();
         local_peers_.reset();
         decltype(peers_) previous;
         {
@@ -505,9 +554,11 @@ private:
     std::unique_ptr<RoboGo::io::MqttClient> mqtt_client_;
     std::unique_ptr<RoboGo::video::VideoStreamManager> video_stream_manager_;
     std::unique_ptr<RoboGo::app::LocalSessionReplay> replay_;
+    RoboGo::net::CommanderSink commander_sink_;
     std::mutex peer_publish_mutex_;
     std::vector<std::unique_ptr<PeerChannel>> peers_;
     std::unique_ptr<RoboGo::app::LocalPeerReplay> local_peers_;
+    std::unique_ptr<RoboGo::app::PairedReplay> paired_replay_;
     std::thread io_thread_;
     bool stopped_ = false;
 };
@@ -730,7 +781,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         SPDLOG_ERROR("指挥席录像目录仅供 2027 超级对抗赛本地测试使用");
         return 1;
     }
-    platform_backend.PreferPerformanceAdapter(commander_allowed);
+    platform_backend.PreferPerformanceAdapter(options.competition == Competition::Uc2027);
     platform_backend.RequestBenchmarkMonitor(options.benchmark_match_monitor);
     platform_backend.SetDesktopWindowKind(alliance ? platform::DesktopWindowKind::League
                                                    : platform::DesktopWindowKind::Cup);
@@ -773,27 +824,32 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
         UlHudView hud;
         bool commander_active = false;
         CommanderDeskState commander_state;
-        luojiamaster::field_ping::Board solo_pings;
+        commander_state.local_trial = options.local_trial;
+        luojiamaster::MapPeek peek;
+        luojiamaster::links = {};
+        using TeamSession = luojiamaster::field_ping::TeamSession;
+        std::optional<TeamSession> team;
         luojiamaster::PingUi ping_ui;
+        std::vector<int> previous_links;
+        ping_ui.local_trial = options.local_trial;
         ping_ui.place = [&](luojiamaster::field_ping::Kind kind, float u, float v, float height) {
-            if (!ping_ui.connected) return false;
-            const bool ok = solo_pings.Place(ping_ui.seat,kind,u,v,height);
-            if (ok) SPDLOG_INFO("本地地图落点 seat={} kind={} uv=({:.3f},{:.3f})",ping_ui.seat,static_cast<int>(kind),u,v);
-            return ok;
+            if (!ping_ui.connected || !team || !team->Place(kind,u,v,height)) return false;
+            SPDLOG_INFO("队内落点 seat={} round={} kind={} uv=({:.3f},{:.3f})",ping_ui.seat,team->Round(),static_cast<int>(kind),u,v);
+            return true;
         };
         ping_ui.confirm = [&](int sender, std::uint32_t id) {
-            if (!ping_ui.connected) return false;
-            const bool ok = solo_pings.Confirm(ping_ui.seat,sender,id);
-            if (ok) SPDLOG_INFO("本地地图确认 seat={} sender={} id={}",ping_ui.seat,sender,id);
-            return ok;
+            if (!ping_ui.connected || !team || !team->Confirm(sender,id)) return false;
+            SPDLOG_INFO("队内手动确认 seat={} sender={} id={}",ping_ui.seat,sender,id);
+            return true;
         };
         ping_ui.withdraw = [&](std::uint32_t id) {
-            if (!ping_ui.connected) return false;
-            const bool ok = solo_pings.Withdraw(ping_ui.seat,id);
-            if (ok) SPDLOG_INFO("本地地图撤回 seat={} id={}",ping_ui.seat,id);
-            return ok;
+            if (!ping_ui.connected || !team || !team->Withdraw(id)) return false;
+            SPDLOG_INFO("队内撤回 seat={} id={}",ping_ui.seat,id);
+            return true;
         };
-        auto ping_generation = state.round_generation;
+        std::uint32_t ping_round = 0;
+        bool demo_ping_sent = false;
+        std::uint64_t aux_frame_id = 0;
         luojiamaster::DisplaySeats displays{platform_backend};
         AuxVideoPanel aux_video;
         const char *measure_setting = options.local_trial ? std::getenv("RM26_SEAT_MEASURE") : nullptr;
@@ -863,13 +919,15 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     // to the same seat may retain its identity, but no old team/round statistics.
                     const bool same_seat = login_id > 0 && login_id == snapshot_identity &&
                         state.robot_static_status && state.robot_static_status->has_robot_id();
+                    const auto previous_block = state.display_blocked_until;
                     ResetMatchSnapshot(state, same_seat ? std::optional<uint32_t>(state.robot_static_status->robot_id()) :
                                                          std::nullopt, same_seat);
+                    if (same_seat) state.display_blocked_until = previous_block;
                 }
                 snapshot_identity = login_id;
                 snapshot_subscription = subscription;
             }
-            if (!commander_active && peer_identity != connected_identity) {
+            if (options.local_trial && !commander_active && peer_identity != connected_identity) {
                 background_services.SelectPeerIdentity(options, connected_identity);
                 peer_identity = connected_identity;
                 last_peer_frames.fill(std::chrono::steady_clock::time_point::min());
@@ -882,44 +940,163 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     trial_started = true;
                     const auto now = Clock::now();
                     trial_start = now;
-                    background_services.StartLocalReplay(now, options.competition, login_id);
+                    background_services.StartLocalReplay(now);
                     if (!alliance && IsCupMapSeat(login_id)) enter_game_mode();
                     SPDLOG_INFO("本地测试开始 robot_id={}", login_id);
                 }
-            } else if (commander_active) {
-                // Local commander receives team-relative public match topics, without a robot identity.
-                const int seconds = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(
-                    Clock::now() - trial_start).count());
-                if (seconds != trial_second) {
-                    trial_second = seconds;
-                    EmitCommanderScore(commander_state.team != 0,seconds,false,
-                        [&](const auto& topic, const auto& payload){ background_services.OnMessage(topic,payload); });
-                }
-            } else if (options.local_trial && trial_started) {
+            } else if (options.local_trial && trial_started && !commander_active) {
                 session_result = kReturnToLauncher;
                 break;
             }
-            if (MatchClockFreshness(state, Clock::now()) == MatchReception::Stale)
+            const auto team_now = Clock::now();
+            const bool alliance_signed_in = alliance && connected_identity > 0;
+            const bool cup_seat = !alliance && !commander_active && IsCupMapSeat(connected_identity);
+            const int ping_seat = commander_active ? 100*commander_state.team+9 :
+                (alliance_signed_in || cup_seat ? connected_identity : 0);
+            const bool manual = !options.teammate_peer.empty() || !options.teammate_listen.empty();
+            const bool enable_team = options.local_trial ? !benchmark && !cup_benchmark :
+                !options.teammate_off && !manual;
+            if (team && team->Seat()!=ping_seat) team.reset();
+            if (MatchClockFreshness(state, team_now) == MatchReception::Stale)
                 MarkMatchReceptionGap(state);
-            background_services.ProcessMessages(state, subscription, commander_active || conn == Connection::Connected);
+            if (!options.local_trial) {
+                background_services.ProcessMessages(state, subscription, conn == Connection::Connected);
+                // No team messages before the referee confirms the login and current round.
+                auto& access = luojiamaster::links;
+                access.loopback = luojiamaster::LocalEndpoint(client.get_server_endpoint().first);
+                access.expected = luojiamaster::SourceSeat(ping_seat);
+                access.reported = state.seat_confirmed && state.robot_static_status && state.robot_static_status->has_robot_id()
+                    ? static_cast<int>(state.robot_static_status->robot_id()) : 0;
+                access.gate = luojiamaster::SeatGate(conn == Connection::Connected, ping_seat, access.reported,
+                    state.game_status && state.game_status->has_current_round() && state.game_status->current_round()>0 &&
+                    MatchClockFreshness(state,team_now)==MatchReception::Current && !state.awaiting_clock_recovery);
+                state.loopback_source = access.loopback;
+                state.requested_seat = access.expected;
+                state.mismatched_seat = access.gate == luojiamaster::Gate::Mismatch ? access.reported : 0;
+                const bool confirmed = access.gate == luojiamaster::Gate::Ready;
+                if (!confirmed) state.radar_info_to_client.reset();
+                const int want = confirmed && !(manual && (commander_active || access.loopback)) ? ping_seat : 0;
+                if (peer_identity != want) {
+                    background_services.SelectPeerIdentity(options,want,access.loopback);
+                    peer_identity = want;
+                    last_peer_frames.fill(Clock::time_point::min());
+                    state.peer_images = {};
+                    teammates_collapsed = teammate_overview = false;
+                    focused_peer = -1;
+                    teammate_zoom = 1.f;
+                    SPDLOG_INFO("正式席位 登录={} 回传={} 开启队内席位={} 本机={}",access.expected,access.reported,want,access.loopback);
+                }
+                if (commander_active) {
+                    commander_state.source_status = confirmed ? (access.loopback ? "本机联调" : "正式 · 只读") :
+                        luojiamaster::GateLabel(access.gate);
+                    commander_state.official_markers = OfficialMarkers(state, commander_state.team,team_now);
+                }
+                if (enable_team && ping_seat && confirmed) {
+                    if (!team) team.emplace(options.competition,ping_seat,access.loopback ?
+                        TeamSession::Network::OfficialLoopback : TeamSession::Network::TeamCable,team_now);
+                    team->Poll(team_now,state.game_status->current_round());
+                } else team.reset();
+            }
+            if (options.local_trial && ping_seat) {
+                if (enable_team) {
+                    if (!team) team.emplace(options.competition,ping_seat,TeamSession::Network::Rehearsal,trial_start);
+                    team->Poll(team_now);
+                    if (trial_start - team->Origin() >= std::chrono::microseconds(1)) {
+                        trial_second = -1;
+                        ping_round = 0;
+                        ResetMatchSnapshot(state,{},true);
+                        cup_replay_round.reset();
+                        SPDLOG_INFO("队内实录 对齐先入席窗口时钟 seat={}",ping_seat);
+                    }
+                    trial_start = team->Origin();
+                }
+                const int seconds = static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(
+                    team_now - trial_start).count());
+                if (seconds != trial_second) {
+                    trial_second = seconds;
+                    if (commander_active) {
+                        EmitCommanderScore(commander_state.team != 0,seconds,false,
+                            [&](const auto& topic, const auto& payload){ background_services.OnMessage(topic,payload); });
+                    } else background_services.EmitRecordedTick(options.competition,connected_identity,seconds);
+                }
+                background_services.ProcessMessages(state, subscription, true);
+            }
             background_services.DrainCustomVideoLogs(state);
             UpdateState(state);
-            const bool alliance_signed_in = alliance && conn == Connection::Connected && login_id > 0;
-            const bool cup_seat = !alliance && !commander_active && IsCupMapSeat(connected_identity);
-            const int ping_seat = options.local_trial ?
-                (commander_active ? 100*commander_state.team+9 : connected_identity) : 0;
-            const bool ping_connected = ping_seat > 0;
-            if (ping_ui.seat != ping_seat || ping_generation != state.round_generation ||
-                ping_ui.connected != ping_connected) {
-                solo_pings.Clear();
+            const auto round = team ? team->Round() : 0u;
+            const bool new_round = ping_ui.seat != ping_seat || ping_round != round;
+            if (new_round) {
+                demo_ping_sent = false;
                 ping_ui.Cancel();
-                ping_generation = state.round_generation;
+                ping_round = round;
+                if (team) SPDLOG_INFO("队内频道 seat={} round={} local={} status={}",ping_seat,round,
+                    options.local_trial,static_cast<int>(team->State()));
+                if (commander_active) {
+                    commander_state.focus.Reset(ping_seat);
+                    commander_state.focused=-1;
+                    RoboGo::arena::LeaveCloseup();
+                    commander_state.cards = {};
+                    commander_state.zoom.fill(1.f);
+                    if (options.local_trial && round)
+                        commander_state.replay.Start(trial_start + std::chrono::seconds((round-1)*kCupTrialPeriod));
+                }
             }
+            ping_ui.BeginFrame();
             ping_ui.seat = ping_seat;
-            ping_ui.connected = ping_connected;
-            ping_ui.active = !ping_connected ? std::vector<luojiamaster::field_ping::Ping>{} :
-                solo_pings.Active();
-            auto* local_pings = ping_seat > 0 ? &ping_ui : nullptr;
+            ping_ui.connected = team && team->State()==TeamSession::Status::Ready;
+            ping_ui.duplicate = team && team->State()==TeamSession::Status::Duplicate;
+            ping_ui.awaiting_identity = !options.local_trial && enable_team && !team;
+            ping_ui.transport_error = !enable_team || (team && team->State()==TeamSession::Status::Unavailable);
+            auto& overview = luojiamaster::links;
+            overview.disabled = !enable_team;
+            overview.duplicate = ping_ui.duplicate;
+            overview.error = ping_ui.transport_error;
+            if (team) overview.roster = team->Roster();
+            else overview.roster.clear();
+            // The map only accepts same-round peers. A temporary clock skew is not a disconnection.
+            ping_ui.online = team ? team->Online() : std::vector<int>{};
+            if (!team) previous_links.clear();
+            else {
+                for (const auto& peer : overview.roster) {
+                    const auto old = std::ranges::find(previous_links, peer.seat);
+                    const bool here = peer.Connected();
+                    if (here == (old != previous_links.end())) continue;
+                    if (here) previous_links.push_back(peer.seat);
+                    else previous_links.erase(old);
+                    SPDLOG_INFO("队内互通 seat={} peer={} online={} round={}",ping_seat,peer.seat,here,round);
+                    AppendSystemLog(state,0,luojiamaster::ping_ui::SeatName(peer.seat)+(here?" 已加入队内通信":" 已离线"));
+                }
+            }
+            if (options.local_trial && team && team->Paired()) {
+                const auto changed=background_services.PairRecordings(options.competition,ping_seat,ping_ui.online);
+                for (size_t i=0; i<last_peer_frames.size(); ++i) if (changed & (1u<<i)) {
+                    last_peer_frames[i]=Clock::time_point::min();
+                    state.peer_images[i].image_at={};
+                }
+            }
+            // Only a solo rehearsal contains the scripted point. It is never transmitted.
+            if (options.local_trial && alliance_signed_in && ping_ui.connected && !team->Paired() && !demo_ping_sent &&
+                state.game_status && state.game_status->current_stage() == 4 &&
+                state.game_status->stage_countdown_sec() == 20 && !state.awaiting_clock_recovery) {
+                const int teammate = ping_seat / 100 * 100 + (ping_seat % 100 == 1 ? 3 : 1);
+                demo_ping_sent = team->Sample(teammate);
+                if (demo_ping_sent)
+                    AppendSystemLog(state, 0, "本地样例 · " + luojiamaster::ping_ui::SeatName(teammate) + " 标记了位置");
+            }
+            auto active = team ? team->Active() : std::vector<luojiamaster::field_ping::Ping>{};
+            for (const auto& p : active) {
+                auto old=std::ranges::find(ping_ui.active,p.sender,&luojiamaster::field_ping::Ping::sender);
+                if (old!=ping_ui.active.end() && old->id==p.id && old->acknowledgements==p.acknowledgements &&
+                    old->displayed==p.displayed && old->sent==p.sent && !new_round) continue;
+                SPDLOG_INFO("队内标点 seat={} sender={} id={} uv=({:.3f},{:.3f}) sent={} displayed={} confirmed={} sample={}",
+                    ping_seat,p.sender,p.id,p.u,p.v,p.sent,int(p.displayed),int(p.acknowledgements),p.sample);
+                if (!p.sample && (p.sender==ping_seat || old==ping_ui.active.end() || old->id!=p.id))
+                    AppendSystemLog(state,0,luojiamaster::ping_ui::Summary(ping_ui,p));
+            }
+            ping_ui.active=std::move(active);
+            const bool blocked = MatchDisplayBlocked(state,team_now);
+            auto* local_pings = ping_seat && !benchmark && !cup_benchmark && !blocked ? &ping_ui : nullptr;
+            if (blocked) ping_ui.Cancel();
             const bool identity_changed = hud.SelectIdentity(alliance_signed_in || cup_seat ? connected_identity : 0);
             const bool heavy_display = options.competition == Competition::Uc2027 &&
                                        (connected_identity == 1 || connected_identity == 101);
@@ -927,6 +1104,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 platform_backend.CloseAuxDisplay();
                 aux_video.Reset();
                 displays.identify_until = {};
+                if (heavy_display && !cup_benchmark) displays.Enter(false);
                 if (alliance || options.competition == Competition::Uc2027)
                     last_udp_frame_time = last_custom_frame_time = std::chrono::steady_clock::time_point::min();
                 if (cup_seat) cup_replay.emplace();
@@ -936,7 +1114,9 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             if (cup_replay) {
                 const auto round = state.game_status ? state.game_status->current_round() : 0u;
                 if (cup_replay_round != round) {
-                    cup_replay->Reset(connected_identity, Clock::now(), nullptr, options.local_trial);
+                    const auto epoch = team && options.local_trial ?
+                        trial_start + std::chrono::seconds((round-1)*kCupTrialPeriod) : Clock::now();
+                    cup_replay->Reset(connected_identity, epoch, nullptr, options.local_trial);
                     cup_replay_round = round;
                     const auto &peers = background_services.Peers();
                     for (std::size_t slot = 0; options.local_trial && slot < peers.size(); ++slot) {
@@ -947,7 +1127,13 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     }
                 }
             }
-            if (!alliance && !options.local_trial) PublishCustomControlIfDue(state, client);
+            if (cup_replay && !options.local_trial) cup_replay->SyncOfficial(state,team_now);
+            if (options.local_trial && team && team->Paired() && !alliance) {
+                auto* positions = commander_active ? &commander_state.replay :
+                    (cup_replay && cup_replay->samples ? &*cup_replay->samples : nullptr);
+                if (positions) for (const auto& peer : background_services.Peers())
+                    positions->SetSeatOffline(peer->robot_id,!peer->online,team_now);
+            }
             if (!platform_backend.BeginFrame()) continue;
             const bool menu_open = alliance ? hud.menu_open : !is_in_game_mode();
             const auto &peer_channels = background_services.Peers();
@@ -963,8 +1149,13 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 teammate_overview = !hud.map_open;
                 focused_peer = -1;
             }
+            const bool map_key = !blocked && io.KeyMods == 0 && ImGui::IsKeyPressed(ImGuiKey_M,false);
+            const bool peek_release = peek.Release(map_key, ImGui::IsKeyReleased(ImGuiKey_M), map_was_open,
+                !luojiamaster::hold_map || identity_changed || new_round || menu_open || blocked || io.WantTextInput ||
+                escape_key || io.MouseWheel != 0 || ImGui::IsMouseDown(0) || ImGui::IsMouseDown(1) ||
+                (local_pings && local_pings->armed.has_value()),team_now);
             const bool map_owns_input = hud.HandleMapKeys(
-                io.KeyMods == 0 && ImGui::IsKeyPressed(ImGuiKey_M, false), escape_pressed, io.WantTextInput,
+                map_key || peek_release, escape_pressed, io.WantTextInput,
                 menu_open || is_marker_mode());
             if (map_was_open != hud.map_open)
                 SPDLOG_INFO("操作手二维大图 {} seat={}", hud.map_open ? "打开" : "关闭", hud.identity);
@@ -1125,7 +1316,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 peer_status.name = channel->label;
                 if (last_peer_frames[slot] != Clock::time_point::min())
                     peer_status.image_at = last_peer_frames[slot];
-                peer_status.connected = !channel->paused && (options.local_trial || link.peer_connected || link.peer_served);
+                peer_status.connected = !channel->paused && (options.local_trial ? channel->online : link.peer_connected || link.peer_served);
                 view.texture_ref = texture.texture_ref;
                 view.texture_size = texture.size;
                 view.paused = channel->paused;
@@ -1139,7 +1330,7 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 peer_status.was_live = view.live;
                 view.just_recovered = now < peer_status.recovered_until;
                 view.peer_connected = link.peer_connected;
-                view.peer_served = options.local_trial || link.peer_served;
+                view.peer_served = options.local_trial ? channel->online : link.peer_served;
                 view.frame_inverted = link.peer_frame_inverted;
             }
 
@@ -1150,6 +1341,10 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
 
             CommanderDeskActions commander_actions{};
             MainWindowActions ui_actions{};
+            PrepareTeammateCards(teammate_view, state,
+                commander_active && options.local_trial ? &commander_state.replay : (cup_replay && cup_replay->samples ? &*cup_replay->samples : nullptr),
+                commander_active ? std::optional<bool>{commander_state.team != 0} : std::nullopt,
+                commander_active ? commander_state.video_only : state.clean_peer_video, now);
             if (commander_active) {
                 if (benchmark) {
                     commander_state.requested_mode = benchmark->Requested();
@@ -1157,10 +1352,11 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                     commander_state.floating_cards = benchmark->FloatingCards();
                 }
                 const bool previously_paused = commander_state.replay.Blue3Paused();
+                const bool show_score = options.local_trial || luojiamaster::links.gate == luojiamaster::Gate::Ready;
                 commander_state.test_match_signal_paused = state.test_match_signal_paused;
                 commander_state.match_clock_stale = MatchClockFreshness(state, now) == MatchReception::Stale;
                 const auto replay_now = benchmark ? benchmark->ReplayTime(now) : now;
-                commander_actions = ShowCommanderDesk(commander_state, teammate_view, state.game_status ? &*state.game_status : nullptr,
+                commander_actions = ShowCommanderDesk(commander_state, teammate_view, show_score && state.game_status ? &*state.game_status : nullptr,
                                                        mini_map_texture.texture_ref.GetTexID(), replay_now,
                                                         benchmark ? benchmark->CameraSeconds() : -1., benchmark ? nullptr : &displays, &state, local_pings);
                 if (previously_paused != commander_state.replay.Blue3Paused())
@@ -1203,19 +1399,23 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
                 }
                 // The comparison command selects the same local seat as the start button.
                 if (benchmark) ui_actions.commander_team = 0;
-                if (commander_allowed && ui_actions.commander_team >= 0) {
+                if (options.competition == Competition::Uc2027 && ui_actions.commander_team >= 0) {
                     commander_state.team = ui_actions.commander_team;
-                    background_services.SelectCommanderPeers(options, commander_state.team);
-                    trial_start = Clock::now();
-                    commander_state.replay.Start(options.commander_comparison == CommanderComparison::Layouts
-                                                ? Clock::time_point{} : trial_start);
+                    if (!benchmark) displays.Enter(true);
+                    if (options.local_trial) {
+                        background_services.SelectCommanderPeers(options, commander_state.team);
+                        trial_start = Clock::now();
+                        commander_state.replay.Start(options.commander_comparison == CommanderComparison::Layouts
+                            ? Clock::time_point{} : trial_start);
+                    }
                     RoboGo::arena::ResetCamera();
                     trial_second = -1;
                     commander_active = true;
                 }
             }
             if (ui_actions.return_to_events) session_result = kReturnToLauncher;
-            if (local_pings) luojiamaster::ping_ui::Notice(*local_pings,platform_backend.GetAuxDisplayStatus().open);
+            if (ui_actions.toggle_peer_style) state.clean_peer_video = !state.clean_peer_video;
+            if (local_pings && (commander_active || !menu_open)) luojiamaster::ping_ui::Notice(*local_pings,platform_backend.GetAuxDisplayStatus().open);
             if (options.local_trial && (ui_actions.toggle_match_signal || commander_actions.toggle_match_signal))
                 background_services.ToggleLocalMatchSignal(state);
             if (ui_actions.close_menu) hud.menu_open = false;
@@ -1242,17 +1442,37 @@ int RunApplication(platform::PlatformBackend &platform_backend, const LaunchOpti
             ImDrawData *desk_draw = nullptr;
             if ((commander_active || heavy_display) && platform_backend.GetAuxDisplayStatus().open) {
                 const bool blue = commander_active ? commander_state.team == 1 : connected_identity == 101;
+                const auto target = !blocked && displays.pointer_hint ? platform_backend.PointerDisplay() : 0;
+                const float pulse = displays.pulse.Update(target,now);
                 desk_draw = aux_video.Build(platform_backend.AuxDisplaySize(), commander_active, blue,
                     mini_map_texture, cup_replay ? &*cup_replay : nullptr, state, options.local_trial, teammate_view,
-                    platform_backend.TakeAuxClick(), displays.Identifying(), local_pings);
-                platform_backend.SetAuxDrawData(desk_draw, measure_seats ? measure_frame + 1 : 0);
-                displays.DrawMainLabel();
+                    platform_backend.TakeAuxClick(), displays.Identifying(), local_pings,
+                    commander_active ? &commander_state.focus : cup_replay ? &cup_replay->focus : nullptr,
+                    target == 2 ? pulse : 0.f);
+                if (target == 1 && pulse > 0.f) {
+                    const auto* vp = ImGui::GetMainViewport();
+                    ImGui::GetForegroundDrawList()->AddRect({vp->Pos.x+2.f,vp->Pos.y+2.f},
+                        {vp->Pos.x+vp->Size.x-2.f,vp->Pos.y+vp->Size.y-2.f},
+                        IM_COL32(108,234,221,int(216*pulse)),4.f,3.f);
+                }
+                aux_frame_id = measure_seats ? measure_frame + 1 : aux_frame_id + 1;
+                platform_backend.SetAuxDrawData(desk_draw, aux_frame_id);
+                if (!blocked) displays.DrawMainLabel();
             } else {
+                displays.pulse = {};
                 aux_video.Reset();
             }
             ImGui::Render();
             const auto render_begin = benchmark ? Clock::now() : Clock::time_point{};
             const bool presented = platform_backend.RenderFrame(ImGui::GetDrawData());
+            if (team) {
+                const auto received = [&](const auto& visible) {
+                    for (auto [sender,id] : visible) team->Displayed(sender,id);
+                };
+                if (presented) received(ping_ui.drawn);
+                if (desk_draw && platform_backend.GetAuxDisplayStatus().last_frame_id==aux_frame_id)
+                    received(ping_ui.aux_drawn);
+            }
             if (measure_seats && (commander_active || heavy_display)) {
                 ++measure_frame;
                 std::array<ImTextureID, 4> textures{};

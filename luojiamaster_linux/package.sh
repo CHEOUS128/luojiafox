@@ -51,6 +51,10 @@ install -m 644 "$build/sources/boost-1.91/LICENSE_1_0.txt" "$licenses/boost"
 install -m 644 "$src/3rdparty/ffmpeg/LICENSE.txt" "$licenses/ffmpeg"
 (
     cd /
+    [[ $(env -u LD_LIBRARY_PATH "$target/luojiamaster" --version) == "$version" ]] || {
+        echo "程序版本和准备打包的版本不一致，请先重新编译。" >&2
+        exit 1
+    }
     [[ $(env -u LD_LIBRARY_PATH "$target/luojiamaster" --edition) == 'luojiamaster viewer' ]]
     env -u LD_LIBRARY_PATH ldd "$target/luojiamaster" > "$tmp/ldd.txt"
     if grep -Fq 'not found' "$tmp/ldd.txt"; then cat "$tmp/ldd.txt" >&2; exit 1; fi

@@ -350,7 +350,7 @@ message RobotPosition {
   optional float  y        = 2; // 世界坐标 Y 轴
   optional float  z        = 3; // 世界坐标 Z 轴
   optional float  yaw      = 4; // 本机器人测速模块的朝向，单位：度，正北为 0 度
-  optional uint32 robot_id = 5; // 接受到的坐标归属机器人，6/106 为空中机器人，7/107 为哨兵机器人（仅云台手客户端生效）
+  optional uint32 robot_id = 5; // 2027 §2.2.13 坐标归属，7/107 为哨兵（仅指挥手客户端生效）
 }
 
 // 2.2.14 Buff
@@ -410,10 +410,11 @@ message MapClickInfo {
   optional float  map_y       = 8; // 地图坐标 Y
 }
 
-// 2.2.18 RadarInfoToClient
+// 2027 §2.2.19 RadarInfoToClient
 // 用途: 雷达发送的机器人位置信息 (频率: 触发式发送)
 message RadarInfoToClient {
-  repeated RadarSingleRobotInfo robots_info = 1; // 雷达发送的所有机器人位置信息及特殊标识情况，每次触发发送时均按对方 1 号，2 号，3 号，4 号，6 号，7 号；己方 1 号，2 号，3 号，4 号，6 号，7 号的排列顺序发送以下结构的数据包
+  // 沿用现有嵌套消息编码。V1.0.0 示例中的 repeated uint32 与子结构表不一致，待正式端录包确认。
+  repeated RadarSingleRobotInfo robots_info = 1; // 对方 1/3/4/7，再己方 1/3/4/7
 }
 
 message RadarSingleRobotInfo

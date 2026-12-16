@@ -1,7 +1,9 @@
 #include "net/teammate_link.h"
+#include "net/commander_sink.h"
 #include <iostream>
 #include "video/teammate_video_receiver.h"
 #include "app/latest_video_frame.h"
+#include "app/paired_replay.h"
 #include "panel/commander_panel.h"
 #include "platform/platform_util.h"
 
@@ -37,6 +39,43 @@ struct Inbox {
         return frames.empty();
     }
 };
+
+bool OfficialVideo() {
+    constexpr auto uc = Competition::Uc2027;
+    const auto seats = TeamSeatIds(uc,109);
+    if (seats != std::vector<int>{101,103,104}) return false;
+    std::array<Inbox,3> inbox;
+    std::array<std::unique_ptr<TeammateLink>,3> viewers;
+    std::array<CommanderSink,3> publishers;
+    for (std::size_t i=0; i<seats.size(); ++i) {
+        auto config = OfficialSeatLinkConfig(uc,109,seats[i],true);
+        if (config.listen_port == TeamSeatLinkConfig(uc,109,seats[i],true).listen_port) return false;
+        viewers[i] = std::make_unique<TeammateLink>(config,
+            [&,i](Bytes &&bytes) { inbox[i].put(std::move(bytes)); });
+        viewers[i]->push_frame({255});
+        publishers[i].Start(uc,seats[i],true,i == 1);
+    }
+    auto connected = [&] { return std::ranges::all_of(publishers,
+        [](const CommanderSink &sender) { return sender.Stats().peer_connected; }); };
+    if (!Wait(connected)) return false;
+    for (std::size_t i=0;i<seats.size();++i) publishers[i].Publish({std::uint8_t(seats[i]),42});
+    if (!Wait([&] {
+        for (std::size_t i=0;i<seats.size();++i)
+            if (!inbox[i].contains({std::uint8_t(seats[i]),42}) ||
+                viewers[i]->stats().frames_queued || viewers[i]->stats().peer_frame_inverted != (i==1))
+                return false;
+        return true;
+    })) return false;
+    publishers[1].Stop();
+    if (!Wait([&] { return !viewers[1]->stats().peer_served; })) return false;
+    publishers[1].Start(uc,103,true,false);
+    if (!Wait(connected)) return false;
+    publishers[1].Publish({103,43});
+    if (!Wait([&]{return inbox[1].contains({103,43}) && !viewers[1]->stats().peer_frame_inverted;})) return false;
+    publishers[1].Start(Competition::Ul2027,103,true,false);
+    publishers[1].Publish({103,44});
+    return !publishers[1].Stats().frames_queued && !inbox[1].contains({103,44});
+}
 
 struct Lane {
     Inbox inbox;
@@ -166,6 +205,57 @@ bool CheckCommanderConversion() {
     return optimized.stats().decode_errors == 0;
 }
 
+bool CheckPairedReplay() {
+    using RoboGo::app::PairedReplay;
+    using RoboGo::video::TeammateVideoReceiver;
+    constexpr std::array<int, 4> seats{101, 103, 104, 109};
+    const std::vector<int> peers{101, 103, 104, 109, 1, 3, 4, 9};
+    std::array<std::array<std::atomic<unsigned>, 3>, 4> received{};
+    std::atomic<bool> wrong{false};
+    std::array<std::unique_ptr<TeammateVideoReceiver>, 3> decoders;
+    for (auto &decoder : decoders) {
+        decoder = std::make_unique<TeammateVideoReceiver>(RoboGo::video::TeammateVideoConfig{},
+            [](RoboGo::app::VideoFrame &&) {});
+    }
+    std::array<std::unique_ptr<PairedReplay>, 4> windows;
+    auto join = [&](std::size_t dst) {
+        windows[dst] = std::make_unique<PairedReplay>(Competition::Uc2027, seats[dst],
+            [&, dst](int from, Bytes &&frame) {
+                const auto slot = static_cast<std::size_t>(std::find(seats.begin(), seats.end(), from) - seats.begin());
+                if (slot >= 3 || slot == dst || frame.empty()) { wrong = true; return; }
+                ++received[dst][slot];
+                if (dst == 3) decoders[slot]->submit_frame(std::move(frame));
+            });
+        windows[dst]->SetOnline(peers);
+    };
+    for (std::size_t dst = 0; dst < windows.size(); ++dst) join(dst);
+    if (!Wait([&] {
+        for (std::size_t slot = 0; slot < 3; ++slot) {
+            if (!decoders[slot]->stats().frames_decoded) return false;
+            for (std::size_t dst = 0; dst < windows.size(); ++dst)
+                if (dst != slot && !received[dst][slot].load()) return false;
+        }
+        return true;
+    })) return false;
+
+    // Only blue 3 leaves. The two remaining commander streams must advance
+    // while that seat is empty and resume in the same slots on re-entry.
+    for (auto &window : windows) window->SetOnline({101, 104, 109});
+    windows[1].reset();
+    const unsigned a = received[3][0], b = received[3][1], c = received[3][2];
+    if (!Wait([&] { return received[3][0] >= a + 3 && received[3][2] >= c + 3; })) return false;
+    if (received[3][1] != b) return false;
+    const auto before = decoders[1]->stats().frames_decoded;
+    join(1);
+    for (auto &window : windows) window->SetOnline(peers);
+    if (!Wait([&] { return received[3][1] > b && decoders[1]->stats().frames_decoded > before; })) return false;
+    for (auto &window : windows) window->SetOnline({});
+    for (auto &window : windows) window.reset();
+    std::cout << "commander_hevc_received=" << received[3][0] << ',' << received[3][1] << ','
+              << received[3][2] << " blue3_rejoined=1\n";
+    return !wrong;
+}
+
 bool OfferHello(std::uint16_t port, const std::array<std::uint8_t, 8> &hello) {
     using tcp = boost::asio::ip::tcp;
     boost::asio::io_context io;
@@ -199,6 +289,15 @@ int main() {
           TeamSeatIds(uc, 3) == std::vector<int>({1,4}), "UC stable order both teams");
     check(TeamSeatIds(uc, 6).empty() && TeamSeatIds(ul, 4).empty() &&
           !TeamSeatLinkConfig(uc, 3, 101, true).seats.has_value(), "unsupported and opponent seats excluded");
+    const auto observer = TeamSeatLinkConfig(uc, 109, 103, true);
+    const auto driver = TeamSeatLinkConfig(uc, 103, 109, true);
+    check(observer.listen_port && observer.listen_port == driver.peer.port &&
+          !observer.peer.port && !driver.listen_port && TeamSeatIds(uc, 9) == std::vector<int>({1,3,4}) &&
+          !TeamSeatLinkConfig(uc, 9, 103, true).seats && !TeamSeatLinkConfig(ul, 1, 9, true).seats &&
+          TeamSeatLinkConfig(uc, 1, 9).peer.port == TeamSeatLinkConfig(uc, 9, 1).listen_port &&
+          TeamSeatLinkConfig(uc, 9, 1).listen_port != 0, "UC commander is same-team and receive-only");
+    check(OfficialVideo(), "official loopback: three one-way views, inversion, reconnect, league stops output");
+    check(CheckPairedReplay(), "UC four seats, nine distinct HEVC paths, blue 3 alone drops and resumes");
     const auto config = TeamSeatLinkConfig(uc, 1, 3, true);
     Lane a3, a4, b1, b4, c1, c3;
     a3.open(uc, 1, 3);

@@ -1,4 +1,5 @@
 #include "arena/arena_view.h"
+#include "app/seat_focus.h"
 #include "panel/cup_zone_marks.h"
 #include "panel/ping_ui.h"
 #include "arena/replay_badges.h"
@@ -27,11 +28,22 @@
 namespace RoboGo::arena {
 namespace {
 NavCamera camera{};
+struct SeatCloseup {
+    int seat;
+    NavCamera previous;
+};
+std::optional<SeatCloseup> closeup;
 struct MapDrag {
     ImGuiMouseButton button = -1;
     ImVec2 start{}, size{};
     Mode mode{Mode::Unavailable};
     NavCamera start_camera{};
+    int pressed_seat{};
+    bool IsTap(const ImGuiIO& io) const {
+        const float dx = io.MousePos.x-start.x, dy = io.MousePos.y-start.y;
+        return std::max(dx*dx+dy*dy,io.MouseDragMaxDistanceSqr[ImGuiMouseButton_Left])
+            <= io.MouseDragThreshold*io.MouseDragThreshold;
+    }
 };
 MapDrag drag{};
 struct PendingFocus {
@@ -365,7 +377,12 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
     if (drag.button!=-1) {
         const ImVec2 delta{io.MousePos.x-drag.start.x,io.MousePos.y-drag.start.y};
         camera=drag.start_camera;
-        if (drag.button==ImGuiMouseButton_Left) camera.Pan(size.x,size.y,delta.x,delta.y);
+        if (drag.button==ImGuiMouseButton_Left) {
+            // Tiny hand movements on a chip are still a click. A real drag
+            // retains its full distance, even if it started on a chip.
+            if (drag.pressed_seat && !drag.IsTap(io)) drag.pressed_seat=0;
+            if (!drag.pressed_seat) camera.Pan(size.x,size.y,delta.x,delta.y);
+        }
         // Give a just-requested surface at most 40 ms before orbiting with
         // the provisional point. The complete drag still uses the press pose.
         else if (pending_focus.mode==Mode::Unavailable || now-pending_focus.wheel_time>=.04 ||
@@ -386,13 +403,29 @@ void HandleMapGestures(Mode shown, ImVec2 pos, ImVec2 size, bool pointer_on_card
     }
     pending_focus=surface.pending ? PendingFocus{shown,pointer,size,camera,now} : PendingFocus{};
     if (drag.button!=-1) {
+        drag.pressed_seat=0;
         drag.start=io.MousePos;
         drag.start_camera=camera;
     }
 }
 }
 
-void ResetCamera() { camera={}; drag={}; pending_focus={}; }
+bool HasCloseup() { return closeup.has_value(); }
+void EnterCloseup(const ReplayMarker& marker) {
+    if (closeup || marker.age_seconds>=3) return;
+    closeup=SeatCloseup{marker.team*100+marker.number,camera};
+    camera=camera.Closeup({(marker.u-.5f)*28.f,marker.floor_y,(marker.v-.5f)*15.f});
+    pending_focus={};
+    drag={};
+}
+void LeaveCloseup() {
+    if (!closeup) return;
+    camera=closeup->previous;
+    closeup.reset();
+    drag={};
+    pending_focus={};
+}
+void ResetCamera() { closeup.reset(); camera={}; drag={}; pending_focus={}; }
 const char* Status() { return status.c_str(); }
 #ifndef _WIN32
 void ReleaseLinuxArena() {
@@ -403,7 +436,7 @@ void ReleaseLinuxArena() {
 #endif
 Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark_seconds,
           const std::vector<ReplayMarker>& markers, ReplayCanvas* canvas, int replay_team, bool pointer_on_card, const MapCue* cue,
-          const app::CupZones* zones, luojiamaster::PingUi* pings) {
+          const app::CupZones* zones, luojiamaster::PingUi* pings, luojiamaster::SeatFocus* focus) {
     if (canvas) *canvas={};
     if (size.x<1 || size.y<1) return Mode::Unavailable;
     const auto pos=ImGui::GetCursorScreenPos();
@@ -427,9 +460,30 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
     if (!use_mesh) status.clear();
 #endif
     const bool placing=pings && pings->armed.has_value();
+    const auto fresh=[&](int seat) {
+        return std::find_if(markers.begin(),markers.end(),[&](const ReplayMarker& m) {
+            return m.team==replay_team && m.team*100+m.number==seat && m.age_seconds<3;
+        });
+    };
+    if (closeup && (!focus || !focus->Is(closeup->seat) || fresh(closeup->seat)==markers.end()))
+        LeaveCloseup();
+    const auto& io=ImGui::GetIO();
+    const bool can_pick=focus && !placing && !pointer_on_card && benchmark_seconds<0 &&
+                        !io.AppFocusLost && shown!=Mode::Unavailable && ImGui::IsItemHovered();
+    // Latch identity on press. A moving player can shift several pixels while
+    // the button is held; never pick another player from the release position.
+    const int picked=can_pick && clicked && drag.pressed_seat && drag.IsTap(io) &&
+        drag.mode==shown && drag.size.x==size.x && drag.size.y==size.y &&
+        ImGui::IsMouseReleased(ImGuiMouseButton_Left) ? drag.pressed_seat : 0;
     if (benchmark_seconds<0) HandleMapGestures(shown,pos,size,pointer_on_card,placing);
+    if (picked && focus->CanSelect(picked)) {
+        const auto m=fresh(picked);
+        if (m!=markers.end()) {
+            if (focus->Select(picked) || closeup) LeaveCloseup();
+            else EnterCloseup(*m);
+        }
+    }
     if (placing && !pointer_on_card && !was_dragging && ImGui::IsItemHovered() && shown!=Mode::Unavailable) {
-        const auto& io=ImGui::GetIO();
         const NavPoint pointer{io.MousePos.x-pos.x,io.MousePos.y-pos.y};
         // In 3D use the depth of the visible platform. Empty space (and an
         // unfinished GPU readback) must not silently become a ground point.
@@ -456,10 +510,17 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
     }
     const auto draw_badges=[&](auto project,bool flat_view) {
         badges::Draw(list,markers,{pos,end},project,flat_view,
-            [&](const badges::Box& label,const badges::Box& piece) {
+            [&](const ReplayMarker& marker,const badges::Box& label,const badges::Box& piece) {
                 if (canvas && canvas->label_count<static_cast<int>(canvas->labels.size()))
                     canvas->labels[canvas->label_count++]={label.lo,label.hi,piece.lo,piece.hi};
-            });
+                const int seat=marker.team*100+marker.number;
+                if (!can_pick || marker.age_seconds>=3 || marker.team!=replay_team || !focus->CanSelect(seat)) return;
+                if (ImRect(label.lo,label.hi).Contains(io.MousePos) || ImRect(piece.lo,piece.hi).Contains(io.MousePos)) {
+                    if (!was_dragging) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                    if (drag.button==ImGuiMouseButton_Left && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+                        drag.pressed_seat=seat;
+                }
+            },focus ? focus->selected : 0);
         if (zones) {
             luojiamaster::cup_sites::Draw(list,{pos,end},*zones,[&](size_t,const luojiamaster::cup_sites::Site& site) {
                 const float v=(site.y-NavCamera::figure_y0)/NavCamera::figure_v_y;
@@ -478,14 +539,17 @@ Mode Draw(const ImVec2& size, Mode requested, ImTextureID flat, double benchmark
             list->AddText(at, gold, cue->label);
         }
         if (pings) {
+            luojiamaster::ping_ui::PinLabels labels;
             for (const auto& ping:pings->active) {
                 const ImVec2 pt=project(ping.u,ping.v,ping.height);
                 if (pt.x<pos.x || pt.y<pos.y || pt.x>=end.x || pt.y>=end.y) continue;
-                luojiamaster::ping_ui::DrawPin(list,pt,ping,false);
+                luojiamaster::ping_ui::DrawPin(list,pt,ping,&labels);
+                pings->RecordPin(ping,pt);
                 if (canvas && canvas->label_count<static_cast<int>(canvas->labels.size())) {
                     const float font=ImGui::GetFontSize();
                     const ImVec2 lo{pt.x-font,pt.y-font},hi{pt.x+font,pt.y+font};
-                    canvas->labels[canvas->label_count++]={lo,hi,lo,hi};
+                    const auto& tag=labels.boxes[labels.count-1];
+                    canvas->labels[canvas->label_count++]={tag.Min,tag.Max,lo,hi};
                 }
             }
         }
