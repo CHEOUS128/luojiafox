@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双板固件 · 工程结构与底盘索引</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f8fb;--panel:#fff;--ink:#182e44;--mid:#516579;--line:#cfdbe5;--blue:#165399;--teal:#006c62;--purple:#6444a1;--warm:#994613}
+@media(prefers-color-scheme:dark){:root{--paper:#101923;--panel:#172431;--ink:#e6eff6;--mid:#adbdcd;--line:#354d60;--blue:#8dbfff;--teal:#6cddcd;--purple:#c7b2ff;--warm:#ffb987}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1220px;margin:auto}
+section{padding:28px 36px}
+header,.row,summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:29px;letter-spacing:1px}
+h2{font-size:21px}
+small,p{font-size:14px;color:var(--mid)}
+code,b,.label{font:600 15px/1.5 Consolas,"Microsoft YaHei",monospace}
+.label{font-size:13px;letter-spacing:1px;color:var(--blue)}
+a{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:4px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.root{width:fit-content;margin:13px auto 0;padding:5px 22px;color:var(--panel);background:var(--ink);border-radius:6px;text-align:center}
+.branch{height:30px;width:calc(66.6667% + 15px);margin:auto;position:relative;background:linear-gradient(var(--mid),var(--mid)) center/1px 100% no-repeat}
+.branch:after{content:"";position:absolute;inset:50% 0 0;border:1px solid var(--mid);border-bottom:none;border-radius:6px 6px 0 0}
+article{display:flex;flex-direction:column;--tone:var(--blue);border:1px solid var(--line);border-top:4px solid var(--tone);border-radius:9px;overflow:hidden;background:var(--panel)}
+article:nth-child(2){--tone:var(--teal)}
+article:nth-child(3){--tone:var(--purple)}
+article h3{padding:10px 16px;color:var(--tone);background:color-mix(in srgb,var(--tone) 6%,var(--panel));font-size:18px}
+article h3 code{font-size:18px}
+.list{display:grid;padding:9px 16px;row-gap:4px}
+.list a{display:grid;grid-template-columns:1.05fr 1fr 27px;align-items:center;gap:5px}
+.list span{color:var(--mid);font-size:14px}
+.list b{text-align:right;font-weight:400}
+.list .hot,.list .hot b{color:var(--warm);font-weight:700}
+article footer{margin:auto 16px 0;padding:8px 0 10px;border-top:1px solid var(--line);color:var(--tone)}
+.line{margin:19px 0 10px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.flow a{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:11px 6px;position:relative;text-align:center}
+.flow code{display:block;font-size:14px;color:var(--blue)}
+.flow a:not(:last-child):after{content:"→";color:var(--mid);position:absolute;top:50%;right:-23px;transform:translateY(-54%);font-size:19px}
+.base{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;border-top:1px solid var(--line);margin-top:20px;padding-top:10px}
+.base a{display:flex;align-items:baseline;gap:12px;padding:4px 0}
+.base code{min-width:96px}
+#groups{border-top:1px solid var(--line);background:var(--panel)}
+#groups>p{margin:6px 0 18px}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:11px 0;justify-content:flex-start}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"＋";color:var(--blue)}
+details[open] summary:before{content:"－"}
+summary code{color:var(--blue);width:202px}
+summary b{margin-left:auto}
+.files{padding:0 0 14px 28px;display:grid;gap:4px}
+.files a{color:var(--blue);font-family:Consolas,monospace}
+.groups{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:8px 0}
+.groups code{color:var(--blue);min-width:115px}
+.groups a{font-family:Consolas,monospace}
+.groups span{font-size:13px;color:var(--mid)}
+@media(max-width:1010px){section{padding:22px 16px}.grid{gap:12px}.list{padding:8px}.list a{grid-template-columns:1fr auto}.list span{display:none}.base a{display:block}.base code{display:block}.flow code{font-size:13px}}
+@media(max-width:770px){.grid,.flow,.base{grid-template-columns:1fr}.root{margin:16px 0 8px}.branch{display:none}.list a{grid-template-columns:1.1fr 1fr 24px}.list span{display:block}.flow a:not(:last-child):after{content:"↓";right:50%;top:calc(100% + 12px)}.base a{display:flex}.base{gap:5px}summary span{order:4;width:100%;padding-left:28px}.files{padding-left:12px}h1{font-size:23px}}
+@media(max-width:380px){.list a{grid-template-columns:1fr auto}.list span{display:none}summary code{width:auto}}
+@media print{#groups{break-before:page}details{break-inside:avoid}}
+</style>
+<main>
+<section id="overview" aria-label="当前目录与执行顺序">
+<header>
+  <div><div class="label">04BALANCE_FIRMWARE_REVIEW　/　STM32F407</div><h1>双板固件工程一览</h1></div>
+  <div><a href="#groups" class="label">底盘目录与源码索引 ↓</a><p>双板目录 · 2026-12-12</p></div>
+</header>
+<div class="root"><a href="../src/"><code>src/</code>　246 个文件</a></div>
+<div class="branch"></div>
+<div class="grid">
+<article>
+  <h3 class="row"><a href="../src/chassis/"><code>chassis/</code>　底盘</a><b>114</b></h3>
+  <div class="list">
+    <a class="hot" href="../src/chassis/application/"><code>application</code><span>任务与调度</span><b>28</b></a>
+    <a class="hot" href="../src/chassis/module/"><code>module</code><span>状态与控制</span><b>37</b></a>
+    <a href="../src/chassis/config/"><code>config</code><span>共享参数</span><b>5</b></a>
+    <a href="../src/chassis/components/"><code>components</code><span>算法与设备</span><b>32</b></a>
+    <a href="../src/chassis/service/"><code>service</code><span>收发与估计</span><b>6</b></a>
+    <a href="../src/chassis/bsp/"><code>bsp</code><span>板级接口</span><b>3</b></a>
+    <a href="../src/chassis/protocols/"><code>protocols</code><span>接口协议</span><b>3</b></a>
+  </div>
+  <footer><a href="../cmake/ChassisSources.cmake"><code>ChassisSources.cmake</code> ↗</a></footer>
+</article>
+<article>
+  <h3 class="row"><a href="../src/common/"><code>common/</code>　双板共用</a><b>63</b></h3>
+  <div class="list">
+    <a class="hot" href="#board-index"><code>application</code><span>公共任务</span><b>10</b></a>
+    <a href="../src/common/include/"><code>include</code><span>基础类型</span><b>7</b></a>
+    <a href="../src/common/components/"><code>components</code><span>算法与设备</span><b>22</b></a>
+    <a href="../src/common/protocols/"><code>protocols</code><span>板间协议</span><b>4</b></a>
+    <a href="../src/common/bsp/"><code>bsp</code><span>公共接口</span><b>20</b></a>
+  </div>
+  <footer><a href="../src/common/protocols/robot_link_types.h"><code>robot_link_types.h</code> ↗</a></footer>
+</article>
+<article>
+  <h3 class="row"><a href="../src/gimbal/"><code>gimbal/</code>　云台</a><b>69</b></h3>
+  <div class="list">
+    <a class="hot" href="#board-index"><code>application</code><span>板上任务</span><b>18</b></a>
+    <a href="../src/gimbal/config/"><code>config</code><span>板级配置</span><b>1</b></a>
+    <a href="../src/gimbal/module/"><code>module</code><span>指令处理</span><b>3</b></a>
+    <a href="../src/gimbal/components/"><code>components</code><span>算法与设备</span><b>31</b></a>
+    <a href="../src/gimbal/bsp/"><code>bsp</code><span>板级接口</span><b>15</b></a>
+    <a href="../src/gimbal/IMPORT.json"><code>IMPORT.json</code><span>导入记录</span><b>1</b></a>
+  </div>
+  <footer><a href="../cmake/GimbalSources.cmake"><code>GimbalSources.cmake</code> ↗</a></footer>
+</article>
+</div>
+<div class="groups" style="margin-top:18px"><code>application/</code><a href="#application-runtime">runtime/</a><a href="#application-communication">communication/</a><a href="#application-sensors">sensors/</a><a href="#application-display">display/</a><a href="#application-power">power/</a><span>另有 4 个板级文件</span></div>
+<div class="groups"><code>module/</code><a href="#module-state">state/</a><a href="#module-estimation">estimation/</a><a href="#module-motion">motion/</a><a href="#module-behavior">behavior/</a><a href="#module-control">control/</a></div>
+<div class="row line"><h2>底盘单周期主流程</h2><small>数字含子目录内所有文件　·　箭头表示主要执行顺序</small></div>
+<div class="flow">
+  <a href="../src/chassis/application/runtime/chassis_task.c">任务入口<code>chassis_task.c</code></a>
+  <a href="../src/chassis/module/estimation/chassis_observer.c">采样与观测<code>chassis_observer.c</code></a>
+  <a href="../src/chassis/application/runtime/chassis_step.c">编排与目标提交<code>chassis_step.c</code></a>
+  <a href="../src/chassis/module/control/chassis_control.c">控制与映射<code>chassis_control.c</code></a>
+  <a href="../src/chassis/service/motor_cmd.c">分组发送<code>motor_cmd.c</code></a>
+</div>
+<div class="base">
+  <a href="../platform/stm32f407/"><code>platform/</code><small>CubeMX、启动与链接布局</small></a>
+  <a href="../third_party/"><code>third_party/</code><small>FreeRTOS、CMSIS、TinyMPC</small></a>
+  <a href="../cmake/Firmware.cmake"><code>cmake/</code><small>双板构建与源码清单</small></a>
+  <a href="../tests/run.py"><code>tests/</code><small>主机回归与构建验证</small></a>
+  <a href="../tools/"><code>tools/</code><small>模型、记录导出与工程脚本</small></a>
+  <a href="architecture.md"><code>docs/</code><small>架构与开发规范</small></a>
+</div>
+</section>
+<section id="board-index">
+<div class="row"><h2>云台与公共组件索引</h2><a href="sound.md">提示音对照与试听 ↗</a></div>
+<details><summary><code>communication/</code><span>通信</span><b>5</b></summary><div class="files">
+<a href="../src/gimbal/application/communication/">src/gimbal/application/communication/</a>
+<a href="../src/gimbal/application/communication/can_receive.c">can_receive.c</a>
+<a href="../src/gimbal/application/communication/can_receive.h">can_receive.h</a>
+<a href="../src/gimbal/application/communication/remote_control.c">remote_control.c</a>
+<a href="../src/gimbal/application/communication/uart_task.c">uart_task.c</a>
+<a href="../src/gimbal/application/communication/uart_task.h">uart_task.h</a>
+</div></details>
+<details><summary><code>display/</code><span>显示与数据</span><b>3</b></summary><div class="files">
+<a href="../src/gimbal/application/display/">src/gimbal/application/display/</a>
+<a href="../src/gimbal/application/display/referee.c">referee.c</a>
+<a href="../src/gimbal/application/display/referee.h">referee.h</a>
+<a href="../src/gimbal/application/display/referee_usart_task.c">referee_usart_task.c</a>
+</div></details>
+<details><summary><code>sensors/</code><span>传感器</span><b>2</b></summary><div class="files">
+<a href="../src/gimbal/application/sensors/">src/gimbal/application/sensors/</a>
+<a href="../src/gimbal/application/sensors/ins_task.c">ins_task.c</a>
+<a href="../src/gimbal/application/sensors/ins_task.h">ins_task.h</a>
+</div></details>
+<details><summary><code>config/</code><span>板级配置</span><b>1</b></summary><div class="files">
+<a href="../src/gimbal/config/">src/gimbal/config/</a>
+<a href="../src/gimbal/config/gimbal_config.h">gimbal_config.h</a>
+</div></details>
+<details><summary><code>algorithm/</code><span>通用算法</span><b>6</b></summary><div class="files">
+<a href="../src/gimbal/components/algorithm/">src/gimbal/components/algorithm/</a>
+<a href="../src/gimbal/components/algorithm/kalman_filter.c">kalman_filter.c</a>
+<a href="../src/gimbal/components/algorithm/kalman_filter.h">kalman_filter.h</a>
+<a href="../src/gimbal/components/algorithm/quaternion_ekf.c">quaternion_ekf.c</a>
+<a href="../src/gimbal/components/algorithm/quaternion_ekf.h">quaternion_ekf.h</a>
+<a href="../src/gimbal/components/algorithm/user_lib.c">user_lib.c</a>
+<a href="../src/gimbal/components/algorithm/user_lib.h">user_lib.h</a>
+</div></details>
+<details><summary><code>controller/</code><span>控制器组件</span><b>2</b></summary><div class="files">
+<a href="../src/gimbal/components/controller/">src/gimbal/components/controller/</a>
+<a href="../src/gimbal/components/controller/controller.c">controller.c</a>
+<a href="../src/gimbal/components/controller/controller.h">controller.h</a>
+</div></details>
+<details><summary><code>devices/</code><span>设备驱动</span><b>5</b></summary><div class="files">
+<a href="../src/gimbal/components/devices/">src/gimbal/components/devices/</a>
+<a href="../src/gimbal/components/devices/bmi088_calibration.h">bmi088_calibration.h</a>
+<a href="../src/gimbal/components/devices/bmi088_driver.c">bmi088_driver.c</a>
+<a href="../src/gimbal/components/devices/bmi088_driver.h">bmi088_driver.h</a>
+<a href="../src/gimbal/components/devices/bmi088_port.c">bmi088_port.c</a>
+<a href="../src/gimbal/components/devices/bmi088_port.h">bmi088_port.h</a>
+</div></details>
+<details><summary><code>support/</code><span>内存池与默认接口</span><b>5</b></summary><div class="files">
+<a href="../src/gimbal/components/support/">src/gimbal/components/support/</a>
+<a href="../src/gimbal/components/support/heap_allocator.c">heap_allocator.c</a>
+<a href="../src/gimbal/components/support/heap_allocator.h">heap_allocator.h</a>
+<a href="../src/gimbal/components/support/heap_pool.c">heap_pool.c</a>
+<a href="../src/gimbal/components/support/heap_pool.h">heap_pool.h</a>
+<a href="../src/gimbal/components/support/macro_mutex.h">macro_mutex.h</a>
+</div></details>
+<details><summary><code>ui/</code><span>客户端显示模型与接口</span><b>4</b></summary><div class="files">
+<a href="../src/gimbal/components/ui/">src/gimbal/components/ui/</a>
+<a href="../src/gimbal/components/ui/rm_client_ui.c">rm_client_ui.c</a>
+<a href="../src/gimbal/components/ui/rm_client_ui.h">rm_client_ui.h</a>
+<a href="../src/gimbal/components/ui/rm_ui_types.h">rm_ui_types.h</a>
+<a href="../src/gimbal/components/ui/rm_ui_wire.h">rm_ui_wire.h</a>
+</div></details>
+<details><summary><code>sound/</code><span>声音调度与乐谱</span><b>6</b></summary><div class="files">
+<a href="../src/common/application/sound/">src/common/application/sound/</a>
+<a href="../src/common/application/sound/buzzer_alarm_task.c">buzzer_alarm_task.c</a>
+<a href="../src/common/application/sound/buzzer_alarm_task.h">buzzer_alarm_task.h</a>
+<a href="../src/common/application/sound/sound_player.c">sound_player.c</a>
+<a href="../src/common/application/sound/sound_player.h">sound_player.h</a>
+<a href="../src/common/application/sound/sound_score.c">sound_score.c</a>
+<a href="../src/common/application/sound/sound_score.h">sound_score.h</a>
+</div></details>
+</section>
+<section id="groups">
+<div class="row"><h2>底盘目录索引 · 69 个文件</h2><a class="label" href="#overview">返回全局 ↑</a></div>
+<p>从 src/chassis/ 开始。展开分组可打开源码。service 和 protocols 只列本轮涉及的接口。</p>
+<details id="application-runtime">
+  <summary><code>application/runtime/</code><span>任务调度、单周期编排和诊断</span><b>6</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/application/runtime/chassis_task.c">chassis_task.c</a></div>
+    <div><a href="../src/chassis/application/runtime/chassis_task.h">chassis_task.h</a></div>
+    <div><a href="../src/chassis/application/runtime/chassis_step.c">chassis_step.c</a></div>
+    <div><a href="../src/chassis/application/runtime/chassis_step.h">chassis_step.h</a></div>
+    <div><a href="../src/chassis/application/runtime/chassis_diagnostics.c">chassis_diagnostics.c</a></div>
+    <div><a href="../src/chassis/application/runtime/chassis_diagnostics.h">chassis_diagnostics.h</a></div>
+  </div>
+</details>
+<details id="config">
+  <summary><code>config/</code><span>共享默认值、参数类型和在线采样</span><b>4</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/config/chassis_config.h">chassis_config.h</a></div>
+    <div><a href="../src/chassis/config/chassis_parameters.h">chassis_parameters.h</a></div>
+    <div><a href="../src/chassis/config/chassis_tuning.c">chassis_tuning.c</a></div>
+    <div><a href="../src/chassis/config/chassis_tuning.h">chassis_tuning.h</a></div>
+  </div>
+</details>
+<details id="config-profiles">
+  <summary><code>config/profiles/</code><span>车型标定与物理参数</span><b>1</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/config/profiles/balance_04.h">balance_04.h</a></div>
+  </div>
+</details>
+<details id="module-state">
+  <summary><code>module/state/</code><span>状态、输入输出与目标提交</span><b>10</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/module/state/chassis_types.h">chassis_types.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_state.h">chassis_state.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_actuators.h">chassis_actuators.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_fwd.h">chassis_fwd.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_behavior.h">chassis_behavior.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_command.c">chassis_command.c</a></div>
+    <div><a href="../src/chassis/module/state/chassis_command.h">chassis_command.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_io.h">chassis_io.h</a></div>
+    <div><a href="../src/chassis/module/state/chassis_reference.c">chassis_reference.c</a></div>
+    <div><a href="../src/chassis/module/state/chassis_reference.h">chassis_reference.h</a></div>
+  </div>
+</details>
+<details id="module-estimation">
+  <summary><code>module/estimation/</code><span>观测与接地判断</span><b>4</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/module/estimation/chassis_observer.c">chassis_observer.c</a></div>
+    <div><a href="../src/chassis/module/estimation/chassis_observer.h">chassis_observer.h</a></div>
+    <div><a href="../src/chassis/module/estimation/chassis_contact.c">chassis_contact.c</a></div>
+    <div><a href="../src/chassis/module/estimation/chassis_contact.h">chassis_contact.h</a></div>
+  </div>
+</details>
+<details id="module-motion">
+  <summary><code>module/motion/</code><span>普通运动、停车与航向跟随</span><b>8</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/module/motion/chassis_motion.c">chassis_motion.c</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_motion.h">chassis_motion.h</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_position.c">chassis_position.c</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_position.h">chassis_position.h</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_position_config.h">chassis_position_config.h</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_follow.c">chassis_follow.c</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_follow.h">chassis_follow.h</a></div>
+    <div><a href="../src/chassis/module/motion/chassis_follow_config.h">chassis_follow_config.h</a></div>
+  </div>
+</details>
+<details id="module-behavior">
+  <summary><code>module/behavior/</code><span>模式、退离、攀爬与起立</span><b>12</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/module/behavior/chassis_mode.c">chassis_mode.c</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_mode.h">chassis_mode.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_collision.c">chassis_collision.c</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_collision.h">chassis_collision.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_collision_config.h">chassis_collision_config.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_climb.c">chassis_climb.c</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_climb.h">chassis_climb.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_climb_config.h">chassis_climb_config.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_recovery.c">chassis_recovery.c</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_recovery.h">chassis_recovery.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_recovery_config.h">chassis_recovery_config.h</a></div>
+    <div><a href="../src/chassis/module/behavior/chassis_jump_config.h">chassis_jump_config.h</a></div>
+  </div>
+</details>
+<details id="module-control">
+  <summary><code>module/control/</code><span>反馈与输出映射</span><b>3</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/module/control/chassis_control.c">chassis_control.c</a></div>
+    <div><a href="../src/chassis/module/control/chassis_control.h">chassis_control.h</a></div>
+    <div><a href="../src/chassis/module/control/chassis_control_config.h">chassis_control_config.h</a></div>
+  </div>
+</details>
+<details id="service">
+  <summary><code>service/</code><span>电机命令与发送接口</span><b>2</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/service/motor_cmd.c">motor_cmd.c</a></div>
+    <div><a href="../src/chassis/service/motor_cmd.h">motor_cmd.h</a></div>
+  </div>
+</details>
+<details id="application-communication">
+  <summary><code>application/communication/</code><span>串口、CAN 与外部指令</span><b>7</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/application/communication/can_task.c">can_task.c</a></div>
+    <div><a href="../src/chassis/application/communication/can_task.h">can_task.h</a></div>
+    <div><a href="../src/chassis/application/communication/uart_receive.c">uart_receive.c</a></div>
+    <div><a href="../src/chassis/application/communication/uart_receive.h">uart_receive.h</a></div>
+    <div><a href="../src/chassis/application/communication/remote_control.c">remote_control.c</a></div>
+    <div><a href="../src/chassis/application/communication/referee.c">referee.c</a></div>
+    <div><a href="../src/chassis/application/communication/referee.h">referee.h</a></div>
+  </div>
+</details>
+<details id="application-display">
+  <summary><code>application/display/</code><span>状态显示与遥测</span><b>5</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/application/display/oled_task.c">oled_task.c</a></div>
+    <div><a href="../src/chassis/application/display/oled_task.h">oled_task.h</a></div>
+    <div><a href="../src/chassis/application/display/referee_usart_task.c">referee_usart_task.c</a></div>
+    <div><a href="../src/chassis/application/display/vofa_telemetry.c">vofa_telemetry.c</a></div>
+    <div><a href="../src/chassis/application/display/vofa_telemetry.h">vofa_telemetry.h</a></div>
+  </div>
+</details>
+<details id="application-sensors">
+  <summary><code>application/sensors/</code><span>姿态传感器</span><b>2</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/application/sensors/ins_task.c">ins_task.c</a></div>
+    <div><a href="../src/chassis/application/sensors/ins_task.h">ins_task.h</a></div>
+  </div>
+</details>
+<details id="application-power">
+  <summary><code>application/power/</code><span>电压与电源管理</span><b>4</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/application/power/set_power_task.c">set_power_task.c</a></div>
+    <div><a href="../src/chassis/application/power/set_power_task.h">set_power_task.h</a></div>
+    <div><a href="../src/chassis/application/power/battery_voltage_task.c">battery_voltage_task.c</a></div>
+    <div><a href="../src/chassis/application/power/battery_voltage_task.h">battery_voltage_task.h</a></div>
+  </div>
+</details>
+<details id="protocols">
+  <summary><code>protocols/</code><span>IMU 数组的坐标轴下标</span><b>1</b></summary>
+  <div class="files">
+    <div><a href="../src/chassis/protocols/ins_axes.h">ins_axes.h</a></div>
+  </div>
+</details>
+</section>
+</main>
+<script>
+function revealGroup() {
+  const item = document.getElementById(location.hash.slice(1));
+  if (item && item.tagName === "DETAILS") item.open = true;
+}
+window.addEventListener("hashchange", revealGroup);
+revealGroup();
+</script>
+</html>

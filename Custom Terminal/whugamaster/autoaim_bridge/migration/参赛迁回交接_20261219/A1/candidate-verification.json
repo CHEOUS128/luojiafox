@@ -1,0 +1,152 @@
+{
+  "schema": "whuga-a1-candidate-verification-v1",
+  "passed": true,
+  "checks": 26,
+  "results": [
+    {
+      "name": "candidate bytes: src/standard_mpc.cpp",
+      "passed": true
+    },
+    {
+      "name": "original untouched: src/standard_mpc.cpp",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tasks/auto_aim/yolo.hpp",
+      "passed": true
+    },
+    {
+      "name": "original untouched: tasks/auto_aim/yolo.hpp",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tasks/auto_aim/yolo.cpp",
+      "passed": true
+    },
+    {
+      "name": "original untouched: tasks/auto_aim/yolo.cpp",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tasks/auto_aim/yolos/yolov5.hpp",
+      "passed": true
+    },
+    {
+      "name": "original untouched: tasks/auto_aim/yolos/yolov5.hpp",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tasks/auto_aim/yolos/yolov5.cu",
+      "passed": true
+    },
+    {
+      "name": "original untouched: tasks/auto_aim/yolos/yolov5.cu",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tools/detection_slot_metadata.hpp",
+      "passed": true
+    },
+    {
+      "name": "new header not applied to original: tools/detection_slot_metadata.hpp",
+      "passed": true
+    },
+    {
+      "name": "candidate bytes: tasks/auto_aim/detection_frame.hpp",
+      "passed": true
+    },
+    {
+      "name": "new header not applied to original: tasks/auto_aim/detection_frame.hpp",
+      "passed": true
+    },
+    {
+      "name": "submit stamp only after successful event record",
+      "passed": true
+    },
+    {
+      "name": "wait on exactly previous inference event",
+      "passed": true
+    },
+    {
+      "name": "stamp from exactly previous completed slot",
+      "passed": true
+    },
+    {
+      "name": "image and debug ID from same previous slot",
+      "passed": true
+    },
+    {
+      "name": "completed empty observation distinguished from warmup",
+      "passed": true
+    },
+    {
+      "name": "current frame counter not inferred as previous source ID",
+      "passed": true
+    },
+    {
+      "name": "Solver receives capture pose",
+      "passed": true
+    },
+    {
+      "name": "Tracker receives capture timestamp",
+      "passed": true
+    },
+    {
+      "name": "main no longer tracks new timestamp against old image",
+      "passed": true
+    },
+    {
+      "name": "monotonic capture ID independent of FPS counter",
+      "passed": true
+    },
+    {
+      "name": "git apply check without applying",
+      "passed": true
+    },
+    {
+      "name": "actual metadata header CPU test passed",
+      "passed": true
+    }
+  ],
+  "patchSha256": "5c9893dd791e92fdd12e4b0c5b84208d0dd8622bfc47af956bc231f1c698e866",
+  "cpuContract": {
+    "schema": "whuga-a1-slot-cpu-contract-v1",
+    "passed": true,
+    "checks": 8809,
+    "attempts": 2000,
+    "accepted": 1712,
+    "rejectedBeforeSubmit": 288,
+    "completedEmptyObservations": 245,
+    "wrongCurrentStampNegativeCases": 1711,
+    "fullCudaEntryCompiled": false,
+    "scope": "Actual candidate metadata header with original FrameStamp type; simulated slot completions only, no CUDA inference, images or projectile emissions."
+  },
+  "environment": {
+    "platform": "Windows",
+    "nvccOnPath": null,
+    "cudaToolkitRootExists": false,
+    "tensorRtHeadersInCheckedSdkRoots": [],
+    "checkedSdkRoots": [
+      "C:\\Program Files\\NVIDIA GPU Computing Toolkit",
+      "C:\\Users\\CH\\Downloads\\TensorRT"
+    ],
+    "opencvWindowsPackageExists": true,
+    "originalCMakeRequires": [
+      "CUDA",
+      "TensorRT",
+      "OpenCV CUDA components",
+      "Linux IO/serial dependencies"
+    ],
+    "fullEntryBuildAttempted": false,
+    "reason": "The checked maintenance environment has no nvcc on PATH / usable CUDA+TensorRT toolchain. CPU header compilation is not the full yolov5.cu/standard_mpc build. No SDK installation or device operation performed."
+  },
+  "originalSourcesUnmodified": true,
+  "fullCudaEntryCompiled": false,
+  "fullEntryRuntimePassed": false,
+  "limitations": [
+    "Header/slot CPU contract and source integration checks only",
+    "No actual CUDA result ordering/error behavior validation",
+    "No image+pose original-entry replay",
+    "No projectile emissions or hit-rate claim"
+  ]
+}

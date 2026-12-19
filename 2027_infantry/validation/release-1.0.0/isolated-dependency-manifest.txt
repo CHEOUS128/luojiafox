@@ -1,0 +1,15 @@
+Package: lib32gcc-11-dev
+Version: 11.4.0-1ubuntu1~22.04.5
+0f4922e6412be72a158c9634d50d54302f553804e675ed44ff68b5f3847c690d  lib32gcc-11-dev_11.4.0-1ubuntu1~22.04.5_amd64.deb
+Package: lib32gcc-s1
+Version: 12.3.0-1ubuntu1~22.04.5
+05e4ac88012ea67ba1e149838163debb1ff4305bb7895faf20f57b7729cc48a4  lib32gcc-s1_12.3.0-1ubuntu1~22.04.5_amd64.deb
+Package: libc6-dev-i386
+Version: 2.35-0ubuntu3.19
+a041bc34f1e72c2b20d09185e1b4caf3e7c46c955c1818c0130a6fbefc047a81  libc6-dev-i386_2.35-0ubuntu3.19_amd64.deb
+Package: libc6-dev
+Version: 2.35-0ubuntu3.19
+fb10d8aeac0309f49329d38da06abdbe0068dd191153281cf6dfccdb61d2ffa2  libc6-dev_2.35-0ubuntu3.19_amd64.deb
+Package: libc6-i386
+Version: 2.35-0ubuntu3.19
+763c32cb731c09bc10cae5e41bcde94e1fd967fe9de3c61d278dd709c64e87c5  libc6-i386_2.35-0ubuntu3.19_amd64.deb

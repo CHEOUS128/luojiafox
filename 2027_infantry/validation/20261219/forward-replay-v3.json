@@ -1,0 +1,27 @@
+{
+  "input": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027上位机本机验证\\typed-encoder-v3.bin",
+  "input_bytes": 46350,
+  "packets": 150,
+  "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+  "mode": "actual mux/forward sources with host HAL/DMA/IRQ; no hardware",
+  "runs": [
+    {
+      "chunk_bytes": 64,
+      "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证-v3\\forwarded-64.bin",
+      "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+      "messages": [
+        "MIXED_REPLAY chunk=64 input_packets=150 controls=150 completed=150 wire_bytes=46350 virtual_elapsed_ms=3732 byte_identical=1",
+        "PASS case=mixed_replay checks=13530 starts=150 completed=150 wire_bytes=46350 rx_preserved=1"
+      ]
+    },
+    {
+      "chunk_bytes": 1,
+      "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证-v3\\forwarded-1.bin",
+      "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+      "messages": [
+        "MIXED_REPLAY chunk=1 input_packets=150 controls=150 completed=150 wire_bytes=46350 virtual_elapsed_ms=3732 byte_identical=1",
+        "PASS case=mixed_replay checks=13530 starts=150 completed=150 wire_bytes=46350 rx_preserved=1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+#ifndef GIMBAL_CONFIG_H
+#define GIMBAL_CONFIG_H
+
+/* 输入开关 */
+#define GIMBAL_RC_INPUT_ENABLED 1
+#define GIMBAL_KEY_INPUT_ENABLED 1
+
+/* 俯仰速度环与角度环 */
+#define PITCH_GYRO_PID_KP 3800.0f
+#define PITCH_GYRO_PID_KI 12.0f
+#define PITCH_GYRO_PID_KD 0.0f
+#define PITCH_GYRO_PID_MAX_OUT 30000.0f
+#define PITCH_GYRO_PID_MAX_IOUT 10000.0f
+#define PITCH_ANGLE_PID_KP 2.20f
+#define PITCH_ANGLE_PID_KI 0.0f
+#define PITCH_ANGLE_PID_KD 15.0f
+#define PITCH_ANGLE_PID_MAX_OUT 12.0f
+#define PITCH_ANGLE_PID_MAX_IOUT 3.0f
+
+/* 任务周期与启动归中 */
+#define GIMBAL_TASK_INIT_TIME 201
+#define GIMBAL_CONTROL_TIME 1
+#define GIMBAL_INIT_ANGLE_ERROR 0.1f
+#define GIMBAL_INIT_STOP_TIME 100
+#define GIMBAL_INIT_TIME 6000
+#define INIT_PITCH_SET 0.0f
+
+/* 遥控器通道、死区和输入比例 */
+#define YAW_CHANNEL 0
+#define PITCH_CHANNEL 1
+#define GIMBAL_MODE_CHANNEL 0
+#define RC_DEADBAND 10
+#define YAW_RC_SEN 0.0003f
+#define PITCH_RC_SEN -0.00006f
+#define YAW_MOUSE_SEN 0.001f
+#define PITCH_MOUSE_SEN -0.0007f
+
+/* 发送给底盘的遥控指令 */
+#define CHASSIS_X_CHANNEL 2
+#define CHASSIS_Y_CHANNEL 3
+#define CHASSIS_WZ_CHANNEL 4
+#define CHASSIS_RC_DEADLINE 10
+#define CHASSIS_VX_RC_SEN 0.020f
+#define CHASSIS_VY_RC_SEN 0.020f
+#define CHASSIS_WZ_RC_SEN 0.02f
+
+#endif

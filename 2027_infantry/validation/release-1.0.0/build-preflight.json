@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-19T21:56:03+08:00",
+  "scope": "2027 lower-machine full-firmware build preflight",
+  "source": "2027_infantry/lower-machine/04balance_firmware_review",
+  "cmake": {
+    "version": "4.4.4",
+    "path": "C:/Program Files/CMake/bin/cmake.exe"
+  },
+  "ninja": {
+    "path": "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe",
+    "version": "1.12.1",
+    "available": true
+  },
+  "arm_tools": {
+    "preset_root_exists": false,
+    "found": [],
+    "searched": [
+      "common C:/D: Keil and ARM directories",
+      "Program Files install roots and uninstall registry",
+      "D:/Program Files",
+      "D:/RM",
+      "D:/devices",
+      "D:/Supportfiles",
+      "user Local Programs",
+      "user Downloads"
+    ],
+    "required": [
+      "armclang",
+      "armar",
+      "armlink",
+      "armasm",
+      "fromelf"
+    ],
+    "preset_root": "D:/Keil5/ARM/ARMCLANG"
+  },
+  "host_llvm": "Visual Studio Llvm directories contain clang-format/tidy only; clang compiler absent",
+  "configure": [
+    {
+      "reason": "armclang not found by toolchain find_program",
+      "board": "gimbal",
+      "log": "gimbal-configure.txt",
+      "exit_code": 1
+    },
+    {
+      "reason": "armclang not found by toolchain find_program",
+      "board": "chassis",
+      "log": "chassis-configure.txt",
+      "exit_code": 1
+    }
+  ],
+  "full_firmware_built": false,
+  "source_changed": false,
+  "flashed": false,
+  "connected_device": false,
+  "downloaded_compiler": false,
+  "conclusion": "Actual Ninja unblocks that part of setup, but missing ARM Compiler 6 is the remaining configure blocker. Existing ARMClang-specific linker/scatter/startup/proprietary libraries cannot be called a validated GCC replacement.",
+  "ubuntu_validation": {
+    "distro": "Ubuntu 22.04.5 x86_64",
+    "gcc": "11.4.0-1ubuntu1~22.04.3",
+    "arm_compiler6_found": false,
+    "native_lp64": {
+      "passed": false,
+      "reason": "firmware_types/stdint int64 typedef conflict"
+    },
+    "explicit_lp64_adapter": {
+      "production_source_changed": false,
+      "warning_lines": 3,
+      "pass_groups": 21,
+      "passed": true
+    },
+    "default_ilp32_x87": {
+      "passed": false,
+      "reason": "original tests/host/control.c:784 exact float assertion"
+    },
+    "ilp32_sse_original_types": {
+      "result": "ubuntu-host-ilp32-result.json",
+      "warning_lines": 0,
+      "passed": true,
+      "abi": "pointer=4 long=4 int64=8 FLT_EVAL_METHOD=0",
+      "pass_groups": 21,
+      "types_replaced": false
+    },
+    "dependency_action": "apt metadata refreshed; five packages downloaded/extracted into isolated tmp sysroot only, no installed package changed",
+    "native_gcc_changed": false,
+    "aarch64_gxx_changed": false
+  }
+}

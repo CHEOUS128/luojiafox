@@ -1,0 +1,11 @@
+Source verification 2026-12-19
+FFmpeg official download page https://ffmpeg.org/download.html links to https://www.gyan.dev/ffmpeg/builds/ for Windows binaries.
+Gyan page release full shared includes development headers/import libraries and states GPLv3; libx264 is in listed libraries.
+Downloaded URL https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full-shared.7z redirects to https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-full_build-shared.7z
+Version metadata: https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full-shared.7z.ver = 9.1
+SHA256 metadata: https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full-shared.7z.sha256
+Expected and actual archive SHA256: 6bc6f09cd4379ed914489728044c1e0115861a9d47f7a1c07d71b8bec02708d7
+Size 62725208 bytes, package GPLv3 license retained at extracted LICENSE.
+Only used as external test dependencies; not copied into repository or distributed terminal runtime.
+Single connection was slow; 12 independent HTTP byte ranges were joined in order and full archive SHA256 matched before extraction.
+ffmpeg -version confirms 9.1-full_build-www.gyan.dev --enable-gpl --enable-version3 --enable-shared --enable-libx264.

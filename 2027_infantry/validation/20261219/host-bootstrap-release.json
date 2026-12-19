@@ -1,0 +1,50 @@
+{
+  "schema": "luojiafox-host-bootstrap-release-v1",
+  "date": "2026-12-19",
+  "passed": true,
+  "initial_dependency_directory_absent": true,
+  "dependencies_downloaded_during_this_audit": [
+    {
+      "file": "eigen-3.4.0.zip",
+      "bytes": 3704940,
+      "sha256": "eba3f3d414d2f8cba2919c78ec6daab08fc71ba2ba4ae502b7e5d4d99fc02cda"
+    },
+    {
+      "file": "yaml-cpp-0.8.0.zip",
+      "bytes": 1308318,
+      "sha256": "334e80ab7b52e14c23f94e041c74bab0742f2281aad55f66be2f19f4b7747071"
+    }
+  ],
+  "original_game_dependency_cache_used_by_host_build": false,
+  "build_directory_fresh": true,
+  "opencv_explicitly_supplied": "C:\\Users\\CH\\Downloads\\opencv\\build",
+  "host_result": {
+    "checks": 9579,
+    "accepted": 1712,
+    "rejected": 288,
+    "completedEmpty": 245,
+    "spCommandBytes": 29,
+    "spFeedbackBytes": 43,
+    "typedHeaderBytes": 64,
+    "typedPayloadBytes": 236,
+    "fullCudaEntryCompiled": false
+  },
+  "changes": "Reproducible build/bootstrap only; no algorithm, game physics, input data or firing changes.",
+  "fixed_version_and_sha_preserved": true,
+  "game_default_still_includes_json": true,
+  "intermediate_failures": [
+    "Original host CMake relied on ignored game _deps; clean checkout did not bootstrap it.",
+    "Windows PowerShell inherited another PowerShell edition module search path; Get-FileHash was not discovered after the first Eigen download. The helper now uses .NET stream SHA and ZIP, preserving the checksums.",
+    "github.com yaml archive request reset; official codeload fallback delivered identical fixed SHA.",
+    "Unused JSON header download stalled during initial audit. Host now passes SkipJson; the game default remains unchanged. The owned transfer was stopped, no original cache was removed.",
+    "Quoted CMD source path ended in backslash and swallowed subsequent arguments; source path now ends in dot, output/config/dependency paths handle trailing separators."
+  ],
+  "source_hashes": {
+    "2027_infantry/autoaim/my_lf_INF_20261025/tests/host_2027/CMakeLists.txt": "b9b76aecc05ec8a79fd37e3bbf98508fee499b3fbe9acb802efac31b0241f64d",
+    "2027_infantry/autoaim/my_lf_INF_20261025/tests/host_2027/verify_windows.cmd": "a43d702d4a753353847a21fe1263d32d25824a0f94d0bcc772ec668ce8435231",
+    "Custom Terminal/whugamaster/autoaim_bridge/prepare-dependencies.ps1": "bedbb4a829519ea90e3dddbeb962286628254be29d49cfeb34ecef27aadb6edc"
+  },
+  "new_shots": 0,
+  "official_connected": false,
+  "full_cuda_entry_compiled": false
+}

@@ -1,0 +1,7 @@
+*.pdf binary
+*.gz binary -delta
+*.part* binary -delta
+*.json text eol=lf
+*.txt -text whitespace=trailing-space,space-before-tab,cr-at-eol
+*.md text eol=lf
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

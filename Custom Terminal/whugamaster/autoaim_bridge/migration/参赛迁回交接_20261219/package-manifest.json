@@ -1,0 +1,134 @@
+{
+  "schema": "ua-aim-handoff-v1",
+  "date": "2026-12-19",
+  "originalPatchApplied": false,
+  "officialEntryAccepted": false,
+  "terminalFeatureShipped": false,
+  "files": [
+    {
+      "path": "A1/A1-frame-slot-candidate.patch",
+      "bytes": 8241,
+      "sha256": "5c9893dd791e92fdd12e4b0c5b84208d0dd8622bfc47af956bc231f1c698e866"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/src/standard_mpc.cpp",
+      "bytes": 16257,
+      "sha256": "bbb9f2e4758130905cce6d900b3301695e39a125d26089f08759cc5e4facb831"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tasks/auto_aim/detection_frame.hpp",
+      "bytes": 590,
+      "sha256": "c6d6aa431cf8247f1b63031b8f45846f5fd1ef3c8c1bd76129508a73b45712c8"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.cpp",
+      "bytes": 1227,
+      "sha256": "8da285a7a180c97a8ea7dfaab2f5eb7e83887d0f9a964e4ecb95c996f1e8b855"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolo.hpp",
+      "bytes": 755,
+      "sha256": "4edf7812d19485d0984fd007f4d31caaf3b3d6eb97ce023a866646dc875259d6"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.cu",
+      "bytes": 22538,
+      "sha256": "44a1a2885e8426396b88eb3d82f6af8ef6c79c8e91eaabe87464eaeb7ef9b4d5"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tasks/auto_aim/yolos/yolov5.hpp",
+      "bytes": 4223,
+      "sha256": "3d3f365a418fc62a0d2e2dc7f6bbaf4f836ff3d9c5ad7f33df90bb6b4e35045d"
+    },
+    {
+      "path": "A1/candidate/autoaim/my_lf_INF_20261025/tools/detection_slot_metadata.hpp",
+      "bytes": 721,
+      "sha256": "94fc6e22df47796fd6055afccc817ec563860d4cb9984c0107f8778308907f1c"
+    },
+    {
+      "path": "A1/candidate-manifest.json",
+      "bytes": 2030,
+      "sha256": "0ef7be5c600047ecb375c8110c65a0ed4389e4e72db0deb471616caac5661410"
+    },
+    {
+      "path": "A1/candidate-verification.json",
+      "bytes": 4438,
+      "sha256": "b9feb41fe8e8412fd061f685ced992eacf66423760c80d8851470f7ff62bab75"
+    },
+    {
+      "path": "A1/slot-contract-result.json",
+      "bytes": 390,
+      "sha256": "20ce632e54a1237ec245c24470762ee0b909724dd1eac160230611f8d3574370"
+    },
+    {
+      "path": "A1/slot_contract_test.cpp",
+      "bytes": 3586,
+      "sha256": "46a4a81667f0873d53cf1f3d8e8becd2ed0c359e2e87c868265200c6a9356e84"
+    },
+    {
+      "path": "A1/verify_candidate.py",
+      "bytes": 1613,
+      "sha256": "20b787fc6c8aa67a52db3d8106b7f79cde982150b0bae633be34d5626fd5baac"
+    },
+    {
+      "path": "A1/verify_windows.cmd",
+      "bytes": 725,
+      "sha256": "e53c1f19d95e1dc4444b0f39bcefded19f1a5593184e5f743e923054a828953a"
+    },
+    {
+      "path": "portable/aim_reference_v1.hpp",
+      "bytes": 3327,
+      "sha256": "c8a6e98228276db74aa0f88e68772806283c2c4e27e2299b8b406af2196f3d2b"
+    },
+    {
+      "path": "portable/reference_cli.cpp",
+      "bytes": 1139,
+      "sha256": "b03d745969e4f8376bb911938f24fdb1158ba1bbffa6611fe58676ee4af0f3b0"
+    },
+    {
+      "path": "portable/verify_reference.cjs",
+      "bytes": 2863,
+      "sha256": "8d4415be122d32a93b164dc92910ad6f956a6d0b2248f299446e2e0e9b645881"
+    },
+    {
+      "path": "portable/verify_windows.cmd",
+      "bytes": 570,
+      "sha256": "3fbda2ddb5948d722695caa337b81fbe830c224460951b7f5949eead37c8a3f6"
+    },
+    {
+      "path": "source-fingerprints.json",
+      "bytes": 6271,
+      "sha256": "bedc106430d32514aee7b37d6497bb51be1a0a1f156cd36441c82fb3e1441fd5"
+    },
+    {
+      "path": "参赛迁回与终端命中参考交接.md",
+      "bytes": 30016,
+      "sha256": "b00cae73b3fa3254d6ac545128b546262bcf76b90a8a1a1f67f7d90029d77d6a"
+    },
+    {
+      "path": "参赛迁回与终端命中参考交接.pdf",
+      "bytes": 387283,
+      "sha256": "0a7ec120d4b5d0851af40c5308e39c2bf98c940f68e70f42377a5dfe94c3fe44"
+    },
+    {
+      "path": "给新对话的提示词.txt",
+      "bytes": 2839,
+      "sha256": "4e1f50002ec63d21f486d6d0571df159acbfc8a715abd52aa3c807bd0399deb5"
+    },
+    {
+      "path": "验证结果/A1-apply-current.json",
+      "bytes": 594,
+      "sha256": "06f36e5b43eb01ad556279d1c89fc4bc28181daca78bbaf3652c55bc3887566b"
+    },
+    {
+      "path": "验证结果/A1-slot-current.json",
+      "bytes": 390,
+      "sha256": "20ce632e54a1237ec245c24470762ee0b909724dd1eac160230611f8d3574370"
+    },
+    {
+      "path": "验证结果/reference-parity.json",
+      "bytes": 432,
+      "sha256": "30563cec494751e38a1e481d21f62ecf5d775b9db40d904f370f16e6a7e7c1cd"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Existing manifest entries are byte-frozen attachments, including line endings.
+* -text

@@ -1,0 +1,51 @@
+{
+  "schema": "whuga-a1-frame-slot-candidate-v1",
+  "appliedToOriginal": false,
+  "files": [
+    {
+      "path": "src/standard_mpc.cpp",
+      "originalSha256": "7352b51162a246d96782c20c838c78893012efee6375a855f65715fb17d1bb54",
+      "candidateSha256": "bbb9f2e4758130905cce6d900b3301695e39a125d26089f08759cc5e4facb831",
+      "new": false
+    },
+    {
+      "path": "tasks/auto_aim/yolo.hpp",
+      "originalSha256": "730f5f672c6a89dfa01ea1854f8f21442ac1d561f26f744cc3d687b0a4af9fd6",
+      "candidateSha256": "4edf7812d19485d0984fd007f4d31caaf3b3d6eb97ce023a866646dc875259d6",
+      "new": false
+    },
+    {
+      "path": "tasks/auto_aim/yolo.cpp",
+      "originalSha256": "efd516459f6a0c2d7263009fc0e71f1a968b9956acc87ed9a79253f9637758e4",
+      "candidateSha256": "8da285a7a180c97a8ea7dfaab2f5eb7e83887d0f9a964e4ecb95c996f1e8b855",
+      "new": false
+    },
+    {
+      "path": "tasks/auto_aim/yolos/yolov5.hpp",
+      "originalSha256": "2a60e12a3ad3cfc71bb4caf05ac46bc23a4552c1c722d619565e655c5ce88f7d",
+      "candidateSha256": "3d3f365a418fc62a0d2e2dc7f6bbaf4f836ff3d9c5ad7f33df90bb6b4e35045d",
+      "new": false
+    },
+    {
+      "path": "tasks/auto_aim/yolos/yolov5.cu",
+      "originalSha256": "3aa9f9649ecf38f8b046abc590059df5984d9271b7f68b6712fa6ac694e09d04",
+      "candidateSha256": "44a1a2885e8426396b88eb3d82f6af8ef6c79c8e91eaabe87464eaeb7ef9b4d5",
+      "new": false
+    },
+    {
+      "path": "tools/detection_slot_metadata.hpp",
+      "originalSha256": null,
+      "candidateSha256": "94fc6e22df47796fd6055afccc817ec563860d4cb9984c0107f8778308907f1c",
+      "new": true
+    },
+    {
+      "path": "tasks/auto_aim/detection_frame.hpp",
+      "originalSha256": null,
+      "candidateSha256": "c6d6aa431cf8247f1b63031b8f45846f5fd1ef3c8c1bd76129508a73b45712c8",
+      "new": true
+    }
+  ],
+  "scope": "Original UA observation frame binding only; no new sensor or state input.",
+  "fullCudaEntryCompiled": false,
+  "status": "candidate-not-runtime-accepted"
+}

@@ -1,44 +1,37 @@
-# luojiafox · 珞珈狐战队机器人软件
+# Luojiafox 1.0.0
 
-自定义客户端由 luojiafox 珞珈狐战队维护，Windows 和 Ubuntu 22.04 使用同一份比赛界面、规则和录像。游戏及车端程序各自独立。
+本仓库按年份与用途分成三个目录。这里的参赛上下位机用于 RoboMaster UA 虚拟比赛；当前不包含现实车辆的部署任务。
 
-## 第一次打开
+这是仓库整体的 `1.0.0` 版本，版本号见 [VERSION](VERSION)，发布内容见 [CHANGELOG](CHANGELOG.md)。各子项目保留自己的版本号；仓库版本不覆盖终端版本。2027 是完成本机验证、等待官方环境联调的参赛准备代码。
 
-| 队员的电脑 | 取哪个目录 | 怎么打开 |
+| 目录 | 放什么 | 从哪里开始 |
 | --- | --- | --- |
-| Windows 10/11 x64 | [luojiamaster](luojiamaster/README.md) | 双击 `程序/luojiamaster.exe` |
-| Ubuntu 22.04 桌面 | [luojiamaster_linux](luojiamaster_linux/README.md) | 进入目录执行 `bash ./install.sh`，然后在应用菜单打开 luojiamaster |
-| 开发和维护 | [luojiamaster](luojiamaster/README.md) | 功能结构、源码、版本和共同验收结果 |
+| `2026_infantry` | 2026 全向轮步兵的原上位机、原下位机，完整归档 | [2026 归档说明](2026_infantry/README.md) |
+| `2027_infantry` | 2027 轮腿步兵的新上位机与 `04balance_firmware_review` 下位机，新增视频与命中参考通道 | [2027 接入与验收](2027_infantry/README.md) |
+| `Custom Terminal` | 压片实验、Windows/Linux 自定义终端、whugamaster 游戏 | [终端与游戏入口](Custom%20Terminal/README.md) |
 
-第一次选 **2027 高校联盟赛 → 本地测试 · 实车实录 → 红方步兵 3**，点开始后按 **F11 → M → Esc** 试全屏、开图和收图。同步桌面版的正式入口用于接收画面和赛况。下文的旧车记录对应原 Windows 程序。
+试玩游戏打开 `Custom Terminal/whugamaster/whugamaster.exe`；Windows 终端打开 `Custom Terminal/luojiamaster/程序/luojiamaster.exe`。具体安装、开房与键位见各自 README。
 
-超级对抗赛入口也能按 M 看当年的场馆。本地测试里，两位队友的录像跟着样例车号移动；2027 指挥席另有三路录像和可旋转的三维场馆。正式入口的操作手大图可看底图和收到的队友视频，车辆坐标待正式端联调。
+本版终端为 `1.8.1`：Windows和Ubuntu普通电脑版已通过全部自动检查；ARM版是功能预览，保留一项QEMU主视频性能未通过的结果。完整成品SHA与各平台状态见 [release.json](release.json)，不要将包完整性检查等同于目标平台性能验收。
 
-2027 超级对抗赛接两块屏时，重装把工业相机和比赛信息放在正前方，旁边的笔记本看二维地图和两位队友。指挥手在正前方看三维全场，笔记本看三路队友画面。[两块屏怎么摆](luojiamaster/README.md#重装和指挥手怎么用两块屏)
+2026 年代码没有被新版本覆盖。2027 是独立副本，轮腿控制基于指定上游提交，仅增加通信转发接入；原控制参数和底盘逻辑保留。上位机准备了帧时间绑定、统一预测时间和命中参考。完整 CUDA 程序、官方接口与全链路延迟仍需在正式环境验收；本机测试不代表已参赛部署。
 
-本地测试直接用内置实车录像，选红蓝方和岗位即可开始。正式登录用于接收比赛画面与赛况。Ubuntu 22.04 是面向赛场的版本，接入 2027 官方端还需现场验证。
+2026-12-19 的重组、实现范围、测试与剩余事项统一记录在 [2027 开发记录](2027_infantry/开发记录.md)。历史游戏实验和原始记录仍在 `Custom Terminal/whugamaster`，不同批次的命中率不拼成新的提升结论。
 
-[两个入口怎么用](luojiamaster/README.md) · [新电脑部署](luojiamaster/部署教程/README.md) · [已实现功能和下一步](luojiamaster/部署教程/2027开发路线.md)
+下载后保持目录结构。Windows 源码构建需要使用各项目文档中的入口；目录名 `Custom Terminal` 含空格，命令行路径应加双引号。
 
-**想和队友实时打一局？** 场馆驾驶、占区和整局比赛从 [whugamaster 局域网赛场](whugamaster/README.md) 进入。两个人可以试玩，四个人可以打完整的联盟赛。大家连同一个 WiFi，房主开游戏，队友用浏览器进房。要验终端双屏标点和视频，到客户端选「本地测试」。
+有Python时可运行 `python 2027_infantry/tools/verify_release.py`，核对归档、发布文件SHA、终端版本/包和冻结交接附件；它不运行比赛、不启动图形界面。人工验收与官方环境待验项仍以各模块说明为准。
 
-## 四个子系统各管什么
+## 文件夹、分支与版本
 
-| 目录 | 用途 | 队员入口 |
-| --- | --- | --- |
-| `luojiamaster/` | 双系统共用比赛界面、单机测试、队友画面和指挥席。支持接口匹配的不同车辆。 | [客户端使用说明](luojiamaster/README.md) · [部署教程](luojiamaster/部署教程/README.md) |
-| `compression-war/` | Windows 压片仿真，在同一带宽条件下比较画质、延迟和帧率；保留双包基线、B 档和离线重放。 | [从实车样片开始仿真](compression-war/README.md) |
-| `autoaim/` | 2026 全向轮步兵的 Jetson 参考实现。本车现役记录对应 `my_lf_INF_20261025`，另有早期版本。 | [自瞄与 Jetson 维护记录](autoaim/README.md) |
-| `lower-machine/` | 2026 全向轮步兵的 Keil 云台与底盘参考工程，保存云台视频 DMA 转发的实车经验。 | [电控工程与实车记录](lower-machine/README.md) |
+`2026_infantry`、`2027_infantry` 和 `Custom Terminal` 是同一仓库内的三个文件夹，全部保存在 `main`。GitHub 只维护这一条主分支，不按文件夹再拆三个长期分支。
 
-历史实车记录来自当时的 2026 版本。2026 年 11 月 12 日已确认工业相机画面经 Jetson、云台板、官方图传抵达 Windows 客户端。[当日实车记录](lower-machine/档案/2026-11-12-云台视频DMA修复与实车闭环.md)
+- **文件夹**：代码按用途放在哪里。
+- **分支**：一条可以继续修改、合并的开发路线。需要并行试验时可临时开分支，完成后合回 `main`。
+- **提交**：一次可以找回的改动记录。
+- **版本标签**：给某次完整仓库提交起固定名字，例如 `v1.0.0`。标签标记当时三个目录的整体状态，不继续移动或覆盖旧版本。
+- **GitHub Release**：附在版本标签上的发布说明和下载入口。
 
-## 维护约定
+以后修小问题可发 `v1.0.1`，增加兼容功能可发 `v1.1.0`，大幅改变目录或接口再考虑 `v2.0.0`。终端等子项目也能独立升级，例如终端 `1.8.1`；仍然一起提交到 `main`，由仓库标签记录这次组合。模块专用标签可按需要增加，但任何 Git 标签实际仍指向整次提交。
 
-- **实车上不要按 Ctrl。串口数据接线不接 12V、VCC、5V、3V3 电源脚。** 官方网口和队内网口的用途见[工具与现场接线](luojiamaster/工具/README.md)。
-- 车端改动先核对当前环境。车上文件由队员通过 ToDesk 手动传输，交接要写清文件、目的地和版本核对办法。Jetson 沿用参考车的两个指定编译目标，禁止全量 `make`。固件烧录由电控操作，先经 CH 确认。
-- 客户端编译前核对 `C:\rm26build` 指向 `luojiamaster/源码`，构建后同步 `luojiamaster/程序/luojiamaster.exe` 并核对 MD5。压片仿真使用指向仓库根的 `C:\rm26cw`。
-- Markdown 用 UTF-8 无 BOM 和 LF，PowerShell 用 UTF-8 BOM 和 CRLF。批处理保留原有 GBK 或纯 ASCII 和 CRLF。Windows 中文路径的文件访问沿用各项目的 `platform_util`。
-- 操作说明进所属子系统的 README。客户端的排错经验合并进同一页，旧版逐次记录通过 Git 历史查。开发依赖、原始录像、场馆模型和个人电脑配置按各子系统说明保管。GitHub 提交与推送由 CH 操作。
-
-自瞄基于同济大学 SuperPower 战队，客户端基于 ACE，各部分沿用其原许可。
+更新工程使用 `main`；要复现某次正式发布，使用对应标签。已经发布的 `v1.0.0` 不会被后续修改覆盖。旧维护工作目录上的本机历史分支不上传为新的 GitHub 分支。

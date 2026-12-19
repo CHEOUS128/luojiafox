@@ -1,0 +1,42 @@
+{
+  "schema": "luojiafox-linux-lp64-host-test-v1",
+  "passed": true,
+  "exit_code": 0,
+  "compiler": "x86_64-linux-gnu-gcc-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+  "scope": "all existing tests/run.py host regressions",
+  "production_sources_modified": false,
+  "adapter_enabled": true,
+  "adapter_sha256": "8ce69647065d1feb48a63f8ceef5c78e798eb0580ba091c1ab3cfb74c81f9105",
+  "upstream_runner_sha256": "b48582f0996be1c4426602899450bb595c521071a71494387be6b4b09ea362d6",
+  "pass_messages": [
+    "PASS: standalone headers and HAL-free sources",
+    "PASS: standalone UI headers, layout sizes and nested packing",
+    "PASS: isolated pools, alignment, fragmentation, merging, 10000 operations and lock restoration",
+    "PASS: sound boot, 20 port/direction cues, queue, rollover, reminders, recovery and PWM",
+    "PASS: no module include cycles or application headers in chassis modules",
+    "PASS: behavior modules without board or CAN headers",
+    "PASS: host-only calibration selection and parameter defaults",
+    "PASS: two virtual menu layouts, held keys, duplicates, absent keys and reconnect",
+    "PASS parameter snapshots, eight rejection groups, independent contact timers, jump stage timing",
+    "PASS same-side overshoot, live mirrored feedback, single PID update and split-leg stop",
+    "PASS fallen enable, rear-window rescue swing, upright retraction and balance",
+    "PASS one-turn rescue stop and tilt recheck before retraction",
+    "PASS cold enable, missing sensors, neutral rearm, short-leg fall, rescue edge and stale swing",
+    "PASS held rescue key on reconnect and stalled rescue without retraction",
+    "PASS repeatable control reset, borrowed sensors and live tuning preserved",
+    "PASS link, period, position, grouped TX, staggered ACK, retry, sync, retract, blend, timeout",
+    "PASS independent motion instances",
+    "PASS climb, abort, cancel, impact, brake, retreat and release",
+    "PASS controller-only link, output clearing and PID reset",
+    "PASS UART 52 bytes",
+    "PASS UART 8 bytes"
+  ],
+  "warning_lines": [
+    "/tmp/luojiafox-fw-100-76vj7j/src/chassis/components/algorithm/user_lib.c:9:14: warning: array subscript ‘long int[0]’ is partly outside array bounds of ‘fp32[1]’ {aka ‘float[1]’} [-Warray-bounds]",
+    "/tmp/luojiafox-fw-100-76vj7j/src/chassis/components/algorithm/user_lib.c:9:14: warning: array subscript ‘long int[0]’ is partly outside array bounds of ‘fp32[1]’ {aka ‘float[1]’} [-Warray-bounds]",
+    "/tmp/luojiafox-fw-100-76vj7j/src/chassis/components/algorithm/user_lib.c:9:14: warning: array subscript ‘long int[0]’ is partly outside array bounds of ‘fp32[1]’ {aka ‘float[1]’} [-Warray-bounds]"
+  ],
+  "known_lp64_boundary": "Original user_lib.c invSqrt casts float* to long*: long is 8 bytes on this host and 4 bytes on ARM. Warnings are retained; this does not validate that function or the ARM ABI.",
+  "full_arm_firmware_built": false,
+  "official_connected": false
+}

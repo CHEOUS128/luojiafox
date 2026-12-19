@@ -2,6 +2,7 @@
 *.bat   text eol=crlf
 *.cmd   text eol=crlf
 *.ps1   text eol=crlf
+*.sh    text eol=lf
 
 # 二进制：绝不能让 git 做换行转换
 *.exe    binary
@@ -18,10 +19,15 @@
 *.gitattributes text eol=lf
 
 # The delivered gimbal sources retain CRLF; CR is not trailing whitespace.
-lower-machine/26赛季全向轮步兵/gimbal_project/application/video_forward.c whitespace=trailing-space,space-before-tab,cr-at-eol
-lower-machine/26赛季全向轮步兵/gimbal_project/application/video_forward.h whitespace=trailing-space,space-before-tab,cr-at-eol
-lower-machine/26赛季全向轮步兵/gimbal_project/application/remote_control.c whitespace=trailing-space,space-before-tab,cr-at-eol
+2026_infantry/lower-machine/26赛季全向轮步兵/gimbal_project/application/video_forward.c whitespace=trailing-space,space-before-tab,cr-at-eol
+2026_infantry/lower-machine/26赛季全向轮步兵/gimbal_project/application/video_forward.h whitespace=trailing-space,space-before-tab,cr-at-eol
+2026_infantry/lower-machine/26赛季全向轮步兵/gimbal_project/application/remote_control.c whitespace=trailing-space,space-before-tab,cr-at-eol
 
 # Recorded video fixtures must retain their exact wire bytes.
 *.bin binary
 *.rbn binary
+
+# Frozen byte manifests must also survive a fresh checkout (including line endings).
+2026_infantry/** -text
+2027_infantry/lower-machine/04balance_firmware_review/** -text
+"Custom Terminal/whugamaster/autoaim_bridge/migration/参赛迁回交接_20261219/**" -text

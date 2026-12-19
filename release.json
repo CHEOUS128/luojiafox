@@ -1,0 +1,106 @@
+{
+  "schema": "luojiafox-release-v1",
+  "name": "Luojiafox",
+  "version": "1.0.0",
+  "tag": "v1.0.0",
+  "branch": "main",
+  "date": "2026-12-19",
+  "scope": "Repository source and component distribution baseline; not official competition deployment acceptance.",
+  "components": {
+    "2026_infantry": {
+      "state": "archived",
+      "original_files": 1127,
+      "original_git_files": 1119,
+      "local_only_files": 8
+    },
+    "2027_infantry": {
+      "state": "local-tested competition preparation",
+      "upstream_firmware_commit": "497736532e6b3d938a88dd84a12b813f8126e1e0",
+      "upper_host_checks": 9579,
+      "transport_host_cases": 34,
+      "official_ua_connected": false,
+      "full_cuda_entry_built": false,
+      "full_arm_firmware_built": false
+    },
+    "luojiamaster": {
+      "version": "1.8.1",
+      "windows": {
+        "tests_passed": 18,
+        "tests_total": 18,
+        "state": "automated checks passed; native F11 pending"
+      },
+      "ubuntu_amd64": {
+        "tests_passed": 19,
+        "tests_total": 19,
+        "state": "automated checks passed"
+      },
+      "ubuntu_arm64": {
+        "tests_passed": 18,
+        "tests_total": 19,
+        "state": "functional preview",
+        "failed_test": "local_session_replay_test",
+        "qemu_main_video_max_gap_ms": 1207.3,
+        "threshold_ms": 250,
+        "target_machine_verified": false
+      }
+    },
+    "whugamaster": {
+      "state": "existing game/runtime retained; maintenance paths and dependency bootstrap updated",
+      "new_hit_rate_experiment_shots": 0
+    }
+  },
+  "artifacts": [
+    {
+      "path": "Custom Terminal/luojiamaster/程序/luojiamaster.exe",
+      "bytes": 16480256,
+      "sha256": "26ec74811436aea4ac75321a5c5b3b1e8a667c0e7f4a79c3ee1772610d4592ce"
+    },
+    {
+      "path": "Custom Terminal/luojiamaster_linux/packages/amd64/luojiamaster_1.8.1_amd64.deb",
+      "bytes": 10872256,
+      "sha256": "d6555e87f93a7968f0578508cac17c0ecd1932ac77a1ca82b72bf2cfa3eddf1e"
+    },
+    {
+      "path": "Custom Terminal/luojiamaster_linux/packages/arm64/luojiamaster_1.8.1_arm64.deb",
+      "bytes": 10129316,
+      "sha256": "ad323b22f764dfa7fb96f6ef7020d68e04aaf9ab6407e2a5be3bfdaaced3e401"
+    },
+    {
+      "path": "Custom Terminal/whugamaster/whugamaster.exe",
+      "bytes": 5385728,
+      "sha256": "c35890db506a147b27318b4324e741f34067c56154e1619b7b0afb9139483314"
+    },
+    {
+      "path": "Custom Terminal/whugamaster/autoaim_bridge/bin/whuga-autoaim-worker.exe",
+      "bytes": 757760,
+      "sha256": "84aa827407d3bf682aec63d341507a6b1e9e591a8cf65d99e16cd48e126ec248"
+    },
+    {
+      "path": "2026_infantry/archive-manifest.json",
+      "bytes": 221323,
+      "sha256": "fb6946a2cfac58f6e07c474cc45353ee01631eadc06e415bd8b441ae5ffbbc09"
+    },
+    {
+      "path": "2027_infantry/lower-machine/04balance_firmware_review/upstream-source.json",
+      "bytes": 308488,
+      "sha256": "c6fbb7f3dcb553e7da998078ee7473ebe62a11a1bcff654cf7d860110bcb581c"
+    },
+    {
+      "path": "2027_infantry/validation/20261219/typed-encoder-v3.bin",
+      "bytes": 46350,
+      "sha256": "34437d232baae38b698e6c7b2fee9190f1e23a22f02ea8697c5f8f16ac73c3e9"
+    }
+  ],
+  "evidence": [
+    "2027_infantry/开发记录.md",
+    "2027_infantry/validation/20261219/README.md",
+    "CHANGELOG.md"
+  ],
+  "limitations": [
+    "Full CUDA/TensorRT upper entry, ARMClang firmware link and official UA interface/timing still require their actual environment.",
+    "The native terminal F11 action was denied by automatic computer-use approval; headless UI draw is not that acceptance.",
+    "ARM64 package is a functional preview: its recorded main-video timing test failed under QEMU with the original threshold retained.",
+    "Reference percentage is a display score, not a calibrated hit probability and not a firing/control input.",
+    "A version tag records this entire repository; it does not certify every component for deployment."
+  ]
+}

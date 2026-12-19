@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "files": [
+    "src/standard_mpc.cpp",
+    "tasks/auto_aim/yolo.hpp",
+    "tasks/auto_aim/yolo.cpp",
+    "tasks/auto_aim/yolos/yolov5.hpp",
+    "tasks/auto_aim/yolos/yolov5.cu",
+    "tools/detection_slot_metadata.hpp",
+    "tasks/auto_aim/detection_frame.hpp"
+  ],
+  "patchSha256": "5c9893dd791e92fdd12e4b0c5b84208d0dd8622bfc47af956bc231f1c698e866",
+  "patchApplicable": true,
+  "appliedToOriginal": false,
+  "fullCudaEntryCompiled": false,
+  "fullEntryRuntime": false,
+  "note": "Read-only check, no source write and no official environment execution."
+}

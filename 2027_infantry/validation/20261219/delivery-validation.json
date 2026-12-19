@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-19",
+  "source_head": "b85f5ef0",
+  "game_unchanged_vs_head": {
+    "whugamaster.exe": "c35890db506a147b27318b4324e741f34067c56154e1619b7b0afb9139483314",
+    "autoaim_bridge/bin/whuga-autoaim-worker.exe": "84aa827407d3bf682aec63d341507a6b1e9e591a8cf65d99e16cd48e126ec248"
+  },
+  "existing_client_exe_unchanged_vs_head": true,
+  "terminal_release_replaced": false,
+  "new_terminal_candidate": {
+    "build": "Custom Terminal/luojiamaster/源码/build/release/luojiamaster.exe",
+    "sha256": "239a54248021f4e270c47e21991ae5c5976930b3621c96470159efa8f2201274",
+    "native_F11": "not performed: computer-use approval denied"
+  },
+  "final_fixture": {
+    "file": "typed-encoder-v3.bin",
+    "sha256": "34437d232baae38b698e6c7b2fee9190f1e23a22f02ea8697c5f8f16ac73c3e9",
+    "packets": 150,
+    "source_ids": 65,
+    "terminal_decoded_complete": 64,
+    "terminal_valid_reference": 64,
+    "trailing_incomplete_au_discarded": true
+  },
+  "host_checks": 9579,
+  "firmware_transport_cases": 34,
+  "terminal_transport_cases": 42,
+  "terminal_ctest_passed": 5,
+  "ui_draw_cases": 32,
+  "new_shots": 0,
+  "new_training": 0,
+  "official_connected": false,
+  "full_cuda_built": false,
+  "full_arm_firmware_built": false,
+  "github_pushed": false,
+  "histories": [
+    {
+      "document": "自瞄开发历史",
+      "old_pages": 22,
+      "added_pages": 1,
+      "new_pages": 23,
+      "old_content_streams_identical": true
+    },
+    {
+      "document": "终端优化历史",
+      "old_pages": 7,
+      "added_pages": 1,
+      "new_pages": 8,
+      "old_content_streams_identical": true
+    }
+  ]
+}

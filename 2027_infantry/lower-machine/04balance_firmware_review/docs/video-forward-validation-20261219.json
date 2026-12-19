@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-19",
+  "upstream_commit": "497736532e6b3d938a88dd84a12b813f8126e1e0",
+  "passed": 34,
+  "total": 34,
+  "dma_cases": 33,
+  "mux_assertions": 6391,
+  "mux_split_boundaries": 706,
+  "tests": [
+    "dma_abort_error",
+    "dma_busy_owner",
+    "dma_busy_start",
+    "dma_callback_order",
+    "dma_callback_reverse",
+    "dma_delayed_disable",
+    "dma_disable_never",
+    "dma_dma_badstate",
+    "dma_dwt_50pps",
+    "dma_dwt_hz_return",
+    "dma_dwt_invalidate",
+    "dma_dwt_late",
+    "dma_dwt_preempt_start",
+    "dma_dwt_transition",
+    "dma_dwt_wrap",
+    "dma_error_start",
+    "dma_fake_ok",
+    "dma_fallback_40pps",
+    "dma_feedback_progress",
+    "dma_foreign_callbacks",
+    "dma_irq_idle_tc",
+    "dma_irq_rxne_tc",
+    "dma_late_error",
+    "dma_normal",
+    "dma_owned_null_tc",
+    "dma_pacing",
+    "dma_queue",
+    "dma_starve21",
+    "dma_stress",
+    "dma_tc_guards",
+    "dma_tick_wrap",
+    "dma_uart_abort_error",
+    "dma_watchdog_retry",
+    "usb_mixed_stream"
+  ],
+  "unchanged_original_files": 1142,
+  "changed_original_files": [
+    "README.md",
+    "cmake\\GimbalSources.cmake",
+    "platform\\stm32f407\\gimbal\\cubemx\\Src\\usbd_cdc_if.c",
+    "src\\gimbal\\application\\self_aim.c",
+    "src\\gimbal\\application\\self_aim.h",
+    "src\\gimbal\\application\\communication\\remote_control.c"
+  ],
+  "source_hashes": [
+    {
+      "Path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\2027_infantry\\lower-machine\\04balance_firmware_review\\src\\gimbal\\application\\communication\\video_forward.c",
+      "Hash": "366035D4C59BEE0AA3A954F390EB2297412CB0BFD84A42FC0C87C83F8CDCAACF"
+    },
+    {
+      "Path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\2027_infantry\\lower-machine\\04balance_firmware_review\\src\\gimbal\\application\\communication\\video_forward.h",
+      "Hash": "FB4E81B2224FC73EEECCE1F6CA94BE8DF45B7999B76DA4ABF574BC1C322675BC"
+    },
+    {
+      "Path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\2027_infantry\\lower-machine\\04balance_firmware_review\\src\\gimbal\\application\\communication\\video_usb_mux.c",
+      "Hash": "D695DE7CE59779D9A9382FBF99D71D92D52C11D6978E5D3512EB96D48885D987"
+    },
+    {
+      "Path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\2027_infantry\\lower-machine\\04balance_firmware_review\\src\\gimbal\\application\\communication\\video_usb_mux.h",
+      "Hash": "BCC2A9563FE0B169ABDD90622F769D7F5E07548E0F000FE708D300275557EE90"
+    },
+    {
+      "Path": "C:\\Users\\CH\\Desktop\\robot记录\\luojiafox\\2027_infantry\\lower-machine\\04balance_firmware_review\\src\\gimbal\\application\\communication\\remote_control.c",
+      "Hash": "3A9BB7472084A977C2DFC928BA37C5253D8F1D3B957BFE0542F1E806F59AE1B3"
+    }
+  ],
+  "full_firmware_build": "blocked: preset ARMClang D:/Keil5/ARM/ARMCLANG absent; preset Ninja path absent",
+  "upstream_foundation_tests": "blocked: no GCC/Clang host compiler available; MSVC Win32 transport suite passed",
+  "hardware_or_official_deployment": false,
+  "known_upstream_rx_issue": "remote_control.c second RX branch accesses DMA1_Stream1 instead of hdma_usart6_rx.Instance; retained, not covered by new pass claim",
+  "limits": "Deterministic host HAL/IRQ model; no full STM32 timing, official link throughput or complete vehicle validation",
+  "actual_sender_frozen_replay": {
+    "input": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证\\typed-encoder-packets.snapshot.bin",
+    "input_bytes": 47895,
+    "packets": 155,
+    "sha256": "7DCC2754504BACE99B6CD3B0412EF3A01F59309B9E862ACAEA694213644903A1",
+    "mode": "actual mux/forward sources with host HAL/DMA/IRQ; no hardware",
+    "runs": [
+      {
+        "chunk_bytes": 64,
+        "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证\\forwarded-64.bin",
+        "sha256": "7DCC2754504BACE99B6CD3B0412EF3A01F59309B9E862ACAEA694213644903A1",
+        "messages": [
+          "MIXED_REPLAY chunk=64 input_packets=155 controls=155 completed=155 wire_bytes=47895 virtual_elapsed_ms=3857 byte_identical=1",
+          "PASS case=mixed_replay checks=13990 starts=155 completed=155 wire_bytes=47895 rx_preserved=1"
+        ]
+      },
+      {
+        "chunk_bytes": 1,
+        "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证\\forwarded-1.bin",
+        "sha256": "7DCC2754504BACE99B6CD3B0412EF3A01F59309B9E862ACAEA694213644903A1",
+        "messages": [
+          "MIXED_REPLAY chunk=1 input_packets=155 controls=155 completed=155 wire_bytes=47895 virtual_elapsed_ms=3857 byte_identical=1",
+          "PASS case=mixed_replay checks=13990 starts=155 completed=155 wire_bytes=47895 rx_preserved=1"
+        ]
+      }
+    ]
+  },
+  "final_v3": {
+    "input": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027上位机本机验证\\typed-encoder-v3.bin",
+    "input_bytes": 46350,
+    "packets": 150,
+    "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+    "mode": "actual mux/forward sources with host HAL/DMA/IRQ; no hardware",
+    "runs": [
+      {
+        "chunk_bytes": 64,
+        "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证-v3\\forwarded-64.bin",
+        "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+        "messages": [
+          "MIXED_REPLAY chunk=64 input_packets=150 controls=150 completed=150 wire_bytes=46350 virtual_elapsed_ms=3732 byte_identical=1",
+          "PASS case=mixed_replay checks=13530 starts=150 completed=150 wire_bytes=46350 rx_preserved=1"
+        ]
+      },
+      {
+        "chunk_bytes": 1,
+        "output": "C:\\Users\\CH\\Documents\\ChatGPT\\robomaster开发\\2027下位机串联验证-v3\\forwarded-1.bin",
+        "sha256": "34437D232BAAE38B698E6C7B2FEE9190F1E23A22F02EA8697C5F8F16AC73C3E9",
+        "messages": [
+          "MIXED_REPLAY chunk=1 input_packets=150 controls=150 completed=150 wire_bytes=46350 virtual_elapsed_ms=3732 byte_identical=1",
+          "PASS case=mixed_replay checks=13530 starts=150 completed=150 wire_bytes=46350 rx_preserved=1"
+        ]
+      }
+    ]
+  }
+}

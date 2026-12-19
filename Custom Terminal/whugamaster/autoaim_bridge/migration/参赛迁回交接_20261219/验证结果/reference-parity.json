@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "kind": "formula-and-view-geometry-parity",
+  "scoreKind": "aim-reference-v1",
+  "cases": 432,
+  "valid": 276,
+  "unknown": 156,
+  "maxAbsoluteError": 5.551115123125783e-17,
+  "newShots": 0,
+  "training": false,
+  "officialEntryValidated": false,
+  "note": "C++ formula/geometry matches current game JS; not tracker extraction, transport, video association, calibrated probability or terminal UI validation."
+}

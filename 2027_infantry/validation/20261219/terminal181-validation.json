@@ -1,0 +1,386 @@
+{
+  "date": "2026-12-19",
+  "repository_release": "Luojiafox 1.0.0",
+  "client_version": "1.8.1",
+  "source_core_files": 185,
+  "windows": {
+    "status": "automatic_checks_passed",
+    "ctest": {
+      "tests": 18,
+      "failures": 0,
+      "cases": [
+        {
+          "name": "aim_video_transport_test",
+          "failed": false,
+          "seconds": "0.132872"
+        },
+        {
+          "name": "commander_card_layout_test",
+          "failed": false,
+          "seconds": "0.129123"
+        },
+        {
+          "name": "seat_layout_test",
+          "failed": false,
+          "seconds": "0.119254"
+        },
+        {
+          "name": "match_scene_route_test",
+          "failed": false,
+          "seconds": "0.329477"
+        },
+        {
+          "name": "commander_nav_test",
+          "failed": false,
+          "seconds": "0.0902905"
+        },
+        {
+          "name": "commander_marker_replay_test",
+          "failed": false,
+          "seconds": "0.107398"
+        },
+        {
+          "name": "commander_measurement_test",
+          "failed": false,
+          "seconds": "0.12854"
+        },
+        {
+          "name": "latest_video_frame_test",
+          "failed": false,
+          "seconds": "0.121582"
+        },
+        {
+          "name": "video_worker_test",
+          "failed": false,
+          "seconds": "0.128166"
+        },
+        {
+          "name": "rgba_converter_test",
+          "failed": false,
+          "seconds": "0.17921"
+        },
+        {
+          "name": "input_response_test",
+          "failed": false,
+          "seconds": "0.162944"
+        },
+        {
+          "name": "match_session_test",
+          "failed": false,
+          "seconds": "0.141659"
+        },
+        {
+          "name": "teammate_seat_link_test",
+          "failed": false,
+          "seconds": "7.04258"
+        },
+        {
+          "name": "team_session_test",
+          "failed": false,
+          "seconds": "5.7979"
+        },
+        {
+          "name": "match_hud_parity_test",
+          "failed": false,
+          "seconds": "0.178901"
+        },
+        {
+          "name": "local_session_replay_test",
+          "failed": false,
+          "seconds": "10.2447"
+        },
+        {
+          "name": "video_performance_trace_test",
+          "failed": false,
+          "seconds": "0.141938"
+        },
+        {
+          "name": "local_input_probe_test",
+          "failed": false,
+          "seconds": "0.149428"
+        }
+      ]
+    },
+    "sha256": "26ec74811436aea4ac75321a5c5b3b1e8a667c0e7f4a79c3ee1772610d4592ce"
+  },
+  "ubuntu_amd64": {
+    "status": "automatic_checks_passed",
+    "ctest": {
+      "tests": 19,
+      "failures": 0,
+      "cases": [
+        {
+          "name": "platform_paths_test",
+          "failed": false,
+          "seconds": "0.00769992"
+        },
+        {
+          "name": "aim_video_transport_test",
+          "failed": false,
+          "seconds": "0.00603456"
+        },
+        {
+          "name": "commander_card_layout_test",
+          "failed": false,
+          "seconds": "0.0121814"
+        },
+        {
+          "name": "seat_layout_test",
+          "failed": false,
+          "seconds": "0.00556767"
+        },
+        {
+          "name": "match_scene_route_test",
+          "failed": false,
+          "seconds": "0.00869139"
+        },
+        {
+          "name": "commander_nav_test",
+          "failed": false,
+          "seconds": "0.00364941"
+        },
+        {
+          "name": "commander_marker_replay_test",
+          "failed": false,
+          "seconds": "0.00486919"
+        },
+        {
+          "name": "commander_measurement_test",
+          "failed": false,
+          "seconds": "0.0040807"
+        },
+        {
+          "name": "latest_video_frame_test",
+          "failed": false,
+          "seconds": "0.00802671"
+        },
+        {
+          "name": "video_worker_test",
+          "failed": false,
+          "seconds": "0.025194"
+        },
+        {
+          "name": "rgba_converter_test",
+          "failed": false,
+          "seconds": "0.148636"
+        },
+        {
+          "name": "input_response_test",
+          "failed": false,
+          "seconds": "0.0157466"
+        },
+        {
+          "name": "match_session_test",
+          "failed": false,
+          "seconds": "0.0151722"
+        },
+        {
+          "name": "teammate_seat_link_test",
+          "failed": false,
+          "seconds": "3.22085"
+        },
+        {
+          "name": "team_session_test",
+          "failed": false,
+          "seconds": "0.871465"
+        },
+        {
+          "name": "match_hud_parity_test",
+          "failed": false,
+          "seconds": "0.0668739"
+        },
+        {
+          "name": "local_session_replay_test",
+          "failed": false,
+          "seconds": "10.0163"
+        },
+        {
+          "name": "video_performance_trace_test",
+          "failed": false,
+          "seconds": "0.00468165"
+        },
+        {
+          "name": "local_input_probe_test",
+          "failed": false,
+          "seconds": "0.012685"
+        }
+      ]
+    },
+    "package": "amd64/luojiamaster_1.8.1_amd64.deb",
+    "sha256": "d6555e87f93a7968f0578508cac17c0ecd1932ac77a1ca82b72bf2cfa3eddf1e"
+  },
+  "ubuntu_arm64": {
+    "status": "functional_preview_performance_failed",
+    "cross_compiled": true,
+    "qemu_user_executed": true,
+    "ctest": {
+      "tests": 19,
+      "failures": 1,
+      "cases": [
+        {
+          "name": "platform_paths_test",
+          "failed": false,
+          "seconds": "0.0584499"
+        },
+        {
+          "name": "aim_video_transport_test",
+          "failed": false,
+          "seconds": "0.0453058"
+        },
+        {
+          "name": "commander_card_layout_test",
+          "failed": false,
+          "seconds": "0.06237"
+        },
+        {
+          "name": "seat_layout_test",
+          "failed": false,
+          "seconds": "0.0440636"
+        },
+        {
+          "name": "match_scene_route_test",
+          "failed": false,
+          "seconds": "0.0636604"
+        },
+        {
+          "name": "commander_nav_test",
+          "failed": false,
+          "seconds": "0.034931"
+        },
+        {
+          "name": "commander_marker_replay_test",
+          "failed": false,
+          "seconds": "0.0367921"
+        },
+        {
+          "name": "commander_measurement_test",
+          "failed": false,
+          "seconds": "0.0338812"
+        },
+        {
+          "name": "latest_video_frame_test",
+          "failed": false,
+          "seconds": "0.064984"
+        },
+        {
+          "name": "video_worker_test",
+          "failed": false,
+          "seconds": "0.0825063"
+        },
+        {
+          "name": "rgba_converter_test",
+          "failed": false,
+          "seconds": "0.38202"
+        },
+        {
+          "name": "input_response_test",
+          "failed": false,
+          "seconds": "0.0605031"
+        },
+        {
+          "name": "match_session_test",
+          "failed": false,
+          "seconds": "0.218616"
+        },
+        {
+          "name": "teammate_seat_link_test",
+          "failed": false,
+          "seconds": "3.16402"
+        },
+        {
+          "name": "team_session_test",
+          "failed": false,
+          "seconds": "0.920081"
+        },
+        {
+          "name": "match_hud_parity_test",
+          "failed": false,
+          "seconds": "0.500376"
+        },
+        {
+          "name": "local_session_replay_test",
+          "failed": true,
+          "seconds": "10.0964"
+        },
+        {
+          "name": "video_performance_trace_test",
+          "failed": false,
+          "seconds": "0.0342995"
+        },
+        {
+          "name": "local_input_probe_test",
+          "failed": false,
+          "seconds": "0.0794555"
+        }
+      ]
+    },
+    "package": "arm64/luojiamaster_1.8.1_arm64.deb",
+    "sha256": "ad323b22f764dfa7fb96f6ef7020d68e04aaf9ab6407e2a5be3bfdaaced3e401",
+    "original_gap_threshold_ms": 250,
+    "build_sh_completed": false,
+    "packaging": "Parent explicitly authorized independent package.sh for functional preview after the unchanged 18/19 test result; not an all-pass build."
+  },
+  "recorded_replay_10s": {
+    "amd64": {
+      "official": {
+        "frames": 577,
+        "first_ms": 338.4,
+        "restarts": 3,
+        "longest_ms": 55.4
+      },
+      "camera": {
+        "frames": 196,
+        "first_ms": 51.2,
+        "restarts": 3,
+        "longest_ms": 107.3
+      }
+    },
+    "arm64_qemu": {
+      "official": {
+        "frames": 40,
+        "first_ms": 585.2,
+        "restarts": 3,
+        "longest_ms": 1207.3
+      },
+      "camera": {
+        "frames": 196,
+        "first_ms": 79.0,
+        "restarts": 3,
+        "longest_ms": 105.2
+      }
+    }
+  },
+  "typed_final_v3": {
+    "packets": 150,
+    "source_frame_ids": 65,
+    "decoded_complete": 64,
+    "valid_reference": 64,
+    "score01": 0.73,
+    "test_sample": true,
+    "all_platforms": "actual FFmpeg decoder passed"
+  },
+  "native_legacy_roundtrip": {
+    "typed_decoded": 1200,
+    "legacy_recovery": 1199,
+    "passed": true
+  },
+  "source_sync": "185 files SHA256 matched after copying into backed-up local maintenance VM source; existing dependency caches reused; D:/main and D:/work untouched",
+  "native_F11": {
+    "performed": false,
+    "reason": "computer-use was not approved to open luojiamaster; no bypass attempted"
+  },
+  "official_connected": false,
+  "new_shots": 0,
+  "old_180_artifacts": "Preserved outside repository in Luojiafox1.0.0发布/terminal-1.8.0-snapshot; repository contains 1.8.1 only",
+  "notes": [
+    "Initial additional legacy-fixture probe used a wrong input path after native build; it was corrected and separately rerun successfully. The 19/19 CTest result was not changed.",
+    "ARM QEMU performance failure also existed in 1.8.0; similar slow HEVC replay supports an emulator/CPU limitation hypothesis but does not establish target-platform performance."
+  ],
+  "native_full_test_log": "Maintenance workspace native-LastTest181.log; measured by the original 10-second replay test",
+  "terminal_history13": {
+    "old_pages": 8,
+    "added_pages": 1,
+    "new_pages": 9,
+    "old_streams_identical": true
+  }
+}

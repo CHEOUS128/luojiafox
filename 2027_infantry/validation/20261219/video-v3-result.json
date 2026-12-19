@@ -1,0 +1,19 @@
+{
+  "test": "actual 2027 VideoSender with external GPL full-shared libx264",
+  "date": "2026-12-19",
+  "packetFile": "typed-encoder-v3.bin",
+  "bytes": 46350,
+  "sha256": "34437d232baae38b698e6c7b2fee9190f1e23a22f02ea8697c5f8f16ac73c3e9",
+  "packets": 150,
+  "sourceFrameIds": 65,
+  "minimumPacketGapMs": 29.4814,
+  "score01": 0.73,
+  "stalePacketsCleared": 27,
+  "oversizeAccessUnits": 1,
+  "recoveredCompleteIdrNal5": true,
+  "requestedCompleteIdrNal5": true,
+  "encoder": "libx264 through Gyan FFmpeg 9.1",
+  "sourceArchiveSha256": "6bc6f09cd4379ed914489728044c1e0115861a9d47f7a1c07d71b8bec02708d7",
+  "fullCudaEntryCompiled": false,
+  "officialUaConnected": false
+}

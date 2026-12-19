@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>输入数据显示与协议资料管理 · 离线工具函数架构</title>
+<style>
+:root{--paper:#f3f6f9;--ink:#172f45;--light:#52697c;--line:#c5d3de;--teal:#006e67;--blue:#2258a2;--plum:#674492;--gold:#934c12}
+*{box-sizing:border-box}body{margin:0;background:#dfe6ec;color:var(--ink);font:20px/1.5 "Microsoft YaHei",sans-serif}
+main{margin:auto;width:1584px;background:var(--paper);padding:0 52px 27px}
+h1,h2,h3,p{margin:0}h1{font-size:49px;letter-spacing:1px;line-height:1.35}h2{font-size:28px}h3{font-size:22px}
+code,.mono{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}a{color:inherit;text-underline-offset:4px}
+header{margin:0 -52px;background:#122e45;color:white;padding:27px 52px 29px;border-top:9px solid #48c6b1}
+.flex,.section,.title,.tags,.split,.fn,.bar,.legend{display:flex;align-items:center}
+.flex,.section,.bar{justify-content:space-between}
+.kicker{font:700 18px Consolas;letter-spacing:1.7px;color:#95e5d6}
+header .tags{gap:20px;font-size:18px;color:#d3e4f3}
+header h1{margin:11px 0 5px}header p{color:#d3e4f3;font-size:21px}
+header h1 span{font-weight:400;color:#98decf;font-size:32px;margin-left:15px;letter-spacing:0}
+.section{margin:22px 0 12px}.section h2{display:flex;gap:14px;align-items:center}
+.section h2 b{font:bold 22px Consolas;color:var(--teal);border-bottom:3px solid #0a877e;padding-bottom:2px}
+.section p{font-size:18px;color:var(--light)}
+.flow{display:grid;grid-template-columns:461px 100px 421px 100px 398px;align-items:stretch}
+.stack{display:grid;gap:12px}
+.box,.record,.map,.tests,.sources{border:1px solid var(--line);border-radius:12px;background:white}
+.box{padding:15px 19px;position:relative;border-left:6px solid var(--accent)}
+.box h3,.box .mono{color:var(--accent)}.box .mono{font-size:19px;font-weight:700}
+.box p,.record p{font-size:19px;margin-top:4px}
+.box small{font-size:17px;color:var(--light)}
+.teal{--accent:var(--teal);--wash:#e7f5f1}.blue{--accent:var(--blue);--wash:#ebf1fb}.plum{--accent:var(--plum);--wash:#f2edfa}.gold{--accent:var(--gold);--wash:#fdf3e8}
+.key{margin:12px 0;background:var(--wash);padding:9px 12px;border-radius:5px;color:var(--accent);font:700 19px/1.45 Consolas}
+.connector{align-self:center;width:100%;height:100%}.connector path{stroke:#548196;fill:none;stroke-width:2.5}.connector polygon{fill:#548196}
+.record{background:#19384e;color:#fff;padding:16px 20px;border-color:#19384e;display:flex;flex-direction:column;justify-content:space-between}
+.record h3{color:#90ead1}.record .bar{font:18px Consolas;color:#cce2f4;margin:3px 0 10px}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;padding:7px 0;border-top:1px solid #456174;font-size:19px}
+.reading b{text-align:right;color:#a6f1d8}.reading .na{color:#d4e3ee;font-weight:400}.reading .warn{color:#ffda9e}.record small{font-size:16px;color:#cce2f4}
+.route{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.route div{border:1px solid var(--line);padding:10px 14px;border-radius:7px;background:white;font-size:18px}
+.route b{margin-right:12px;color:var(--teal)}.route code{font-size:19px}
+.structs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.structs div{background:var(--wash);padding:10px 16px 13px;border-top:3px solid var(--accent);border-radius:5px}
+.structs b{color:var(--accent);font-size:19px}.structs code{display:block;line-height:1.42;margin-top:3px;font-size:18px}.map{overflow:hidden}
+.maphead,.group{display:grid;grid-template-columns:260px 1fr}
+.maphead{color:white;background:#27435c;font-size:17px;padding:9px 0}.maphead>span{padding-left:18px}.maphead .fn{padding:0 15px}
+.group+.group{border-top:1px solid #c4d2dd}.unit{background:var(--wash);border-left:5px solid var(--accent);padding:11px 14px;display:flex;flex-direction:column;justify-content:center}
+.unit b{color:var(--accent);font:700 22px/1.35 Consolas}.unit span{font-size:18px}
+.fn{display:grid;grid-template-columns:650px 1fr;gap:10px;padding:5px 15px}
+.fn+.fn{border-top:1px solid #e3e9ee}
+.fn code{font-size:19px;white-space:nowrap}.fn strong{color:var(--accent)}
+.fn p{font-size:18px}.footline{background:#e8eff5;font-size:18px;padding:10px 16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}.tests{padding:14px 18px}.tests h3{font-size:21px;color:var(--accent);margin-bottom:7px}
+.tests h3 code{margin-left:8px;font-size:18px}.tests p{font-size:18px;line-height:1.65}
+.sig{display:block;font-size:18px;line-height:1.6;color:var(--teal)}
+.tests .line{border-top:1px solid #d5dfe6;margin:9px 0 6px}
+.priority{display:grid;align-items:start;grid-template-columns:45px 1fr;gap:7px;font-size:18px;margin-top:8px}
+.priority strong{font:700 18px/1.55 Consolas;color:var(--accent);background:var(--wash);border-radius:4px;text-align:center}
+.sources{padding:14px 18px 12px}
+.sources p{font-size:18px}.sources .links{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:17px;color:var(--blue);margin-top:9px}
+footer{margin-top:16px;font:17px Consolas,"Microsoft YaHei";color:var(--light);display:flex;justify-content:space-between}
+@media print{html,body{margin:0;padding:0;background:var(--paper)}main{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:1584px 2129px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="flex"><span class="kicker">04 BALANCE &nbsp; / &nbsp; HOST TOOLS &nbsp; + &nbsp; DESIGN REVIEW</span><div class="tags"><span>电脑端 · 只读回放</span><span>2026.12.12</span></div></div>
+<h1>输入数据显示与协议资料管理<span>函数架构一览</span></h1>
+<p>同一套界面打开不同设备的历史记录。每次回放固定资料版本，只读取本地文件，不连接硬件或下发指令。</p>
+</header>
+<section>
+<div class="section"><h2><b>01</b>一条记录怎样显示到面板</h2><p>下图采用虚拟样本 Demo A，控件值仅用于说明显示规则</p></div>
+<div class="flow">
+<div class="stack">
+<div class="box teal"><div class="flex"><h3>设备资料</h3><span class="mono">catalog/…/profile.json</span></div>
+<p>型号与资料版本、说明书出处、控件清单</p>
+<small>Demo A · v2 具备横轴、模式、滚轮，没有侧键</small></div>
+<div class="box blue"><div class="flex"><h3>历史记录</h3><span class="mono">samples/…/*.csv</span></div>
+<p>时间、序号、控件名称、读数、有效标志</p>
+<small>第 42 条 · 横轴为 0，模式为中，滚轮值无效</small></div>
+</div>
+<svg class="connector" viewBox="0 0 100 240" preserveAspectRatio="none" aria-label="两类文件按资料标识汇合" role="img"><path d="M0 57H30Q45 57 45 72V168Q45 183 30 183H0M45 120H85"/><polygon points="82,113 97,120 82,127"/></svg>
+<div class="box plum"><h3>按资料版本生成只读快照</h3>
+<div class="key">profile_id = demo_a<br>revision &nbsp; = 2 &nbsp; · &nbsp; seq = 42</div>
+<p>先查设备是否具备该控件，再核对这条记录是否有有效值。</p>
+<small>资料版本缺失时给出原因，停止本次展示。</small></div>
+<svg class="connector" viewBox="0 0 100 240" preserveAspectRatio="none" aria-label="快照交给界面" role="img"><path d="M0 120H85"/><polygon points="82,113 97,120 82,127"/></svg>
+<div class="record"><div class="flex"><h3>历史输入面板</h3><code>DEMO A</code></div>
+<div class="bar"><span>#0042</span><span>00:00.840</span></div>
+<div class="reading"><span>横轴</span><b>0　有效</b></div><div class="reading"><span>模式</span><b>中</b></div>
+<div class="reading"><span>滚轮</span><b class="warn">无数据</b></div><div class="reading"><span>侧键</span><b class="na">不支持</b></div>
+</div></div>
+<div class="route"><div><b>打开文件</b><code>load_catalog + read_log → find_profile → validate_log</code></div><div><b>翻页回放</b><code>show_record → make_snapshot → render_panel</code></div></div>
+</section>
+<section>
+<div class="section"><h2><b>02</b>建议新增的目录与函数</h2><p>建议放在 <code>tools/input_viewer/</code>　·　以下均为 Python 设计签名，尚未实现</p></div>
+<div class="structs">
+<div class="teal"><b>Profile　设备资料</b><code>profile_id · revision · source_url<br>doc_version · controls · reviewed_at</code></div>
+<div class="blue"><b>Log / Row　历史记录</b><code>profile_id · revision · seq · time_ms<br>fields · valid_by_field · line_no</code></div>
+<div class="plum"><b>Snapshot　界面快照</b><code>key · seq · time_ms · items<br>item = {label, value, unit, state}</code></div>
+</div><div class="map"><div class="maphead"><span>模块与职责</span><div class="fn"><span>函数名（参数类型） → 返回类型</span><span>调用关系与处理规则</span></div></div><div class="group plum"><div class="unit"><b>app.py</b><span>入口与会话</span></div><div><div class="fn"><code><strong>open_session</strong>(root: Path, log: Path) → Session</code><p>调用上方打开文件流程，校验通过后建立会话。</p></div><div class="fn"><code><strong>show_record</strong>(s: Session, index: int) → None</code><p>按索引选择一条记录，生成快照并绘制面板。</p></div><div class="fn"><code><strong>on_action</strong>(s: Session, action: Action) → None</code><p>翻页调用 show_record，打开资料调用 show_source。</p></div></div></div>
+<div class="group teal"><div class="unit"><b>catalog.py</b><span>资料读取与版本管理</span></div><div><div class="fn"><code><strong>load_catalog</strong>(root: Path) → Catalog</code><p>读取 JSON，逐份执行 check_profile，建立版本索引。</p></div><div class="fn"><code><strong>check_profile</strong>(doc: dict) → list[Issue]</code><p>核对必填项、类型、控件名和文档出处。</p></div><div class="fn"><code><strong>find_profile</strong>(cat: Catalog, key: Key) → Profile</code><p>用设备标识和版本精确查找，拒绝重复或缺失。</p></div><div class="fn"><code><strong>compare_profiles</strong>(a: Profile, b: Profile) → Diff</code><p>列出新增、移除或更名的字段，保留原资料。</p></div></div></div>
+<div class="group blue"><div class="unit"><b>logs.py</b><span>离线文件与记录校验</span></div><div><div class="fn"><code><strong>read_log</strong>(path: Path) → Log</code><p>用 CSV 表头读取已导出的记录，保留原行号。</p></div><div class="fn"><code><strong>validate_log</strong>(log: Log, p: Profile) → list[Issue]</code><p>查重、查时间倒序和未知字段，缺值保留为空。</p></div></div></div>
+<div class="group plum"><div class="unit"><b>snapshot.py</b><span>字段含义与只读快照</span></div><div><div class="fn"><code><strong>field_state</strong>(p: Profile, r: Row, name: str) → State</code><p>优先判定是否支持，再判定样本是否有效。</p></div><div class="fn"><code><strong>make_snapshot</strong>(p: Profile, r: Row) → Snapshot</code><p>逐项调用 field_state，带上时间、序号与版本。</p></div></div></div>
+<div class="group teal"><div class="unit"><b>view.py</b><span>界面与用户事件</span></div><div><div class="fn"><code><strong>render_panel</strong>(item: Snapshot) → None</code><p>轴值用刻度，离散状态用文字，缺值单独标识。</p></div><div class="fn"><code><strong>show_source</strong>(p: Profile) → None</code><p>显示厂商、手册版本、原文页码与核对日期。</p></div><div class="fn"><code><strong>show_issues</strong>(items: list[Issue]) → None</code><p>定位到文件、行号和字段，给出具体缺失项。</p></div></div></div>
+<div class="group blue"><div class="unit"><b>audit.py</b><span>批量核查与报告</span></div><div><div class="fn"><code><strong>audit_library</strong>(root: Path) → Report</code><p>遍历版本与示例文件，汇总校验及相邻版本差异。</p></div><div class="fn"><code><strong>write_report</strong>(report: Report, path: Path) → None</code><p>导出独立报告，原始资料和样本保持只读。</p></div></div></div><div class="footline"><b>会话约定</b>　<code>Session</code> 持有资料、日志和当前位置。<code>open_session</code> 用 <code>find_profile</code> 绑定版本。遇到阻断性错误，调用 <code>show_issues</code> 并保留原会话。</div></div>
+</section>
+<section>
+<div class="section"><h2><b>03</b>现有代码与改造顺序</h2><p>现有 C 测试独立保留，离线工具不依赖固件头文件</p></div>
+<div class="duo">
+<div class="tests teal"><h3>已有 · 主机菜单测试 <code>tests/host/menu_input.c</code></h3>
+<code class="sig">int main(void) → void check_layout(menu_layout_t layout)</code>
+<code class="sig">menu_event_t read_menu(menu_reader_t *reader,<br>　　menu_layout_t layout, panel_sample_t sample)</code>
+<div class="line"></div>
+<p><code>main</code> 依次测两种虚拟布局。<code>check_layout</code> 向 <code>read_menu</code> 传入样本，核对翻页和试听事件。首帧、长按、重复序号与重连不应触发误翻页。</p>
+</div>
+<div class="tests gold"><h3>建议 · 每一步都能单独验收</h3>
+<div class="priority"><strong>P0</strong><div>建立 <code>catalog/&lt;id&gt;/&lt;revision&gt;/</code>。每版放说明、字段定义与样本出处。分开记录文档核对、日志回放、实物验证。</div></div>
+<div class="priority"><strong>P1</strong><div>用两份不同布局的样本复测同一页面。零值仍显示 0，缺失值显示无数据，设备没有的控件显示不支持。</div></div>
+<div class="priority"><strong>P2</strong><div>增加批量检查。新版本不覆盖旧版本，旧日志能找到原说明。重复键、乱序、未知列须给出文件与行号。</div></div>
+</div></div></section>
+<section>
+<div class="section"><h2><b>04</b>资料归档与依据</h2><p>规则与厂商资料分开存档　·　PDF 与网页可点击下方链接</p></div>
+<div class="sources">
+<p><b>赛季条目</b>　RM 2027 制作规范 V1.0.0 表 2-3 列出 DT7、富斯 i6X、天地飞 ET08 / ET08A / ET16S / ET16。相机图传接收端单列。</p>
+<p><b>资料条目</b>　分别记录发射机、接收机、输出格式与文档版本。厂商列出的可用格式、日志实际格式和已验证设备组合分别标注。</p>
+<div class="links">
+<a href="https://bbs-web-static.robomaster.com/fe96f58dd62543caa97436a233ec3aab1792048283121/RoboMaster%202027%20%E6%9C%BA%E7%94%B2%E5%A4%A7%E5%B8%88%E9%AB%98%E6%A0%A1%E7%B3%BB%E5%88%97%E8%B5%9B%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83%E6%89%8B%E5%86%8CV1.0.0%EF%BC%8820261015%EF%BC%89.pdf#page=13">RM 2027 · 第 13–14 页 ↗</a><a href="https://cdn-hz.robomaster.com/documents/ec2c38c044f9b152282301101081539.pdf#page=19">DJI · DR16 ↗</a><a href="https://www.flysky-cn.com/ia6bcanshu">富斯 · FS-iA6B ↗</a><a href="https://www.wflysz.com/cases_14/">天地飞 · 资料库 ↗</a><a href="https://www.w3.org/TR/gamepad/">W3C · 输入显示参考 ↗</a><a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema ↗</a><a href="https://docs.python.org/zh-cn/3/library/csv.html">Python CSV ↗</a>
+</div></div>
+</section>
+<footer><span>04balance_firmware_review &nbsp; / &nbsp; docs/input-devices.md</span><span>已存在 3 个 C 函数　 ·　建议 6 个模块 / 16 个 Python 函数　 ·　01 / 01</span></footer>
+</main></body></html>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-aarch64-linux-gnu-g++"
+	tests="19"
+	failures="1"
+	disabled="0"
+	skipped="0"
+	hostname="jammy-client-build"
+	time="16"
+	timestamp="2026-12-19T14:05:08"
+	>
+	<testcase name="platform_paths_test" classname="platform_paths_test" time="0.0584499" status="run">
+		<system-out>desktop resources, XDG paths, UTF-8 and Linux system battery filtering OK
+</system-out>
+	</testcase>
+	<testcase name="aim_video_transport_test" classname="aim_video_transport_test" time="0.0453058" status="run">
+		<system-out>{"schema":"aim-video-transport-cpu-contract-v1","passed":true,"cases":42,"failed":0,"videoDecoded":false,"networkUsed":false,"newShots":0}
+</system-out>
+	</testcase>
+	<testcase name="commander_card_layout_test" classname="commander_card_layout_test" time="0.06237" status="run">
+		<system-out>PASS: local replay cards, cluster, edges, hover, focus, docking
+</system-out>
+	</testcase>
+	<testcase name="seat_layout_test" classname="seat_layout_test" time="0.0440636" status="run">
+		<system-out>Seat gate: both sides, no radar alias, disconnected, wrong ID, round wait and map hold OK
+Seat focus: both teams, identity, selection and reset OK
+Seat layout: paired displays, missing display, changed display, UTF8 path and bad file OK
+</system-out>
+	</testcase>
+	<testcase name="match_scene_route_test" classname="match_scene_route_test" time="0.0636604" status="run">
+		<system-out>PASS full round: 12600 timestamps, 8 local vehicles, pause, wrap, ramp height and map events
+</system-out>
+	</testcase>
+	<testcase name="commander_nav_test" classname="commander_nav_test" time="0.034931" status="run">
+		<system-out>PASS: orbit scale, cursor anchoring, pan, pivot, closeup, mode/size changes and bounds
+</system-out>
+	</testcase>
+	<testcase name="commander_marker_replay_test" classname="commander_marker_replay_test" time="0.0367921" status="run">
+		<system-out>PASS: eight local identities, ages, expiry, resume, new session, held-out pad, tilted zoom, 60 cm footprints, Chinese role inscriptions and sample surface height
+</system-out>
+	</testcase>
+	<testcase name="commander_measurement_test" classname="commander_measurement_test" time="0.0338812" status="run">
+		<system-out>PASS: newly visible frames, edge freezes, percentile and window reset
+</system-out>
+	</testcase>
+	<testcase name="latest_video_frame_test" classname="latest_video_frame_test" time="0.064984" status="run">
+		<system-out>PASS latest mailbox: move-only ownership; lock-free destruction; paused pending&lt;=1; concurrent submitted=20000 taken=2544 overwritten=17456
+</system-out>
+	</testcase>
+	<testcase name="video_worker_test" classname="video_worker_test" time="0.0825063" status="run">
+		<system-out>[2026-12-19 14:05:08.715] [info] [custom_byte_block_video_decoder_worker.cpp:70] CustomByteBlock 解码线程已启动
+[2026-12-19 14:05:08.722] [error] [custom_byte_block_video_decoder_worker.cpp:128] CustomByteBlock 视频解码失败 message=CustomByteBlock decoder max_assembly_bytes must be positive
+[2026-12-19 14:05:08.723] [info] [custom_byte_block_video_decoder_worker.cpp:118] CustomByteBlock 解码线程已退出
+[2026-12-19 14:05:08.736] [info] [custom_byte_block_video_decoder.cpp:859] CustomByteBlock 输入包格式切换 old_format=unknown new_format=transport-bundle
+[2026-12-19 14:05:08.737] [warning] [custom_byte_block_video_decoder.cpp:578] CustomByteBlock 解析缓存超限，等待关键帧 bytes=1184
+[2026-12-19 14:05:08.739] [warning] [custom_byte_block_video_decoder.cpp:578] CustomByteBlock 解析缓存超限，等待关键帧 bytes=1184
+[2026-12-19 14:05:08.739] [warning] [custom_byte_block_video_decoder.cpp:578] CustomByteBlock 解析缓存超限，等待关键帧 bytes=1184
+PASS video wo...
+The rest of the test output was removed since it exceeds the threshold of 1024 bytes.
+</system-out>
+	</testcase>
+	<testcase name="rgba_converter_test" classname="rgba_converter_test" time="0.38202" status="run">
+		<system-out>PASS RGBA converter: NV12/YUV420P; landscape/portrait/odd sizes; byte-identical; 64B alignment; bounded ownership and resize protection
+</system-out>
+	</testcase>
+	<testcase name="input_response_test" classname="input_response_test" time="0.0605031" status="run">
+		<system-out>[2026-12-19 14:05:09.178] [info] [keyboard_mouse_state_manager.cpp:46] 进入比赛模式
+[2026-12-19 14:05:09.183] [info] [keyboard_mouse_state_manager.cpp:238] 比赛模式切换 enabled=false
+[2026-12-19 14:05:09.183] [info] [keyboard_mouse_state_manager.cpp:46] 进入比赛模式
+[2026-12-19 14:05:09.183] [info] [keyboard_mouse_state_manager.cpp:46] 进入比赛模式
+[2026-12-19 14:05:09.184] [info] [keyboard_mouse_state_manager.cpp:46] 进入比赛模式
+PASS teammate overview: immediate neutral, held mouse/key blocked, recenter discarded, next fresh sample restored
+PASS input response: exact protobuf; 13ms gate; accumulated integer motion; no duplicate sample; ESC once; same-frame menu capture; menus silent; exit clears pending motion; offline scope guard
+</system-out>
+	</testcase>
+	<testcase name="match_session_test" classname="match_session_test" time="0.218616" status="run">
+		<system-out>PASS six seats across three 630s local rounds: event, clock, health, points and series score
+UL full scene: four seats, two 510-second rounds, scoring, pause and revival passed. UL and legacy fixtures passed. UC 2027: six seats, scoreboard, chassis, tech levels, assembly, menu phases, referee sync and round reset passed
+</system-out>
+	</testcase>
+	<testcase name="teammate_seat_link_test" classname="teammate_seat_link_test" time="3.16402" status="run">
+		<system-out>PASS split layout: focused video and zoom use expected preview sizes
+PASS floating layout: background zoomed card keeps its source resolution
+[2026-12-19 14:05:09.443] [info] [teammate_video_receiver.cpp:196] 队友画面解码器已启动
+[2026-12-19 14:05:09.451] [info] [teammate_video_receiver.cpp:196] 队友画面解码器已启动
+[2026-12-19 14:05:09.555] [info] [teammate_video_receiver.cpp:385] 队友画面已开始
+[2026-12-19 14:05:09.557] [info] [teammate_video_receiver.cpp:385] 队友画面已开始
+[2026-12-19 14:05:09.856] [info] [teammate_video_receiver.cpp:391] 队友画面解码线程已退出
+[2026-12-19 14:05:09.859] [info] [teammate_video_receiver.cpp:261] 队友画面解码器已停止
+[2026-12-19 14:05:09.860] [info] [teammate_video_receiver.cpp:391] 队友画面解码线程已退出
+[2026-12-19 14:05:09.860] [info] [teammate_video_receiver.cpp:261] 队友画面解码器已停止
+PASS three real commander clips match legacy RGBA, bounded pool resumes after a drop
+PASS UL opposite operator...
+The rest of the test output was removed since it exceeds the threshold of 1024 bytes.
+</system-out>
+	</testcase>
+	<testcase name="team_session_test" classname="team_session_test" time="0.920081" status="run">
+		<system-out>UL two seats: isolation, sample, sent/displayed/confirmed, replacement, withdrawal, expiry OK
+UC blue four seats: command, independent receipts, exit, rejoin, timeout, next round, late join OK
+UC duplicate seat waits, joins new round after release, no stale command OK
+UC referee loopback: roster, duplicate, receipts both ways, round mismatch, recovery OK
+</system-out>
+	</testcase>
+	<testcase name="match_hud_parity_test" classname="match_hud_parity_test" time="0.500376" status="run">
+		<system-out>[2026-12-19 14:05:13.543] [info] [keyboard_mouse_state_manager.cpp:46] 进入比赛模式
+[2026-12-19 14:05:13.547] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.591] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.595] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.599] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.601] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.604] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.606] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.608] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.610] [info] [mqtt_client.cpp:121] 更新客户端身份 old= new=3 local=true
+[2026-12-19 14:05:13.612] [info] [mqtt_clie...
+The rest of the test output was removed since it exceeds the threshold of 1024 bytes.
+</system-out>
+	</testcase>
+	<testcase name="local_session_replay_test" classname="local_session_replay_test" time="10.0964" status="fail">
+		<failure message=""/>
+		<system-out>[2026-12-19 14:05:14.033] [info] [video_shards_manager.cpp:13] 已设置视频完整帧回调
+[2026-12-19 14:05:14.049] [info] [custom_byte_block_video_decoder_worker.cpp:70] CustomByteBlock 解码线程已启动
+[2026-12-19 14:05:14.062] [info] [video_decoder.cpp:18] HEVC decoder enabled codec=hevc
+[2026-12-19 14:05:14.063] [info] [video_stream_manager.cpp:62] 视频解码线程已启动
+[2026-12-19 14:05:14.081] [info] [custom_byte_block_video_decoder.cpp:859] CustomByteBlock 输入包格式切换 old_format=unknown new_format=transport-bundle
+[2026-12-19 14:05:14.371] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50762
+[2026-12-19 14:05:14.386] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=103286
+[2026-12-19 14:05:15.298] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50816
+[2026-12-19 14:05:15.599] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:15.600] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=101859
+[2026-12-19 14:05:16.422] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50882
+[2026-12-19 14:05:16.699] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:17.082] [info] [custom_byte_block_video_decoder.cpp:859] CustomByteBlock 输入包格式切换 old_format=unknown new_format=transport-bundle
+[2026-12-19 14:05:17.377] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50762
+[2026-12-19 14:05:17.391] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=103286
+[2026-12-19 14:05:18.382] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50819
+[2026-12-19 14:05:18.658] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:18.658] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=101859
+[2026-12-19 14:05:19.472] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50882
+[2026-12-19 14:05:19.706] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:20.088] [info] [custom_byte_block_video_decoder.cpp:859] CustomByteBlock 输入包格式切换 old_format=unknown new_format=transport-bundle
+[2026-12-19 14:05:20.383] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50762
+[2026-12-19 14:05:20.397] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=103286
+[2026-12-19 14:05:21.390] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50819
+[2026-12-19 14:05:21.664] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:21.665] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=101859
+[2026-12-19 14:05:22.462] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50882
+[2026-12-19 14:05:22.712] [warning] [video_shards_manager.cpp:104] 视频帧缓存被冲刷 delta_frame_id=20 cache_frame_size=20
+[2026-12-19 14:05:23.094] [info] [custom_byte_block_video_decoder.cpp:859] CustomByteBlock 输入包格式切换 old_format=unknown new_format=transport-bundle
+[2026-12-19 14:05:23.389] [info] [video_shards_manager.cpp:72] 初始化视频帧序列 current_frame_id=50762
+[2026-12-19 14:05:23.403] [info] [video_stream_manager.cpp:47] 视频流已就绪 nal_type=32 frame_bytes=103286
+[2026-12-19 14:05:24.079] [info] [custom_byte_block_video_decoder_worker.cpp:118] CustomByteBlock 解码线程已退出
+[2026-12-19 14:05:24.080] [info] [video_stream_manager.cpp:85] 收到视频流管理器停止请求
+[2026-12-19 14:05:24.089] [info] [video_stream_manager.cpp:72] 视频解码线程已退出
+[2026-12-19 14:05:24.090] [info] [video_stream_manager.cpp:92] 视频流管理器已停止
+official frames=40 first_ms=585.2 restarts=3 longest_ms=1207.3 interrupted_ms=0.0 ticks=10
+camera frames=196 first_ms=79.0 restarts=3 longest_ms=105.2 interrupted_ms=0.0 ticks=10
+</system-out>
+	</testcase>
+	<testcase name="video_performance_trace_test" classname="video_performance_trace_test" time="0.0342995" status="run">
+		<system-out>PASS 14 causal-byte/UDP provenance checks; no output-order matching
+</system-out>
+	</testcase>
+	<testcase name="local_input_probe_test" classname="local_input_probe_test" time="0.0794555" status="run">
+		<system-out>PASS normal: 12 real ImGui events matched; 13ms sampler unchanged; complete CSV accounting
+PASS focus: lost event recorded once; actual neutral output drains old motion; later event matches
+PASS gated key-up: wrong key/motion pair is lost, never matched or reused; probe continues
+PASS timeout: no BeginFrame for &gt;1s still resolves lost event; absolute schedule does not catch up
+PASS failure accounting: bad payload and pending-at-stop remain lost; Finish is idempotent
+PASS final GPU counters: post-shutdown=4, before=3; explicit final field, no inferred zero
+PASS all: real ImGui + unchanged sampler/protobuf; no OS keys, renderer, MQTT, network or vehicle
+</system-out>
+	</testcase>
+</testsuite>
